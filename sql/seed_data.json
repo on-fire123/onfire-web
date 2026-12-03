@@ -1,0 +1,1217 @@
+{
+  "config": {
+    "banner": {
+      "color": "from-red-600 to-orange-600",
+      "enabled": true,
+      "link": "#/capacitaciones",
+      "text": "🔥 Nuevas jornadas de certificación técnica en Guayaquil y online"
+    },
+    "company": {
+      "addressSummary": "Guayaquil, Guayas - Ecuador",
+      "email": "contacto@onfire.ec",
+      "hours": "Lunes a Viernes: 08:30 - 17:30",
+      "hubspotReady": true,
+      "location": "Guayaquil, Ecuador",
+      "name": "OnFire",
+      "phone": "+593 98 765 4321",
+      "phoneClean": "593987654321",
+      "quoteEmail": "cotizaciones@onfire.ec",
+      "tagline": "Tecnología, conocimiento y soluciones para protección contra incendios"
+    },
+    "home": {
+      "benefits": [
+        {
+          "description": "Equipos y tecnología orientados a protección contra incendios.",
+          "icon": "shield-check",
+          "title": "Productos especializados"
+        },
+        {
+          "description": "Productos seleccionados disponibles para compra directa.",
+          "icon": "shopping-bag",
+          "title": "Compra en línea"
+        },
+        {
+          "description": "Orientación para encontrar soluciones adecuadas.",
+          "icon": "compass",
+          "title": "Asesoría técnica"
+        },
+        {
+          "description": "Contacto rápido para requerimientos comerciales y proyectos.",
+          "icon": "phone-call",
+          "title": "Atención personalizada"
+        }
+      ],
+      "brandsTitle": "Marcas y tecnologías",
+      "categoriesSubtitle": "Catálogo Estructurado",
+      "categoriesTitle": "Encuentra lo que necesitas",
+      "finalCtaText": "Encuentra productos, tecnología y soluciones especializadas para fortalecer la protección contra incendios de tu empresa o proyecto.",
+      "finalCtaTitle": "Protege hoy lo que has construido",
+      "hero": {
+        "ctaAdvisorText": "Hablar con un asesor técnico",
+        "ctaPrimaryText": "Explorar productos",
+        "ctaPrimaryUrl": "#/productos",
+        "ctaSecondaryText": "Solicitar cotización",
+        "ctaSecondaryUrl": "#/cotizacion",
+        "image": "assets/images/prod-dod-220.svg",
+        "normativeBadge": "Guayaquil · EN 54 & NFPA",
+        "subtitle": "Equipos certificados y soluciones técnicas para tu empresa.",
+        "systemStatus": "Sistema Activo 24/7",
+        "title": "Protección contra incendios más inteligente"
+      },
+      "productsSubtitle": "Equipamiento Seleccionado",
+      "productsTitle": "Productos destacados",
+      "quoteCtaText": "Cuéntanos qué necesitas y nuestro equipo podrá conocer mejor tu requerimiento. Evaluamos planos, compatibilidad de lazos y selección de tecnología.",
+      "quoteCtaTitle": "¿Tienes un proyecto o necesitas una solución especializada?",
+      "sectionsOrder": [
+        "hero",
+        "benefits",
+        "categories",
+        "products",
+        "solutions",
+        "whyUs",
+        "brands",
+        "quoteCta",
+        "trainings",
+        "articles",
+        "faq",
+        "finalCta"
+      ],
+      "sectionsVisibility": {
+        "articles": true,
+        "benefits": true,
+        "brands": true,
+        "categories": true,
+        "faq": true,
+        "finalCta": true,
+        "hero": true,
+        "products": true,
+        "quoteCta": true,
+        "solutions": true,
+        "trainings": true,
+        "whyUs": true
+      },
+      "solutionsSubtitle": "Ingeniería & Proyectos",
+      "solutionsTitle": "Soluciones para empresas y proyectos",
+      "whyUsTitle": "Más que productos: soluciones para proteger lo que importa"
+    },
+    "theme": {
+      "bgColor": "#07090e",
+      "buttonStyle": "rounded-xl",
+      "cardRadius": "rounded-2xl",
+      "primaryColor": "#ef4444",
+      "secondaryColor": "#f97316"
+    },
+    "version": 3,
+    "whatsapp": {
+      "enabled": true,
+      "greeting": "Hola 👋 ¿Cómo podemos ayudarte hoy?",
+      "phone": "593987654321"
+    }
+  },
+  "customers": [
+    {
+      "address": "Av. Juan Tanca Marengo Km 2.5, Bodega 4",
+      "city": "Guayaquil",
+      "company": "ElectroSeguridad S.A.",
+      "email": "roberto@electroseg.ec",
+      "id": "CLI-001",
+      "lastOrder": "20/10/2026",
+      "name": "Roberto Alvarado",
+      "notes": "Cliente recurrente con descuentos de integrador. Excelente cumplimiento de pagos.",
+      "ordersCount": 4,
+      "phone": "0991234567",
+      "quotesCount": 2,
+      "status": "Activo",
+      "totalSpent": 2840.5,
+      "trainingsCount": 2,
+      "type": "Integrador"
+    },
+    {
+      "address": "Km 1.5 Vía a Samborondón, Edificio Torre del Sol",
+      "city": "Guayaquil",
+      "company": "Constructora del Litoral S.A.",
+      "email": "andrea.vega@constructora.ec",
+      "id": "CLI-002",
+      "lastOrder": "19/10/2026",
+      "name": "Andrea Vega",
+      "notes": "Gestiona proyectos residenciales y corporativos en Samborondón y Guayaquil.",
+      "ordersCount": 2,
+      "phone": "0984567890",
+      "quotesCount": 3,
+      "status": "Activo",
+      "totalSpent": 1650,
+      "trainingsCount": 1,
+      "type": "Constructora"
+    },
+    {
+      "address": "Km 10.5 Vía a Samborondón",
+      "city": "Daule",
+      "company": "Parque Logístico San Jorge",
+      "email": "cmorales@logistica.com.ec",
+      "id": "CLI-003",
+      "lastOrder": "18/10/2026",
+      "name": "Carlos Morales",
+      "notes": "Complejo de bodegas con normativas de aseguradoras internacionales.",
+      "ordersCount": 3,
+      "phone": "0993456781",
+      "quotesCount": 1,
+      "status": "Activo",
+      "totalSpent": 3120,
+      "trainingsCount": 0,
+      "type": "Industrial"
+    },
+    {
+      "address": "Vía a Daule Km 7.5",
+      "city": "Guayaquil",
+      "company": "Alimentos del Guayas C.A.",
+      "email": "patricio.s@industrias.ec",
+      "id": "CLI-004",
+      "lastOrder": "17/10/2026",
+      "name": "Patricio Salgado",
+      "notes": "Interesados en extinción DSPA para tableros eléctricos de planta procesadora.",
+      "ordersCount": 1,
+      "phone": "0987654312",
+      "quotesCount": 2,
+      "status": "Activo",
+      "totalSpent": 319.7,
+      "trainingsCount": 1,
+      "type": "Empresa"
+    }
+  ],
+  "orders": [
+    {
+      "customer": {
+        "company": "ElectroSeguridad S.A.",
+        "email": "roberto@electroseg.ec",
+        "firstName": "Roberto",
+        "lastName": "Alvarado",
+        "phone": "0991234567"
+      },
+      "date": "20/10/2026 15:42",
+      "items": [
+        {
+          "brand": "Detnov",
+          "id": "detnov-dod-220",
+          "name": "Detector Óptico de Humo Direccionable DOD-220",
+          "price": 68.5,
+          "quantity": 6,
+          "thumbnail": "assets/images/prod-dod-220.svg"
+        },
+        {
+          "brand": "Detnov",
+          "id": "detnov-sgd-010",
+          "name": "Sirena Óptico-Acústica SGD-010",
+          "price": 42,
+          "quantity": 2,
+          "thumbnail": "assets/images/prod-sgd-010.svg"
+        }
+      ],
+      "orderNumber": "ONF-1024",
+      "paymentMethod": "Tarjeta de Crédito / Débito",
+      "paymentStatus": "Pagado",
+      "shipping": {
+        "address": "Av. Juan Tanca Marengo Km 2.5, Bodega 4",
+        "city": "Guayaquil",
+        "method": "envio",
+        "province": "Guayas"
+      },
+      "shippingCost": 0,
+      "status": "Enviado",
+      "subtotal": 495,
+      "tax": {
+        "id": "0992345678001",
+        "name": "ElectroSeguridad Cía. Ltda.",
+        "type": "RUC"
+      },
+      "taxes": 74.25,
+      "total": 569.25
+    },
+    {
+      "customer": {
+        "company": "Constructora del Litoral",
+        "email": "andrea.vega@constructora.ec",
+        "firstName": "Andrea",
+        "lastName": "Vega",
+        "phone": "0984567890"
+      },
+      "date": "19/10/2026 11:20",
+      "items": [
+        {
+          "brand": "Detnov",
+          "id": "detnov-cad-150-1-mini",
+          "name": "Central Analógica Direccionable CAD-150-1-MINI",
+          "price": 640,
+          "quantity": 1,
+          "thumbnail": "assets/images/prod-cad-150-mini.svg"
+        },
+        {
+          "brand": "Detnov",
+          "id": "detnov-pcd-100",
+          "name": "Pulsador Manual Rearmable PCD-100",
+          "price": 26.5,
+          "quantity": 4,
+          "thumbnail": "assets/images/prod-pcd-100.svg"
+        }
+      ],
+      "orderNumber": "ONF-1023",
+      "paymentMethod": "Transferencia Bancaria",
+      "paymentStatus": "Pagado",
+      "shipping": {
+        "address": "Retiro en Oficina OnFire Guayaquil",
+        "city": "Guayaquil",
+        "method": "retiro",
+        "province": "Guayas"
+      },
+      "shippingCost": 0,
+      "status": "Preparando",
+      "subtotal": 746,
+      "tax": {
+        "id": "0998765432001",
+        "name": "Constructora del Litoral S.A.",
+        "type": "RUC"
+      },
+      "taxes": 111.9,
+      "total": 857.9
+    },
+    {
+      "customer": {
+        "company": "Parque Logístico San Jorge",
+        "email": "cmorales@logistica.com.ec",
+        "firstName": "Carlos",
+        "lastName": "Morales",
+        "phone": "0993456781"
+      },
+      "date": "18/10/2026 09:15",
+      "items": [
+        {
+          "brand": "Detnov",
+          "id": "detnov-dod-220",
+          "name": "Detector Óptico de Humo DOD-220",
+          "price": 68.5,
+          "quantity": 12,
+          "thumbnail": "assets/images/prod-dod-220.svg"
+        }
+      ],
+      "orderNumber": "ONF-1022",
+      "paymentMethod": "Tarjeta de Crédito / Débito",
+      "paymentStatus": "Pagado",
+      "shipping": {
+        "address": "Km 10.5 Vía a Samborondón",
+        "city": "Daule",
+        "method": "envio",
+        "province": "Guayas"
+      },
+      "shippingCost": 0,
+      "status": "Entregado",
+      "subtotal": 822,
+      "tax": {
+        "id": "0991238947001",
+        "name": "Logística San Jorge S.A.",
+        "type": "RUC"
+      },
+      "taxes": 123.3,
+      "total": 945.3
+    },
+    {
+      "customer": {
+        "company": "Alimentos del Guayas",
+        "email": "patricio.s@industrias.ec",
+        "firstName": "Patricio",
+        "lastName": "Salgado",
+        "phone": "0987654312"
+      },
+      "date": "17/10/2026 16:50",
+      "items": [
+        {
+          "brand": "Detnov",
+          "id": "detnov-mad-401",
+          "name": "Módulo de Entrada Técnica MAD-401",
+          "price": 38,
+          "quantity": 4,
+          "thumbnail": "assets/images/prod-mad-401.svg"
+        },
+        {
+          "brand": "Detnov",
+          "id": "detnov-sgd-010",
+          "name": "Sirena SGD-010",
+          "price": 42,
+          "quantity": 3,
+          "thumbnail": "assets/images/prod-sgd-010.svg"
+        }
+      ],
+      "orderNumber": "ONF-1021",
+      "paymentMethod": "Transferencia Bancaria",
+      "paymentStatus": "Pago pendiente",
+      "shipping": {
+        "address": "Vía a Daule Km 7.5",
+        "city": "Guayaquil",
+        "method": "envio",
+        "province": "Guayas"
+      },
+      "shippingCost": 0,
+      "status": "Nuevo",
+      "subtotal": 278,
+      "tax": {
+        "id": "0993847261001",
+        "name": "Alimentos del Guayas C.A.",
+        "type": "RUC"
+      },
+      "taxes": 41.7,
+      "total": 319.7
+    }
+  ],
+  "products": [
+    {
+      "applications": [
+        "Edificios corporativos y centros de oficinas.",
+        "Pasillos de hoteles, clínicas y centros educativos.",
+        "Locales comerciales y recintos protegidos bajo EN-54 / NFPA."
+      ],
+      "availability": "Disponible",
+      "badge": "Compra directa",
+      "brand": "Detnov",
+      "category": "deteccion",
+      "categoryName": "Detección de incendios",
+      "currency": "USD",
+      "description": "El detector direccionable Detnov DOD-220 incorpora una cámara de análisis óptico optimizada que detecta partículas visibles de combustión con máxima inmunidad a falsas alarmas. Su diseño de bajo perfil facilita una integración arquitectónica limpia en oficinas corporativas, áreas comerciales e instalaciones institucionales.",
+      "featured": true,
+      "features": [
+        "Cámara óptica de detección con compensación automática por acumulación de suciedad.",
+        "Aislador de cortocircuito integrado directamente en el lazo direccionable.",
+        "Doble LED indicador con visión de 360 grados (rojo en alarma, parpadeo en reposo).",
+        "Salida para indicador de acción remoto (piloto exterior).",
+        "Conexión sin polaridad que agiliza el montaje y evita errores de conexionado."
+      ],
+      "gallery": [
+        "assets/images/prod-dod-220.svg",
+        "assets/images/prod-dod-220-side.svg",
+        "assets/images/prod-dod-220-base.svg"
+      ],
+      "id": "detnov-dod-220",
+      "inStock": true,
+      "name": "Detector Óptico de Humo Direccionable DOD-220",
+      "price": 68.5,
+      "shortDescription": "Sensor óptico de humo con doble verificación algorítmica y aislador de cortocircuito integrado.",
+      "slug": "detector-optico-humo-detnov-dod-220",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "Detnov Security (España)"
+        },
+        {
+          "label": "Modelo",
+          "value": "DOD-220"
+        },
+        {
+          "label": "Protocolo",
+          "value": "Analógico Direccionable Detnov"
+        },
+        {
+          "label": "Normativa y Certificación",
+          "value": "EN 54-7 y EN 54-17 (marcado CE)"
+        },
+        {
+          "label": "Tensión de alimentación",
+          "value": "18 a 32 Vcc (desde el lazo)"
+        },
+        {
+          "label": "Consumo en reposo",
+          "value": "< 300 µA"
+        },
+        {
+          "label": "Área de cobertura",
+          "value": "Hasta 80 m² (según altura y normativa)"
+        },
+        {
+          "label": "Rango de temperatura",
+          "value": "-10 °C a +50 °C"
+        },
+        {
+          "label": "Grado de protección",
+          "value": "IP20 (para interiores)"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-dod-220",
+      "thumbnail": "assets/images/prod-dod-220.svg",
+      "type": "direct_sale"
+    },
+    {
+      "applications": [
+        "Edificios residenciales y de oficinas medianas.",
+        "Escuelas, academias y centros médicos.",
+        "Almacenes y locales comerciales con supervisión centralizada."
+      ],
+      "availability": "Disponible",
+      "badge": "Compra directa",
+      "brand": "Detnov",
+      "category": "centrales",
+      "categoryName": "Centrales y paneles",
+      "currency": "USD",
+      "description": "La central CAD-150-1-MINI de Detnov concentra todas las prestaciones de un sistema analógico direccionable en un formato compacto y elegante. Ideal para proyectos pequeños y medianos que demandan supervisión punto a punto sin la complejidad de armarios de gran tamaño.",
+      "featured": true,
+      "features": [
+        "Capacidad de gestión de hasta 250 elementos direccionables en 1 lazo supervisado.",
+        "Pantalla gráfica LCD retroiluminada con teclas de navegación y control de zona.",
+        "Registro histórico de hasta 4.000 eventos accesibles desde el panel.",
+        "2 salidas de sirena supervisadas de 500 mA y 2 salidas de relé libres de tensión.",
+        "Auto-búsqueda y auto-direccionamiento de elementos para puesta en marcha rápida.",
+        "Gabinete de ABS ignífugo con llave de seguridad frontal."
+      ],
+      "gallery": [
+        "assets/images/prod-cad-150-mini.svg",
+        "assets/images/prod-cad-150-open.svg"
+      ],
+      "id": "detnov-cad-150-1-mini",
+      "inStock": true,
+      "name": "Central Analógica Direccionable de 1 Bucle CAD-150-1-MINI",
+      "price": 640,
+      "shortDescription": "Central compacta direccionable para hasta 100/250 elementos con pantalla LCD y memoria histórica.",
+      "slug": "central-analogica-detnov-cad-150-1-mini",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "Detnov Security"
+        },
+        {
+          "label": "Modelo",
+          "value": "CAD-150-1-MINI"
+        },
+        {
+          "label": "Lazos disponibles",
+          "value": "1 lazo analógico (hasta 250 direcciones)"
+        },
+        {
+          "label": "Normativa",
+          "value": "Certificado EN 54-2 y EN 54-4"
+        },
+        {
+          "label": "Alimentación de red",
+          "value": "110 / 230 Vca 50/60 Hz"
+        },
+        {
+          "label": "Alimentación auxiliar",
+          "value": "2 baterías 12V 7Ah (espacio interno)"
+        },
+        {
+          "label": "Salidas supervisadas",
+          "value": "2 salidas de 24 Vcc (500 mA c/u)"
+        },
+        {
+          "label": "Dimensiones",
+          "value": "433 × 268 × 109 mm"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-cad-150-mini",
+      "thumbnail": "assets/images/prod-cad-150-mini.svg",
+      "type": "direct_sale"
+    },
+    {
+      "applications": [
+        "Parques logísticos e industrias manufactureras.",
+        "Complejos de oficinas y centros comerciales de gran escala.",
+        "Infraestructuras que requieren integración con sistemas BMS."
+      ],
+      "availability": "Bajo cotización",
+      "badge": "Precio bajo cotización",
+      "brand": "Detnov",
+      "category": "soluciones",
+      "categoryName": "Soluciones para proyectos",
+      "currency": "USD",
+      "description": "Diseñada para instalaciones corporativas e industriales con múltiples zonas de riesgo, la CAD-150-2 gestiona hasta 500 elementos de detección, sirenas y módulos de control. Su configuración se adapta a la topología de cableado y los requerimientos de ingeniería de cada proyecto.",
+      "featured": true,
+      "features": [
+        "2 bucles independientes de comunicación analógica supervisada.",
+        "Capacidad de gestión de hasta 500 direcciones.",
+        "Soporta red de paneles (S-Network) mediante RS-485 o fibra óptica.",
+        "Compatible con módulos de integración TCP/IP y Detnov Cloud para monitoreo remoto.",
+        "Programación avanzada de maniobras lógicas de causa y efecto."
+      ],
+      "gallery": [
+        "assets/images/prod-cad-150-2.svg",
+        "assets/images/prod-cad-150-2-inside.svg"
+      ],
+      "id": "detnov-cad-150-2",
+      "inStock": false,
+      "name": "Central Analógica Direccionable de 2 Bucles CAD-150-2",
+      "price": null,
+      "shortDescription": "Panel modular de 2 bucles analógicos con capacidad de hasta 500 direcciones para proyectos integrales.",
+      "slug": "central-analogica-detnov-cad-150-2-lazos",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "Detnov Security"
+        },
+        {
+          "label": "Modelo",
+          "value": "CAD-150-2"
+        },
+        {
+          "label": "Capacidad",
+          "value": "2 bucles (250 direcciones por lazo)"
+        },
+        {
+          "label": "Histórico",
+          "value": "4.000 eventos cronológicos"
+        },
+        {
+          "label": "Zonas configurables",
+          "value": "Hasta 250 zonas lógicas"
+        },
+        {
+          "label": "Normas",
+          "value": "EN 54-2, EN 54-4"
+        },
+        {
+          "label": "Gabinete",
+          "value": "Carcasa de ABS ignífugo con chasis interior metálico"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-cad-150-2",
+      "thumbnail": "assets/images/prod-cad-150-2.svg",
+      "type": "quote"
+    },
+    {
+      "applications": [
+        "Rutas y pasillos de evacuación en todo tipo de edificios.",
+        "Junto a puertas de salida de emergencia y bocas de incendio.",
+        "Áreas industriales, administrativas y de atención al público."
+      ],
+      "availability": "Disponible",
+      "badge": "Compra directa",
+      "brand": "Detnov",
+      "category": "equipos",
+      "categoryName": "Equipos y accesorios",
+      "currency": "USD",
+      "description": "El pulsador PCD-100 permite la activación manual inmediata de las alarmas de incendio en caso de conato visible. Su sistema de membrana plástica flexible rearmable mediante llave evita el reemplazo de cristales rotos y el riesgo de cortes durante pruebas o evacuaciones.",
+      "featured": false,
+      "features": [
+        "Elemento rearmable plástico de alta resistencia (no requiere cambio de vidrio).",
+        "Indicador visual amarillo de accionamiento cuando ha sido activado.",
+        "Llave de rearme y prueba incluida.",
+        "Resistencia de alarma integrada de 100 Ω para compatibilidad directa con zonas convencionales y módulos.",
+        "Tapa transparente protectora contra activaciones accidentales."
+      ],
+      "gallery": [
+        "assets/images/prod-pcd-100.svg",
+        "assets/images/prod-pcd-100-key.svg"
+      ],
+      "id": "detnov-pcd-100",
+      "inStock": true,
+      "name": "Pulsador Manual de Alarma Rearmable PCD-100",
+      "price": 26.5,
+      "shortDescription": "Pulsador convencional rearmable con llave de desbloqueo y tapa de protección abatible.",
+      "slug": "pulsador-manual-rearmable-detnov-pcd-100",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "Detnov Security"
+        },
+        {
+          "label": "Modelo",
+          "value": "PCD-100"
+        },
+        {
+          "label": "Tipo",
+          "value": "Rearmable de uso interior (Tipo A)"
+        },
+        {
+          "label": "Normativa",
+          "value": "Certificado EN 54-11"
+        },
+        {
+          "label": "Tensión de servicio",
+          "value": "9 a 30 Vcc"
+        },
+        {
+          "label": "Color",
+          "value": "Rojo seguridad RAL 3000"
+        },
+        {
+          "label": "Dimensiones",
+          "value": "98 × 98 × 45 mm"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-pcd-100",
+      "thumbnail": "assets/images/prod-pcd-100.svg",
+      "type": "direct_sale"
+    },
+    {
+      "applications": [
+        "Naves industriales, plantas de producción y talleres.",
+        "Estacionamientos y pasillos de edificios comerciales.",
+        "Áreas públicas donde se requiere advertencia visual y sonora."
+      ],
+      "availability": "Disponible",
+      "badge": "Compra directa",
+      "brand": "Detnov",
+      "category": "alarmas",
+      "categoryName": "Alarmas y notificación",
+      "currency": "USD",
+      "description": "La sirena SGD-010 combina un zumbador piezoeléctrico de alta presión acústica con un destellador LED rojo de alta visibilidad. Diseñada para advertir tanto acústica como visualmente en ambientes de alta afluencia o con presencia de ruido ambiental.",
+      "featured": true,
+      "features": [
+        "Presión acústica de hasta 102 dB a 1 metro de distancia con volumen ajustable.",
+        "32 tonos de alarma seleccionables mediante microinterruptores internos.",
+        "Destellador estroboscópico de tecnología LED de bajo consumo.",
+        "Base de fácil conexión con espacio para entrada de tubo o canaleta.",
+        "Carcasa de policarbonato autoextinguible resistente a impactos."
+      ],
+      "gallery": [
+        "assets/images/prod-sgd-010.svg",
+        "assets/images/prod-sgd-010-angle.svg"
+      ],
+      "id": "detnov-sgd-010",
+      "inStock": true,
+      "name": "Sirena Óptico-Acústica con Luz Estroboscópica SGD-010",
+      "price": 42,
+      "shortDescription": "Dispositivo de aviso sonoro y óptico de alta potencia (102 dB) para señalización de evacuación.",
+      "slug": "sirena-con-flash-estroboscopico-detnov-sgd-010",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "Detnov Security"
+        },
+        {
+          "label": "Modelo",
+          "value": "SGD-010"
+        },
+        {
+          "label": "Presión sonora",
+          "value": "94 a 102 dB(A) a 1 m"
+        },
+        {
+          "label": "Tensión de operación",
+          "value": "18 a 30 Vcc"
+        },
+        {
+          "label": "Consumo medio",
+          "value": "15 - 35 mA según tono y volumen"
+        },
+        {
+          "label": "Frecuencia de flash",
+          "value": "1 Hz (60 destellos por minuto)"
+        },
+        {
+          "label": "Certificación",
+          "value": "EN 54-3 y EN 54-23"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-sgd-010",
+      "thumbnail": "assets/images/prod-sgd-010.svg",
+      "type": "direct_sale"
+    },
+    {
+      "applications": [
+        "Brigadas de emergencia industrial e instalaciones de manufactura.",
+        "Cuartos de generadores eléctricos y salas de transformadores.",
+        "Bodegas de almacenamiento de materiales combustibles y vehículos pesados."
+      ],
+      "availability": "Bajo cotización",
+      "badge": "Precio bajo cotización",
+      "brand": "DSPA",
+      "category": "extincion",
+      "categoryName": "Extinción y supresión",
+      "currency": "USD",
+      "description": "El DSPA 5-1 es una herramienta portátil diseñada para que brigadas de emergencia y personal de primera respuesta puedan extinguir o abatir rápidamente fuegos en desarrollo sin ingresar a la zona de riesgo térmico. No presurizado, ecológico y seguro para equipos electrónicos.",
+      "featured": true,
+      "features": [
+        "Abatimiento volumétrico 360° en recintos cerrados de hasta 110 m³.",
+        "Aerosol condensado libre de agentes fluorados (ODP = 0, GWP = 0).",
+        "No consume el oxígeno ambiental y no daña equipamiento sensible.",
+        "Contenedor no presurizado: almacenamiento seguro sin riesgo de explosión.",
+        "Retardo de descarga mecánico de 8 segundos para lanzamiento seguro."
+      ],
+      "gallery": [
+        "assets/images/prod-dspa-5-1.svg",
+        "assets/images/prod-dspa-5-1-use.svg"
+      ],
+      "id": "dspa-5-1",
+      "inStock": false,
+      "name": "Generador Portátil de Aerosol Condensado DSPA 5-1",
+      "price": null,
+      "shortDescription": "Dispositivo portátil de primera respuesta para abatimiento rápido de incendios en recintos de hasta 110 m³.",
+      "slug": "generador-portatil-aerosol-dspa-5-1",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "DSPA B.V. (Países Bajos)"
+        },
+        {
+          "label": "Modelo",
+          "value": "DSPA 5-1"
+        },
+        {
+          "label": "Clases de fuego",
+          "value": "Clase A (sólidos), B (líquidos), C (eléctricos) y F"
+        },
+        {
+          "label": "Volumen de cobertura",
+          "value": "Hasta 110 m³ (3.900 ft³)"
+        },
+        {
+          "label": "Tiempo de descarga",
+          "value": "25 segundos"
+        },
+        {
+          "label": "Peso total",
+          "value": "4.8 kg"
+        },
+        {
+          "label": "Masa del compuesto",
+          "value": "2.3 kg de sal de potasio sólida"
+        },
+        {
+          "label": "Aprobaciones",
+          "value": "EPA SNAP, BSI, NFPA 2010"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-dspa-5-1",
+      "thumbnail": "assets/images/prod-dspa-5-1.svg",
+      "type": "quote"
+    },
+    {
+      "applications": [
+        "Tableros de distribución eléctrica en baja y media tensión.",
+        "Racks de servidores, centros de cómputo y cuartos de baterías.",
+        "Cuadros de control de ascensores y maquinaria crítica."
+      ],
+      "availability": "Bajo cotización",
+      "badge": "Precio bajo cotización",
+      "brand": "DSPA",
+      "category": "extincion",
+      "categoryName": "Extinción y supresión",
+      "currency": "USD",
+      "description": "El DSPA 11-1 está diseñado para ser instalado directamente en el interior de tableros eléctricos, armarios de automatización y racks de telecomunicaciones. Su factor de forma plano permite proteger el origen del riesgo sin ocupar espacio útil y sin necesidad de red de tuberías.",
+      "featured": true,
+      "features": [
+        "Espesor ultracompacto de solo 22 mm tipo disco para montaje magnético o atornillado.",
+        "Activación eléctrica instantánea mediante central de extinción o relé térmico.",
+        "Descarga radial 360° en solo 6 a 10 segundos.",
+        "No es conductor de la electricidad ni genera residuos corrosivos.",
+        "Vida útil de hasta 15 años sin recargas periódicas ni pruebas hidrostáticas."
+      ],
+      "gallery": [
+        "assets/images/prod-dspa-11-1.svg",
+        "assets/images/prod-dspa-11-1-panel.svg"
+      ],
+      "id": "dspa-11-1",
+      "inStock": false,
+      "name": "Generador Fijo de Aerosol para Tableros Eléctricos DSPA 11-1",
+      "price": null,
+      "shortDescription": "Generador ultradelgado de 22 mm para supresión focalizada dentro de tableros eléctricos y racks.",
+      "slug": "generador-fijo-ultradelgado-dspa-11-1",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "DSPA B.V."
+        },
+        {
+          "label": "Modelo",
+          "value": "DSPA 11-1"
+        },
+        {
+          "label": "Dimensiones",
+          "value": "Ø 122 mm × 22 mm de espesor"
+        },
+        {
+          "label": "Peso total",
+          "value": "Aprox. 0.55 kg"
+        },
+        {
+          "label": "Masa del compuesto",
+          "value": "110 g"
+        },
+        {
+          "label": "Volumen de protección",
+          "value": "Hasta ~1.07 m³ según factor de diseño"
+        },
+        {
+          "label": "Activador",
+          "value": "Iniciador eléctrico (1.3 A)"
+        },
+        {
+          "label": "Normativa",
+          "value": "NFPA 2010, ISO 15779, UL 2775"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-dspa-11-1",
+      "thumbnail": "assets/images/prod-dspa-11-1.svg",
+      "type": "quote"
+    },
+    {
+      "applications": [
+        "Supervisión de válvulas de mariposa de sistemas de rociadores.",
+        "Monitoreo de señales de presostatos y bombas de incendio.",
+        "Compuertas cortafuego y contactos de ventilación."
+      ],
+      "availability": "Disponible",
+      "badge": "Compra directa",
+      "brand": "Detnov",
+      "category": "equipos",
+      "categoryName": "Equipos y accesorios",
+      "currency": "USD",
+      "description": "El módulo MAD-401 supervisa el estado de elementos externos como llaves de corte de rociadores, presostatos de bombas contra incendios, detectores de flujo y puertas cortafuego, comunicando su estado con precisión a la central analógica.",
+      "featured": false,
+      "features": [
+        "Entrada supervisada mediante resistencia de fin de línea.",
+        "Aislador de cortocircuito integrado para salvaguardar la integridad del lazo.",
+        "LED indicador de tres estados (comunicación, avería y activación).",
+        "Alimentación directa a través del lazo analógico (no requiere 24V externos)."
+      ],
+      "gallery": [
+        "assets/images/prod-mad-401.svg"
+      ],
+      "id": "detnov-mad-401",
+      "inStock": true,
+      "name": "Módulo Direccionable de 1 Entrada Técnica MAD-401",
+      "price": 38,
+      "shortDescription": "Módulo de lazo para supervisar contactos libres de potencial externos con aislador de cortocircuito.",
+      "slug": "modulo-entrada-tecnica-detnov-mad-401",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "Detnov Security"
+        },
+        {
+          "label": "Modelo",
+          "value": "MAD-401"
+        },
+        {
+          "label": "Consumo en reposo",
+          "value": "< 300 µA"
+        },
+        {
+          "label": "Normativa",
+          "value": "EN 54-18 y EN 54-17"
+        },
+        {
+          "label": "Montaje",
+          "value": "Caja de superficie o carril DIN estándar"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-mad-401",
+      "thumbnail": "assets/images/prod-mad-401.svg",
+      "type": "direct_sale"
+    },
+    {
+      "applications": [
+        "Cocinas de restaurantes y hoteles.",
+        "Salas de calderas y cuartos mecánicos.",
+        "Talleres de mantenimiento y áreas con vapores controlados."
+      ],
+      "availability": "Disponible",
+      "badge": "Compra directa",
+      "brand": "Detnov",
+      "category": "deteccion",
+      "categoryName": "Detección de incendios",
+      "currency": "USD",
+      "description": "El DTD-210 está optimizado para ambientes donde la presencia de vapor, humo de cocción o polvo impediría el uso de detectores ópticos convencionales. Su termistor de precisión evalúa constantemente la velocidad de incremento térmico.",
+      "featured": false,
+      "features": [
+        "Doble criterio térmico: termovelocimétrico (incremento rápido) y estático (58 °C).",
+        "Aislador de cortocircuito incorporado de serie.",
+        "Inmune a aerosoles, vapor de agua y partículas suspendidas.",
+        "Diseño estético en armonía con los detectores ópticos de la serie 200."
+      ],
+      "gallery": [
+        "assets/images/prod-dtd-210.svg"
+      ],
+      "id": "detnov-dtd-210",
+      "inStock": true,
+      "name": "Detector Térmico Termovelocimétrico Direccionable DTD-210",
+      "price": 62,
+      "shortDescription": "Sensor térmico con respuesta combinada por incremento brusco y umbral térmico estático de 58°C.",
+      "slug": "detector-termico-detnov-dtd-210",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "Detnov Security"
+        },
+        {
+          "label": "Modelo",
+          "value": "DTD-210"
+        },
+        {
+          "label": "Clasificación",
+          "value": "Clase A1R (EN 54-5)"
+        },
+        {
+          "label": "Tensión de lazo",
+          "value": "18 a 32 Vcc"
+        },
+        {
+          "label": "Consumo reposo",
+          "value": "< 300 µA"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-dtd-210",
+      "thumbnail": "assets/images/prod-dtd-210.svg",
+      "type": "direct_sale"
+    },
+    {
+      "applications": [
+        "Oficinas corporativas y salas de conferencias.",
+        "Pasillos y zonas de tránsito con señalización visual y acústica obligatoria."
+      ],
+      "availability": "Disponible",
+      "badge": "Compra directa",
+      "brand": "Detnov",
+      "category": "alarmas",
+      "categoryName": "Alarmas y notificación",
+      "currency": "USD",
+      "description": "El dispositivo MAD-450 se conecta y alimenta directamente del lazo analógico de Detnov, reduciendo de manera drástica el tendido de tuberías y cables en proyectos comerciales. Permite sincronización de tonos y patrones de destello.",
+      "featured": false,
+      "features": [
+        "Alimentación y control 100% sobre los 2 hilos del lazo analógico.",
+        "Aislador de cortocircuito integrado.",
+        "Potencia sonora de hasta 97 dB(A) a 1 m.",
+        "Programable individualmente o por grupos de evacuación."
+      ],
+      "gallery": [
+        "assets/images/prod-mad-450.svg"
+      ],
+      "id": "detnov-mad-450",
+      "inStock": true,
+      "name": "Sirena Direccionable de Bucle con Flash MAD-450",
+      "price": 59,
+      "shortDescription": "Sirena y destellador de lazo direccionable sin requerir cableado auxiliar de potencia.",
+      "slug": "sirena-direccionable-con-flash-detnov-mad-450",
+      "specifications": [
+        {
+          "label": "Fabricante",
+          "value": "Detnov Security"
+        },
+        {
+          "label": "Modelo",
+          "value": "MAD-450"
+        },
+        {
+          "label": "Normativa",
+          "value": "EN 54-3, EN 54-23 y EN 54-17"
+        },
+        {
+          "label": "Sonoridad",
+          "value": "85 - 97 dB(A) seleccionable"
+        },
+        {
+          "label": "Color de carcasa",
+          "value": "Rojo seguridad con difusor translúcido"
+        }
+      ],
+      "techSheetUrl": "#fichatecnica-mad-450",
+      "thumbnail": "assets/images/prod-mad-450.svg",
+      "type": "direct_sale"
+    }
+  ],
+  "quotes": [
+    {
+      "assignedTo": "Ing. Especialista OnFire",
+      "attachmentName": "Plano_Tableros_DataCenter.pdf",
+      "city": "Guayaquil",
+      "client": "Ing. Esteban Paredes",
+      "code": "COT-2026-8812",
+      "company": "Data Center Pacífico",
+      "date": "20/10/2026",
+      "description": "Requerimos protección focalizada para 6 tableros eléctricos principales de distribución y 4 racks de servidores críticos sin utilizar agua ni tuberías.",
+      "email": "eparedes@dcpacifico.ec",
+      "estimatedValue": 4800,
+      "hasAttachment": true,
+      "notes": [
+        {
+          "author": "Admin",
+          "date": "20/10/2026 16:00",
+          "text": "Se revisó plano. Se recomiendan 6 generadores DSPA 11-1 y 1 DSPA 5-1 de respaldo."
+        }
+      ],
+      "phone": "0998877665",
+      "preferWhatsapp": true,
+      "requestType": "Extinción",
+      "solution": "Supresión por Aerosol Condensado DSPA",
+      "stage": "evaluacion",
+      "status": "En evaluación"
+    },
+    {
+      "assignedTo": "Carlos Méndez",
+      "attachmentName": "Especificaciones_Pisos_Plaza100.pdf",
+      "city": "Guayaquil",
+      "client": "Arq. Mónica Ramos",
+      "code": "COT-2026-8811",
+      "company": "Torre Corporativa Plaza 100",
+      "date": "19/10/2026",
+      "description": "Ampliación de sistema de detección en 4 pisos de oficinas nuevas con 180 puntos direccionables y enlace a central existente.",
+      "email": "mramos@arquitectos.ec",
+      "estimatedValue": 6200,
+      "hasAttachment": true,
+      "notes": [
+        {
+          "author": "Carlos M.",
+          "date": "19/10/2026 14:30",
+          "text": "Propuesta formal enviada en PDF al correo del cliente."
+        }
+      ],
+      "phone": "0994433221",
+      "preferWhatsapp": true,
+      "requestType": "Proyecto",
+      "solution": "Central CAD-150-2 Lazos",
+      "stage": "propuesta",
+      "status": "Cotización enviada"
+    },
+    {
+      "assignedTo": "Ing. Especialista OnFire",
+      "city": "Guayaquil",
+      "client": "Carlos Villacís",
+      "code": "COT-2026-8810",
+      "company": "Distribuidora Farmacéutica del Sur",
+      "date": "18/10/2026",
+      "description": "Detección térmica y óptica para bodega climatizada de medicamentos con certificación de cuerpo de bomberos.",
+      "email": "cvillacis@farma.ec",
+      "estimatedValue": 3950,
+      "hasAttachment": false,
+      "notes": [
+        {
+          "author": "Admin",
+          "date": "19/10/2026 10:00",
+          "text": "Reunión técnica programada por Teams para definir fecha de entrega."
+        }
+      ],
+      "phone": "0981122334",
+      "preferWhatsapp": true,
+      "requestType": "Detección",
+      "solution": "Detección Inteligente y Temprana",
+      "stage": "negociacion",
+      "status": "Negociación"
+    },
+    {
+      "assignedTo": "Carlos Méndez",
+      "city": "Durán",
+      "client": "Gabriel Ortiz",
+      "code": "COT-2026-8809",
+      "company": "Molinos del Guayas",
+      "date": "16/10/2026",
+      "description": "Suministro de 2 generadores portátiles de primera intervención DSPA 5-1 para brigada interna de emergencia.",
+      "email": "gortiz@molinos.ec",
+      "estimatedValue": 2400,
+      "hasAttachment": false,
+      "notes": [
+        {
+          "author": "Carlos M.",
+          "date": "17/10/2026 12:00",
+          "text": "Orden de compra recibida. Factura en proceso de emisión."
+        }
+      ],
+      "phone": "0997766554",
+      "preferWhatsapp": false,
+      "requestType": "Extinción",
+      "solution": "Generador Portátil DSPA 5-1",
+      "stage": "ganada",
+      "status": "Ganada"
+    },
+    {
+      "assignedTo": "Equipo Comercial",
+      "city": "Guayaquil",
+      "client": "Lucía Cárdenas",
+      "code": "COT-2026-8808",
+      "company": "Hotel Boutique Malecón",
+      "date": "20/10/2026",
+      "description": "Actualización de pulsadores manuales y sirenas acústicas en pasillos y recepción.",
+      "email": "gerencia@hotelmalecon.ec",
+      "estimatedValue": 1850,
+      "hasAttachment": false,
+      "notes": [
+        {
+          "author": "Admin",
+          "date": "20/10/2026 17:15",
+          "text": "Contactado por WhatsApp. Solicitó visita de inspección mañana."
+        }
+      ],
+      "phone": "0985544332",
+      "preferWhatsapp": true,
+      "requestType": "Alarmas",
+      "solution": "Sistemas de Alarma y Evacuación",
+      "stage": "contactada",
+      "status": "Contactada"
+    },
+    {
+      "assignedTo": "Por asignar",
+      "attachmentName": "Distribucion_Planta.pdf",
+      "city": "Guayaquil",
+      "client": "Fernando Rivas",
+      "code": "COT-2026-8807",
+      "company": "Plásticos Industriales S.A.",
+      "date": "21/10/2026",
+      "description": "Estudio de carga de fuego y selección de detección para nave de inyección de polímeros.",
+      "email": "frivas@plasticos.ec",
+      "estimatedValue": 5500,
+      "hasAttachment": true,
+      "notes": [],
+      "phone": "0992233445",
+      "preferWhatsapp": true,
+      "requestType": "Proyecto",
+      "solution": "Ingeniería Integral Contra Incendios",
+      "stage": "nueva",
+      "status": "Nueva"
+    }
+  ],
+  "trainings": [
+    {
+      "date": "18 de Noviembre de 2026",
+      "duration": "4 horas académicas",
+      "id": "cap-paneles-detnov",
+      "modality": "Presencial (Guayaquil) y Streaming en directo",
+      "requirements": "Conocimientos básicos en electricidad o sistemas de baja tensión. Se entrega certificado digital de asistencia.",
+      "speaker": "Ingeniero Especialista en Sistemas de Detección OnFire",
+      "status": "Inscripciones abiertas",
+      "statusType": "open",
+      "summary": "Aprende de forma práctica los procedimientos de programación, direccionamiento de periféricos, detección de fallas de lazo y maniobras de activación en paneles analógicos Detnov.",
+      "targetAudience": "Técnicos instaladores, integradores de seguridad electrónica e ingenieros de proyectos.",
+      "time": "09:00 - 13:00 (Hora Ecuador)",
+      "title": "Configuración y Puesta en Marcha de Paneles de Detección Inteligente",
+      "topics": [
+        "Topología y cálculo de longitudes de lazo analógico.",
+        "Configuración de algoritmos de discriminación de humo y temperatura.",
+        "Asignación de módulos de entrada/salida y supervisión de sistemas de rociadores.",
+        "Uso de software de programación y herramientas de diagnóstico."
+      ]
+    },
+    {
+      "date": "03 de Diciembre de 2026",
+      "duration": "3 horas técnicas",
+      "id": "cap-supresion-dspa",
+      "modality": "Virtual en vivo (Acceso interactivo)",
+      "requirements": "Dirigido a profesionales del sector de protección y prevención de incendios.",
+      "speaker": "Especialista en Tecnologías de Supresión de Incendios",
+      "status": "Inscripciones abiertas",
+      "statusType": "open",
+      "summary": "Descubre los fundamentos termoquímicos de la extinción por aerosol seco, cálculo de densidades de diseño volumétrico y aplicaciones críticas en tableros y centros de cómputo.",
+      "targetAudience": "Jefes de seguridad industrial, consultores de ingeniería, diseñadores eléctricos y contratistas.",
+      "time": "15:00 - 18:00 (Hora Ecuador)",
+      "title": "Diseño y Aplicación de Sistemas de Supresión por Aerosol Condensado DSPA",
+      "topics": [
+        "Mecanismo de corte de la reacción en cadena de la llama.",
+        "Cálculo de volumen neto y selección de generadores DSPA 11 y DSPA 5.",
+        "Criterios de seguridad personal y compatibilidad con equipos electrónicos.",
+        "Integración con paneles de detección para disparo eléctrico secuencial."
+      ]
+    },
+    {
+      "date": "21 de Enero de 2027",
+      "duration": "3 horas",
+      "id": "cap-criterios-edificaciones",
+      "modality": "Híbrida (Guayaquil / Conexión digital)",
+      "requirements": "Abierto a profesionales vinculados a la administración y seguridad de inmuebles.",
+      "speaker": "Equipo Técnico OnFire",
+      "status": "Próximamente",
+      "statusType": "coming_soon",
+      "summary": "Sesión enfocada en las buenas prácticas de ubicación de sensores ópticos, pulsadores y sirenas para optimizar la seguridad y cumplir con inspecciones de bomberos.",
+      "targetAudience": "Administradores de condominios, arquitectos, peritos de seguridad ocupacional.",
+      "time": "09:30 - 12:30 (Hora Ecuador)",
+      "title": "Criterios Esenciales de Detección y Alarma en Edificaciones Comerciales",
+      "topics": [
+        "Zonificación de inmuebles según tipo de ocupación.",
+        "Evitar falsas alarmas recurrentes por corrientes de aire o vapor.",
+        "Planes de evacuación visual y sonora coordinada.",
+        "Requisitos de mantenimiento periódico y bitácora de eventos."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="100%" height="100%">
+  <defs>
+    <linearGradient id="sirenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <radialGradient id="strobeDome" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#fca5a5"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </radialGradient>
+    <filter id="sgdShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  
+  <!-- Wall Base Plate -->
+  <rect x="50" y="70" width="260" height="220" rx="24" fill="#7f1d1d" stroke="#450a0a" stroke-width="2" filter="url(#sgdShadow)"/>
+  
+  <!-- Main Housing -->
+  <circle cx="180" cy="180" r="115" fill="url(#sirenGrad)" stroke="#fca5a5" stroke-width="2"/>
+  
+  <!-- Acoustic Louver Rings -->
+  <circle cx="180" cy="180" r="95" fill="none" stroke="#7f1d1d" stroke-width="4"/>
+  <circle cx="180" cy="180" r="82" fill="none" stroke="#7f1d1d" stroke-width="3"/>
+  <circle cx="180" cy="180" r="68" fill="none" stroke="#7f1d1d" stroke-width="3"/>
+  
+  <!-- Central High-Intensity Strobe Dome -->
+  <circle cx="180" cy="180" r="48" fill="url(#strobeDome)" stroke="#ffffff" stroke-width="2"/>
+  
+  <!-- Optical Strobe Facet Lines -->
+  <g stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.6">
+    <line x1="180" y1="135" x2="180" y2="225"/>
+    <line x1="135" y1="180" x2="225" y2="180"/>
+    <line x1="148" y1="148" x2="212" y2="212"/>
+    <line x1="148" y1="212" x2="212" y2="148"/>
+  </g>
+  
+  <!-- Core Strobe LED -->
+  <circle cx="180" cy="180" r="16" fill="#ffffff"/>
+  <circle cx="180" cy="180" r="28" fill="#fef08a" opacity="0.4"/>
+  
+  <!-- Branding & Decals -->
+  <text x="180" y="55" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="2">DETNOV</text>
+  <text x="180" y="320" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#fee2e2" text-anchor="middle">SGD-010 · 102 dB(A) FLASH</text>
+</svg>

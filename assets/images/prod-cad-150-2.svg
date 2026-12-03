@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 360" width="100%" height="100%">
+  <defs>
+    <linearGradient id="p2Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#18202c"/>
+      <stop offset="100%" stop-color="#0a0d14"/>
+    </linearGradient>
+    <linearGradient id="lcdScreenBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  
+  <rect x="20" y="15" width="420" height="325" rx="16" fill="url(#p2Grad)" stroke="#475569" stroke-width="2.5"/>
+  <rect x="36" y="32" width="388" height="290" rx="10" fill="#0f141d" stroke="#1e293b" stroke-width="1.5"/>
+  
+  <!-- Header -->
+  <rect x="36" y="32" width="388" height="46" rx="10" fill="#070a0f"/>
+  <text x="56" y="60" font-family="system-ui, sans-serif" font-size="18" font-weight="900" fill="#f8fafc" letter-spacing="2">DETNOV</text>
+  <rect x="156" y="46" width="94" height="22" rx="4" fill="#f97316" opacity="0.2"/>
+  <text x="203" y="61" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#f97316" text-anchor="middle">CAD-150-2 LAZOS</text>
+  
+  <!-- Key cylinder -->
+  <circle cx="395" cy="55" r="11" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="395" cy="55" r="5" fill="#0f172a"/>
+  
+  <!-- Screen -->
+  <rect x="56" y="98" width="220" height="105" rx="6" fill="url(#lcdScreenBlue)" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="68" y="122" font-family="monospace" font-size="11.5" font-weight="700" fill="#7dd3fc">DETNOV CAD-150-2 PROYECTO</text>
+  <text x="68" y="142" font-family="monospace" font-size="9" fill="#bae6fd">BUCLE 1: 248 ELEM. OK</text>
+  <text x="68" y="158" font-family="monospace" font-size="9" fill="#bae6fd">BUCLE 2: 195 ELEM. OK</text>
+  <text x="68" y="174" font-family="monospace" font-size="8.5" fill="#38bdf8">SUPERVISIÓN: SISTEMA NORMAL</text>
+  <text x="68" y="192" font-family="monospace" font-size="8" fill="#94a3b8">TCP/IP CLOUD: CONECTADO</text>
+  
+  <!-- Zone Matrix Indicators -->
+  <g transform="translate(296, 98)">
+    <text x="0" y="10" font-family="system-ui, sans-serif" font-size="8.5" font-weight="700" fill="#94a3b8">ZONAS 1 - 8</text>
+    <circle cx="10" cy="28" r="4" fill="#22c55e"/><text x="20" y="31" font-size="8" fill="#64748b">Z1</text>
+    <circle cx="45" cy="28" r="4" fill="#22c55e"/><text x="55" y="31" font-size="8" fill="#64748b">Z2</text>
+    <circle cx="80" cy="28" r="4" fill="#22c55e"/><text x="90" y="31" font-size="8" fill="#64748b">Z3</text>
+    <circle cx="10" cy="52" r="4" fill="#22c55e"/><text x="20" y="55" font-size="8" fill="#64748b">Z4</text>
+    <circle cx="45" cy="52" r="4" fill="#22c55e"/><text x="55" y="55" font-size="8" fill="#64748b">Z5</text>
+    <circle cx="80" cy="52" r="4" fill="#22c55e"/><text x="90" y="55" font-size="8" fill="#64748b">Z6</text>
+    <circle cx="10" cy="76" r="4" fill="#22c55e"/><text x="20" y="79" font-size="8" fill="#64748b">Z7</text>
+    <circle cx="45" cy="76" r="4" fill="#22c55e"/><text x="55" y="79" font-size="8" fill="#64748b">Z8</text>
+  </g>
+  
+  <!-- Keypad Control -->
+  <g transform="translate(56, 222)">
+    <rect x="0" y="0" width="30" height="26" rx="4" fill="#1e293b" stroke="#334155"/>
+    <text x="15" y="17" font-size="11" fill="#cbd5e1" text-anchor="middle">1</text>
+    <rect x="36" y="0" width="30" height="26" rx="4" fill="#1e293b" stroke="#334155"/>
+    <text x="51" y="17" font-size="11" fill="#cbd5e1" text-anchor="middle">2</text>
+    <rect x="72" y="0" width="30" height="26" rx="4" fill="#1e293b" stroke="#334155"/>
+    <text x="87" y="17" font-size="11" fill="#cbd5e1" text-anchor="middle">3</text>
+    
+    <rect x="120" y="0" width="75" height="26" rx="5" fill="#dc2626"/>
+    <text x="157" y="16" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#fff" text-anchor="middle">EVACUACIÓN</text>
+    
+    <rect x="205" y="0" width="75" height="26" rx="5" fill="#2563eb"/>
+    <text x="242" y="16" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#fff" text-anchor="middle">SILENCIO</text>
+    
+    <rect x="290" y="0" width="75" height="26" rx="5" fill="#334155"/>
+    <text x="327" y="16" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#cbd5e1" text-anchor="middle">REARME</text>
+  </g>
+  
+  <text x="56" y="295" font-family="system-ui, sans-serif" font-size="9" fill="#64748b">SOLUCIÓN MODULAR HASTA 500 PUNTOS · PUERTO S-NETWORK RS-485 / FIBRA · EN 54-2</text>
+</svg>

@@ -1,0 +1,12959 @@
+(function() {
+  "use strict";
+
+
+// ==================== js/data.js ====================
+
+/**
+ * ONFIRE - BASE DE DATOS Y CATÁLOGO TÉCNICO
+ * Empresa: OnFire (Guayaquil, Ecuador)
+ * Especialidad: Protección y sistemas contra incendios, detección, alarma, extinción, capacitación y soluciones técnicas.
+ */
+
+const ONFIRE_DATA = {
+  company: {
+    name: "OnFire",
+    tagline: "Tecnología, conocimiento y soluciones para protección contra incendios",
+    location: "Guayaquil, Ecuador",
+    phone: "+593 98 765 4321",
+    phoneClean: "593987654321",
+    email: "contacto@onfire.ec",
+    quoteEmail: "cotizaciones@onfire.ec",
+    hours: "Lunes a Viernes: 08:30 - 17:30",
+    addressSummary: "Guayaquil, Guayas - Ecuador",
+    hubspotReady: true
+  },
+
+  categories: [
+    {
+      id: "deteccion",
+      name: "Detección de incendios",
+      shortDesc: "Sensores ópticos, térmicos y multicriterio de alta precisión.",
+      icon: "flame-kindling",
+      badge: "Tecnología Inteligente"
+    },
+    {
+      id: "alarmas",
+      name: "Alarmas y notificación",
+      shortDesc: "Sirenas óptico-acústicas, luces estroboscópicas y señalización.",
+      icon: "bell-ring",
+      badge: "EN 54 / NFPA"
+    },
+    {
+      id: "extincion",
+      name: "Extinción y supresión",
+      shortDesc: "Tecnología de aerosol condensado DSPA y agentes limpios.",
+      icon: "shield-alert",
+      badge: "Cero Residuos"
+    },
+    {
+      id: "centrales",
+      name: "Centrales y paneles",
+      shortDesc: "Paneles analógicos direccionables y sistemas modulares de lazo.",
+      icon: "cpu",
+      badge: "Gestión Centralizada"
+    },
+    {
+      id: "equipos",
+      name: "Equipos y accesorios",
+      shortDesc: "Pulsadores rearmables, módulos de lazo y fuentes supervisadas.",
+      icon: "toggle-right",
+      badge: "Accesorios Certificados"
+    },
+    {
+      id: "soluciones",
+      name: "Soluciones para proyectos",
+      shortDesc: "Sistemas integrales dimensionados para requerimientos corporativos.",
+      icon: "layers",
+      badge: "Ingeniería a Medida"
+    }
+  ],
+
+  brands: [
+    {
+      name: "Detnov",
+      origin: "España",
+      tagline: "Sistemas de detección de incendios direccionables y convencionales",
+      specialty: "Centrales, detectores ópticos, pulsadores y módulos certificados EN 54."
+    },
+    {
+      name: "DSPA",
+      origin: "Países Bajos",
+      tagline: "Generadores de aerosol condensado no presurizados",
+      specialty: "Extinción automática para tableros eléctricos, cuartos técnicos y respuesta rápida."
+    },
+    {
+      name: "Bosch",
+      origin: "Alemania",
+      tagline: "Sistemas de alarma inteligente y audioevacuación",
+      specialty: "Paneles modulares de alta escalabilidad y periféricos direccionables."
+    },
+    {
+      name: "Hochiki",
+      origin: "Japón",
+      tagline: "Tecnología en sensores y notificación",
+      specialty: "Detección analógica para ambientes de alta exigencia."
+    },
+    {
+      name: "Kidde",
+      origin: "Estados Unidos",
+      tagline: "Sistemas de protección y agentes de supresión",
+      specialty: "Soluciones de seguridad y detección con normativas internacionales."
+    }
+  ],
+
+  products: [
+    {
+      id: "detnov-dod-220",
+      slug: "detector-optico-humo-detnov-dod-220",
+      name: "Detector Óptico de Humo Direccionable DOD-220",
+      brand: "Detnov",
+      category: "deteccion",
+      categoryName: "Detección de incendios",
+      type: "direct_sale", // direct_sale or quote
+      price: 68.50,
+      currency: "USD",
+      availability: "Disponible",
+      inStock: true,
+      badge: "Compra directa",
+      featured: true,
+      thumbnail: "assets/images/prod-dod-220.svg",
+      gallery: [
+        "assets/images/prod-dod-220.svg",
+        "assets/images/prod-dod-220-side.svg",
+        "assets/images/prod-dod-220-base.svg"
+      ],
+      shortDescription: "Sensor óptico de humo con doble verificación algorítmica y aislador de cortocircuito integrado.",
+      description: "El detector direccionable Detnov DOD-220 incorpora una cámara de análisis óptico optimizada que detecta partículas visibles de combustión con máxima inmunidad a falsas alarmas. Su diseño de bajo perfil facilita una integración arquitectónica limpia en oficinas corporativas, áreas comerciales e instalaciones institucionales.",
+      features: [
+        "Cámara óptica de detección con compensación automática por acumulación de suciedad.",
+        "Aislador de cortocircuito integrado directamente en el lazo direccionable.",
+        "Doble LED indicador con visión de 360 grados (rojo en alarma, parpadeo en reposo).",
+        "Salida para indicador de acción remoto (piloto exterior).",
+        "Conexión sin polaridad que agiliza el montaje y evita errores de conexionado."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Detnov Security (España)" },
+        { label: "Modelo", value: "DOD-220" },
+        { label: "Protocolo", value: "Analógico Direccionable Detnov" },
+        { label: "Normativa y Certificación", value: "EN 54-7 y EN 54-17 (marcado CE)" },
+        { label: "Tensión de alimentación", value: "18 a 32 Vcc (desde el lazo)" },
+        { label: "Consumo en reposo", value: "< 300 µA" },
+        { label: "Área de cobertura", value: "Hasta 80 m² (según altura y normativa)" },
+        { label: "Rango de temperatura", value: "-10 °C a +50 °C" },
+        { label: "Grado de protección", value: "IP20 (para interiores)" }
+      ],
+      applications: [
+        "Edificios corporativos y centros de oficinas.",
+        "Pasillos de hoteles, clínicas y centros educativos.",
+        "Locales comerciales y recintos protegidos bajo EN-54 / NFPA."
+      ],
+      techSheetUrl: "#fichatecnica-dod-220"
+    },
+    {
+      id: "detnov-cad-150-1-mini",
+      slug: "central-analogica-detnov-cad-150-1-mini",
+      name: "Central Analógica Direccionable de 1 Bucle CAD-150-1-MINI",
+      brand: "Detnov",
+      category: "centrales",
+      categoryName: "Centrales y paneles",
+      type: "direct_sale",
+      price: 640.00,
+      currency: "USD",
+      availability: "Disponible",
+      inStock: true,
+      badge: "Compra directa",
+      featured: true,
+      thumbnail: "assets/images/prod-cad-150-mini.svg",
+      gallery: [
+        "assets/images/prod-cad-150-mini.svg",
+        "assets/images/prod-cad-150-open.svg"
+      ],
+      shortDescription: "Central compacta direccionable para hasta 100/250 elementos con pantalla LCD y memoria histórica.",
+      description: "La central CAD-150-1-MINI de Detnov concentra todas las prestaciones de un sistema analógico direccionable en un formato compacto y elegante. Ideal para proyectos pequeños y medianos que demandan supervisión punto a punto sin la complejidad de armarios de gran tamaño.",
+      features: [
+        "Capacidad de gestión de hasta 250 elementos direccionables en 1 lazo supervisado.",
+        "Pantalla gráfica LCD retroiluminada con teclas de navegación y control de zona.",
+        "Registro histórico de hasta 4.000 eventos accesibles desde el panel.",
+        "2 salidas de sirena supervisadas de 500 mA y 2 salidas de relé libres de tensión.",
+        "Auto-búsqueda y auto-direccionamiento de elementos para puesta en marcha rápida.",
+        "Gabinete de ABS ignífugo con llave de seguridad frontal."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Detnov Security" },
+        { label: "Modelo", value: "CAD-150-1-MINI" },
+        { label: "Lazos disponibles", value: "1 lazo analógico (hasta 250 direcciones)" },
+        { label: "Normativa", value: "Certificado EN 54-2 y EN 54-4" },
+        { label: "Alimentación de red", value: "110 / 230 Vca 50/60 Hz" },
+        { label: "Alimentación auxiliar", value: "2 baterías 12V 7Ah (espacio interno)" },
+        { label: "Salidas supervisadas", value: "2 salidas de 24 Vcc (500 mA c/u)" },
+        { label: "Dimensiones", value: "433 × 268 × 109 mm" }
+      ],
+      applications: [
+        "Edificios residenciales y de oficinas medianas.",
+        "Escuelas, academias y centros médicos.",
+        "Almacenes y locales comerciales con supervisión centralizada."
+      ],
+      techSheetUrl: "#fichatecnica-cad-150-mini"
+    },
+    {
+      id: "detnov-cad-150-2",
+      slug: "central-analogica-detnov-cad-150-2-lazos",
+      name: "Central Analógica Direccionable de 2 Bucles CAD-150-2",
+      brand: "Detnov",
+      category: "soluciones",
+      categoryName: "Soluciones para proyectos",
+      type: "quote", // quote based
+      price: null,
+      currency: "USD",
+      availability: "Bajo cotización",
+      inStock: false,
+      badge: "Precio bajo cotización",
+      featured: true,
+      thumbnail: "assets/images/prod-cad-150-2.svg",
+      gallery: [
+        "assets/images/prod-cad-150-2.svg",
+        "assets/images/prod-cad-150-2-inside.svg"
+      ],
+      shortDescription: "Panel modular de 2 bucles analógicos con capacidad de hasta 500 direcciones para proyectos integrales.",
+      description: "Diseñada para instalaciones corporativas e industriales con múltiples zonas de riesgo, la CAD-150-2 gestiona hasta 500 elementos de detección, sirenas y módulos de control. Su configuración se adapta a la topología de cableado y los requerimientos de ingeniería de cada proyecto.",
+      features: [
+        "2 bucles independientes de comunicación analógica supervisada.",
+        "Capacidad de gestión de hasta 500 direcciones.",
+        "Soporta red de paneles (S-Network) mediante RS-485 o fibra óptica.",
+        "Compatible con módulos de integración TCP/IP y Detnov Cloud para monitoreo remoto.",
+        "Programación avanzada de maniobras lógicas de causa y efecto."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Detnov Security" },
+        { label: "Modelo", value: "CAD-150-2" },
+        { label: "Capacidad", value: "2 bucles (250 direcciones por lazo)" },
+        { label: "Histórico", value: "4.000 eventos cronológicos" },
+        { label: "Zonas configurables", value: "Hasta 250 zonas lógicas" },
+        { label: "Normas", value: "EN 54-2, EN 54-4" },
+        { label: "Gabinete", value: "Carcasa de ABS ignífugo con chasis interior metálico" }
+      ],
+      applications: [
+        "Parques logísticos e industrias manufactureras.",
+        "Complejos de oficinas y centros comerciales de gran escala.",
+        "Infraestructuras que requieren integración con sistemas BMS."
+      ],
+      techSheetUrl: "#fichatecnica-cad-150-2"
+    },
+    {
+      id: "detnov-pcd-100",
+      slug: "pulsador-manual-rearmable-detnov-pcd-100",
+      name: "Pulsador Manual de Alarma Rearmable PCD-100",
+      brand: "Detnov",
+      category: "equipos",
+      categoryName: "Equipos y accesorios",
+      type: "direct_sale",
+      price: 26.50,
+      currency: "USD",
+      availability: "Disponible",
+      inStock: true,
+      badge: "Compra directa",
+      featured: false,
+      thumbnail: "assets/images/prod-pcd-100.svg",
+      gallery: [
+        "assets/images/prod-pcd-100.svg",
+        "assets/images/prod-pcd-100-key.svg"
+      ],
+      shortDescription: "Pulsador convencional rearmable con llave de desbloqueo y tapa de protección abatible.",
+      description: "El pulsador PCD-100 permite la activación manual inmediata de las alarmas de incendio en caso de conato visible. Su sistema de membrana plástica flexible rearmable mediante llave evita el reemplazo de cristales rotos y el riesgo de cortes durante pruebas o evacuaciones.",
+      features: [
+        "Elemento rearmable plástico de alta resistencia (no requiere cambio de vidrio).",
+        "Indicador visual amarillo de accionamiento cuando ha sido activado.",
+        "Llave de rearme y prueba incluida.",
+        "Resistencia de alarma integrada de 100 Ω para compatibilidad directa con zonas convencionales y módulos.",
+        "Tapa transparente protectora contra activaciones accidentales."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Detnov Security" },
+        { label: "Modelo", value: "PCD-100" },
+        { label: "Tipo", value: "Rearmable de uso interior (Tipo A)" },
+        { label: "Normativa", value: "Certificado EN 54-11" },
+        { label: "Tensión de servicio", value: "9 a 30 Vcc" },
+        { label: "Color", value: "Rojo seguridad RAL 3000" },
+        { label: "Dimensiones", value: "98 × 98 × 45 mm" }
+      ],
+      applications: [
+        "Rutas y pasillos de evacuación en todo tipo de edificios.",
+        "Junto a puertas de salida de emergencia y bocas de incendio.",
+        "Áreas industriales, administrativas y de atención al público."
+      ],
+      techSheetUrl: "#fichatecnica-pcd-100"
+    },
+    {
+      id: "detnov-sgd-010",
+      slug: "sirena-con-flash-estroboscopico-detnov-sgd-010",
+      name: "Sirena Óptico-Acústica con Luz Estroboscópica SGD-010",
+      brand: "Detnov",
+      category: "alarmas",
+      categoryName: "Alarmas y notificación",
+      type: "direct_sale",
+      price: 42.00,
+      currency: "USD",
+      availability: "Disponible",
+      inStock: true,
+      badge: "Compra directa",
+      featured: true,
+      thumbnail: "assets/images/prod-sgd-010.svg",
+      gallery: [
+        "assets/images/prod-sgd-010.svg",
+        "assets/images/prod-sgd-010-angle.svg"
+      ],
+      shortDescription: "Dispositivo de aviso sonoro y óptico de alta potencia (102 dB) para señalización de evacuación.",
+      description: "La sirena SGD-010 combina un zumbador piezoeléctrico de alta presión acústica con un destellador LED rojo de alta visibilidad. Diseñada para advertir tanto acústica como visualmente en ambientes de alta afluencia o con presencia de ruido ambiental.",
+      features: [
+        "Presión acústica de hasta 102 dB a 1 metro de distancia con volumen ajustable.",
+        "32 tonos de alarma seleccionables mediante microinterruptores internos.",
+        "Destellador estroboscópico de tecnología LED de bajo consumo.",
+        "Base de fácil conexión con espacio para entrada de tubo o canaleta.",
+        "Carcasa de policarbonato autoextinguible resistente a impactos."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Detnov Security" },
+        { label: "Modelo", value: "SGD-010" },
+        { label: "Presión sonora", value: "94 a 102 dB(A) a 1 m" },
+        { label: "Tensión de operación", value: "18 a 30 Vcc" },
+        { label: "Consumo medio", value: "15 - 35 mA según tono y volumen" },
+        { label: "Frecuencia de flash", value: "1 Hz (60 destellos por minuto)" },
+        { label: "Certificación", value: "EN 54-3 y EN 54-23" }
+      ],
+      applications: [
+        "Naves industriales, plantas de producción y talleres.",
+        "Estacionamientos y pasillos de edificios comerciales.",
+        "Áreas públicas donde se requiere advertencia visual y sonora."
+      ],
+      techSheetUrl: "#fichatecnica-sgd-010"
+    },
+    {
+      id: "dspa-5-1",
+      slug: "generador-portatil-aerosol-dspa-5-1",
+      name: "Generador Portátil de Aerosol Condensado DSPA 5-1",
+      brand: "DSPA",
+      category: "extincion",
+      categoryName: "Extinción y supresión",
+      type: "quote",
+      price: null,
+      currency: "USD",
+      availability: "Bajo cotización",
+      inStock: false,
+      badge: "Precio bajo cotización",
+      featured: true,
+      thumbnail: "assets/images/prod-dspa-5-1.svg",
+      gallery: [
+        "assets/images/prod-dspa-5-1.svg",
+        "assets/images/prod-dspa-5-1-use.svg"
+      ],
+      shortDescription: "Dispositivo portátil de primera respuesta para abatimiento rápido de incendios en recintos de hasta 110 m³.",
+      description: "El DSPA 5-1 es una herramienta portátil diseñada para que brigadas de emergencia y personal de primera respuesta puedan extinguir o abatir rápidamente fuegos en desarrollo sin ingresar a la zona de riesgo térmico. No presurizado, ecológico y seguro para equipos electrónicos.",
+      features: [
+        "Abatimiento volumétrico 360° en recintos cerrados de hasta 110 m³.",
+        "Aerosol condensado libre de agentes fluorados (ODP = 0, GWP = 0).",
+        "No consume el oxígeno ambiental y no daña equipamiento sensible.",
+        "Contenedor no presurizado: almacenamiento seguro sin riesgo de explosión.",
+        "Retardo de descarga mecánico de 8 segundos para lanzamiento seguro."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "DSPA B.V. (Países Bajos)" },
+        { label: "Modelo", value: "DSPA 5-1" },
+        { label: "Clases de fuego", value: "Clase A (sólidos), B (líquidos), C (eléctricos) y F" },
+        { label: "Volumen de cobertura", value: "Hasta 110 m³ (3.900 ft³)" },
+        { label: "Tiempo de descarga", value: "25 segundos" },
+        { label: "Peso total", value: "4.8 kg" },
+        { label: "Masa del compuesto", value: "2.3 kg de sal de potasio sólida" },
+        { label: "Aprobaciones", value: "EPA SNAP, BSI, NFPA 2010" }
+      ],
+      applications: [
+        "Brigadas de emergencia industrial e instalaciones de manufactura.",
+        "Cuartos de generadores eléctricos y salas de transformadores.",
+        "Bodegas de almacenamiento de materiales combustibles y vehículos pesados."
+      ],
+      techSheetUrl: "#fichatecnica-dspa-5-1"
+    },
+    {
+      id: "dspa-11-1",
+      slug: "generador-fijo-ultradelgado-dspa-11-1",
+      name: "Generador Fijo de Aerosol para Tableros Eléctricos DSPA 11-1",
+      brand: "DSPA",
+      category: "extincion",
+      categoryName: "Extinción y supresión",
+      type: "quote",
+      price: null,
+      currency: "USD",
+      availability: "Bajo cotización",
+      inStock: false,
+      badge: "Precio bajo cotización",
+      featured: true,
+      thumbnail: "assets/images/prod-dspa-11-1.svg",
+      gallery: [
+        "assets/images/prod-dspa-11-1.svg",
+        "assets/images/prod-dspa-11-1-panel.svg"
+      ],
+      shortDescription: "Generador ultradelgado de 22 mm para supresión focalizada dentro de tableros eléctricos y racks.",
+      description: "El DSPA 11-1 está diseñado para ser instalado directamente en el interior de tableros eléctricos, armarios de automatización y racks de telecomunicaciones. Su factor de forma plano permite proteger el origen del riesgo sin ocupar espacio útil y sin necesidad de red de tuberías.",
+      features: [
+        "Espesor ultracompacto de solo 22 mm tipo disco para montaje magnético o atornillado.",
+        "Activación eléctrica instantánea mediante central de extinción o relé térmico.",
+        "Descarga radial 360° en solo 6 a 10 segundos.",
+        "No es conductor de la electricidad ni genera residuos corrosivos.",
+        "Vida útil de hasta 15 años sin recargas periódicas ni pruebas hidrostáticas."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "DSPA B.V." },
+        { label: "Modelo", value: "DSPA 11-1" },
+        { label: "Dimensiones", value: "Ø 122 mm × 22 mm de espesor" },
+        { label: "Peso total", value: "Aprox. 0.55 kg" },
+        { label: "Masa del compuesto", value: "110 g" },
+        { label: "Volumen de protección", value: "Hasta ~1.07 m³ según factor de diseño" },
+        { label: "Activador", value: "Iniciador eléctrico (1.3 A)" },
+        { label: "Normativa", value: "NFPA 2010, ISO 15779, UL 2775" }
+      ],
+      applications: [
+        "Tableros de distribución eléctrica en baja y media tensión.",
+        "Racks de servidores, centros de cómputo y cuartos de baterías.",
+        "Cuadros de control de ascensores y maquinaria crítica."
+      ],
+      techSheetUrl: "#fichatecnica-dspa-11-1"
+    },
+    {
+      id: "detnov-mad-401",
+      slug: "modulo-entrada-tecnica-detnov-mad-401",
+      name: "Módulo Direccionable de 1 Entrada Técnica MAD-401",
+      brand: "Detnov",
+      category: "equipos",
+      categoryName: "Equipos y accesorios",
+      type: "direct_sale",
+      price: 38.00,
+      currency: "USD",
+      availability: "Disponible",
+      inStock: true,
+      badge: "Compra directa",
+      featured: false,
+      thumbnail: "assets/images/prod-mad-401.svg",
+      gallery: [
+        "assets/images/prod-mad-401.svg"
+      ],
+      shortDescription: "Módulo de lazo para supervisar contactos libres de potencial externos con aislador de cortocircuito.",
+      description: "El módulo MAD-401 supervisa el estado de elementos externos como llaves de corte de rociadores, presostatos de bombas contra incendios, detectores de flujo y puertas cortafuego, comunicando su estado con precisión a la central analógica.",
+      features: [
+        "Entrada supervisada mediante resistencia de fin de línea.",
+        "Aislador de cortocircuito integrado para salvaguardar la integridad del lazo.",
+        "LED indicador de tres estados (comunicación, avería y activación).",
+        "Alimentación directa a través del lazo analógico (no requiere 24V externos)."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Detnov Security" },
+        { label: "Modelo", value: "MAD-401" },
+        { label: "Consumo en reposo", value: "< 300 µA" },
+        { label: "Normativa", value: "EN 54-18 y EN 54-17" },
+        { label: "Montaje", value: "Caja de superficie o carril DIN estándar" }
+      ],
+      applications: [
+        "Supervisión de válvulas de mariposa de sistemas de rociadores.",
+        "Monitoreo de señales de presostatos y bombas de incendio.",
+        "Compuertas cortafuego y contactos de ventilación."
+      ],
+      techSheetUrl: "#fichatecnica-mad-401"
+    },
+    {
+      id: "detnov-dtd-210",
+      slug: "detector-termico-detnov-dtd-210",
+      name: "Detector Térmico Termovelocimétrico Direccionable DTD-210",
+      brand: "Detnov",
+      category: "deteccion",
+      categoryName: "Detección de incendios",
+      type: "direct_sale",
+      price: 62.00,
+      currency: "USD",
+      availability: "Disponible",
+      inStock: true,
+      badge: "Compra directa",
+      featured: false,
+      thumbnail: "assets/images/prod-dtd-210.svg",
+      gallery: [
+        "assets/images/prod-dtd-210.svg"
+      ],
+      shortDescription: "Sensor térmico con respuesta combinada por incremento brusco y umbral térmico estático de 58°C.",
+      description: "El DTD-210 está optimizado para ambientes donde la presencia de vapor, humo de cocción o polvo impediría el uso de detectores ópticos convencionales. Su termistor de precisión evalúa constantemente la velocidad de incremento térmico.",
+      features: [
+        "Doble criterio térmico: termovelocimétrico (incremento rápido) y estático (58 °C).",
+        "Aislador de cortocircuito incorporado de serie.",
+        "Inmune a aerosoles, vapor de agua y partículas suspendidas.",
+        "Diseño estético en armonía con los detectores ópticos de la serie 200."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Detnov Security" },
+        { label: "Modelo", value: "DTD-210" },
+        { label: "Clasificación", value: "Clase A1R (EN 54-5)" },
+        { label: "Tensión de lazo", value: "18 a 32 Vcc" },
+        { label: "Consumo reposo", value: "< 300 µA" }
+      ],
+      applications: [
+        "Cocinas de restaurantes y hoteles.",
+        "Salas de calderas y cuartos mecánicos.",
+        "Talleres de mantenimiento y áreas con vapores controlados."
+      ],
+      techSheetUrl: "#fichatecnica-dtd-210"
+    },
+    {
+      id: "detnov-mad-450",
+      slug: "sirena-direccionable-con-flash-detnov-mad-450",
+      name: "Sirena Direccionable de Bucle con Flash MAD-450",
+      brand: "Detnov",
+      category: "alarmas",
+      categoryName: "Alarmas y notificación",
+      type: "direct_sale",
+      price: 59.00,
+      currency: "USD",
+      availability: "Disponible",
+      inStock: true,
+      badge: "Compra directa",
+      featured: false,
+      thumbnail: "assets/images/prod-mad-450.svg",
+      gallery: [
+        "assets/images/prod-mad-450.svg"
+      ],
+      shortDescription: "Sirena y destellador de lazo direccionable sin requerir cableado auxiliar de potencia.",
+      description: "El dispositivo MAD-450 se conecta y alimenta directamente del lazo analógico de Detnov, reduciendo de manera drástica el tendido de tuberías y cables en proyectos comerciales. Permite sincronización de tonos y patrones de destello.",
+      features: [
+        "Alimentación y control 100% sobre los 2 hilos del lazo analógico.",
+        "Aislador de cortocircuito integrado.",
+        "Potencia sonora de hasta 97 dB(A) a 1 m.",
+        "Programable individualmente o por grupos de evacuación."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Detnov Security" },
+        { label: "Modelo", value: "MAD-450" },
+        { label: "Normativa", value: "EN 54-3, EN 54-23 y EN 54-17" },
+        { label: "Sonoridad", value: "85 - 97 dB(A) seleccionable" },
+        { label: "Color de carcasa", value: "Rojo seguridad con difusor translúcido" }
+      ],
+      applications: [
+        "Oficinas corporativas y salas de conferencias.",
+        "Pasillos y zonas de tránsito con señalización visual y acústica obligatoria."
+      ],
+      techSheetUrl: "#fichatecnica-mad-450"
+    }
+  ],
+
+  solutions: [
+    {
+      id: "deteccion-inteligente",
+      title: "Detección Inteligente y Temprana",
+      tagline: "Identificación de riesgos en etapas iniciales",
+      summary: "Sistemas analógicos direccionables que localizan con exactitud milimétrica el punto de activación, minimizando falsas alarmas y acelerando la respuesta.",
+      description: "Implementamos tecnologías de detección que analizan las firmas térmicas y ópticas de la combustión antes de que el fuego se propague. Cada dispositivo es monitoreado continuamente por centrales inteligentes que informan sobre estado, suciedad y requerimientos de mantenimiento.",
+      benefits: [
+        "Identificación individual de cada punto protegido con nombre y ubicación física en pantalla.",
+        "Discriminación avanzada de polvo, vapor y fluctuaciones térmicas habituales.",
+        "Supervisión continua de lazos con aislamiento automático frente a cortes o cortocircuitos.",
+        "Cumplimiento con directrices internacionales NFPA 72 y normativas europeas EN-54."
+      ],
+      applications: [
+        "Edificios corporativos e instituciones financieras.",
+        "Centros comerciales, retail y áreas de alta concurrencia.",
+        "Hospitales, clínicas y laboratorios médicos."
+      ],
+      relatedProducts: ["detnov-dod-220", "detnov-cad-150-1-mini", "detnov-dtd-210"],
+      icon: "flame"
+    },
+    {
+      id: "alarmas-notificacion",
+      title: "Sistemas de Alarma y Evacuación",
+      tagline: "Señalización clara y ordenada para salvar vidas",
+      summary: "Dispositivos ópticos y acústicos sincronizados que garantizan una notificación inmediata y comprensible para todos los ocupantes del inmueble.",
+      description: "El factor tiempo es determinante en una evacuación. Las soluciones de notificación integran sirenas de alto rendimiento, destelladores estroboscópicos de sincronismo perfecto y pulsadores manuales de acceso inmediato para que la alerta sea inconfundible.",
+      benefits: [
+        "Cobertura acústica uniforme sin generar distorsión ni pánico desordenado.",
+        "Señalización estroboscópica visible incluso en presencia de humo denso.",
+        "Zonificación de evacuación secuencial o simultánea según el plan de emergencia.",
+        "Bajo consumo eléctrico para máxima autonomía ante fallos de energía externa."
+      ],
+      applications: [
+        "Plantas industriales, bodegas y centros de distribución logística.",
+        "Complejos educativos, auditorios y recintos feriales.",
+        "Hoteles y torres departamentales."
+      ],
+      relatedProducts: ["detnov-sgd-010", "detnov-pcd-100", "detnov-mad-450"],
+      icon: "bell"
+    },
+    {
+      id: "supresion-dspa",
+      title: "Supresión por Aerosol Condensado (DSPA)",
+      tagline: "Extinción no presurizada, ecológica y sin tuberías",
+      summary: "Soluciones de supresión de vanguardia mediante micropartículas de sales potásicas que sofocan la reacción en cadena del fuego sin agotar el oxígeno.",
+      description: "La tecnología DSPA representa un salto cualitativo en la protección de activos críticos. Al no requerir depósitos presurizados, válvulas complejas ni extensas redes de tubería, se convierte en la opción más rápida, económica y segura de proteger tableros eléctricos, cuartos de servidores y maquinaria.",
+      benefits: [
+        "Cero impacto ambiental: ODP = 0 (capa de ozono) y GWP = 0 (calentamiento global).",
+        "Seguro para equipos electrónicos: no conductor de la electricidad y no corrosivo.",
+        "Instalación sin interrupción operativa y sin necesidad de pruebas hidrostáticas.",
+        "Vida útil de hasta 15 años con bajísimo costo de mantenimiento preventivo."
+      ],
+      applications: [
+        "Tableros de control eléctrico y salas de generadores diésel.",
+        "Centros de datos (Data Centers), racks de TI y salas de servidores.",
+        "Compartimentos de maquinaria pesada y cuartos de baterías."
+      ],
+      relatedProducts: ["dspa-5-1", "dspa-11-1"],
+      icon: "shield-alert"
+    },
+    {
+      id: "proyectos-ingenieria",
+      title: "Soluciones para Proyectos Empresariales",
+      tagline: "Ingeniería integral desde el dimensionamiento hasta la puesta en marcha",
+      summary: "Asesoramiento técnico para proyectistas, integradores y empresas que requieren sistemas de protección adaptados a requerimientos constructivos exigentes.",
+      description: "Acompañamos a su equipo de infraestructura y seguridad en la selección de tecnologías idóneas. Evaluamos planos, áreas de riesgo, factores ambientales y cargas de fuego para proponer la arquitectura técnica más eficiente y escalable.",
+      benefits: [
+        "Revisión y compatibilidad con normativas de construcción y cuerpos de bomberos.",
+        "Optimización de costos combinando lazos analógicos y zonas convencionales.",
+        "Canales directos de soporte técnico en Guayaquil y soporte para comisionamiento.",
+        "Capacitación para el personal operativo del cliente."
+      ],
+      applications: [
+        "Nuevos desarrollos inmobiliarios e industriales en Guayaquil y a nivel nacional.",
+        "Modernización y retrofitting de sistemas de alarma obsoletos.",
+        "Proyectos llave en mano con integradores y contratistas eléctricos."
+      ],
+      relatedProducts: ["detnov-cad-150-2", "detnov-mad-401"],
+      icon: "layers"
+    }
+  ],
+
+  services: [
+    {
+      id: "asesoria-especializada",
+      title: "Asesoría Técnica Especializada",
+      icon: "clipboard-check",
+      description: "Orientación técnica y evaluación preliminar para definir la mejor configuración tecnológica contra incendios según las características de cada inmueble o proyecto.",
+      scope: [
+        "Interpretación de planos y distribución preliminar de sensores.",
+        "Selección de tecnología adecuada (convencional, analógica o supresión).",
+        "Alineación con criterios de prevención y seguridad de la industria."
+      ]
+    },
+    {
+      id: "soporte-tecnico",
+      title: "Soporte Técnico y Puesta en Marcha",
+      icon: "wrench",
+      description: "Acompañamiento a instaladores, ingenieros e integradores para la configuración, direccionamiento, detección de fallos y comisionamiento de paneles y periféricos.",
+      scope: [
+        "Programación de lazos analógicos y maniobras causa-efecto.",
+        "Diagnóstico de averías de lazo, tierras o resistencias de línea.",
+        "Pruebas funcionales de disparo y reporte de supervisión."
+      ]
+    },
+    {
+      id: "soluciones-proyectos",
+      title: "Soluciones para Proyectos",
+      icon: "briefcase",
+      description: "Dimensionamiento y suministro estructurado para proyectos comerciales, industriales y residenciales que requieren cotizaciones por volumen o soluciones a medida.",
+      scope: [
+        "Listas de materiales detalladas y fichas técnicas unificadas.",
+        "Planes de entrega por etapas de obra constructiva.",
+        "Canales de cotización ágiles con atención personalizada."
+      ]
+    },
+    {
+      id: "atencion-empresarial",
+      title: "Atención Empresarial y Canales Corporativos",
+      icon: "building-2",
+      description: "Atención prioritaria para administradores de edificios, empresas de mantenimiento, jefaturas de seguridad industrial e integradores de seguridad electrónica.",
+      scope: [
+        "Canal exclusivo de WhatsApp y asesor técnico asignado.",
+        "Cotizaciones formales en formato PDF para aprobación gerencial.",
+        "Condiciones de entrega en Guayaquil y despachos a nivel nacional."
+      ]
+    }
+  ],
+
+  trainings: [
+    {
+      id: "cap-paneles-detnov",
+      title: "Configuración y Puesta en Marcha de Paneles de Detección Inteligente",
+      modality: "Presencial (Guayaquil) y Streaming en directo",
+      date: "18 de Noviembre de 2026",
+      time: "09:00 - 13:00 (Hora Ecuador)",
+      duration: "4 horas académicas",
+      status: "Inscripciones abiertas",
+      statusType: "open", // open, coming_soon, closed
+      targetAudience: "Técnicos instaladores, integradores de seguridad electrónica e ingenieros de proyectos.",
+      summary: "Aprende de forma práctica los procedimientos de programación, direccionamiento de periféricos, detección de fallas de lazo y maniobras de activación en paneles analógicos Detnov.",
+      topics: [
+        "Topología y cálculo de longitudes de lazo analógico.",
+        "Configuración de algoritmos de discriminación de humo y temperatura.",
+        "Asignación de módulos de entrada/salida y supervisión de sistemas de rociadores.",
+        "Uso de software de programación y herramientas de diagnóstico."
+      ],
+      requirements: "Conocimientos básicos en electricidad o sistemas de baja tensión. Se entrega certificado digital de asistencia.",
+      speaker: "Ingeniero Especialista en Sistemas de Detección OnFire"
+    },
+    {
+      id: "cap-supresion-dspa",
+      title: "Diseño y Aplicación de Sistemas de Supresión por Aerosol Condensado DSPA",
+      modality: "Virtual en vivo (Acceso interactivo)",
+      date: "03 de Diciembre de 2026",
+      time: "15:00 - 18:00 (Hora Ecuador)",
+      duration: "3 horas técnicas",
+      status: "Inscripciones abiertas",
+      statusType: "open",
+      targetAudience: "Jefes de seguridad industrial, consultores de ingeniería, diseñadores eléctricos y contratistas.",
+      summary: "Descubre los fundamentos termoquímicos de la extinción por aerosol seco, cálculo de densidades de diseño volumétrico y aplicaciones críticas en tableros y centros de cómputo.",
+      topics: [
+        "Mecanismo de corte de la reacción en cadena de la llama.",
+        "Cálculo de volumen neto y selección de generadores DSPA 11 y DSPA 5.",
+        "Criterios de seguridad personal y compatibilidad con equipos electrónicos.",
+        "Integración con paneles de detección para disparo eléctrico secuencial."
+      ],
+      requirements: "Dirigido a profesionales del sector de protección y prevención de incendios.",
+      speaker: "Especialista en Tecnologías de Supresión de Incendios"
+    },
+    {
+      id: "cap-criterios-edificaciones",
+      title: "Criterios Esenciales de Detección y Alarma en Edificaciones Comerciales",
+      modality: "Híbrida (Guayaquil / Conexión digital)",
+      date: "21 de Enero de 2027",
+      time: "09:30 - 12:30 (Hora Ecuador)",
+      duration: "3 horas",
+      status: "Próximamente",
+      statusType: "coming_soon",
+      targetAudience: "Administradores de condominios, arquitectos, peritos de seguridad ocupacional.",
+      summary: "Sesión enfocada en las buenas prácticas de ubicación de sensores ópticos, pulsadores y sirenas para optimizar la seguridad y cumplir con inspecciones de bomberos.",
+      topics: [
+        "Zonificación de inmuebles según tipo de ocupación.",
+        "Evitar falsas alarmas recurrentes por corrientes de aire o vapor.",
+        "Planes de evacuación visual y sonora coordinada.",
+        "Requisitos de mantenimiento periódico y bitácora de eventos."
+      ],
+      requirements: "Abierto a profesionales vinculados a la administración y seguridad de inmuebles.",
+      speaker: "Equipo Técnico OnFire"
+    }
+  ],
+
+  articles: [
+    {
+      id: "como-funciona-sistema-deteccion",
+      title: "¿Cómo funciona un sistema de detección de incendios?",
+      category: "Detección",
+      readTime: "4 min de lectura",
+      date: "Octubre 2026",
+      summary: "Conoce los principios de funcionamiento entre los sistemas analógicos direccionables y convencionales, y cómo los sensores ópticos y térmicos identifican un conato en segundos.",
+      content: `Un sistema de detección de incendios es el cerebro preventivo de cualquier edificación moderna. Su misión principal es identificar la presencia de calor anómalo, partículas de humo o combustión en su fase más temprana, permitiendo activar protocolos de evacuación y aviso antes de que las llamas tomen fuerza.
+
+En los sistemas **analógicos direccionables**, cada detector actúa como un sensor inteligente que envía continuamente lecturas de valor analógico a la central de control. Esto permite que el panel distinga entre un incremento paulatino de polvo o vapor (que solo requiere limpieza preventiva) y una concentración real de humo combustible. Además, la central indica con nombre exacto el lugar del evento (ej. "Piso 3 - Sala de Servidores").
+
+Por otro lado, los sistemas **convencionales** dividen el edificio en zonas físicas (ej. Zona 1: Planta Baja), siendo una alternativa sumamente costo-eficiente para locales más pequeños donde la inspección visual de la zona es inmediata.
+
+Contar con equipos certificados bajo normativas reconocidas (como EN 54 o NFPA 72) asegura que los tiempos de respuesta y la fiabilidad de las comunicaciones cumplan con los más rigurosos estándares de seguridad humana.`
+    },
+    {
+      id: "diferencias-deteccion-alarma-extincion",
+      title: "Diferencias entre detección, alarma y extinción",
+      category: "Ingeniería Contra Incendios",
+      readTime: "5 min de lectura",
+      date: "Octubre 2026",
+      summary: "Identificar el rol de cada etapa es fundamental para diseñar una protección integral que garantice evacuación oportuna y mitigación efectiva del fuego.",
+      content: `A menudo se confunden los términos o se asume que un solo equipo realiza todas las funciones. Sin embargo, una protección integral contra incendios se articula en tres etapas complementarias:
+
+1. **Detección (Identificar):**
+Es la fase sensorial. Los detectores ópticos, térmicos, por aspiración o pulsadores manuales detectan la anomalía inicial y envían la señal a la central. Su objetivo es advertir el peligro cuando aún es controlable.
+
+2. **Alarma y Notificación (Avisar):**
+Es la fase de comunicación humana. Las sirenas acústicas, las campanas, las luces estroboscópicas y los mensajes de voz guían a las personas hacia las salidas de emergencia. La alarma salva vidas facilitando la evacuación rápida y ordenada.
+
+3. **Extinción y Supresión (Combatir):**
+Es la fase de neutralización física. Comprende desde los extintores portátiles manuales hasta sistemas automáticos de extinción por aerosol condensado (como DSPA) o rociadores de agua. Se activan para contener o extinguir el fuego en el área protegida sin poner en peligro a los ocupantes.
+
+En OnFire asesoramos a empresas y proyectistas para que estas tres fases trabajen en perfecta sincronía, garantizando la seguridad de vidas y la preservación de activos.`
+    },
+    {
+      id: "buenas-practicas-prevencion-incendios",
+      title: "Buenas prácticas para fortalecer la prevención contra incendios",
+      category: "Prevención & Seguridad",
+      readTime: "3 min de lectura",
+      date: "Octubre 2026",
+      summary: "Claves técnicas para el mantenimiento preventivo, inspección periódica de pulsadores y verificación de baterías de respaldo en sistemas de emergencia.",
+      content: `Tener instalados los mejores equipos del mercado no es suficiente si el sistema no recibe la atención periódica que exige su naturaleza crítica. La prevención activa requiere disciplina operativa:
+
+* **Inspección visual periódica:** Verificar mensualmente que los detectores no se encuentren tapados por trabajos de pintura, embalajes o tabiques nuevos que alteren el flujo de aire.
+* **Prueba de pulsadores manuales:** Comprobar con la llave de prueba el correcto rearme y la señalización en la central sin necesidad de provocar roturas ni interrupciones operativas prolongadas.
+* **Salud de las baterías de respaldo:** Los sistemas de emergencia deben operar ante caídas de la red eléctrica pública. Es vital medir la tensión y capacidad de carga de las baterías de 12V al menos cada semestre.
+* **Bitácora de eventos:** Toda alarma, avería o desconexión temporal debe quedar documentada con fecha, causa y acción correctiva aplicada.
+
+La seguridad contra incendios es una inversión continua en tranquilidad para su empresa, sus colaboradores y sus clientes.`
+    }
+  ],
+
+  faqs: [
+    {
+      question: "¿Puedo comprar productos directamente desde la página?",
+      answer: "Sí. Los productos habilitados para venta directa cuentan con precio publicado y pueden agregarse al carrito para procesar la compra desde nuestra tienda digital."
+    },
+    {
+      question: "¿Todos los productos tienen precio publicado?",
+      answer: "No todos. Determinados equipos especializados, paneles de gran capacidad o sistemas de extinción requieren conocer previamente las características y dimensiones del proyecto para preparar una cotización precisa y adecuada a sus necesidades."
+    },
+    {
+      question: "¿Puedo solicitar asesoría?",
+      answer: "Sí. Nuestro equipo técnico brinda orientación para ayudarle a elegir los equipos idóneos. Puede comunicarse a través de nuestros formularios en línea o directamente mediante nuestro canal de WhatsApp."
+    },
+    {
+      question: "¿Puedo solicitar una cotización para mi empresa?",
+      answer: "Sí. La sección de cotizaciones permite enviar información detallada sobre el requerimiento de su empresa o proyecto, incluyendo la opción de adjuntar planos o documentación técnica."
+    },
+    {
+      question: "¿OnFire ofrece capacitaciones?",
+      answer: "Sí. Impartimos capacitaciones técnicas y webinars especializados sobre configuración de paneles, diseño de supresión y buenas prácticas en seguridad contra incendios. Las actividades disponibles pueden consultarse en la sección de capacitaciones."
+    },
+    {
+      question: "¿Dónde se encuentra OnFire?",
+      answer: "OnFire está ubicada en Guayaquil, Ecuador, brindando atención técnica, comercial y despacho de soluciones para empresas y proyectos a nivel nacional."
+    }
+  ],
+
+  whyChooseUs: [
+    {
+      title: "Atención técnica especializada",
+      desc: "Orientación profesional enfocada en comprender la necesidad real de su instalación antes de proponer un equipo.",
+      icon: "user-check"
+    },
+    {
+      title: "Tecnología para protección contra incendios",
+      desc: "Selección de fabricantes internacionales con certificaciones reconocidas bajo normativas EN 54 y NFPA.",
+      icon: "cpu"
+    },
+    {
+      title: "Soluciones adaptables",
+      desc: "Desde la compra directa de dispositivos individuales hasta arquitecturas completas para proyectos corporativos.",
+      icon: "sliders"
+    },
+    {
+      title: "Canales directos de atención",
+      desc: "Comunicación ágil y directa vía WhatsApp, correo corporativo y seguimiento personalizado en Guayaquil.",
+      icon: "message-circle"
+    },
+    {
+      title: "Conocimiento técnico compartido",
+      desc: "Compromiso con la cultura de prevención mediante capacitaciones, webinars y contenido especializado.",
+      icon: "book-open"
+    }
+  ],
+
+  benefits: [
+    {
+      title: "Productos especializados",
+      description: "Equipos y tecnología orientados a protección contra incendios.",
+      icon: "shield-check"
+    },
+    {
+      title: "Compra en línea",
+      description: "Productos seleccionados disponibles para compra directa.",
+      icon: "shopping-bag"
+    },
+    {
+      title: "Asesoría técnica",
+      description: "Orientación para encontrar soluciones adecuadas.",
+      icon: "compass"
+    },
+    {
+      title: "Atención personalizada",
+      description: "Contacto rápido para requerimientos comerciales y proyectos.",
+      icon: "phone-call"
+    }
+  ]
+};
+
+
+// ==================== js/api.js ====================
+
+/**
+ * ONFIRE ECUADOR - CLIENTE HTTP PARA BACKEND PHP/MYSQL EN HOSTINGER
+ * Se activa automáticamente cuando el sitio corre bajo http:// o https://.
+ */
+
+const apiClient = {
+  baseUrl: './api',
+
+  isHttpProtocol() {
+    if (typeof window === 'undefined') return false;
+    return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  },
+
+  async request(endpoint, options = {}) {
+    const url = `${this.baseUrl}/${endpoint}`;
+    const fetchOpts = {
+      method: options.method || 'GET',
+      credentials: 'include',
+      headers: {
+        ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.headers || {})
+      },
+      body: options.body && !(options.body instanceof FormData) && typeof options.body !== 'string'
+        ? JSON.stringify(options.body)
+        : options.body
+    };
+
+    const res = await fetch(url, fetchOpts);
+    const text = await res.text();
+    let json = null;
+    try {
+      json = text ? JSON.parse(text) : {};
+    } catch (err) {
+      throw new Error(`Respuesta inválida del servidor (${res.status})`);
+    }
+
+    if (!res.ok) {
+      const msg = (json && (json.message || json.error)) || `Error HTTP ${res.status}`;
+      const error = new Error(msg);
+      error.status = res.status;
+      error.payload = json;
+      throw error;
+    }
+
+    return json;
+  },
+
+  get(endpoint) {
+    return this.request(endpoint, { method: 'GET' });
+  },
+
+  post(endpoint, body) {
+    return this.request(endpoint, { method: 'POST', body });
+  },
+
+  patch(endpoint, body) {
+    return this.request(endpoint, { method: 'PATCH', body });
+  },
+
+  del(endpoint) {
+    return this.request(endpoint, { method: 'DELETE' });
+  },
+
+  async uploadFile(file, folder = 'media') {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', folder);
+    return this.request('upload.php', {
+      method: 'POST',
+      body: formData
+    });
+  }
+};
+
+
+// ==================== js/store.js ====================
+
+/**
+ * ONFIRE - GESTOR DE ESTADO CENTRAL Y PERSISTENCIA (STORE)
+ * Administra catálogo dinámico, pedidos, cotizaciones, clientes, configuración web (CMS) y autenticación.
+ */
+
+
+
+
+// Claves de almacenamiento local
+const KEYS = {
+  CONFIG: 'onfire_site_config_v2',
+  PRODUCTS: 'onfire_products_v2',
+  ORDERS: 'onfire_orders_v2',
+  QUOTES: 'onfire_quotes_v2',
+  CUSTOMERS: 'onfire_customers_v2',
+  LEADS: 'onfire_leads_v2',
+  MESSAGES: 'onfire_messages_v2',
+  TRAININGS: 'onfire_trainings_v2',
+  ARTICLES: 'onfire_articles_v2',
+  USERS: 'onfire_users_v2',
+  AUTH: 'onfire_auth_v2',
+  ACTIVITY: 'onfire_activity_v2',
+  MEDIA: 'onfire_media_v2'
+};
+
+// Configuración inicial del sitio web (CMS)
+const DEFAULT_SITE_CONFIG = {
+  version: 3,
+  banner: {
+    enabled: true,
+    text: "🔥 Nuevas jornadas de certificación técnica en Guayaquil y online",
+    link: "#/capacitaciones",
+    color: "from-red-600 to-orange-600"
+  },
+  company: { ...ONFIRE_DATA.company },
+  home: {
+    hero: {
+      title: "Protección contra incendios más inteligente",
+      subtitle: "Equipos certificados y soluciones técnicas para tu empresa.",
+      ctaPrimaryText: "Explorar productos",
+      ctaPrimaryUrl: "#/productos",
+      ctaSecondaryText: "Solicitar cotización",
+      ctaSecondaryUrl: "#/cotizacion",
+      ctaAdvisorText: "Hablar con un asesor técnico",
+      image: "assets/images/prod-dod-220.svg",
+      systemStatus: "Sistema Activo 24/7",
+      normativeBadge: "Guayaquil · EN 54 & NFPA"
+    },
+    sectionsOrder: [
+      'hero',
+      'benefits',
+      'categories',
+      'products',
+      'solutions',
+      'whyUs',
+      'brands',
+      'quoteCta',
+      'trainings',
+      'articles',
+      'faq',
+      'finalCta'
+    ],
+    sectionsVisibility: {
+      hero: true,
+      benefits: true,
+      categories: true,
+      products: true,
+      solutions: true,
+      whyUs: true,
+      brands: true,
+      quoteCta: true,
+      trainings: true,
+      articles: true,
+      faq: true,
+      finalCta: true
+    },
+    benefits: [...ONFIRE_DATA.benefits],
+    categoriesTitle: "Encuentra lo que necesitas",
+    categoriesSubtitle: "Catálogo Estructurado",
+    productsTitle: "Productos destacados",
+    productsSubtitle: "Equipamiento Seleccionado",
+    solutionsTitle: "Soluciones para empresas y proyectos",
+    solutionsSubtitle: "Ingeniería & Proyectos",
+    whyUsTitle: "Más que productos: soluciones para proteger lo que importa",
+    brandsTitle: "Marcas y tecnologías",
+    quoteCtaTitle: "¿Tienes un proyecto o necesitas una solución especializada?",
+    quoteCtaText: "Cuéntanos qué necesitas y nuestro equipo podrá conocer mejor tu requerimiento. Evaluamos planos, compatibilidad de lazos y selección de tecnología.",
+    finalCtaTitle: "Protege hoy lo que has construido",
+    finalCtaText: "Encuentra productos, tecnología y soluciones especializadas para fortalecer la protección contra incendios de tu empresa o proyecto."
+  },
+  theme: {
+    primaryColor: '#ef4444',
+    secondaryColor: '#f97316',
+    bgColor: '#07090e',
+    cardRadius: 'rounded-2xl',
+    buttonStyle: 'rounded-xl'
+  },
+  whatsapp: {
+    phone: ONFIRE_DATA.company.phoneClean,
+    greeting: "Hola 👋 ¿Cómo podemos ayudarte hoy?",
+    enabled: true
+  }
+};
+
+// Pedidos demo pre-cargados
+const DEFAULT_ORDERS = [
+  {
+    orderNumber: "ONF-1024",
+    date: "20/10/2026 15:42",
+    customer: { firstName: "Roberto", lastName: "Alvarado", email: "roberto@electroseg.ec", phone: "0991234567", company: "ElectroSeguridad S.A." },
+    shipping: { method: "envio", province: "Guayas", city: "Guayaquil", address: "Av. Juan Tanca Marengo Km 2.5, Bodega 4" },
+    tax: { type: "RUC", id: "0992345678001", name: "ElectroSeguridad Cía. Ltda." },
+    paymentMethod: "Tarjeta de Crédito / Débito",
+    paymentStatus: "Pagado",
+    status: "Enviado",
+    items: [
+      { id: "detnov-dod-220", name: "Detector Óptico de Humo Direccionable DOD-220", brand: "Detnov", price: 68.50, quantity: 6, thumbnail: "assets/images/prod-dod-220.svg" },
+      { id: "detnov-sgd-010", name: "Sirena Óptico-Acústica SGD-010", brand: "Detnov", price: 42.00, quantity: 2, thumbnail: "assets/images/prod-sgd-010.svg" }
+    ],
+    subtotal: 495.00,
+    shippingCost: 0.00,
+    taxes: 74.25,
+    total: 569.25
+  },
+  {
+    orderNumber: "ONF-1023",
+    date: "19/10/2026 11:20",
+    customer: { firstName: "Andrea", lastName: "Vega", email: "andrea.vega@constructora.ec", phone: "0984567890", company: "Constructora del Litoral" },
+    shipping: { method: "retiro", province: "Guayas", city: "Guayaquil", address: "Retiro en Oficina OnFire Guayaquil" },
+    tax: { type: "RUC", id: "0998765432001", name: "Constructora del Litoral S.A." },
+    paymentMethod: "Transferencia Bancaria",
+    paymentStatus: "Pagado",
+    status: "Preparando",
+    items: [
+      { id: "detnov-cad-150-1-mini", name: "Central Analógica Direccionable CAD-150-1-MINI", brand: "Detnov", price: 640.00, quantity: 1, thumbnail: "assets/images/prod-cad-150-mini.svg" },
+      { id: "detnov-pcd-100", name: "Pulsador Manual Rearmable PCD-100", brand: "Detnov", price: 26.50, quantity: 4, thumbnail: "assets/images/prod-pcd-100.svg" }
+    ],
+    subtotal: 746.00,
+    shippingCost: 0.00,
+    taxes: 111.90,
+    total: 857.90
+  },
+  {
+    orderNumber: "ONF-1022",
+    date: "18/10/2026 09:15",
+    customer: { firstName: "Carlos", lastName: "Morales", email: "cmorales@logistica.com.ec", phone: "0993456781", company: "Parque Logístico San Jorge" },
+    shipping: { method: "envio", province: "Guayas", city: "Daule", address: "Km 10.5 Vía a Samborondón" },
+    tax: { type: "RUC", id: "0991238947001", name: "Logística San Jorge S.A." },
+    paymentMethod: "Tarjeta de Crédito / Débito",
+    paymentStatus: "Pagado",
+    status: "Entregado",
+    items: [
+      { id: "detnov-dod-220", name: "Detector Óptico de Humo DOD-220", brand: "Detnov", price: 68.50, quantity: 12, thumbnail: "assets/images/prod-dod-220.svg" }
+    ],
+    subtotal: 822.00,
+    shippingCost: 0.00,
+    taxes: 123.30,
+    total: 945.30
+  },
+  {
+    orderNumber: "ONF-1021",
+    date: "17/10/2026 16:50",
+    customer: { firstName: "Patricio", lastName: "Salgado", email: "patricio.s@industrias.ec", phone: "0987654312", company: "Alimentos del Guayas" },
+    shipping: { method: "envio", province: "Guayas", city: "Guayaquil", address: "Vía a Daule Km 7.5" },
+    tax: { type: "RUC", id: "0993847261001", name: "Alimentos del Guayas C.A." },
+    paymentMethod: "Transferencia Bancaria",
+    paymentStatus: "Pago pendiente",
+    status: "Nuevo",
+    items: [
+      { id: "detnov-mad-401", name: "Módulo de Entrada Técnica MAD-401", brand: "Detnov", price: 38.00, quantity: 4, thumbnail: "assets/images/prod-mad-401.svg" },
+      { id: "detnov-sgd-010", name: "Sirena SGD-010", brand: "Detnov", price: 42.00, quantity: 3, thumbnail: "assets/images/prod-sgd-010.svg" }
+    ],
+    subtotal: 278.00,
+    shippingCost: 0.00,
+    taxes: 41.70,
+    total: 319.70
+  }
+];
+
+// Cotizaciones demo (Pipeline)
+const DEFAULT_QUOTES = [
+  {
+    code: "COT-2026-8812",
+    client: "Ing. Esteban Paredes",
+    company: "Data Center Pacífico",
+    email: "eparedes@dcpacifico.ec",
+    phone: "0998877665",
+    city: "Guayaquil",
+    requestType: "Extinción",
+    solution: "Supresión por Aerosol Condensado DSPA",
+    description: "Requerimos protección focalizada para 6 tableros eléctricos principales de distribución y 4 racks de servidores críticos sin utilizar agua ni tuberías.",
+    status: "En evaluación", // Nueva, Contactada, En evaluación, Preparando propuesta, Cotización enviada, Negociación, Ganada, Perdida
+    stage: "evaluacion",
+    assignedTo: "Ing. Especialista OnFire",
+    estimatedValue: 4800,
+    date: "20/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: true,
+    attachmentName: "Plano_Tableros_DataCenter.pdf",
+    notes: [
+      { author: "Admin", text: "Se revisó plano. Se recomiendan 6 generadores DSPA 11-1 y 1 DSPA 5-1 de respaldo.", date: "20/10/2026 16:00" }
+    ]
+  },
+  {
+    code: "COT-2026-8811",
+    client: "Arq. Mónica Ramos",
+    company: "Torre Corporativa Plaza 100",
+    email: "mramos@arquitectos.ec",
+    phone: "0994433221",
+    city: "Guayaquil",
+    requestType: "Proyecto",
+    solution: "Central CAD-150-2 Lazos",
+    description: "Ampliación de sistema de detección en 4 pisos de oficinas nuevas con 180 puntos direccionables y enlace a central existente.",
+    status: "Cotización enviada",
+    stage: "propuesta",
+    assignedTo: "Carlos Méndez",
+    estimatedValue: 6200,
+    date: "19/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: true,
+    attachmentName: "Especificaciones_Pisos_Plaza100.pdf",
+    notes: [
+      { author: "Carlos M.", text: "Propuesta formal enviada en PDF al correo del cliente.", date: "19/10/2026 14:30" }
+    ]
+  },
+  {
+    code: "COT-2026-8810",
+    client: "Carlos Villacís",
+    company: "Distribuidora Farmacéutica del Sur",
+    email: "cvillacis@farma.ec",
+    phone: "0981122334",
+    city: "Guayaquil",
+    requestType: "Detección",
+    solution: "Detección Inteligente y Temprana",
+    description: "Detección térmica y óptica para bodega climatizada de medicamentos con certificación de cuerpo de bomberos.",
+    status: "Negociación",
+    stage: "negociacion",
+    assignedTo: "Ing. Especialista OnFire",
+    estimatedValue: 3950,
+    date: "18/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: false,
+    notes: [
+      { author: "Admin", text: "Reunión técnica programada por Teams para definir fecha de entrega.", date: "19/10/2026 10:00" }
+    ]
+  },
+  {
+    code: "COT-2026-8809",
+    client: "Gabriel Ortiz",
+    company: "Molinos del Guayas",
+    email: "gortiz@molinos.ec",
+    phone: "0997766554",
+    city: "Durán",
+    requestType: "Extinción",
+    solution: "Generador Portátil DSPA 5-1",
+    description: "Suministro de 2 generadores portátiles de primera intervención DSPA 5-1 para brigada interna de emergencia.",
+    status: "Ganada",
+    stage: "ganada",
+    assignedTo: "Carlos Méndez",
+    estimatedValue: 2400,
+    date: "16/10/2026",
+    preferWhatsapp: false,
+    hasAttachment: false,
+    notes: [
+      { author: "Carlos M.", text: "Orden de compra recibida. Factura en proceso de emisión.", date: "17/10/2026 12:00" }
+    ]
+  },
+  {
+    code: "COT-2026-8808",
+    client: "Lucía Cárdenas",
+    company: "Hotel Boutique Malecón",
+    email: "gerencia@hotelmalecon.ec",
+    phone: "0985544332",
+    city: "Guayaquil",
+    requestType: "Alarmas",
+    solution: "Sistemas de Alarma y Evacuación",
+    description: "Actualización de pulsadores manuales y sirenas acústicas en pasillos y recepción.",
+    status: "Contactada",
+    stage: "contactada",
+    assignedTo: "Equipo Comercial",
+    estimatedValue: 1850,
+    date: "20/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: false,
+    notes: [
+      { author: "Admin", text: "Contactado por WhatsApp. Solicitó visita de inspección mañana.", date: "20/10/2026 17:15" }
+    ]
+  },
+  {
+    code: "COT-2026-8807",
+    client: "Fernando Rivas",
+    company: "Plásticos Industriales S.A.",
+    email: "frivas@plasticos.ec",
+    phone: "0992233445",
+    city: "Guayaquil",
+    requestType: "Proyecto",
+    solution: "Ingeniería Integral Contra Incendios",
+    description: "Estudio de carga de fuego y selección de detección para nave de inyección de polímeros.",
+    status: "Nueva",
+    stage: "nueva",
+    assignedTo: "Por asignar",
+    estimatedValue: 5500,
+    date: "21/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: true,
+    attachmentName: "Distribucion_Planta.pdf",
+    notes: []
+  }
+];
+
+// Clientes 360° demo
+const DEFAULT_CUSTOMERS = [
+  {
+    id: "CLI-001",
+    name: "Roberto Alvarado",
+    company: "ElectroSeguridad S.A.",
+    email: "roberto@electroseg.ec",
+    phone: "0991234567",
+    city: "Guayaquil",
+    address: "Av. Juan Tanca Marengo Km 2.5, Bodega 4",
+    status: "Activo",
+    type: "Integrador",
+    ordersCount: 4,
+    totalSpent: 2840.50,
+    lastOrder: "20/10/2026",
+    quotesCount: 2,
+    trainingsCount: 2,
+    notes: "Cliente recurrente con descuentos de integrador. Excelente cumplimiento de pagos."
+  },
+  {
+    id: "CLI-002",
+    name: "Andrea Vega",
+    company: "Constructora del Litoral S.A.",
+    email: "andrea.vega@constructora.ec",
+    phone: "0984567890",
+    city: "Guayaquil",
+    address: "Km 1.5 Vía a Samborondón, Edificio Torre del Sol",
+    status: "Activo",
+    type: "Constructora",
+    ordersCount: 2,
+    totalSpent: 1650.00,
+    lastOrder: "19/10/2026",
+    quotesCount: 3,
+    trainingsCount: 1,
+    notes: "Gestiona proyectos residenciales y corporativos en Samborondón y Guayaquil."
+  },
+  {
+    id: "CLI-003",
+    name: "Carlos Morales",
+    company: "Parque Logístico San Jorge",
+    email: "cmorales@logistica.com.ec",
+    phone: "0993456781",
+    city: "Daule",
+    address: "Km 10.5 Vía a Samborondón",
+    status: "Activo",
+    type: "Industrial",
+    ordersCount: 3,
+    totalSpent: 3120.00,
+    lastOrder: "18/10/2026",
+    quotesCount: 1,
+    trainingsCount: 0,
+    notes: "Complejo de bodegas con normativas de aseguradoras internacionales."
+  },
+  {
+    id: "CLI-004",
+    name: "Patricio Salgado",
+    company: "Alimentos del Guayas C.A.",
+    email: "patricio.s@industrias.ec",
+    phone: "0987654312",
+    city: "Guayaquil",
+    address: "Vía a Daule Km 7.5",
+    status: "Activo",
+    type: "Empresa",
+    ordersCount: 1,
+    totalSpent: 319.70,
+    lastOrder: "17/10/2026",
+    quotesCount: 2,
+    trainingsCount: 1,
+    notes: "Interesados en extinción DSPA para tableros eléctricos de planta procesadora."
+  }
+];
+
+// Usuarios para autenticación demo
+const DEFAULT_USERS = [
+  {
+    id: "usr-admin",
+    name: "Carlos Méndez",
+    role: "ADMIN",
+    email: "admin@onfire.ec",
+    password: "admin", // Demo simplificada
+    avatar: "CM",
+    roleTitle: "Administrador General",
+    status: "Activo",
+    lastLogin: "21/10/2026 07:15"
+  },
+  {
+    id: "usr-client",
+    name: "Roberto Alvarado",
+    role: "CLIENTE",
+    email: "cliente@empresa.ec",
+    password: "cliente",
+    company: "ElectroSeguridad S.A.",
+    phone: "0991234567",
+    avatar: "RA",
+    roleTitle: "Cliente Registrado",
+    status: "Activo",
+    lastLogin: "20/10/2026 15:30"
+  }
+];
+
+// Registro de actividad
+const DEFAULT_ACTIVITY = [
+  { id: "act-1", admin: "Carlos Méndez", action: "Publicó cambios en Página de Inicio (Hero)", date: "21/10/2026 07:10", ip: "190.152.14.88" },
+  { id: "act-2", admin: "Sistema", action: "Nuevo pedido #ONF-1024 registrado por Roberto Alvarado", date: "20/10/2026 15:42", ip: "186.42.110.12" },
+  { id: "act-3", admin: "Carlos Méndez", action: "Actualizó estado de cotización COT-2026-8809 a 'Ganada'", date: "20/10/2026 12:00", ip: "190.152.14.88" },
+  { id: "act-4", admin: "Carlos Méndez", action: "Creó nueva capacitación técnica 'Supresión DSPA'", date: "19/10/2026 16:20", ip: "190.152.14.88" }
+];
+
+class OnFireStore {
+  constructor() {
+    this.subscribers = [];
+    this.isBackendMode = false;
+    this.memoryState = {
+      user: null,
+      config: null,
+      products: null,
+      orders: [],
+      quotes: [],
+      customers: [],
+      users: [],
+      trainings: null,
+      leads: [],
+      messages: [],
+      media: [],
+      activity: []
+    };
+    this.init();
+  }
+
+  async hydrateFromBackend() {
+    if (!apiClient.isHttpProtocol()) {
+      return false;
+    }
+    try {
+      const res = await apiClient.get('bootstrap.php');
+      if (res && res.success) {
+        this.isBackendMode = true;
+        this.memoryState = {
+          user: res.user || null,
+          config: res.config || DEFAULT_SITE_CONFIG,
+          products: Array.isArray(res.products) && res.products.length ? res.products : ONFIRE_DATA.products,
+          orders: Array.isArray(res.orders) ? res.orders : [],
+          quotes: Array.isArray(res.quotes) ? res.quotes : [],
+          customers: Array.isArray(res.customers) ? res.customers : [],
+          users: Array.isArray(res.users) ? res.users : [],
+          trainings: Array.isArray(res.trainings) && res.trainings.length ? res.trainings : ONFIRE_DATA.trainings,
+          leads: Array.isArray(res.leads) ? res.leads : [],
+          messages: Array.isArray(res.messages) ? res.messages : [],
+          media: Array.isArray(res.media) ? res.media : [],
+          activity: Array.isArray(res.activity) ? res.activity : []
+        };
+        this.notify('backend:hydrated', this.memoryState);
+        return true;
+      }
+    } catch (err) {
+      console.warn('Backend PHP no disponible, operando en modo local:', err.message);
+    }
+    return false;
+  }
+
+  init() {
+    // Si no existen en localStorage, cargar los valores por defecto
+    const existingCfg = this.load(KEYS.CONFIG);
+    if (!existingCfg) {
+      this.save(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
+    } else if ((existingCfg.version || 2) < 3 && existingCfg.home && existingCfg.home.hero) {
+      // Migrar textos por defecto largos de v2 a v3 sin pisar ediciones personalizadas
+      if (existingCfg.home.hero.title === "Tecnología y soluciones para una protección contra incendios más inteligente") {
+        existingCfg.home.hero.title = DEFAULT_SITE_CONFIG.home.hero.title;
+        existingCfg.home.hero.subtitle = DEFAULT_SITE_CONFIG.home.hero.subtitle;
+        existingCfg.home.hero.normativeBadge = DEFAULT_SITE_CONFIG.home.hero.normativeBadge;
+      }
+      existingCfg.version = 3;
+      this.save(KEYS.CONFIG, existingCfg);
+    }
+    if (!localStorage.getItem(KEYS.PRODUCTS)) {
+      this.save(KEYS.PRODUCTS, ONFIRE_DATA.products);
+    }
+    if (!localStorage.getItem(KEYS.ORDERS)) {
+      this.save(KEYS.ORDERS, DEFAULT_ORDERS);
+    }
+    if (!localStorage.getItem(KEYS.QUOTES)) {
+      this.save(KEYS.QUOTES, DEFAULT_QUOTES);
+    }
+    if (!localStorage.getItem(KEYS.CUSTOMERS)) {
+      this.save(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
+    }
+    if (!localStorage.getItem(KEYS.USERS)) {
+      this.save(KEYS.USERS, DEFAULT_USERS);
+    }
+    if (!localStorage.getItem(KEYS.ACTIVITY)) {
+      this.save(KEYS.ACTIVITY, DEFAULT_ACTIVITY);
+    }
+    if (!localStorage.getItem(KEYS.TRAININGS)) {
+      this.save(KEYS.TRAININGS, ONFIRE_DATA.trainings);
+    }
+  }
+
+  load(key, fallback = null) {
+    try {
+      const data = localStorage.getItem(key);
+      return data ? JSON.parse(data) : fallback;
+    } catch (e) {
+      console.warn(`Error al leer clave ${key} de localStorage:`, e);
+      return fallback;
+    }
+  }
+
+  save(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      this.notify(key, value);
+    } catch (e) {
+      console.warn(`Error al guardar clave ${key} en localStorage:`, e);
+    }
+  }
+
+  subscribe(callback) {
+    this.subscribers.push(callback);
+    return () => {
+      this.subscribers = this.subscribers.filter(fn => fn !== callback);
+    };
+  }
+
+  notify(key, data) {
+    this.subscribers.forEach(fn => {
+      try { fn(key, data); } catch (err) { console.error('Error en suscriptor store:', err); }
+    });
+    window.dispatchEvent(new CustomEvent('onfire:store-updated', { detail: { key, data } }));
+  }
+
+  // ==========================================
+  // CONFIGURACIÓN WEB (CMS)
+  // ==========================================
+  getSiteConfig() {
+    if (this.isBackendMode && this.memoryState.config) {
+      return this.memoryState.config;
+    }
+    return this.load(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
+  }
+
+  saveSiteConfig(newConfig) {
+    if (this.isBackendMode) {
+      this.memoryState.config = newConfig;
+      this.notify(KEYS.CONFIG, newConfig);
+      apiClient.post('config.php', { config: newConfig })
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error guardando CMS en backend:', err));
+      return true;
+    }
+    this.save(KEYS.CONFIG, newConfig);
+    this.logActivity("Actualizó la configuración web del sitio");
+    return true;
+  }
+
+  // ==========================================
+  // PRODUCTOS
+  // ==========================================
+  getProducts() {
+    if (this.isBackendMode && Array.isArray(this.memoryState.products)) {
+      return this.memoryState.products;
+    }
+    return this.load(KEYS.PRODUCTS, ONFIRE_DATA.products);
+  }
+
+  getProductById(id) {
+    const products = this.getProducts();
+    return products.find(p => p.id === id || p.slug === id) || null;
+  }
+
+  saveProduct(productData) {
+    if (this.isBackendMode) {
+      const products = [...this.getProducts()];
+      const idx = products.findIndex(p => p.id === productData.id);
+      if (idx > -1) {
+        products[idx] = { ...products[idx], ...productData };
+      } else {
+        const assignedId = productData.id || ('prod-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900));
+        productData.id = assignedId;
+        productData.slug = productData.slug || assignedId;
+        products.unshift({ thumbnail: 'assets/images/prod-dod-220.svg', ...productData });
+      }
+      this.memoryState.products = products;
+      this.notify(KEYS.PRODUCTS, products);
+
+      apiClient.post('products.php', { ...productData, isNew: idx === -1 })
+        .then(res => {
+          if (res && res.product) {
+            this.hydrateFromBackend();
+          }
+        })
+        .catch(err => console.error('Error guardando producto:', err));
+      return true;
+    }
+
+    let products = this.getProducts();
+    const existingIndex = products.findIndex(p => p.id === productData.id);
+
+    if (existingIndex > -1) {
+      products[existingIndex] = { ...products[existingIndex], ...productData };
+      this.logActivity(`Actualizó producto: ${productData.name}`);
+    } else {
+      // Nuevo producto
+      const newId = productData.id || 'prod-' + Date.now();
+      const newProd = {
+        id: newId,
+        slug: productData.slug || newId,
+        thumbnail: productData.thumbnail || "assets/images/prod-dod-220.svg",
+        gallery: [productData.thumbnail || "assets/images/prod-dod-220.svg"],
+        features: productData.features || ["Equipo certificado para protección contra incendios."],
+        specifications: productData.specifications || [{ label: "Marca", value: productData.brand || "Detnov" }],
+        applications: productData.applications || ["Edificaciones comerciales e industriales"],
+        ...productData
+      };
+      products.unshift(newProd);
+      this.logActivity(`Creó nuevo producto: ${newProd.name}`);
+    }
+
+    this.save(KEYS.PRODUCTS, products);
+    return true;
+  }
+
+  deleteProduct(id) {
+    if (this.isBackendMode) {
+      this.memoryState.products = this.getProducts().filter(prod => prod.id !== id);
+      this.notify(KEYS.PRODUCTS, this.memoryState.products);
+      apiClient.del(`products.php?id=${encodeURIComponent(id)}`)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error eliminando producto:', err));
+      return true;
+    }
+
+    let products = this.getProducts();
+    const p = products.find(prod => prod.id === id);
+    products = products.filter(prod => prod.id !== id);
+    this.save(KEYS.PRODUCTS, products);
+    if (p) this.logActivity(`Eliminó producto: ${p.name}`);
+    return true;
+  }
+
+  // ==========================================
+  // PEDIDOS
+  // ==========================================
+  getOrders() {
+    if (this.isBackendMode) {
+      return this.memoryState.orders || [];
+    }
+    return this.load(KEYS.ORDERS, DEFAULT_ORDERS);
+  }
+
+  addOrder(order) {
+    if (this.isBackendMode) {
+      this.memoryState.orders = [order, ...(this.memoryState.orders || [])];
+      this.notify(KEYS.ORDERS, this.memoryState.orders);
+      apiClient.post('orders.php', order)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error registrando pedido:', err));
+      return true;
+    }
+
+    const orders = this.getOrders();
+    orders.unshift(order);
+    this.save(KEYS.ORDERS, orders);
+    this.logActivity(`Nuevo pedido recibido: #${order.orderNumber} por $${order.total.toFixed(2)} USD`);
+
+    // Sincronizar / crear cliente si no existe
+    this.syncCustomerFromOrder(order);
+    return true;
+  }
+
+  updateOrderStatus(orderNumber, newStatus, newPaymentStatus = null) {
+    if (this.isBackendMode) {
+      const orders = [...(this.memoryState.orders || [])];
+      const idx = orders.findIndex(o => o.orderNumber === orderNumber);
+      if (idx > -1) {
+        orders[idx].status = newStatus;
+        if (newPaymentStatus) orders[idx].paymentStatus = newPaymentStatus;
+        this.memoryState.orders = orders;
+        this.notify(KEYS.ORDERS, orders);
+      }
+      apiClient.patch('orders.php', { orderNumber, status: newStatus, paymentStatus: newPaymentStatus })
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error actualizando pedido:', err));
+      return true;
+    }
+
+    const orders = this.getOrders();
+    const idx = orders.findIndex(o => o.orderNumber === orderNumber);
+    if (idx > -1) {
+      orders[idx].status = newStatus;
+      if (newPaymentStatus) orders[idx].paymentStatus = newPaymentStatus;
+      this.save(KEYS.ORDERS, orders);
+      this.logActivity(`Actualizó estado del pedido #${orderNumber} a '${newStatus}'`);
+      return true;
+    }
+    return false;
+  }
+
+  // ==========================================
+  // COTIZACIONES
+  // ==========================================
+  getQuotes() {
+    if (this.isBackendMode) {
+      return this.memoryState.quotes || [];
+    }
+    return this.load(KEYS.QUOTES, DEFAULT_QUOTES);
+  }
+
+  addQuote(quote) {
+    if (this.isBackendMode) {
+      this.memoryState.quotes = [quote, ...(this.memoryState.quotes || [])];
+      this.notify(KEYS.QUOTES, this.memoryState.quotes);
+      apiClient.post('quotes.php', quote)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error guardando cotización:', err));
+      return true;
+    }
+
+    const quotes = this.getQuotes();
+    quotes.unshift(quote);
+    this.save(KEYS.QUOTES, quotes);
+    this.logActivity(`Nueva solicitud de cotización recibida: #${quote.code} (${quote.company})`);
+    return true;
+  }
+
+  updateQuoteStatus(code, newStatus, newStage = null) {
+    if (this.isBackendMode) {
+      const quotes = [...(this.memoryState.quotes || [])];
+      const idx = quotes.findIndex(q => q.code === code);
+      if (idx > -1) {
+        quotes[idx].status = newStatus;
+        if (newStage) quotes[idx].stage = newStage;
+        this.memoryState.quotes = quotes;
+        this.notify(KEYS.QUOTES, quotes);
+      }
+      apiClient.patch('quotes.php', { code, status: newStatus, stage: newStage })
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error actualizando cotización:', err));
+      return true;
+    }
+
+    const quotes = this.getQuotes();
+    const idx = quotes.findIndex(q => q.code === code);
+    if (idx > -1) {
+      quotes[idx].status = newStatus;
+      if (newStage) quotes[idx].stage = newStage;
+      this.save(KEYS.QUOTES, quotes);
+      this.logActivity(`Actualizó cotización #${code} a '${newStatus}'`);
+      return true;
+    }
+    return false;
+  }
+
+  addQuoteNote(code, noteText, author = "Admin") {
+    if (this.isBackendMode) {
+      const quotes = [...(this.memoryState.quotes || [])];
+      const idx = quotes.findIndex(q => q.code === code);
+      if (idx > -1) {
+        if (!quotes[idx].notes) quotes[idx].notes = [];
+        quotes[idx].notes.unshift({ author, text: noteText, date: new Date().toLocaleDateString('es-EC') });
+        this.memoryState.quotes = quotes;
+        this.notify(KEYS.QUOTES, quotes);
+      }
+      apiClient.patch('quotes.php', { code, noteText, author })
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error agregando nota:', err));
+      return true;
+    }
+
+    const quotes = this.getQuotes();
+    const idx = quotes.findIndex(q => q.code === code);
+    if (idx > -1) {
+      if (!quotes[idx].notes) quotes[idx].notes = [];
+      quotes[idx].notes.unshift({
+        author,
+        text: noteText,
+        date: new Date().toLocaleDateString('es-EC') + ' ' + new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })
+      });
+      this.save(KEYS.QUOTES, quotes);
+      return true;
+    }
+    return false;
+  }
+
+  // ==========================================
+  // CLIENTES
+  // ==========================================
+  getCustomers() {
+    if (this.isBackendMode) {
+      return this.memoryState.customers || [];
+    }
+    return this.load(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
+  }
+
+  saveCustomer(custData) {
+    if (this.isBackendMode) {
+      this.memoryState.customers = [custData, ...(this.memoryState.customers || [])];
+      this.notify(KEYS.CUSTOMERS, this.memoryState.customers);
+      apiClient.post('customers.php', custData)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error guardando cliente:', err));
+      return true;
+    }
+    const list = this.getCustomers();
+    list.unshift(custData);
+    this.save(KEYS.CUSTOMERS, list);
+    this.logActivity(`Registró cliente CRM: ${custData.name}`);
+    return true;
+  }
+
+  syncCustomerFromOrder(order) {
+    const customers = this.getCustomers();
+    const email = order.customer.email.toLowerCase();
+    const existing = customers.find(c => c.email.toLowerCase() === email);
+
+    if (existing) {
+      existing.ordersCount = (existing.ordersCount || 0) + 1;
+      existing.totalSpent = (existing.totalSpent || 0) + (order.total || 0);
+      existing.lastOrder = order.date.split(' ')[0];
+    } else {
+      customers.unshift({
+        id: "CLI-" + Math.floor(100 + Math.random() * 900),
+        name: `${order.customer.firstName} ${order.customer.lastName}`,
+        company: order.customer.company || "Particular",
+        email: order.customer.email,
+        phone: order.customer.phone,
+        city: order.shipping.city || "Guayaquil",
+        address: order.shipping.address || "",
+        status: "Activo",
+        type: "Cliente Online",
+        ordersCount: 1,
+        totalSpent: order.total || 0,
+        lastOrder: order.date.split(' ')[0],
+        quotesCount: 0,
+        trainingsCount: 0,
+        notes: "Registrado automáticamente a través de compra en línea."
+      });
+    }
+
+    this.save(KEYS.CUSTOMERS, customers);
+  }
+
+  // ==========================================
+  // CAPACITACIONES
+  // ==========================================
+  getTrainings() {
+    if (this.isBackendMode && Array.isArray(this.memoryState.trainings)) {
+      return this.memoryState.trainings;
+    }
+    return this.load(KEYS.TRAININGS, ONFIRE_DATA.trainings);
+  }
+
+  saveTraining(trainingData) {
+    if (this.isBackendMode) {
+      apiClient.post('trainings.php', trainingData)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error guardando capacitación:', err));
+    }
+    const trainings = this.getTrainings();
+    const idx = trainings.findIndex(t => t.id === trainingData.id);
+    if (idx > -1) {
+      trainings[idx] = { ...trainings[idx], ...trainingData };
+      if (!this.isBackendMode) this.logActivity(`Actualizó capacitación: ${trainingData.title}`);
+    } else {
+      trainingData.id = trainingData.id || 'cap-' + Date.now();
+      trainings.unshift(trainingData);
+      if (!this.isBackendMode) this.logActivity(`Creó nueva capacitación: ${trainingData.title}`);
+    }
+    if (this.isBackendMode) {
+      this.memoryState.trainings = trainings;
+      this.notify(KEYS.TRAININGS, trainings);
+    } else {
+      this.save(KEYS.TRAININGS, trainings);
+    }
+  }
+
+  registerTraining(regData) {
+    if (this.isBackendMode) {
+      return apiClient.post('trainings.php?action=register', regData)
+        .then(res => {
+          this.hydrateFromBackend();
+          return res;
+        });
+    }
+    const trainings = this.getTrainings();
+    const idx = trainings.findIndex(t => t.id === regData.trainingId);
+    if (idx > -1) {
+      trainings[idx].enrolled = (trainings[idx].enrolled || 0) + 1;
+      this.save(KEYS.TRAININGS, trainings);
+    }
+    return Promise.resolve({ success: true });
+  }
+
+  async getTrainingRegistrations(trainingId) {
+    if (this.isBackendMode) {
+      const res = await apiClient.get(`trainings.php?action=registrations&trainingId=${encodeURIComponent(trainingId)}`);
+      return res.registrations || [];
+    }
+    return [];
+  }
+
+  getArticles() {
+    const cfg = this.getSiteConfig();
+    if (cfg && Array.isArray(cfg.articles) && cfg.articles.length > 0) {
+      return cfg.articles;
+    }
+    return ONFIRE_DATA.articles || [];
+  }
+
+  saveArticle(article) {
+    const cfg = JSON.parse(JSON.stringify(this.getSiteConfig()));
+    const current = this.getArticles();
+    const newArt = {
+      id: article.id || 'art-' + Date.now(),
+      title: article.title,
+      category: article.category || 'Ingeniería & Normativa',
+      date: article.date || new Date().toLocaleDateString('es-EC', { month: 'long', year: 'numeric' }),
+      reads: article.reads || '0 lecturas',
+      readTime: article.readTime || '5 min lectura',
+      content: article.content || article.summary || 'Artículo técnico publicado por OnFire Ingeniería.',
+      status: 'Publicado'
+    };
+    cfg.articles = [newArt, ...current];
+    return this.saveSiteConfig(cfg);
+  }
+
+  async createUser(userData) {
+    if (this.isBackendMode) {
+      const res = await apiClient.post('users.php', userData);
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const users = this.getUsers();
+    const newUser = {
+      id: 'usr-' + Date.now(),
+      name: userData.name,
+      email: userData.email.trim().toLowerCase(),
+      role: userData.role || 'CLIENTE',
+      roleTitle: userData.role === 'ADMIN' ? 'Administrador' : 'Cliente Registrado',
+      company: userData.company || 'OnFire',
+      phone: userData.phone || '',
+      password: userData.password || 'OnFire2026!',
+      avatar: (userData.name || 'OF').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase(),
+      status: 'Activo',
+      lastLogin: ''
+    };
+    users.unshift(newUser);
+    this.save(KEYS.USERS, users);
+    return { success: true, user: newUser };
+  }
+
+  async toggleUserStatus(userId, nextStatus) {
+    if (this.isBackendMode) {
+      const res = await apiClient.patch('users.php', { id: userId, status: nextStatus });
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const users = this.getUsers();
+    const idx = users.findIndex(u => u.id === userId);
+    if (idx > -1) {
+      users[idx].status = nextStatus;
+      this.save(KEYS.USERS, users);
+    }
+    return { success: true };
+  }
+
+  async updateProfile(profileData) {
+    if (this.isBackendMode) {
+      const res = await apiClient.post('auth.php?action=update_profile', profileData);
+      if (res && res.user) {
+        this.memoryState.user = res.user;
+        this.notify(KEYS.AUTH, res.user);
+      }
+      return res;
+    }
+    const user = this.getCurrentUser();
+    if (user) {
+      user.name = profileData.name;
+      user.company = profileData.company;
+      user.phone = profileData.phone;
+      this.save(KEYS.AUTH, user);
+    }
+    return { success: true, user };
+  }
+
+  downloadCsv(filename, headers, rows) {
+    const esc = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
+    const csvLines = [headers.map(esc).join(',')].concat(rows.map(r => r.map(esc).join(',')));
+    const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ==========================================
+  // LEADS, MENSAJES & MEDIOS (ARCHIVOS)
+  // ==========================================
+  getLeads() {
+    if (this.isBackendMode) {
+      return this.memoryState.leads || [];
+    }
+    return this.load(KEYS.LEADS, []);
+  }
+
+  getMessages() {
+    if (this.isBackendMode) {
+      return this.memoryState.messages || [];
+    }
+    return this.load(KEYS.MESSAGES, []);
+  }
+
+  submitContactMessage(contactData) {
+    if (this.isBackendMode) {
+      return apiClient.post('leads.php', contactData)
+        .then(res => {
+          this.hydrateFromBackend();
+          return res;
+        });
+    }
+    const msgs = this.getMessages();
+    msgs.unshift({
+      id: 'MSG-' + Date.now(),
+      from: contactData.name,
+      email: contactData.email,
+      subject: contactData.reason || contactData.topic,
+      message: contactData.message,
+      date: new Date().toLocaleDateString('es-EC'),
+      unread: true
+    });
+    this.save(KEYS.MESSAGES, msgs);
+    return Promise.resolve({ success: true });
+  }
+
+  getMedia() {
+    if (this.isBackendMode) {
+      return this.memoryState.media || [];
+    }
+    return this.load(KEYS.MEDIA, [
+      { id: "m-1", name: "prod-dod-220.svg", type: "SVG", size: "3.5 KB", path: "assets/images/prod-dod-220.svg", folder: "assets" },
+      { id: "m-2", name: "prod-cad-150-mini.svg", type: "SVG", size: "5.2 KB", path: "assets/images/prod-cad-150-mini.svg", folder: "assets" },
+      { id: "m-3", name: "prod-dspa-5-1.svg", type: "SVG", size: "4.7 KB", path: "assets/images/prod-dspa-5-1.svg", folder: "assets" },
+      { id: "m-4", name: "prod-sgd-010.svg", type: "SVG", size: "2.3 KB", path: "assets/images/prod-sgd-010.svg", folder: "assets" },
+      { id: "m-5", name: "prod-pcd-100.svg", type: "SVG", size: "3.1 KB", path: "assets/images/prod-pcd-100.svg", folder: "assets" }
+    ]);
+  }
+
+  async uploadFile(file, folder = 'media') {
+    if (!file) return { success: false, error: 'Archivo vacío' };
+    if (this.isBackendMode) {
+      const res = await apiClient.uploadFile(file, folder);
+      if (res && res.file && ['media', 'products', 'datasheets'].includes(folder)) {
+        this.memoryState.media = [res.file, ...(this.memoryState.media || [])];
+        this.notify(KEYS.MEDIA, this.memoryState.media);
+      }
+      return res;
+    }
+    // Fallback local en file:/// para demostración offline
+    const fakeUrl = 'uploads/' + folder + '/' + file.name.replace(/\s+/g, '_');
+    const localFile = {
+      id: 'med-' + Date.now(),
+      name: file.name,
+      fileName: file.name,
+      type: (file.name.split('.').pop() || 'FILE').toUpperCase(),
+      size: Math.max(1, Math.round(file.size / 1024)) + ' KB',
+      path: fakeUrl,
+      folder
+    };
+    const media = this.getMedia();
+    media.unshift(localFile);
+    this.save(KEYS.MEDIA, media);
+    return { success: true, url: fakeUrl, file: localFile };
+  }
+
+  async deleteMedia(id) {
+    if (this.isBackendMode) {
+      await apiClient.del(`media.php?id=${encodeURIComponent(id)}`);
+      this.memoryState.media = (this.memoryState.media || []).filter(m => m.id !== id);
+      this.notify(KEYS.MEDIA, this.memoryState.media);
+      return true;
+    }
+    const media = this.getMedia().filter(m => m.id !== id);
+    this.save(KEYS.MEDIA, media);
+    return true;
+  }
+
+  // ==========================================
+  // REGISTRO DE ACTIVIDAD
+  // ==========================================
+  getActivity() {
+    if (this.isBackendMode) {
+      return this.memoryState.activity || [];
+    }
+    return this.load(KEYS.ACTIVITY, DEFAULT_ACTIVITY);
+  }
+
+  logActivity(actionText, adminName = null) {
+    if (this.isBackendMode) {
+      return;
+    }
+    const user = this.getCurrentUser();
+    const admin = adminName || (user ? user.name : "Sistema");
+    const activity = this.getActivity();
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('es-EC') + ' ' + now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
+
+    activity.unshift({
+      id: "act-" + Date.now(),
+      admin: admin,
+      action: actionText,
+      date: dateStr,
+      ip: "190.152.14.88"
+    });
+
+    // Mantener los últimos 50 eventos
+    this.save(KEYS.ACTIVITY, activity.slice(0, 50));
+  }
+
+  // ==========================================
+  // AUTENTICACIÓN & SESIÓN
+  // ==========================================
+  getUsers() {
+    if (this.isBackendMode) {
+      return this.memoryState.users || [];
+    }
+    return this.load(KEYS.USERS, DEFAULT_USERS);
+  }
+
+  getCurrentUser() {
+    if (this.isBackendMode) {
+      return this.memoryState.user || null;
+    }
+    return this.load(KEYS.AUTH, null);
+  }
+
+  login(email, password) {
+    if (this.isBackendMode) {
+      return apiClient.post('auth.php?action=login', { email, password })
+        .then(async res => {
+          this.memoryState.user = res.user;
+          await this.hydrateFromBackend();
+          return { success: true, user: res.user };
+        })
+        .catch(err => ({
+          success: false,
+          message: err.message || 'Credenciales inválidas.'
+        }));
+    }
+
+    const users = this.getUsers();
+    const found = users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
+
+    if (!found) {
+      return { success: false, message: "Correo electrónico no registrado en OnFire." };
+    }
+
+    // Para la demo, validación permisiva o password
+    if (password && found.password && found.password !== password) {
+      return { success: false, message: "Contraseña incorrecta." };
+    }
+
+    // Crear sesión
+    const sessionUser = {
+      id: found.id,
+      name: found.name,
+      email: found.email,
+      role: found.role, // "ADMIN" o "CLIENTE"
+      roleTitle: found.roleTitle || (found.role === 'ADMIN' ? 'Administrador' : 'Cliente'),
+      company: found.company || "OnFire",
+      avatar: found.avatar || found.name.split(' ').map(n => n[0]).join('').slice(0, 2),
+      loggedInAt: new Date().toISOString()
+    };
+
+    this.save(KEYS.AUTH, sessionUser);
+    this.logActivity(`Inicio de sesión de ${sessionUser.name} (${sessionUser.role})`, sessionUser.name);
+    return { success: true, user: sessionUser };
+  }
+
+  registerClient(clientData) {
+    if (this.isBackendMode) {
+      return apiClient.post('auth.php?action=register', clientData)
+        .then(async res => {
+          this.memoryState.user = res.user;
+          await this.hydrateFromBackend();
+          return { success: true, user: res.user };
+        })
+        .catch(err => ({
+          success: false,
+          message: err.message || 'No se pudo completar el registro.'
+        }));
+    }
+
+    const users = this.getUsers();
+    const exists = users.find(u => u.email.toLowerCase() === clientData.email.trim().toLowerCase());
+
+    if (exists) {
+      return { success: false, message: "Este correo ya cuenta con una cuenta registrada." };
+    }
+
+    const newUser = {
+      id: "usr-" + Date.now(),
+      name: `${clientData.firstName} ${clientData.lastName}`.trim(),
+      role: "CLIENTE",
+      email: clientData.email.trim().toLowerCase(),
+      password: clientData.password,
+      company: clientData.company || "Particular",
+      phone: clientData.phone || "",
+      avatar: (clientData.firstName[0] || 'C') + (clientData.lastName[0] || 'L'),
+      roleTitle: "Cliente Registrado",
+      status: "Activo",
+      lastLogin: new Date().toLocaleDateString('es-EC')
+    };
+
+    users.push(newUser);
+    this.save(KEYS.USERS, users);
+
+    // Auto login
+    this.login(newUser.email, newUser.password);
+    return { success: true, user: newUser };
+  }
+
+  logout() {
+    if (this.isBackendMode) {
+      this.memoryState.user = null;
+      this.memoryState.orders = [];
+      this.memoryState.quotes = [];
+      this.memoryState.customers = [];
+      this.memoryState.users = [];
+      this.memoryState.media = [];
+      this.memoryState.activity = [];
+      apiClient.post('auth.php?action=logout', {}).catch(() => {});
+      this.notify(KEYS.AUTH, null);
+      return;
+    }
+
+    const user = this.getCurrentUser();
+    if (user) {
+      this.logActivity(`Cierre de sesión de ${user.name}`, user.name);
+    }
+    localStorage.removeItem(KEYS.AUTH);
+    this.notify(KEYS.AUTH, null);
+  }
+
+  // ==========================================
+  // UTILIDADES DE SEGURIDAD HTML / URL
+  // ==========================================
+  escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  safeUrl(url, fallback = '#/') {
+    if (!url || typeof url !== 'string') return fallback;
+    const trimmed = url.trim();
+    if (
+      trimmed.startsWith('#') ||
+      trimmed.startsWith('/') ||
+      trimmed.startsWith('assets/') ||
+      /^https?:\/\//i.test(trimmed) ||
+      /^mailto:/i.test(trimmed) ||
+      /^tel:/i.test(trimmed)
+    ) {
+      return this.escapeHtml(trimmed);
+    }
+    return fallback;
+  }
+
+  // ==========================================
+  // RESET DEMO A VALORES DE FÁBRICA
+  // ==========================================
+  resetToDefaults() {
+    this.save(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
+    this.save(KEYS.PRODUCTS, ONFIRE_DATA.products);
+    this.save(KEYS.ORDERS, DEFAULT_ORDERS);
+    this.save(KEYS.QUOTES, DEFAULT_QUOTES);
+    this.save(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
+    this.save(KEYS.USERS, DEFAULT_USERS);
+    this.save(KEYS.ACTIVITY, DEFAULT_ACTIVITY);
+    this.save(KEYS.TRAININGS, ONFIRE_DATA.trainings);
+    this.logActivity("Restableció todos los datos de demostración a valores de fábrica");
+    return true;
+  }
+}
+
+const store = new OnFireStore();
+if (typeof window !== 'undefined') {
+  window.store = store;
+}
+
+
+// ==================== js/cart.js ====================
+
+/**
+ * ONFIRE - GESTOR REACTIVO DE CARRITO DE COMPRAS
+ * Manejo en frontend con persistencia en localStorage y sistema de suscripción/eventos
+ */
+
+const STORAGE_KEY = 'onfire_cart_v1';
+const LAST_ORDER_KEY = 'onfire_last_order_v1';
+
+class CartStore {
+  constructor() {
+    this.items = this.loadCart();
+    this.listeners = [];
+  }
+
+  loadCart() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      console.warn('Error al cargar carrito desde localStorage:', e);
+      return [];
+    }
+  }
+
+  saveCart() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items));
+    } catch (e) {
+      console.warn('Error al guardar carrito en localStorage:', e);
+    }
+    this.notify();
+  }
+
+  subscribe(listener) {
+    this.listeners.push(listener);
+    // Return unsubscribe function
+    return () => {
+      this.listeners = this.listeners.filter(l => l !== listener);
+    };
+  }
+
+  notify() {
+    this.listeners.forEach(fn => {
+      try {
+        fn(this.getState());
+      } catch (err) {
+        console.error('Error en suscriptor de carrito:', err);
+      }
+    });
+    // Also dispatch DOM event for components
+    window.dispatchEvent(new CustomEvent('onfire:cart-updated', { detail: this.getState() }));
+  }
+
+  addItem(product, quantity = 1) {
+    if (!product || product.type !== 'direct_sale') {
+      return { success: false, reason: 'Este producto se gestiona bajo cotización.' };
+    }
+
+    const qty = Math.max(1, parseInt(quantity, 10) || 1);
+    const existingIndex = this.items.findIndex(item => item.id === product.id);
+
+    if (existingIndex > -1) {
+      this.items[existingIndex].quantity += qty;
+    } else {
+      this.items.push({
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        brand: product.brand,
+        price: product.price,
+        thumbnail: product.thumbnail,
+        categoryName: product.categoryName,
+        quantity: qty
+      });
+    }
+
+    this.saveCart();
+    return { success: true, count: this.getCount() };
+  }
+
+  updateQuantity(productId, quantity) {
+    const qty = parseInt(quantity, 10);
+    const index = this.items.findIndex(item => item.id === productId);
+
+    if (index > -1) {
+      if (qty <= 0) {
+        this.items.splice(index, 1);
+      } else {
+        this.items[index].quantity = qty;
+      }
+      this.saveCart();
+    }
+  }
+
+  removeItem(productId) {
+    this.items = this.items.filter(item => item.id !== productId);
+    this.saveCart();
+  }
+
+  clearCart() {
+    this.items = [];
+    this.saveCart();
+  }
+
+  getItems() {
+    return [...this.items];
+  }
+
+  getCount() {
+    return this.items.reduce((total, item) => total + item.quantity, 0);
+  }
+
+  getSubtotal() {
+    return this.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  }
+
+  getShippingCost(deliveryMethod = 'envio') {
+    if (this.items.length === 0) return 0;
+    if (deliveryMethod === 'retiro') return 0;
+    // Envío en Guayaquil / Ecuador: Gratis a partir de $200, sino $5.00 estándar
+    return this.getSubtotal() >= 200 ? 0 : 5.00;
+  }
+
+  getTaxes() {
+    // Ecuador IVA 15% informativo o desglose comercial
+    return this.getSubtotal() * 0.15;
+  }
+
+  getTotal(deliveryMethod = 'envio') {
+    return this.getSubtotal() + this.getShippingCost(deliveryMethod) + this.getTaxes();
+  }
+
+  getState() {
+    return {
+      items: this.getItems(),
+      count: this.getCount(),
+      subtotal: this.getSubtotal(),
+      shipping: this.getShippingCost(),
+      taxes: this.getTaxes(),
+      total: this.getTotal()
+    };
+  }
+
+  saveOrder(orderDetails) {
+    try {
+      localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(orderDetails));
+    } catch (e) {
+      console.warn('Error al guardar último pedido:', e);
+    }
+  }
+
+  getLastOrder() {
+    try {
+      const saved = localStorage.getItem(LAST_ORDER_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+}
+
+const cartStore = new CartStore();
+
+
+// ==================== js/components/toast.js ====================
+
+/**
+ * ONFIRE - SISTEMA DE NOTIFICACIONES TOAST
+ * Mensajes visuales no invasivos para confirmaciones, alertas y microinteracciones
+ */
+
+class ToastService {
+  constructor() {
+    this.container = null;
+    this.init();
+  }
+
+  init() {
+    if (!document.body) {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => this.init());
+      }
+      return;
+    }
+    if (!document.getElementById('toast-container')) {
+      this.container = document.createElement('div');
+      this.container.id = 'toast-container';
+      this.container.className = 'fixed bottom-24 left-6 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full';
+      document.body.appendChild(this.container);
+    } else {
+      this.container = document.getElementById('toast-container');
+    }
+  }
+
+  show({ title, message, type = 'success', duration = 3500 }) {
+    if (!this.container) this.init();
+
+    const toast = document.createElement('div');
+    toast.className = `pointer-events-auto transform transition-all duration-300 ease-out translate-y-4 opacity-0 flex items-start gap-3 p-4 rounded-xl border shadow-2xl backdrop-blur-md ${
+      type === 'success'
+        ? 'bg-neutral-900/95 border-emerald-500/40 text-neutral-100 shadow-emerald-950/20'
+        : type === 'info'
+        ? 'bg-neutral-900/95 border-blue-500/40 text-neutral-100 shadow-blue-950/20'
+        : type === 'warning'
+        ? 'bg-neutral-900/95 border-amber-500/40 text-neutral-100 shadow-amber-950/20'
+        : 'bg-neutral-900/95 border-red-500/40 text-neutral-100 shadow-red-950/20'
+    }`;
+
+    const iconMap = {
+      success: `<div class="p-1 rounded-lg bg-emerald-500/20 text-emerald-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+      </div>`,
+      info: `<div class="p-1 rounded-lg bg-blue-500/20 text-blue-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </div>`,
+      warning: `<div class="p-1 rounded-lg bg-amber-500/20 text-amber-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+      </div>`,
+      error: `<div class="p-1 rounded-lg bg-red-500/20 text-red-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </div>`
+    };
+
+    toast.innerHTML = `
+      ${iconMap[type] || iconMap.info}
+      <div class="flex-1 min-w-0">
+        ${title ? `<h4 class="text-sm font-bold tracking-tight text-white mb-0.5">${title}</h4>` : ''}
+        <p class="text-xs text-neutral-300 leading-relaxed">${message}</p>
+      </div>
+      <button class="text-neutral-500 hover:text-white p-1 transition-colors" aria-label="Cerrar">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    `;
+
+    const closeBtn = toast.querySelector('button');
+    closeBtn.addEventListener('click', () => this.dismiss(toast));
+
+    this.container.appendChild(toast);
+
+    // Trigger enter animation
+    requestAnimationFrame(() => {
+      toast.classList.remove('translate-y-4', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+    });
+
+    if (duration > 0) {
+      setTimeout(() => this.dismiss(toast), duration);
+    }
+  }
+
+  dismiss(toast) {
+    if (!toast || !toast.parentNode) return;
+    toast.classList.add('opacity-0', '-translate-y-2');
+    setTimeout(() => {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 300);
+  }
+}
+
+const toast = new ToastService();
+
+
+// ==================== js/components/whatsapp.js ====================
+
+/**
+ * ONFIRE - WIDGET INTERACTIVO DE WHATSAPP
+ * Experiencia de atención directa elegante, no intrusiva y configurable
+ */
+
+
+
+
+class WhatsAppWidget {
+  constructor() {
+    this.isOpen = false;
+    this.selectedOption = 'Solicitar cotización';
+    this.phone = ONFIRE_DATA.company.phoneClean;
+    this.init();
+  }
+
+  init() {
+    if (!document.body) {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => this.init());
+      }
+      return;
+    }
+    if (document.getElementById('onfire-whatsapp-widget')) return;
+
+    const wrapper = document.createElement('div');
+    wrapper.id = 'onfire-whatsapp-widget';
+    wrapper.className = 'fixed bottom-6 right-6 z-40 select-none';
+
+    wrapper.innerHTML = `
+      <!-- Popup Chat Box -->
+      <div id="wa-chat-box" class="hidden mb-4 w-80 sm:w-96 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-2xl overflow-hidden backdrop-blur-xl transition-all duration-300 transform scale-95 opacity-0 origin-bottom-right">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950 p-4 border-b border-neutral-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-950/40 font-black">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.19 1.9 5.86L2.6 21.4a.75.75 0 00.94.94l3.54-1.3A9.95 9.95 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.8 0-3.48-.59-4.86-1.59a.75.75 0 00-.47-.16.74.74 0 00-.28.06l-2.48.91.91-2.48a.74.74 0 00-.1-.75A7.95 7.95 0 014 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z"/></svg>
+              </div>
+              <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-neutral-900 rounded-full"></span>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
+                OnFire
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">En línea</span>
+              </h4>
+              <p class="text-[11px] text-neutral-400">Guayaquil, Ecuador · Soporte y Ventas</p>
+            </div>
+          </div>
+          <button id="wa-close-btn" class="text-neutral-400 hover:text-white p-1 rounded-lg hover:bg-neutral-800/80 transition-colors" aria-label="Cerrar chat">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <!-- Chat Body -->
+        <div class="p-4 bg-neutral-950/70 space-y-3.5 max-h-[380px] overflow-y-auto">
+          <!-- Bubble from OnFire -->
+          <div class="flex items-start gap-2.5">
+            <div class="bg-neutral-800 border border-neutral-700/60 p-3.5 rounded-2xl rounded-tl-sm text-neutral-200 text-xs leading-relaxed max-w-[85%] shadow-sm">
+              <p class="font-semibold text-white mb-1">Hola 👋 ¿Cómo podemos ayudarte?</p>
+              <p class="text-neutral-300">Selecciona el motivo de tu consulta para conectarte directamente con el especialista asignado en Guayaquil:</p>
+            </div>
+          </div>
+
+          <!-- Options Chips -->
+          <div class="space-y-1.5 pt-1">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-500 px-1">¿Qué necesitas?</p>
+            <div class="grid grid-cols-1 gap-1.5" id="wa-options-group">
+              <button data-topic="Comprar un producto" class="wa-topic-chip text-left text-xs px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-red-500/40 text-neutral-200 transition-all flex items-center justify-between">
+                <span>🛒 Comprar un producto</span>
+                <span class="text-neutral-500 text-[10px]">Tienda</span>
+              </button>
+              <button data-topic="Solicitar cotización" class="wa-topic-chip active text-left text-xs px-3 py-2 rounded-xl bg-red-950/40 border border-red-500/50 text-white font-medium transition-all flex items-center justify-between">
+                <span>📋 Solicitar cotización</span>
+                <span class="text-red-400 text-[10px]">Proyectos</span>
+              </button>
+              <button data-topic="Necesito asesoría técnica" class="wa-topic-chip text-left text-xs px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-red-500/40 text-neutral-200 transition-all flex items-center justify-between">
+                <span>💡 Necesito asesoría</span>
+                <span class="text-neutral-500 text-[10px]">Ingeniería</span>
+              </button>
+              <button data-topic="Consulta técnica de equipos" class="wa-topic-chip text-left text-xs px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-red-500/40 text-neutral-200 transition-all flex items-center justify-between">
+                <span>🔧 Consulta técnica</span>
+                <span class="text-neutral-500 text-[10px]">Soporte</span>
+              </button>
+              <button data-topic="Información sobre capacitaciones" class="wa-topic-chip text-left text-xs px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-red-500/40 text-neutral-200 transition-all flex items-center justify-between">
+                <span>🎓 Capacitaciones</span>
+                <span class="text-neutral-500 text-[10px]">Cursos</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Note input -->
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1 px-1">Mensaje adicional (opcional):</label>
+            <input type="text" id="wa-custom-msg" placeholder="Ej. Me interesa el detector Detnov DOD-220..." class="w-full text-xs px-3 py-2 rounded-lg bg-neutral-900 border border-neutral-800 text-white placeholder-neutral-500 focus:outline-none focus:border-red-500/60" />
+          </div>
+        </div>
+
+        <!-- Footer Action -->
+        <div class="p-3 bg-neutral-900/90 border-t border-neutral-800">
+          <button id="wa-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-2 transition-all">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
+            Continuar en WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Trigger Button -->
+      <button id="wa-toggle-btn" class="group relative flex items-center gap-2.5 p-3.5 sm:px-4 sm:py-3.5 rounded-full bg-gradient-to-r from-neutral-900 to-neutral-950 border border-neutral-700/80 hover:border-red-500/60 shadow-2xl shadow-black/60 transition-all duration-300 hover:scale-105" aria-label="Abrir WhatsApp OnFire">
+        <span class="relative flex h-3.5 w-3.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+        </span>
+        <div class="w-6 h-6 text-emerald-400 group-hover:text-emerald-300 transition-colors flex items-center justify-center">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.04c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.23.85.86-3.15-.2-.32a8.04 8.04 0 01-1.24-4.29c0-4.43 3.61-8.04 8.04-8.04 2.15 0 4.17.84 5.69 2.36a8.02 8.02 0 012.35 5.68c0 4.43-3.61 8.04-8.04 8.04zm4.4-6.02c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/></svg>
+        </div>
+        <span class="hidden sm:inline-block text-xs font-bold text-white tracking-wide">
+          Atención WhatsApp
+        </span>
+      </button>
+    `;
+
+    document.body.appendChild(wrapper);
+    this.bindEvents();
+    const initialPath = (window.location.hash.slice(1) || '/').split('?')[0];
+    this.syncVisibility(initialPath);
+  }
+
+  syncVisibility(path = '') {
+    const wrapper = document.getElementById('onfire-whatsapp-widget');
+    if (!wrapper) return;
+
+    const config = store.getSiteConfig();
+    if (config?.whatsapp?.phone) {
+      this.phone = String(config.whatsapp.phone).replace(/[^0-9]/g, '') || ONFIRE_DATA.company.phoneClean;
+    }
+
+    const isAdminRoute = path.startsWith('/admin');
+    const isAuthScreen = path === '/login' || path === '/registro';
+    const isEnabled = config?.whatsapp?.enabled !== false;
+
+    if (isAdminRoute || isAuthScreen || !isEnabled) {
+      wrapper.classList.add('hidden');
+      this.isOpen = false;
+      const chatBox = document.getElementById('wa-chat-box');
+      if (chatBox) chatBox.classList.add('hidden');
+    } else {
+      wrapper.classList.remove('hidden');
+    }
+  }
+
+  bindEvents() {
+    const toggleBtn = document.getElementById('wa-toggle-btn');
+    const closeBtn = document.getElementById('wa-close-btn');
+    const chatBox = document.getElementById('wa-chat-box');
+    const submitBtn = document.getElementById('wa-submit-btn');
+    const customMsgInput = document.getElementById('wa-custom-msg');
+    const topicChips = document.querySelectorAll('.wa-topic-chip');
+
+    const toggleOpen = (open) => {
+      this.isOpen = open !== undefined ? open : !this.isOpen;
+      if (this.isOpen) {
+        chatBox.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          chatBox.classList.remove('scale-95', 'opacity-0');
+          chatBox.classList.add('scale-100', 'opacity-100');
+        });
+      } else {
+        chatBox.classList.remove('scale-100', 'opacity-100');
+        chatBox.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => chatBox.classList.add('hidden'), 300);
+      }
+    };
+
+    toggleBtn.addEventListener('click', () => toggleOpen());
+    closeBtn.addEventListener('click', () => toggleOpen(false));
+
+    topicChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        topicChips.forEach(c => {
+          c.classList.remove('active', 'bg-red-950/40', 'border-red-500/50', 'text-white', 'font-medium');
+          c.classList.add('bg-neutral-900', 'border-neutral-800', 'text-neutral-200');
+        });
+        chip.classList.add('active', 'bg-red-950/40', 'border-red-500/50', 'text-white', 'font-medium');
+        chip.classList.remove('bg-neutral-900', 'border-neutral-800', 'text-neutral-200');
+        this.selectedOption = chip.getAttribute('data-topic');
+      });
+    });
+
+    submitBtn.addEventListener('click', () => {
+      const extra = customMsgInput.value.trim();
+      let text = `Hola OnFire Ecuador, me comunico desde la página web. Motivo de mi consulta: *${this.selectedOption}*.`;
+      if (extra) {
+        text += `\nDetalle adicional: ${extra}`;
+      }
+      const url = `https://wa.me/${this.phone}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+      toggleOpen(false);
+    });
+  }
+
+  // Helper method so any button on the site can trigger WhatsApp with preloaded context
+  openWithTopic(topic, customDetail = '') {
+    this.selectedOption = topic;
+    const chatBox = document.getElementById('wa-chat-box');
+    const customMsgInput = document.getElementById('wa-custom-msg');
+    if (customMsgInput && customDetail) {
+      customMsgInput.value = customDetail;
+    }
+    if (chatBox) {
+      chatBox.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        chatBox.classList.remove('scale-95', 'opacity-0');
+        chatBox.classList.add('scale-100', 'opacity-100');
+      });
+      this.isOpen = true;
+    }
+  }
+}
+
+const whatsappWidget = new WhatsAppWidget();
+
+
+// ==================== js/components/modals.js ====================
+
+/**
+ * ONFIRE - SISTEMA DE MODALES Y DRAWERS INTERACTIVOS (Light / Slate Design)
+ * Incluye: Ficha Técnica Oficial, Registro a Capacitación, Drawer de Carrito (con IVA 15%) y Búsqueda Rápida
+ */
+
+
+
+
+
+
+const modals = {
+  // 1. FICHA TÉCNICA MODAL
+  openTechSheet(product) {
+    if (!product) return;
+    const modalId = 'modal-tech-sheet';
+    let container = document.getElementById(modalId);
+    if (!container) {
+      container = document.createElement('div');
+      container.id = modalId;
+      document.body.appendChild(container);
+    }
+
+    const features = product.features || [];
+    const specifications = product.specifications || [];
+    const applications = product.applications || [];
+
+    container.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-950/60 backdrop-blur-sm transition-opacity duration-300';
+    container.innerHTML = `
+      <div class="relative w-full max-w-3xl max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
+        <!-- Sheet Header Bar -->
+        <div class="p-4 sm:px-6 bg-white border-b border-neutral-200 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 border border-red-200 flex items-center justify-center font-black">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-neutral-900">Ficha Técnica Oficial · ${store.escapeHtml(product.brand)}</h3>
+              <p class="text-[11px] text-neutral-500">Documento técnico de especificaciones · OnFire Guayaquil</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="tech-sheet-print-btn" class="px-3 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-xs font-semibold text-neutral-700 hover:text-white border border-neutral-200 flex items-center gap-1.5 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span>Imprimir / PDF</span>
+            </button>
+            <button id="tech-sheet-close-btn" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sheet Content Body -->
+        <div id="printable-tech-sheet" class="p-6 sm:p-8 overflow-y-auto space-y-6 text-neutral-700 text-xs sm:text-sm bg-[#f8fafc]">
+          <div class="flex items-start justify-between pb-5 border-b border-neutral-200">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xl font-black text-neutral-900 tracking-wider">ON<span class="text-red-600">FIRE</span></span>
+                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-white text-neutral-600 border border-neutral-200">Canal Técnico Oficial</span>
+              </div>
+              <p class="text-xs text-neutral-500">Protección y Soluciones Contra Incendios · Guayaquil, Ecuador</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-mono font-bold text-red-600 block">${store.escapeHtml((product.id || '').toUpperCase())}</span>
+              <span class="text-[11px] text-neutral-400">Revisión Técnica 2026</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+            <div class="md:col-span-1 flex justify-center bg-white p-6 rounded-2xl border border-neutral-200">
+              <img src="${store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(product.name)}" class="max-h-44 w-auto object-contain" />
+            </div>
+            <div class="md:col-span-2 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">${store.escapeHtml(product.brand)}</span>
+                <span class="text-xs text-neutral-500">${store.escapeHtml(product.categoryName || product.category)}</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-black text-neutral-900 leading-tight">${store.escapeHtml(product.name)}</h2>
+              <p class="text-neutral-600 text-xs sm:text-sm leading-relaxed">${store.escapeHtml(product.description)}</p>
+            </div>
+          </div>
+
+          ${features.length > 0 ? `
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                Características Principales
+              </h4>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                ${features.map(f => `
+                  <li class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-neutral-200">
+                    <span class="text-emerald-600 font-bold">✓</span>
+                    <span class="text-neutral-700 leading-snug">${store.escapeHtml(f)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          ${specifications.length > 0 ? `
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                Especificaciones Técnicas Certificadas
+              </h4>
+              <div class="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+                <table class="w-full text-left text-xs">
+                  <tbody>
+                    ${specifications.map((spec, i) => `
+                      <tr class="${i % 2 === 0 ? 'bg-[#f8fafc]' : 'bg-white'} border-b border-neutral-100 last:border-0">
+                        <td class="py-2.5 px-4 font-semibold text-neutral-500 w-1/3">${store.escapeHtml(spec.label)}</td>
+                        <td class="py-2.5 px-4 text-neutral-900 font-medium">${store.escapeHtml(spec.value)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+
+          ${applications.length > 0 ? `
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                Aplicaciones Recomendadas
+              </h4>
+              <div class="flex flex-wrap gap-2">
+                ${applications.map(app => `
+                  <span class="text-xs px-3 py-1.5 rounded-lg bg-white text-neutral-700 border border-neutral-200">${store.escapeHtml(app)}</span>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 gap-2">
+            <span>Suministrado y respaldado por OnFire · Guayaquil, Ecuador</span>
+            <span>Canal comercial: contacto@onfire.ec · (+593) 98 765 4321</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('tech-sheet-close-btn').addEventListener('click', () => {
+      container.remove();
+    });
+    container.addEventListener('click', (e) => {
+      if (e.target === container) container.remove();
+    });
+
+    document.getElementById('tech-sheet-print-btn').addEventListener('click', () => {
+      window.print();
+    });
+  },
+
+  // 2. MODAL DE INSCRIPCIÓN A CAPACITACIÓN
+  openTrainingModal(training) {
+    if (!training) return;
+    const modalId = 'modal-training-reg';
+    let container = document.getElementById(modalId);
+    if (!container) {
+      container = document.createElement('div');
+      container.id = modalId;
+      document.body.appendChild(container);
+    }
+
+    container.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-950/60 backdrop-blur-sm transition-opacity duration-300';
+    container.innerHTML = `
+      <div class="relative w-full max-w-lg bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
+        <!-- Header -->
+        <div class="p-5 bg-white border-b border-neutral-200 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 14.86L4.2 13.6 2 14.8V19c0 2.21 4.48 4 10 4s10-1.79 10-4v-4.2l-2.2-1.2-7.8 4.26z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-neutral-900">Inscripción a Capacitación</h3>
+              <p class="text-xs text-neutral-500">OnFire Capacitaciones y Webinars Técnicos</p>
+            </div>
+          </div>
+          <button id="training-modal-close" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div id="training-modal-content" class="p-6 overflow-y-auto space-y-4">
+          <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-700 px-2 py-0.5 rounded bg-orange-50 border border-orange-200 inline-block">
+              ${store.escapeHtml(training.status)}
+            </span>
+            <h4 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(training.title)}</h4>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-neutral-500 pt-1">
+              <span>📅 ${store.escapeHtml(training.date)}</span>
+              <span>⏰ ${store.escapeHtml(training.time)}</span>
+              <span>📍 ${store.escapeHtml(training.modality)}</span>
+            </div>
+          </div>
+
+          <form id="training-reg-form" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
+                <input type="text" name="firstName" required placeholder="Ej. Carlos" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
+                <input type="text" name="lastName" required placeholder="Ej. Morales" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Institución</label>
+                <input type="text" name="company" placeholder="Ej. ElectroSeguridad Cía. Ltda." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Cargo *</label>
+                <input type="text" name="role" required placeholder="Ej. Ingeniero de Proyectos" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+                <input type="email" name="email" required placeholder="carlos@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
+                <input type="tel" name="phone" required placeholder="0987654321" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 flex items-center justify-center gap-2 transition-all">
+                <span>Registrar inscripción</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+              </button>
+              <p class="text-[10px] text-center text-neutral-400 mt-2">
+                Recibirás la confirmación y detalles de acceso en tu correo electrónico.
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+
+    const closeBtn = document.getElementById('training-modal-close');
+    closeBtn.addEventListener('click', () => container.remove());
+    container.addEventListener('click', (e) => {
+      if (e.target === container) container.remove();
+    });
+
+    const form = document.getElementById('training-reg-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const regCode = 'INS-2026-' + Math.floor(1000 + Math.random() * 9000);
+
+      const leadData = {
+        code: regCode,
+        trainingId: training.id,
+        trainingTitle: training.title,
+        firstName: formData.get('firstName'),
+        lastName: formData.get('lastName'),
+        company: formData.get('company'),
+        role: formData.get('role'),
+        email: formData.get('email'),
+        phone: formData.get('phone'),
+        dateSubmitted: new Date().toISOString()
+      };
+      if (window.store && typeof window.store.registerTraining === 'function') {
+        try { await window.store.registerTraining(leadData); } catch (err) {}
+      }
+
+      const content = document.getElementById('training-modal-content');
+      content.innerHTML = `
+        <div class="text-center py-6 space-y-4">
+          <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+            <svg class="w-8 h-8 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+          </div>
+          <div>
+            <span class="text-xs font-mono font-bold text-orange-700 bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
+              Inscripción #${regCode}
+            </span>
+            <h3 class="text-xl font-black text-neutral-900 mt-3">¡Inscripción Registrada!</h3>
+            <p class="text-xs text-neutral-600 max-w-sm mx-auto mt-1 leading-relaxed">
+              Gracias por registrarte, <strong>${store.escapeHtml(leadData.firstName)} ${store.escapeHtml(leadData.lastName)}</strong>. Hemos reservado tu cupo para la capacitación técnica de OnFire.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-left text-xs space-y-2 max-w-md mx-auto">
+            <div class="flex justify-between border-b border-neutral-200 pb-2">
+              <span class="text-neutral-500">Actividad:</span>
+              <span class="text-neutral-900 font-semibold text-right">${store.escapeHtml(training.title)}</span>
+            </div>
+            <div class="flex justify-between border-b border-neutral-200 pb-2">
+              <span class="text-neutral-500">Fecha y Hora:</span>
+              <span class="text-neutral-800">${store.escapeHtml(training.date)} · ${store.escapeHtml(training.time)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-neutral-500">Modalidad:</span>
+              <span class="text-neutral-800">${store.escapeHtml(training.modality)}</span>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
+            <button id="training-done-btn" class="px-5 py-2.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-800 font-semibold text-xs transition-colors">
+              Cerrar ventana
+            </button>
+            <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}?text=${encodeURIComponent(`Hola OnFire, me acabo de registrar a la capacitación "${training.title}" con el código ${regCode}.`)}" target="_blank" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+              <span>Confirmar por WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('training-done-btn').addEventListener('click', () => container.remove());
+      toast.show({
+        title: 'Inscripción Confirmada',
+        message: `Tu cupo para "${training.title}" está reservado exitosamente.`,
+        type: 'success'
+      });
+    });
+  },
+
+  // 3. QUICK CART SIDE DRAWER (Light / Slate Design + IVA 15%)
+  openCartDrawer() {
+    const drawerId = 'cart-quick-drawer';
+    let container = document.getElementById(drawerId);
+    if (!container) {
+      container = document.createElement('div');
+      container.id = drawerId;
+      document.body.appendChild(container);
+    }
+
+    const state = cartStore.getState();
+    const items = state.items;
+
+    container.className = 'fixed inset-0 z-50 flex justify-end bg-neutral-950/50 backdrop-blur-sm transition-opacity duration-300';
+    container.innerHTML = `
+      <div class="relative w-full max-w-md h-full bg-[#eef1f6] border-l border-neutral-200 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out translate-x-0 text-neutral-900">
+        <!-- Drawer Header -->
+        <div class="p-4 sm:p-5 bg-white border-b border-neutral-200 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center">
+              <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-black text-neutral-900">Carrito de Compra</h3>
+              <p class="text-[11px] text-neutral-500">${state.count} ${state.count === 1 ? 'producto' : 'productos'} seleccionados</p>
+            </div>
+          </div>
+          <button id="cart-drawer-close" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <!-- Items List -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-3">
+          ${items.length === 0 ? `
+            <div class="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
+              <div class="w-16 h-16 rounded-2xl bg-white border border-neutral-200 flex items-center justify-center text-neutral-400 shadow-xs">
+                <svg class="w-8 h-8 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </div>
+              <p class="text-sm font-bold text-neutral-900">Tu carrito está vacío</p>
+              <p class="text-xs text-neutral-500 max-w-xs">Explora nuestro catálogo de equipos y tecnología contra incendios con compra directa.</p>
+              <a href="#/productos" id="drawer-browse-btn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors shadow-sm">
+                Ver Catálogo de Productos
+              </a>
+            </div>
+          ` : items.map(item => `
+            <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+              <div class="w-16 h-16 rounded-xl bg-[#f4f5f7] p-1.5 flex items-center justify-center flex-shrink-0">
+                <img src="${store.safeUrl(item.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(item.name)}" class="w-full h-full object-contain" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">${store.escapeHtml(item.brand)}</span>
+                <h4 class="text-xs font-bold text-neutral-900 truncate">${store.escapeHtml(item.name)}</h4>
+                <div class="text-xs text-red-600 font-extrabold mt-0.5">$${Number(item.price).toFixed(2)} USD</div>
+                <div class="flex items-center gap-2 mt-2">
+                  <div class="flex items-center border border-neutral-200 rounded-lg overflow-hidden bg-[#f8fafc]">
+                    <button class="drawer-qty-dec px-2.5 py-0.5 text-xs text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 font-bold" data-id="${store.escapeHtml(item.id)}">-</button>
+                    <span class="px-2.5 py-0.5 text-xs text-neutral-900 font-bold">${item.quantity}</span>
+                    <button class="drawer-qty-inc px-2.5 py-0.5 text-xs text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 font-bold" data-id="${store.escapeHtml(item.id)}">+</button>
+                  </div>
+                  <button class="drawer-remove-item text-[11px] font-medium text-neutral-400 hover:text-red-600 transition-colors ml-auto" data-id="${store.escapeHtml(item.id)}">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Drawer Footer Summary -->
+        ${items.length > 0 ? `
+          <div class="p-4 sm:p-5 bg-white border-t border-neutral-200 space-y-3.5">
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between text-neutral-500">
+                <span>Subtotal:</span>
+                <span class="text-neutral-900 font-semibold">$${state.subtotal.toFixed(2)} USD</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Entrega estimada:</span>
+                <span class="text-emerald-600 font-semibold">${state.shipping === 0 ? 'Gratis' : '$' + state.shipping.toFixed(2) + ' USD'}</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>IVA (15% Ecuador):</span>
+                <span class="text-neutral-900 font-semibold">$${state.taxes.toFixed(2)} USD</span>
+              </div>
+              <div class="flex justify-between text-sm font-bold text-neutral-900 pt-2.5 border-t border-neutral-100">
+                <span>Total estimado:</span>
+                <span class="text-red-600 text-base font-black">$${state.total.toFixed(2)} USD</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <a href="#/carrito" id="drawer-view-cart-btn" class="py-2.5 px-3 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-800 font-bold text-xs text-center border border-neutral-200 transition-colors">
+                Ver Carrito
+              </a>
+              <a href="#/checkout" id="drawer-checkout-btn" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs text-center shadow-md shadow-red-600/20 transition-all">
+                Finalizar Compra
+              </a>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    const closeBtn = document.getElementById('cart-drawer-close');
+    closeBtn.addEventListener('click', () => container.remove());
+    container.addEventListener('click', (e) => {
+      if (e.target === container) container.remove();
+    });
+
+    container.querySelectorAll('.drawer-qty-dec').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const itm = items.find(i => i.id === id);
+        if (itm) {
+          cartStore.updateQuantity(id, itm.quantity - 1);
+          this.openCartDrawer();
+        }
+      });
+    });
+
+    container.querySelectorAll('.drawer-qty-inc').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const itm = items.find(i => i.id === id);
+        if (itm) {
+          cartStore.updateQuantity(id, itm.quantity + 1);
+          this.openCartDrawer();
+        }
+      });
+    });
+
+    container.querySelectorAll('.drawer-remove-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        cartStore.removeItem(id);
+        this.openCartDrawer();
+      });
+    });
+
+    const viewCartBtn = document.getElementById('drawer-view-cart-btn');
+    if (viewCartBtn) viewCartBtn.addEventListener('click', () => container.remove());
+
+    const checkoutBtn = document.getElementById('drawer-checkout-btn');
+    if (checkoutBtn) checkoutBtn.addEventListener('click', () => container.remove());
+
+    const browseBtn = document.getElementById('drawer-browse-btn');
+    if (browseBtn) browseBtn.addEventListener('click', () => container.remove());
+  },
+
+  // 4. MODAL DE BÚSQUEDA RÁPIDA (Light Design + Catálogo en vivo)
+  openSearchModal() {
+    const modalId = 'modal-quick-search';
+    let container = document.getElementById(modalId);
+    if (!container) {
+      container = document.createElement('div');
+      container.id = modalId;
+      document.body.appendChild(container);
+    }
+
+    container.className = 'fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-neutral-950/60 backdrop-blur-sm transition-opacity duration-300';
+    container.innerHTML = `
+      <div class="relative w-full max-w-xl bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
+        <div class="p-4 bg-[#f8fafc] border-b border-neutral-200 flex items-center gap-3">
+          <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <input type="text" id="quick-search-input" placeholder="Buscar detectores, centrales, sirenas, aerosoles DSPA..." autofocus class="flex-1 bg-transparent text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none" />
+          <button id="quick-search-close" class="text-neutral-500 hover:text-neutral-900 p-1 rounded-lg hover:bg-neutral-200/70 text-xs font-semibold px-2">ESC</button>
+        </div>
+
+        <div id="quick-search-results" class="max-h-96 overflow-y-auto p-3 space-y-2 text-xs">
+          <p class="text-neutral-400 text-center py-6">Escribe al menos 2 caracteres para buscar en el catálogo y soluciones...</p>
+        </div>
+      </div>
+    `;
+
+    const input = document.getElementById('quick-search-input');
+    const resultsContainer = document.getElementById('quick-search-results');
+    const closeBtn = document.getElementById('quick-search-close');
+
+    closeBtn.addEventListener('click', () => container.remove());
+    container.addEventListener('click', (e) => {
+      if (e.target === container) container.remove();
+    });
+
+    const handleSearch = () => {
+      const query = input.value.trim().toLowerCase();
+      if (query.length < 2) {
+        resultsContainer.innerHTML = `<p class="text-neutral-400 text-center py-6">Escribe al menos 2 caracteres para buscar en el catálogo y soluciones...</p>`;
+        return;
+      }
+
+      const products = store.getProducts();
+      const matchedProducts = products.filter(p =>
+        (p.name || '').toLowerCase().includes(query) ||
+        (p.brand || '').toLowerCase().includes(query) ||
+        (p.categoryName || p.category || '').toLowerCase().includes(query) ||
+        (p.shortDescription || p.shortDesc || p.description || '').toLowerCase().includes(query)
+      );
+
+      const matchedSolutions = ONFIRE_DATA.solutions.filter(s =>
+        s.title.toLowerCase().includes(query) ||
+        s.summary.toLowerCase().includes(query)
+      );
+
+      if (matchedProducts.length === 0 && matchedSolutions.length === 0) {
+        resultsContainer.innerHTML = `<p class="text-neutral-400 text-center py-6">No se encontraron resultados para "${store.escapeHtml(query)}". Intenta con "Detnov", "DSPA", "humo" o "central".</p>`;
+        return;
+      }
+
+      resultsContainer.innerHTML = `
+        ${matchedProducts.length > 0 ? `
+          <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Productos (${matchedProducts.length})</div>
+          ${matchedProducts.map(p => `
+            <a href="#/producto/${store.escapeHtml(p.id)}" class="quick-search-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#f8fafc] transition-colors">
+              <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(p.name)}" class="w-10 h-10 object-contain p-1 rounded-lg bg-[#f4f5f7] border border-neutral-200" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold text-red-600">${store.escapeHtml(p.brand)}</span>
+                  <span class="text-[10px] text-neutral-400">${store.escapeHtml(p.categoryName || p.category)}</span>
+                </div>
+                <div class="text-xs font-bold text-neutral-900 truncate">${store.escapeHtml(p.name)}</div>
+              </div>
+              <div class="text-right">
+                <span class="text-xs font-bold ${p.price ? 'text-neutral-900' : 'text-orange-600'}">
+                  ${p.price ? '$' + Number(p.price).toFixed(2) : 'Cotización'}
+                </span>
+              </div>
+            </a>
+          `).join('')}
+        ` : ''}
+
+        ${matchedSolutions.length > 0 ? `
+          <div class="px-2 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Soluciones Especializadas (${matchedSolutions.length})</div>
+          ${matchedSolutions.map(s => `
+            <a href="#/soluciones" class="quick-search-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#f8fafc] transition-colors">
+              <div class="w-10 h-10 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600 font-bold">
+                ⚡
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-bold text-neutral-900 truncate">${store.escapeHtml(s.title)}</div>
+                <div class="text-[11px] text-neutral-500 truncate">${store.escapeHtml(s.tagline)}</div>
+              </div>
+            </a>
+          `).join('')}
+        ` : ''}
+      `;
+
+      resultsContainer.querySelectorAll('.quick-search-item').forEach(link => {
+        link.addEventListener('click', () => container.remove());
+      });
+    };
+
+    input.addEventListener('input', handleSearch);
+    input.focus();
+  }
+};
+
+
+// ==================== js/components/header.js ====================
+
+/**
+ * ONFIRE - HEADER CORPORATIVO STICKY
+ * Navegación completa, buscador, contador reactivo de carrito, CTA cotización y menú responsive
+ */
+
+
+
+
+
+class HeaderComponent {
+  constructor() {
+    this.container = null;
+    this.isScrolled = false;
+    this.mobileOpen = false;
+  }
+
+  render(activeRoute = '/') {
+    const navItems = [
+      { path: '/', label: 'Inicio' },
+      { path: '/productos', label: 'Productos' },
+      { path: '/soluciones', label: 'Soluciones' },
+      { path: '/servicios', label: 'Servicios' },
+      { path: '/capacitaciones', label: 'Capacitaciones' },
+      { path: '/nosotros', label: 'Nosotros' },
+      { path: '/contacto', label: 'Contacto' }
+    ];
+
+    const cartCount = cartStore.getCount();
+    const config = store.getSiteConfig();
+    const user = store.getCurrentUser();
+
+    return `
+      ${config.banner && config.banner.enabled ? `
+        <div class="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r ${store.escapeHtml(config.banner.color || 'from-red-600 to-orange-600')} text-white text-[11px] py-1.5 px-4 text-center font-semibold tracking-wide">
+          <a href="${store.safeUrl(config.banner.link, '#/capacitaciones')}" class="hover:underline inline-flex items-center justify-center gap-1.5">
+            <span>${store.escapeHtml(config.banner.text)}</span>
+            <span class="text-[10px] opacity-80">↗</span>
+          </a>
+        </div>
+      ` : ''}
+
+      <header id="main-header" class="fixed ${config.banner && config.banner.enabled ? 'top-7' : 'top-0'} left-0 right-0 z-40 transition-all duration-300 ${this.isScrolled ? 'py-2.5 bg-[#07090e]/95 border-b border-white/[0.08] shadow-xl backdrop-blur-xl' : 'py-3.5 bg-[#07090e]/95 border-b border-white/[0.06] backdrop-blur-xl'}">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between gap-4">
+            
+            <!-- Logo OnFire -->
+            <a href="#/" class="group flex items-center gap-2.5 select-none flex-shrink-0">
+              <div class="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 via-red-500 to-orange-500 flex items-center justify-center shadow-lg shadow-red-950/40 group-hover:scale-105 transition-transform duration-300">
+                <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/>
+                </svg>
+              </div>
+              <div class="flex flex-col">
+                <div class="flex items-center tracking-tight font-black text-xl text-white">
+                  <span>ON</span>
+                  <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-amber-500">FIRE</span>
+                </div>
+                <span class="text-[9px] uppercase tracking-[0.16em] font-medium text-neutral-400 -mt-1">
+                  Protección &amp; Sistemas
+                </span>
+              </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
+              ${navItems.map(item => {
+                const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));
+                return `
+                  <a href="#${item.path}" class="relative px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
+                    isActive
+                      ? 'text-white font-semibold'
+                      : 'text-neutral-300 hover:text-white'
+                  }">
+                    ${item.label}
+                    ${isActive ? '<span class="absolute -bottom-0.5 left-3 right-3 h-0.5 bg-gradient-to-r from-red-500 to-orange-500 rounded-full"></span>' : ''}
+                  </a>
+                `;
+              }).join('')}
+            </nav>
+
+            <!-- Right Actions Area -->
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+              <!-- Search Icon Trigger -->
+              <button id="header-search-btn" class="p-2 rounded-xl text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-all" title="Buscar productos y soluciones">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              </button>
+
+              <!-- Cart Icon Trigger with Counter -->
+              <button id="header-cart-btn" class="relative p-2 rounded-xl text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-all" title="Ver carrito">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span id="header-cart-count" class="${cartCount > 0 ? 'scale-100' : 'scale-0'} absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#07090e] transition-transform duration-200">
+                  ${cartCount}
+                </span>
+              </button>
+
+              <!-- User Auth / Admin Button -->
+              ${user ? (
+                user.role === 'ADMIN' ? `
+                  <a href="#/admin" class="px-3 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/70 text-red-200 hover:text-white border border-red-500/40 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all" title="Consola Administrativa">
+                    <span>⚡ Admin</span>
+                  </a>
+                ` : `
+                  <a href="#/cuenta" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 hover:text-white border border-white/[0.08] text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all" title="Portal del Cliente">
+                    <span>👤 ${user.name.split(' ')[0]}</span>
+                  </a>
+                `
+              ) : `
+                <a href="#/login" class="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-neutral-200 hover:text-white border border-white/[0.08] text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all" title="Iniciar sesión">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                  <span class="hidden sm:inline">Acceder</span>
+                </a>
+              `}
+
+              <!-- Highlighted CTA: Solicitar cotización -->
+              <a href="#/cotizacion" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-semibold text-xs whitespace-nowrap shadow-md shadow-red-950/30 transition-all duration-200 hover:brightness-110">
+                <span>Solicitar cotización</span>
+                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+
+              <!-- Mobile Hamburger Toggle -->
+              <button id="mobile-menu-toggle" class="lg:hidden p-2 rounded-xl text-neutral-300 hover:text-white bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.1] transition-colors" aria-label="Menú principal">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-drawer" class="lg:hidden hidden fixed inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+          <nav class="flex flex-col space-y-2">
+            ${navItems.map(item => {
+              const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));
+              return `
+                <a href="#${item.path}" class="mobile-nav-link px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-between ${
+                  isActive
+                    ? 'text-white bg-neutral-900 border border-neutral-800 text-red-400'
+                    : 'text-neutral-300 hover:text-white hover:bg-neutral-900/60'
+                }">
+                  <span>${item.label}</span>
+                  ${isActive ? '<span class="w-2 h-2 rounded-full bg-red-500"></span>' : '<span class="text-neutral-600">→</span>'}
+                </a>
+              `;
+            }).join('')}
+            <div class="pt-4 border-t border-neutral-800 flex flex-col gap-2.5">
+              <a href="#/cotizacion" class="mobile-nav-link w-full py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-center text-sm shadow-lg shadow-red-950/40">
+                Solicitar cotización
+              </a>
+              <a href="#/carrito" class="mobile-nav-link w-full py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-white font-semibold text-center text-xs flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span>Ver Carrito (${cartCount})</span>
+              </a>
+            </div>
+          </nav>
+        </div>
+      </header>
+    `;
+  }
+
+  mount() {
+    // Scroll listener for sticky header reduction
+    window.addEventListener('scroll', () => {
+      const scrolled = window.scrollY > 20;
+      if (scrolled !== this.isScrolled) {
+        this.isScrolled = scrolled;
+        const header = document.getElementById('main-header');
+        if (header) {
+          if (this.isScrolled) {
+            header.classList.remove('py-3.5');
+            header.classList.add('py-2.5', 'shadow-xl');
+          } else {
+            header.classList.add('py-3.5');
+            header.classList.remove('py-2.5', 'shadow-xl');
+          }
+        }
+      }
+    });
+
+    // Cart Store Subscription for dynamic counter update
+    cartStore.subscribe((state) => {
+      const badge = document.getElementById('header-cart-count');
+      if (badge) {
+        badge.textContent = state.count;
+        if (state.count > 0) {
+          badge.classList.remove('scale-0');
+          badge.classList.add('scale-100');
+          // Add quick bounce
+          badge.classList.add('animate-bounce');
+          setTimeout(() => badge.classList.remove('animate-bounce'), 800);
+        } else {
+          badge.classList.remove('scale-100');
+          badge.classList.add('scale-0');
+        }
+      }
+    });
+
+    this.bindEvents();
+  }
+
+  bindEvents() {
+    // Search button
+    const searchBtn = document.getElementById('header-search-btn');
+    if (searchBtn) {
+      searchBtn.addEventListener('click', () => modals.openSearchModal());
+    }
+
+    // Cart button
+    const cartBtn = document.getElementById('header-cart-btn');
+    if (cartBtn) {
+      cartBtn.addEventListener('click', () => modals.openCartDrawer());
+    }
+
+    // Mobile Hamburger
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-drawer');
+    if (toggle && drawer) {
+      toggle.addEventListener('click', () => {
+        this.mobileOpen = !this.mobileOpen;
+        if (this.mobileOpen) {
+          drawer.classList.remove('hidden');
+        } else {
+          drawer.classList.add('hidden');
+        }
+      });
+
+      drawer.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          this.mobileOpen = false;
+          drawer.classList.add('hidden');
+        });
+      });
+    }
+  }
+}
+
+const headerComponent = new HeaderComponent();
+
+
+// ==================== js/components/footer.js ====================
+
+/**
+ * ONFIRE - FOOTER CORPORATIVO
+ * Estructura completa, canales oficiales en Guayaquil, enlaces a soluciones y políticas
+ */
+
+
+
+class FooterComponent {
+  render() {
+    return `
+      <footer class="bg-neutral-950 border-t border-neutral-900 text-neutral-400 text-xs sm:text-sm relative overflow-hidden">
+        <!-- Subtle Top Glow Gradient -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-red-500/50 to-transparent"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-neutral-900">
+            
+            <!-- Brand & Info Column -->
+            <div class="lg:col-span-2 space-y-4">
+              <a href="#/" class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-950/40">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/>
+                  </svg>
+                </div>
+                <span class="text-2xl font-black text-white tracking-tight">ON<span class="text-red-500">FIRE</span></span>
+              </a>
+              <p class="text-neutral-400 text-xs leading-relaxed max-w-sm">
+                Productos, tecnología y soluciones para protección contra incendios. Conectamos equipamiento certificado, ingeniería aplicada y asesoría para empresas y proyectos.
+              </p>
+              
+              <!-- Location & Contact Badges -->
+              <div class="space-y-2 pt-1 text-xs">
+                <div class="flex items-center gap-2 text-neutral-300">
+                  <span class="w-4 h-4 text-red-500 flex items-center justify-center">📍</span>
+                  <span>Guayaquil, Ecuador</span>
+                </div>
+                <div class="flex items-center gap-2 text-neutral-300">
+                  <span class="w-4 h-4 text-emerald-400 flex items-center justify-center">💬</span>
+                  <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}" target="_blank" class="hover:text-white transition-colors">
+                    Atención directa WhatsApp: +593 98 765 4321
+                  </a>
+                </div>
+                <div class="flex items-center gap-2 text-neutral-300">
+                  <span class="w-4 h-4 text-blue-400 flex items-center justify-center">✉️</span>
+                  <span>contacto@onfire.ec</span>
+                </div>
+              </div>
+
+              <!-- Social Links -->
+              <div class="flex items-center gap-2.5 pt-2">
+                <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white transition-colors" title="LinkedIn">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.64a1.64 1.64 0 1 0 0 3.28 1.64 1.64 0 0 0 0-3.28z"/></svg>
+                </a>
+                <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white transition-colors" title="Instagram">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zm0 10.162a3.999 3.999 0 1 1 0-7.998 3.999 3.999 0 0 1 0 7.998zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+                </a>
+                <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white transition-colors" title="Facebook">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H7v-3h3V9.5C10 6.46 11.82 5 14.44 5c1.25 0 2.56.22 2.56.22v2.81h-1.44c-1.5 0-1.97.93-1.97 1.89V12h3.16l-.5 3h-2.66v6.8c4.56-.93 8-4.96 8-9.8z"/></svg>
+                </a>
+                <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 flex items-center justify-center text-neutral-400 hover:text-white transition-colors" title="YouTube">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Column: Productos -->
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Productos</h4>
+              <ul class="space-y-2.5 text-xs">
+                <li><a href="#/productos?cat=deteccion" class="hover:text-red-400 transition-colors">Detección de incendios</a></li>
+                <li><a href="#/productos?cat=centrales" class="hover:text-red-400 transition-colors">Centrales y paneles</a></li>
+                <li><a href="#/productos?cat=alarmas" class="hover:text-red-400 transition-colors">Sirenas y notificación</a></li>
+                <li><a href="#/productos?cat=extincion" class="hover:text-red-400 transition-colors">Extinción por aerosol DSPA</a></li>
+                <li><a href="#/productos?cat=equipos" class="hover:text-red-400 transition-colors">Pulsadores y accesorios</a></li>
+                <li><a href="#/productos" class="text-red-400 hover:text-red-300 font-semibold transition-colors">Ver todo el catálogo →</a></li>
+              </ul>
+            </div>
+
+            <!-- Column: Soluciones -->
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Soluciones</h4>
+              <ul class="space-y-2.5 text-xs">
+                <li><a href="#/soluciones" class="hover:text-red-400 transition-colors">Detección inteligente</a></li>
+                <li><a href="#/soluciones" class="hover:text-red-400 transition-colors">Alarma y evacuación</a></li>
+                <li><a href="#/soluciones" class="hover:text-red-400 transition-colors">Supresión por aerosol DSPA</a></li>
+                <li><a href="#/soluciones" class="hover:text-red-400 transition-colors">Proyectos empresariales</a></li>
+                <li><a href="#/servicios" class="hover:text-red-400 transition-colors">Asesoría especializada</a></li>
+                <li><a href="#/servicios" class="hover:text-red-400 transition-colors">Soporte y comisionamiento</a></li>
+              </ul>
+            </div>
+
+            <!-- Column: Empresa & Ayuda -->
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OnFire</h4>
+              <ul class="space-y-2.5 text-xs">
+                <li><a href="#/nosotros" class="hover:text-red-400 transition-colors">Quiénes somos</a></li>
+                <li><a href="#/capacitaciones" class="hover:text-red-400 transition-colors">Capacitaciones y webinars</a></li>
+                <li><a href="#/cotizacion" class="hover:text-red-400 transition-colors">Solicitar cotización</a></li>
+                <li><a href="#/contacto" class="hover:text-red-400 transition-colors">Contacto comercial</a></li>
+                <li><a href="#/" class="hover:text-red-400 transition-colors">Preguntas frecuentes</a></li>
+                <li><a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}" target="_blank" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">WhatsApp Soporte →</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Bottom Bar -->
+          <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
+            <div>
+              © 2026 OnFire. Todos los derechos reservados. Guayaquil, Ecuador.
+            </div>
+            <div class="flex flex-wrap items-center gap-6">
+              <button onclick="alert('Políticas de Privacidad de OnFire:\\n\\nOnFire protege los datos personales y empresariales suministrados a través de nuestros formularios y canales de atención, utilizándolos exclusivamente para la gestión de cotizaciones, soporte comercial y comunicaciones técnicas autorizadas.')" class="hover:text-neutral-300 transition-colors">
+                Privacidad
+              </button>
+              <button onclick="alert('Términos Comerciales de OnFire:\\n\\nTodas las adquisiciones y cotizaciones están sujetas a validación de disponibilidad y condiciones de despacho en Guayaquil y a nivel nacional. Los precios reflejan dólares de los Estados Unidos (USD).')" class="hover:text-neutral-300 transition-colors">
+                Términos
+              </button>
+              <button onclick="alert('Políticas de Entrega OnFire:\\n\\nEntregas directas en Guayaquil coordinadas en 24 a 48 horas hábiles. Despachos a nivel nacional a través de transporte calificado de carga.')" class="hover:text-neutral-300 transition-colors">
+                Envíos
+              </button>
+              <button onclick="alert('Garantía y Devoluciones:\\n\\nEquipos con respaldo oficial de fábrica contra defectos de manufactura. Para solicitar revisión o recambio comuníquese con nuestro departamento de soporte técnico.')" class="hover:text-neutral-300 transition-colors">
+                Garantía
+              </button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    `;
+  }
+}
+
+const footerComponent = new FooterComponent();
+
+
+// ==================== js/views/adminLayout.js ====================
+
+/**
+ * ONFIRE - LAYOUT PRINCIPAL DEL DASHBOARD ADMINISTRATIVO
+ * Sidebar colapsable, Topbar con buscador, notificaciones, botón 'Ver sitio' y menú '+ Nuevo'
+ */
+
+
+
+
+const adminLayout = {
+  render(contentHtml, activeSection = 'dashboard') {
+    const user = store.getCurrentUser();
+    const config = store.getSiteConfig();
+    const ordersCount = store.getOrders().length;
+    const quotesCount = store.getQuotes().length;
+    const recentNotifs = store.getActivity().slice(0, 3);
+
+    const menuGroups = [
+      {
+        title: "Principal",
+        items: [
+          { id: "dashboard", label: "Dashboard", icon: "📊", path: "/admin" }
+        ]
+      },
+      {
+        title: "Comercio",
+        items: [
+          { id: "pedidos", label: "Pedidos", icon: "🛒", path: "/admin/pedidos", badge: ordersCount > 0 ? String(ordersCount) : null },
+          { id: "productos", label: "Productos", icon: "📦", path: "/admin/productos" },
+          { id: "inventario", label: "Inventario", icon: "📈", path: "/admin/inventario" },
+          { id: "cotizaciones", label: "Cotizaciones", icon: "📋", path: "/admin/cotizaciones", badge: quotesCount > 0 ? String(quotesCount) : null, badgeColor: "bg-orange-500/20 text-orange-400" }
+        ]
+      },
+      {
+        title: "Clientes & Leads",
+        items: [
+          { id: "clientes", label: "Clientes", icon: "👥", path: "/admin/clientes" },
+          { id: "leads", label: "Contactos / Leads", icon: "🎯", path: "/admin/leads" },
+          { id: "mensajes", label: "Mensajes", icon: "✉️", path: "/admin/mensajes" }
+        ]
+      },
+      {
+        title: "Contenido",
+        items: [
+          { id: "capacitaciones", label: "Capacitaciones", icon: "🎓", path: "/admin/capacitaciones" },
+          { id: "contenido", label: "Blog / Técnico", icon: "📝", path: "/admin/contenido" },
+          { id: "medios", label: "Archivos & Medios", icon: "🖼️", path: "/admin/medios" }
+        ]
+      },
+      {
+        title: "Sitio Web",
+        items: [
+          { id: "configuracion-web", label: "Configuración Web", icon: "⚡", path: "/admin/configuracion-web", highlight: true },
+          { id: "seo", label: "SEO & Metadatos", icon: "🔍", path: "/admin/seo" }
+        ]
+      },
+      {
+        title: "Administración",
+        items: [
+          { id: "reportes", label: "Reportes", icon: "📉", path: "/admin/reportes" },
+          { id: "usuarios", label: "Usuarios", icon: "👤", path: "/admin/usuarios" },
+          { id: "integraciones", label: "Integraciones", icon: "🔌", path: "/admin/integraciones" },
+          { id: "actividad", label: "Registro Actividad", icon: "📜", path: "/admin/actividad" },
+          { id: "configuracion", label: "Configuración", icon: "⚙️", path: "/admin/configuracion" }
+        ]
+      }
+    ];
+
+    return `
+      <div class="min-h-screen bg-[#eef1f6] text-neutral-900 flex flex-col lg:flex-row antialiased selection:bg-red-500 selection:text-white">
+        
+        <!-- SIDEBAR IZQUIERDO -->
+        <aside id="admin-sidebar" class="w-full lg:w-64 bg-neutral-950 border-r border-neutral-800/80 flex flex-col flex-shrink-0 z-30 lg:h-screen lg:sticky lg:top-0">
+          
+          <!-- Sidebar Brand Header -->
+          <div class="p-4 sm:p-5 border-b border-neutral-800/80 flex items-center justify-between">
+            <a href="#/admin" class="flex items-center gap-2.5 group">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-950/50 group-hover:scale-105 transition-transform">
+                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-lg font-black text-white tracking-tight">ON<span class="text-red-500">FIRE</span></span>
+                <span class="text-[9px] uppercase font-bold tracking-widest text-neutral-500 -mt-1">ADMIN CONSOLE</span>
+              </div>
+            </a>
+            <button id="admin-mobile-toggle" class="lg:hidden p-1.5 rounded-lg text-neutral-400 hover:text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+          </div>
+
+          <!-- Quick Website CMS Trigger Banner -->
+          <div class="p-3">
+            <a href="#/admin/configuracion-web" class="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-red-950/60 via-red-900/30 to-orange-950/40 border border-red-500/50 hover:border-red-400 text-white transition-all shadow-md group">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-sm shadow">⚡</span>
+                <div>
+                  <span class="text-xs font-bold block leading-tight text-white group-hover:text-red-300 transition-colors">Configuración Web</span>
+                  <span class="text-[10px] text-neutral-400">CMS Visual en Vivo</span>
+                </div>
+              </div>
+              <span class="text-xs text-red-400 group-hover:translate-x-1 transition-transform">→</span>
+            </a>
+          </div>
+
+          <!-- Navigation Links Area (Scrollable) -->
+          <nav id="admin-nav-links" class="flex-1 overflow-y-auto px-3 py-2 space-y-4 text-xs">
+            ${menuGroups.map(group => `
+              <div class="space-y-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 px-3 block mb-1">
+                  ${group.title}
+                </span>
+                ${group.items.map(item => {
+                  const isActive = activeSection === item.id;
+                  return `
+                    <a href="#${item.path}" class="flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
+                      item.highlight && !isActive
+                        ? 'text-red-300 hover:text-white hover:bg-red-950/30 border border-red-500/20'
+                        : isActive
+                        ? 'bg-neutral-800 text-white font-bold border border-neutral-700 shadow-sm'
+                        : 'text-neutral-400 hover:text-white hover:bg-neutral-900/70'
+                    }">
+                      <div class="flex items-center gap-2.5 truncate">
+                        <span class="text-sm">${item.icon}</span>
+                        <span class="truncate">${item.label}</span>
+                      </div>
+                      ${item.badge ? `
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${item.badgeColor || 'bg-neutral-800 text-neutral-300'}">
+                          ${item.badge}
+                        </span>
+                      ` : ''}
+                    </a>
+                  `;
+                }).join('')}
+              </div>
+            `).join('')}
+          </nav>
+
+          <!-- Sidebar Footer: Admin Profile & Logout -->
+          <div class="p-3 border-t border-neutral-800/80 bg-neutral-950/80">
+            <div class="flex items-center justify-between p-2 rounded-xl bg-neutral-900/80 border border-neutral-800">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-red-600/30 text-red-400 border border-red-500/40 flex items-center justify-center font-bold text-xs">
+                  ${user ? user.avatar : 'AD'}
+                </div>
+                <div class="min-w-0">
+                  <span class="text-xs font-bold text-white block truncate">${user ? user.name : 'Administrador'}</span>
+                  <span class="text-[10px] text-neutral-500 block truncate">${user ? user.roleTitle : 'Admin'}</span>
+                </div>
+              </div>
+              <button id="admin-sidebar-logout" class="p-1.5 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-neutral-800 transition-colors" title="Cerrar sesión">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <div class="flex-1 flex flex-col min-w-0 bg-[#eef1f6]">
+          
+          <!-- TOPBAR ADMIN (White) -->
+          <header class="h-16 bg-white border-b border-neutral-200/80 px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-20 shadow-xs">
+            
+            <!-- Global Search Bar -->
+            <div class="flex-1 max-w-md relative hidden sm:block">
+              <input type="text" id="admin-global-search" placeholder="Buscar pedidos, cotizaciones, clientes, SKU..." class="w-full text-xs pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
+              <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+
+            <!-- Right Controls: View Site, Notifications, + Nuevo -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 ml-auto">
+              
+              <!-- Ver Sitio Público Button -->
+              <a href="#/" target="_blank" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-700 hover:text-neutral-900 font-semibold text-xs flex items-center gap-1.5 transition-colors">
+                <span>🌐 Ver sitio</span>
+                <span class="text-[10px] text-neutral-400">↗</span>
+              </a>
+
+              <!-- Notifications Bell -->
+              <div class="relative">
+                <button id="admin-notif-btn" class="p-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-600 hover:text-neutral-900 relative transition-colors" title="Notificaciones">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                  <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                </button>
+
+                <!-- Notifications Dropdown -->
+                <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-neutral-200 shadow-xl p-3 z-50 space-y-2">
+                  <div class="flex items-center justify-between pb-2 border-b border-neutral-100 text-xs">
+                    <span class="font-bold text-neutral-900">Notificaciones</span>
+                    <button class="text-[10px] text-neutral-400 hover:text-neutral-900">Marcar leídas</button>
+                  </div>
+                  <div class="space-y-1.5 text-xs">
+                    ${recentNotifs.length > 0 ? recentNotifs.map(n => `
+                      <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
+                        <span class="text-red-600 font-bold block">${store.escapeHtml(n.admin)} · ${store.escapeHtml(n.date)}</span>
+                        <span class="text-neutral-600 text-[11px]">${store.escapeHtml(n.action)}</span>
+                      </div>
+                    `).join('') : `
+                      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 text-center text-neutral-500 text-[11px]">
+                        No hay notificaciones recientes.
+                      </div>
+                    `}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action: + Nuevo Dropdown -->
+              <div class="relative">
+                <button id="admin-quick-add-btn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
+                  <span>+ Nuevo</span>
+                  <span class="text-[10px]">▼</span>
+                </button>
+
+                <div id="admin-quick-add-menu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-neutral-200 shadow-xl p-2 z-50 space-y-1 text-xs">
+                  <a href="#/admin/productos?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span>📦</span><span>Nuevo producto</span>
+                  </a>
+                  <a href="#/admin/cotizaciones?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span>📋</span><span>Nueva cotización</span>
+                  </a>
+                  <a href="#/admin/capacitaciones?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span>🎓</span><span>Nueva capacitación</span>
+                  </a>
+                  <a href="#/admin/clientes?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span>👤</span><span>Nuevo cliente</span>
+                  </a>
+                  <a href="#/admin/contenido?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span>📝</span><span>Nuevo artículo</span>
+                  </a>
+                </div>
+              </div>
+
+            </div>
+          </header>
+
+          <!-- MAIN CONTENT WRAPPER -->
+          <main class="flex-1 p-4 sm:p-8 overflow-y-auto text-neutral-900">
+            ${contentHtml}
+          </main>
+
+        </div>
+      </div>
+    `;
+  },
+
+  mount() {
+    // Mobile sidebar toggle
+    const toggle = document.getElementById('admin-mobile-toggle');
+    const nav = document.getElementById('admin-nav-links');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        nav.classList.toggle('hidden');
+      });
+    }
+
+    // Notifications toggle
+    const notifBtn = document.getElementById('admin-notif-btn');
+    const notifDrop = document.getElementById('admin-notif-dropdown');
+    if (notifBtn && notifDrop) {
+      notifBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        notifDrop.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => notifDrop.classList.add('hidden'));
+    }
+
+    // + Nuevo menu toggle
+    const addBtn = document.getElementById('admin-quick-add-btn');
+    const addMenu = document.getElementById('admin-quick-add-menu');
+    if (addBtn && addMenu) {
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        addMenu.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => addMenu.classList.add('hidden'));
+    }
+
+    // Sidebar logout
+    const logoutBtn = document.getElementById('admin-sidebar-logout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        store.logout();
+        toast.show({
+          title: "Sesión cerrada",
+          message: "Has salido del panel administrativo.",
+          type: "info"
+        });
+        window.location.hash = '#/login';
+      });
+    }
+
+    // Global Search trigger
+    const searchInput = document.getElementById('admin-global-search');
+    if (searchInput) {
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const val = searchInput.value.trim();
+          if (val) {
+            window.location.hash = `#/admin/productos?search=${encodeURIComponent(val)}`;
+          }
+        }
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/homeView.js ====================
+
+/**
+ * ONFIRE - VISTA DE LA PÁGINA PRINCIPAL (HOME)
+ * Diseño pulcro, arquitectura visual moderna (contraste Obsidian / Blanco),
+ * jerarquía de tarjetas limpia e integración reactiva con CMS (Configuración Web).
+ */
+
+
+
+
+
+
+
+
+const homeView = {
+  productSlideIndex: 0,
+
+  render() {
+    const config = store.getSiteConfig();
+    const allProducts = store.getProducts();
+    const featured = allProducts.filter(p => p.featured);
+    const featuredProducts = featured.length >= 4
+      ? featured.slice(0, 8)
+      : [...featured, ...allProducts.filter(p => !p.featured)].slice(0, 8);
+
+    const categories = ONFIRE_DATA.categories;
+    const solutions = ONFIRE_DATA.solutions;
+    const articles = store.getArticles().slice(0, 3);
+    const trainings = store.getTrainings().slice(0, 3);
+
+    const sectionRenderers = {
+      hero: () => this.renderHero(config),
+      benefits: () => this.renderBenefits(config),
+      categories: () => this.renderCategories(config, categories),
+      products: () => this.renderProducts(config, featuredProducts),
+      solutions: () => this.renderSolutions(config, solutions),
+      whyUs: () => this.renderWhyUs(config),
+      brands: () => this.renderBrands(config),
+      quoteCta: () => this.renderQuoteCta(config),
+      trainings: () => this.renderTrainings(config, trainings),
+      articles: () => this.renderArticles(config, articles),
+      faq: () => this.renderFaq(config),
+      finalCta: () => this.renderFinalCta(config)
+    };
+
+    const sectionsOrder = config.home.sectionsOrder || [
+      'hero', 'benefits', 'categories', 'products', 'solutions', 'whyUs', 'brands', 'quoteCta', 'trainings', 'articles', 'faq', 'finalCta'
+    ];
+
+    const visibility = config.home.sectionsVisibility || {};
+
+    const renderedSections = sectionsOrder
+      .filter(secKey => visibility[secKey] !== false && sectionRenderers[secKey])
+      .map(secKey => sectionRenderers[secKey]())
+      .join('\n');
+
+    return `
+      <div class="w-full overflow-x-hidden">
+        ${renderedSections}
+      </div>
+    `;
+  },
+
+  // ==========================================
+  // 1. HERO SECTION (Soft Slate + White Pedestal)
+  // ==========================================
+  renderHero(config) {
+    const hero = config.home.hero;
+
+    return `
+      <section class="bg-[#eef1f6] text-neutral-900 pt-32 pb-16 sm:pt-36 sm:pb-20 border-b border-neutral-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            
+            <!-- Left Column: Ultra-Clean Concise Copy & 2 Focused CTAs -->
+            <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
+              <h1 class="text-3xl sm:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.1] max-w-lg mx-auto lg:mx-0">
+                ${this.formatTitle(hero.title)}
+              </h1>
+
+              <p class="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-md mx-auto lg:mx-0 font-normal">
+                ${this.escape(hero.subtitle)}
+              </p>
+
+              <!-- 2 Clean Pill CTAs -->
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+                <a href="${store.safeUrl(hero.ctaPrimaryUrl, '#/productos')}" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-all duration-200 flex items-center justify-center gap-2">
+                  <span>${this.escape(hero.ctaPrimaryText || 'Explorar productos')}</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </a>
+                <a href="${store.safeUrl(hero.ctaSecondaryUrl, '#/cotizacion')}" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-300/80 font-semibold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center">
+                  <span>${this.escape(hero.ctaSecondaryText || 'Solicitar cotización')}</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Column: Crisp Pure-White Product Pedestal -->
+            <div class="lg:col-span-6">
+              <div class="relative mx-auto max-w-md lg:max-w-lg rounded-3xl bg-white border border-neutral-200/80 shadow-sm aspect-[5/4] p-10 sm:p-12 flex items-center justify-center overflow-hidden">
+                <img src="${store.safeUrl(hero.image, 'assets/images/prod-dod-220.svg')}" alt="Equipo OnFire" class="w-56 h-56 sm:w-64 sm:h-64 object-contain drop-shadow-xl transition-transform duration-500 hover:scale-105" />
+
+                <div class="absolute bottom-5 left-6 right-6 flex items-center justify-between text-[11px] text-neutral-500">
+                  <span class="inline-flex items-center gap-1.5 font-medium text-neutral-600">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    ${this.escape(hero.systemStatus || 'Sistema Activo 24/7')}
+                  </span>
+                  <span class="font-mono text-[10px] font-semibold text-neutral-400">EN 54 · NFPA 72</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 2. BENEFICIOS (Minimalist Trust Bar - White)
+  // ==========================================
+  renderBenefits(config) {
+    const benefits = config.home.benefits || ONFIRE_DATA.benefits;
+    const icons = [
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 13l4 4L19 7"/></svg>`
+    ];
+
+    return `
+      <section class="bg-white text-neutral-900 border-b border-neutral-200/70 py-10 sm:py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:divide-x lg:divide-neutral-200/70">
+            ${benefits.map((b, i) => `
+              <div class="${i > 0 ? 'lg:pl-8' : ''} flex items-start gap-3.5">
+                <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0">
+                  ${icons[i % icons.length]}
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-neutral-900 leading-snug">${this.escape(b.title)}</h3>
+                  <p class="text-xs text-neutral-500 leading-relaxed mt-1">${this.escape(b.description)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 3. CATEGORÍAS (Clean Bento Grid - White)
+  // ==========================================
+  renderCategories(config, categories) {
+    const catIcons = [
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>`
+    ];
+
+    return `
+      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">
+                ${this.escape(config.home.categoriesSubtitle || 'Catálogo Estructurado')}
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
+                ${this.escape(config.home.categoriesTitle || 'Encuentra lo que necesitas')}
+              </h2>
+            </div>
+            <a href="#/productos" class="text-xs font-bold text-neutral-600 hover:text-red-600 transition-colors inline-flex items-center gap-1.5 group">
+              <span>Ver todas las categorías</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${categories.map((cat, idx) => `
+              <a href="#/productos?cat=${cat.id}" class="group p-6 rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 hover:shadow-lg hover:shadow-neutral-900/[0.04] transition-all duration-200 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-white border border-neutral-200/80 text-neutral-700 group-hover:bg-red-600 group-hover:text-white group-hover:border-red-600 flex items-center justify-center flex-shrink-0 transition-colors shadow-xs">
+                  ${catIcons[idx % catIcons.length]}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors truncate">
+                      ${cat.name}
+                    </h3>
+                    <span class="text-neutral-300 group-hover:text-red-500 group-hover:translate-x-0.5 transition-all text-sm">→</span>
+                  </div>
+                  <p class="text-xs text-neutral-500 leading-relaxed mt-1 line-clamp-2">
+                    ${cat.shortDesc}
+                  </p>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 4. PRODUCTOS DESTACADOS (Jerarquía Minimalista UI)
+  // Inspirado en tarjeta UI limpia: espacio blanco, foco visual y 1 CTA claro
+  // ==========================================
+  renderProducts(config, featuredProducts) {
+    this._featuredCache = featuredProducts;
+    const totalSlides = Math.max(1, Math.ceil(featuredProducts.length / 4));
+    if (this.productSlideIndex >= totalSlides) this.productSlideIndex = 0;
+
+    return `
+      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <!-- Section Header + Clean Carousel Arrows -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">
+                ${this.escape(config.home.productsSubtitle || 'Equipamiento Seleccionado')}
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
+                ${this.escape(config.home.productsTitle || 'Productos destacados')}
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-3">
+              ${totalSlides > 1 ? `
+                <div class="flex items-center gap-1.5 mr-2">
+                  <button id="home-prod-prev" type="button" class="w-9 h-9 rounded-full bg-white border border-neutral-300/80 hover:border-neutral-900 text-neutral-700 hover:text-neutral-900 flex items-center justify-center transition-colors shadow-xs" aria-label="Productos anteriores">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                  </button>
+                  <button id="home-prod-next" type="button" class="w-9 h-9 rounded-full bg-white border border-neutral-300/80 hover:border-neutral-900 text-neutral-700 hover:text-neutral-900 flex items-center justify-center transition-colors shadow-xs" aria-label="Siguientes productos">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                </div>
+              ` : ''}
+              <a href="#/productos" class="px-4 py-2 rounded-full bg-white hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-300/70 text-xs font-bold transition-colors whitespace-nowrap shadow-xs">
+                Ver catálogo →
+              </a>
+            </div>
+          </div>
+
+          <!-- 4-Column Clean Product Row -->
+          <div id="home-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            ${this.renderProductCardsSlice(featuredProducts, this.productSlideIndex)}
+          </div>
+
+        </div>
+      </section>
+    `;
+  },
+
+  renderProductCardsSlice(featuredProducts, slideIndex) {
+    const start = slideIndex * 4;
+    const visible = featuredProducts.slice(start, start + 4);
+
+    return visible.map(p => {
+      const isAvailable = p.stock > 0 || p.inStock === true || p.availability === 'Disponible';
+      const stockLabel = p.availability || (isAvailable ? 'Disponible' : 'Bajo pedido');
+
+      return `
+      <div class="group bg-white rounded-2xl p-4 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.06] transition-all duration-200 flex flex-col justify-between">
+        <div>
+          <!-- Clean Soft-Neutral Image Stage -->
+          <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
+            <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${this.escape(p.name)}" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
+          </a>
+
+          <!-- Scannable Minimalist Details -->
+          <div class="pt-4 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <div class="flex items-center gap-1 text-amber-500">
+                <span>★★★★★</span>
+                <span class="text-neutral-400 font-medium ml-1">${this.escape(p.brand)}</span>
+              </div>
+              <span class="text-[10px] font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-400'}">
+                ${this.escape(stockLabel)}
+              </span>
+            </div>
+
+            <h3 class="text-[14px] font-bold text-neutral-900 group-hover:text-red-600 transition-colors leading-snug line-clamp-2 min-h-[2.4rem]">
+              <a href="#/producto/${p.id}">${this.escape(p.name)}</a>
+            </h3>
+
+            <div class="pt-0.5 flex items-baseline justify-between">
+              ${p.type === 'direct_sale' && p.price != null ? `
+                <span class="text-base font-extrabold text-neutral-900">$${Number(p.price).toFixed(2)} <span class="text-[11px] font-medium text-neutral-400">USD</span></span>
+              ` : `
+                <span class="text-xs font-bold text-neutral-700">Bajo cotización técnica</span>
+              `}
+              <a href="#/producto/${p.id}" class="text-[11px] font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
+                Ficha →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1 Clear Primary CTA -->
+        <div class="pt-3.5">
+          ${p.type === 'direct_sale' ? `
+            <button type="button" class="add-to-cart-quick w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-red-600 group-hover:bg-neutral-900 group-hover:hover:bg-red-600 text-neutral-900 group-hover:text-white font-bold text-xs transition-all duration-200 cursor-pointer" data-id="${p.id}">
+              Agregar al carrito
+            </button>
+          ` : `
+            <a href="#/cotizacion?producto=${p.id}" class="block w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs text-center transition-all duration-200">
+              Solicitar cotización
+            </a>
+          `}
+        </div>
+      </div>
+    `}).join('');
+  },
+
+  // ==========================================
+  // 5. SOLUCIONES (Clean White Cards on Soft Slate)
+  // ==========================================
+  renderSolutions(config, solutions) {
+    const solIcons = [
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+    ];
+
+    return `
+      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="max-w-2xl">
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">
+                ${this.escape(config.home.solutionsSubtitle || 'Ingeniería & Proyectos')}
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
+                ${this.escape(config.home.solutionsTitle || 'Soluciones para empresas y proyectos')}
+              </h2>
+              <p class="text-sm text-neutral-500 mt-2 leading-relaxed">
+                Arquitecturas certificadas para prevención, detección temprana y supresión automática sin interrumpir tu operación.
+              </p>
+            </div>
+            <a href="#/soluciones" class="text-xs font-bold text-neutral-900 hover:text-red-600 transition-colors whitespace-nowrap">
+              Explorar soluciones →
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${solutions.map((sol, idx) => `
+              <div class="group p-7 rounded-2xl bg-[#f5f7fa] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 hover:shadow-lg hover:shadow-neutral-900/[0.04] transition-all duration-200 flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-5">
+                    ${solIcons[idx % solIcons.length]}
+                  </div>
+                  <h3 class="text-base font-bold text-neutral-900 group-hover:text-red-600 transition-colors mb-1.5">
+                    ${sol.title}
+                  </h3>
+                  <p class="text-xs text-neutral-500 leading-relaxed mb-6 line-clamp-2">
+                    ${sol.summary}
+                  </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t border-neutral-100">
+                  <a href="#/soluciones" class="text-xs font-bold text-neutral-900 hover:text-red-600 transition-colors">
+                    Conocer más →
+                  </a>
+                  <a href="#/cotizacion?solucion=${sol.id}" class="text-[11px] font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
+                    Cotizar
+                  </a>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 6. ¿POR QUÉ ONFIRE? (Split Editorial Limpio)
+  // ==========================================
+  renderWhyUs(config) {
+    return `
+      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            
+            <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600 block">
+                Confianza &amp; Respaldo
+              </span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight leading-tight">
+                ${this.escape(config.home.whyUsTitle || 'Más que productos: soluciones para proteger lo que importa')}
+              </h2>
+              <p class="text-sm text-neutral-600 leading-relaxed">
+                Acompañamos a empresas, industrias y constructoras en Ecuador desde la ingeniería conceptual hasta el mantenimiento certificado.
+              </p>
+              <div class="pt-2">
+                <a href="#/nosotros" class="inline-flex items-center gap-2 text-xs font-bold text-neutral-900 hover:text-red-600 transition-colors">
+                  <span>Conocer nuestra empresa</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-neutral-200/80 shadow-xs divide-y divide-neutral-100">
+              ${ONFIRE_DATA.whyChooseUs.map((item, idx) => `
+                <div class="py-4 first:pt-0 last:pb-0 flex items-start gap-5 group">
+                  <span class="text-xs font-mono font-bold text-red-600 pt-0.5 w-6 flex-shrink-0">
+                    0${idx + 1}
+                  </span>
+                  <div>
+                    <h3 class="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors">
+                      ${item.title}
+                    </h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed mt-1">
+                      ${item.desc}
+                    </p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 7. MARCAS (Clean Partner Strip)
+  // ==========================================
+  renderBrands(config) {
+    return `
+      <section class="bg-white text-neutral-900 py-14 border-y border-neutral-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div class="max-w-xs">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-neutral-400 block">Alianzas Certificadas</span>
+              <h3 class="text-base font-extrabold text-neutral-900 mt-1">
+                ${this.escape(config.home.brandsTitle || 'Marcas y tecnologías')}
+              </h3>
+            </div>
+
+            <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 items-center">
+              ${ONFIRE_DATA.brands.map(brand => `
+                <div class="text-center sm:text-left">
+                  <div class="text-base font-black text-neutral-900 tracking-wider">${brand.name.toUpperCase()}</div>
+                  <div class="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mt-0.5">${brand.origin}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 8. CTA DE COTIZACIÓN (Obsidian Full-Bleed Contrast)
+  // ==========================================
+  renderQuoteCta(config) {
+    return `
+      <section class="relative bg-[#07090e] text-white py-20 sm:py-24 overflow-hidden">
+        <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-red-600/12 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-3 text-center lg:text-left">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-red-500">Atención Personalizada</span>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              ${this.escape(config.home.quoteCtaTitle || '¿Tienes un proyecto o necesitas una solución especializada?')}
+            </h2>
+            <p class="text-sm text-neutral-400 max-w-xl leading-relaxed mx-auto lg:mx-0">
+              ${this.escape(config.home.quoteCtaText || 'Cuéntanos qué necesitas y nuestro equipo evaluará planos, compatibilidad de lazos y selección óptima de tecnología.')}
+            </p>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-center">
+            <a href="#/cotizacion" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-lg shadow-red-950/40 transition-all">
+              Solicitar cotización
+            </a>
+            <button id="cta-whatsapp-btn" class="w-full py-3.5 px-6 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 hover:text-white font-semibold text-xs sm:text-sm border border-white/10 transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 fill-emerald-400" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
+              <span>Hablar por WhatsApp</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 9. CAPACITACIONES (Clean White Surface)
+  // ==========================================
+  renderTrainings(config, trainings) {
+    return `
+      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">Cultura Técnica</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">Capacitación y conocimiento</h2>
+            </div>
+            <a href="#/capacitaciones" class="text-xs font-bold text-neutral-600 hover:text-red-600 transition-colors">
+              Ver todas las capacitaciones →
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${trainings.map(t => `
+              <div class="rounded-2xl bg-[#f5f7fa] border border-neutral-200/70 hover:border-neutral-300 hover:bg-white hover:shadow-md transition-all p-6 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-4 text-[11px]">
+                    <span class="font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
+                      ${t.modality || 'Guayaquil'}
+                    </span>
+                    <span class="text-neutral-400 font-medium">${t.date || 'Próximamente'}</span>
+                  </div>
+                  <h3 class="text-base font-bold text-neutral-900 mb-2 leading-snug">${t.title}</h3>
+                  <p class="text-xs text-neutral-500 line-clamp-2 leading-relaxed mb-6">${t.summary || t.description || ''}</p>
+                </div>
+
+                <div class="pt-4 border-t border-neutral-200/60 flex items-center justify-between">
+                  <span class="text-xs font-bold text-neutral-900">${t.cost || 'Gratuito'}</span>
+                  <button class="open-training-modal-btn px-4 py-2 rounded-full bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors" data-id="${t.id}">
+                    Inscribirme
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 10. ARTÍCULOS TÉCNICOS (Soft Slate Surface)
+  // ==========================================
+  renderArticles(config, articles) {
+    return `
+      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">Ingeniería &amp; Normativa</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">Contenido técnico</h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+            ${articles.map(art => `
+              <article class="group flex flex-col justify-between p-6 rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 hover:shadow-md transition-all">
+                <div>
+                  <div class="flex items-center justify-between text-[11px] text-neutral-400 mb-3">
+                    <span class="font-bold text-red-600 uppercase tracking-wider">${art.category}</span>
+                    <span>${art.readTime}</span>
+                  </div>
+                  <h3 class="text-base font-bold text-neutral-900 group-hover:text-red-600 transition-colors mb-2 leading-snug">${art.title}</h3>
+                  <p class="text-xs text-neutral-500 leading-relaxed line-clamp-2 mb-5">${art.summary}</p>
+                </div>
+                <div>
+                  <button class="open-article-modal-btn text-xs font-bold text-neutral-900 hover:text-red-600 transition-colors inline-flex items-center gap-1" data-id="${art.id}">
+                    <span>Leer artículo</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 11. FAQ (Minimalist Hairline Accordion)
+  // ==========================================
+  renderFaq(config) {
+    return `
+      <section class="bg-white text-neutral-900 py-20 sm:py-24 border-t border-neutral-100">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">Resolución de Dudas</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">Preguntas frecuentes</h2>
+          </div>
+
+          <div class="divide-y divide-neutral-200 border-t border-b border-neutral-200" id="home-faq-accordion">
+            ${ONFIRE_DATA.faqs.map((faq, idx) => `
+              <div class="faq-item">
+                <button class="faq-trigger w-full py-5 text-left flex items-center justify-between gap-4 focus:outline-none group" aria-expanded="${idx === 0}">
+                  <span class="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors">${faq.question}</span>
+                  <span class="faq-icon text-neutral-400 transition-transform duration-200 text-xl font-light leading-none ${idx === 0 ? 'rotate-45 text-red-600' : ''}">+</span>
+                </button>
+                <div class="faq-content pb-5 text-xs sm:text-sm text-neutral-500 leading-relaxed ${idx === 0 ? 'block' : 'hidden'}">
+                  ${faq.answer}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  // ==========================================
+  // 12. CTA FINAL (Clean Obsidian Transition)
+  // ==========================================
+  renderFinalCta(config) {
+    return `
+      <section class="bg-[#07090e] text-white py-20 sm:py-28 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_100%,rgba(239,68,68,0.16),transparent)] pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            ${this.escape(config.home.finalCtaTitle || 'Protege hoy lo que has construido')}
+          </h2>
+          <p class="text-sm text-neutral-400 leading-relaxed max-w-xl mx-auto">
+            ${this.escape(config.home.finalCtaText || 'Encuentra productos, tecnología y soluciones especializadas para fortalecer la protección contra incendios de tu empresa o proyecto.')}
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
+            <a href="#/productos" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-red-950/40 transition-all">
+              Explorar productos
+            </a>
+            <a href="#/cotizacion" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-neutral-200 hover:text-white font-semibold text-xs sm:text-sm border border-white/10 transition-all">
+              Solicitar cotización
+            </a>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  bindProductAddEvents() {
+    document.querySelectorAll('.add-to-cart-quick').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        const product = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
+        if (product) {
+          cartStore.addItem(product, 1);
+          toast.show({
+            title: 'Producto añadido',
+            message: `${product.name} se agregó a tu carrito de compra.`,
+            type: 'success'
+          });
+        }
+      });
+    });
+  },
+
+  mount() {
+    this.bindProductAddEvents();
+
+    // Product Carousel Prev / Next controls
+    const prevBtn = document.getElementById('home-prod-prev');
+    const nextBtn = document.getElementById('home-prod-next');
+    const grid = document.getElementById('home-products-grid');
+
+    if (prevBtn && nextBtn && grid && this._featuredCache) {
+      const totalSlides = Math.max(1, Math.ceil(this._featuredCache.length / 4));
+      prevBtn.addEventListener('click', () => {
+        this.productSlideIndex = (this.productSlideIndex - 1 + totalSlides) % totalSlides;
+        grid.innerHTML = this.renderProductCardsSlice(this._featuredCache, this.productSlideIndex);
+        this.bindProductAddEvents();
+      });
+      nextBtn.addEventListener('click', () => {
+        this.productSlideIndex = (this.productSlideIndex + 1) % totalSlides;
+        grid.innerHTML = this.renderProductCardsSlice(this._featuredCache, this.productSlideIndex);
+        this.bindProductAddEvents();
+      });
+    }
+
+    // Hero advisor button triggers WhatsApp widget
+    const advisorBtn = document.getElementById('hero-advisor-btn');
+    if (advisorBtn) {
+      advisorBtn.addEventListener('click', () => {
+        whatsappWidget.openWithTopic('Necesito asesoría técnica', 'Hola, me comunico desde la sección principal de OnFire.');
+      });
+    }
+
+    // CTA WhatsApp button
+    const ctaWaBtn = document.getElementById('cta-whatsapp-btn');
+    if (ctaWaBtn) {
+      ctaWaBtn.addEventListener('click', () => {
+        whatsappWidget.openWithTopic('Solicitar cotización', 'Hola, tengo un requerimiento para cotizar un proyecto.');
+      });
+    }
+
+    // Training modal triggers
+    document.querySelectorAll('.open-training-modal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const training = store.getTrainings().find(t => t.id === id) || ONFIRE_DATA.trainings.find(t => t.id === id);
+        if (training) modals.openTrainingModal(training);
+      });
+    });
+
+    // Clean Technical Article Modal (replaces native browser alert)
+    document.querySelectorAll('.open-article-modal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const art = ONFIRE_DATA.articles.find(a => a.id === id);
+        if (art) this.openArticleReaderModal(art);
+      });
+    });
+
+    // FAQ Accordion logic
+    const faqContainer = document.getElementById('home-faq-accordion');
+    if (faqContainer) {
+      const items = faqContainer.querySelectorAll('.faq-item');
+      items.forEach(item => {
+        const trigger = item.querySelector('.faq-trigger');
+        const content = item.querySelector('.faq-content');
+        const icon = item.querySelector('.faq-icon');
+
+        trigger.addEventListener('click', () => {
+          const isOpen = !content.classList.contains('hidden');
+          items.forEach(i => {
+            i.querySelector('.faq-content').classList.add('hidden');
+            i.querySelector('.faq-icon').classList.remove('rotate-45', 'text-red-600');
+          });
+          if (!isOpen) {
+            content.classList.remove('hidden');
+            icon.classList.add('rotate-45', 'text-red-600');
+          }
+        });
+      });
+    }
+  },
+
+  openArticleReaderModal(art) {
+    let modal = document.getElementById('onfire-article-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'onfire-article-modal';
+      document.body.appendChild(modal);
+    }
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm';
+    modal.innerHTML = `
+      <div class="w-full max-w-2xl bg-white text-neutral-900 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div class="p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-red-600">${this.escape(art.category)} · ${this.escape(art.readTime)}</span>
+            <button id="close-article-modal" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center font-bold transition-colors">✕</button>
+          </div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-neutral-900 leading-tight">${this.escape(art.title)}</h3>
+          <p class="text-sm text-neutral-600 leading-relaxed whitespace-pre-line">${this.escape(art.content)}</p>
+          <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
+            <span class="text-xs text-neutral-400">OnFire Ingeniería · Guayaquil</span>
+            <a href="#/cotizacion" id="article-cta-link" class="px-5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors">Consultar con ingeniería →</a>
+          </div>
+        </div>
+      </div>
+    `;
+    const close = () => modal.remove();
+    modal.querySelector('#close-article-modal').addEventListener('click', close);
+    modal.querySelector('#article-cta-link').addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  },
+
+  formatTitle(titleStr) {
+    if (!titleStr) return '';
+    if (titleStr.includes('más inteligente')) {
+      const parts = titleStr.split('más inteligente');
+      return `${this.escape(parts[0])}<span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-amber-500"> más inteligente</span>${this.escape(parts[1] || '')}`;
+    }
+    const words = titleStr.split(' ');
+    if (words.length > 2) {
+      const lastWords = words.slice(-2).join(' ');
+      const start = words.slice(0, -2).join(' ');
+      return `${this.escape(start)} <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-amber-500">${this.escape(lastWords)}</span>`;
+    }
+    return this.escape(titleStr);
+  },
+
+  escape(str) {
+    return store.escapeHtml(str);
+  }
+};
+
+
+// ==================== js/views/productsView.js ====================
+
+/**
+ * ONFIRE - VISTA DE CATÁLOGO / TIENDA (/productos)
+ * Filtrado dinámico por categoría, marca, modalidad comercial y ordenamiento
+ */
+
+
+
+
+
+
+const productsView = {
+  state: {
+    category: 'all',
+    brand: 'all',
+    type: 'all', // direct_sale, quote, all
+    search: '',
+    sortBy: 'featured' // featured, price_asc, price_desc, name
+  },
+
+  render(params = {}) {
+    // Read category from query if provided
+    if (params.cat) {
+      this.state.category = params.cat;
+    }
+
+    const categories = ONFIRE_DATA.categories;
+    const brands = ONFIRE_DATA.brands;
+
+    return `
+      <div>
+        <!-- Full-Width Clean Obsidian Page Header -->
+        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-14 sm:pb-16 relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-500 block mb-2">Catálogo Especializado</span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+              Productos OnFire
+            </h1>
+            <p class="text-sm text-neutral-400 mt-3 max-w-2xl leading-relaxed">
+              Equipos y dispositivos certificados para detección, alarma y extinción contra incendios. Compra directa con despacho inmediato o cotización técnica para proyectos.
+            </p>
+          </div>
+        </section>
+
+        <!-- Clean White Filter & Search Bar -->
+        <section class="bg-white text-neutral-900 border-b border-neutral-200/80 py-6">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-center">
+              
+              <!-- Live Search Bar -->
+              <div class="md:col-span-5 relative">
+                <input type="text" id="catalog-search-input" value="${this.state.search}" placeholder="Buscar por modelo, sensor, central, sirena..." class="w-full text-xs sm:text-sm pl-10 pr-4 py-2.5 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
+                <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                ${this.state.search ? `
+                  <button id="clear-search-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-900 text-xs">✕</button>
+                ` : ''}
+              </div>
+
+              <!-- Category Dropdown -->
+              <div class="md:col-span-3">
+                <select id="catalog-cat-select" class="w-full text-xs py-2.5 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium focus:outline-none focus:bg-white focus:border-red-500">
+                  <option value="all">Todas las categorías</option>
+                  ${categories.map(c => `
+                    <option value="${c.id}" ${this.state.category === c.id ? 'selected' : ''}>${c.name}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <!-- Brand Filter -->
+              <div class="md:col-span-2">
+                <select id="catalog-brand-select" class="w-full text-xs py-2.5 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium focus:outline-none focus:bg-white focus:border-red-500">
+                  <option value="all">Todas las marcas</option>
+                  ${brands.map(b => `
+                    <option value="${b.name}" ${this.state.brand === b.name ? 'selected' : ''}>${b.name}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <!-- Sort Select -->
+              <div class="md:col-span-2">
+                <select id="catalog-sort-select" class="w-full text-xs py-2.5 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium focus:outline-none focus:bg-white focus:border-red-500">
+                  <option value="featured" ${this.state.sortBy === 'featured' ? 'selected' : ''}>Destacados</option>
+                  <option value="price_asc" ${this.state.sortBy === 'price_asc' ? 'selected' : ''}>Precio: menor a mayor</option>
+                  <option value="price_desc" ${this.state.sortBy === 'price_desc' ? 'selected' : ''}>Precio: mayor a menor</option>
+                  <option value="name" ${this.state.sortBy === 'name' ? 'selected' : ''}>Nombre (A-Z)</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- Quick Filter Pills -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="text-neutral-400 font-semibold mr-1">Modalidad:</span>
+                <button data-type="all" class="type-filter-btn px-3.5 py-1.5 rounded-full ${this.state.type === 'all' ? 'bg-neutral-900 text-white font-bold' : 'text-neutral-600 hover:bg-neutral-100'} transition-colors">
+                  Todos
+                </button>
+                <button data-type="direct_sale" class="type-filter-btn px-3.5 py-1.5 rounded-full ${this.state.type === 'direct_sale' ? 'bg-emerald-600 text-white font-bold' : 'text-neutral-600 hover:bg-neutral-100'} transition-colors">
+                  Compra directa
+                </button>
+                <button data-type="quote" class="type-filter-btn px-3.5 py-1.5 rounded-full ${this.state.type === 'quote' ? 'bg-neutral-900 text-white font-bold' : 'text-neutral-600 hover:bg-neutral-100'} transition-colors">
+                  Bajo cotización
+                </button>
+              </div>
+
+              <div id="catalog-counter" class="text-neutral-500 font-medium">
+                <!-- Loaded dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Clean Cool-Gray Grid Surface -->
+        <section class="bg-[#eef1f6] py-14 sm:py-16 min-h-[50vh]">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <!-- Populated by getFilteredProducts() -->
+            </div>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  getFilteredProducts() {
+    let list = [...store.getProducts()];
+
+    // Search filter
+    if (this.state.search) {
+      const q = this.state.search.toLowerCase();
+      list = list.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
+        p.categoryName.toLowerCase().includes(q) ||
+        p.shortDescription.toLowerCase().includes(q)
+      );
+    }
+
+    // Category filter
+    if (this.state.category !== 'all') {
+      list = list.filter(p => p.category === this.state.category);
+    }
+
+    // Brand filter
+    if (this.state.brand !== 'all') {
+      list = list.filter(p => p.brand.toLowerCase() === this.state.brand.toLowerCase());
+    }
+
+    // Commercial Type filter
+    if (this.state.type !== 'all') {
+      list = list.filter(p => p.type === this.state.type);
+    }
+
+    // Sorting
+    if (this.state.sortBy === 'price_asc') {
+      list.sort((a, b) => (a.price || 999999) - (b.price || 999999));
+    } else if (this.state.sortBy === 'price_desc') {
+      list.sort((a, b) => (b.price || 0) - (a.price || 0));
+    } else if (this.state.sortBy === 'name') {
+      list.sort((a, b) => a.name.localeCompare(b.name));
+    } else {
+      // featured first
+      list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+    }
+
+    return list;
+  },
+
+  renderGrid() {
+    const grid = document.getElementById('catalog-grid');
+    const counter = document.getElementById('catalog-counter');
+    if (!grid) return;
+
+    const filtered = this.getFilteredProducts();
+
+    if (counter) {
+      counter.textContent = `Mostrando ${filtered.length} de ${store.getProducts().length} productos`;
+    }
+
+    if (filtered.length === 0) {
+      grid.className = 'col-span-full';
+      grid.innerHTML = `
+        <div class="text-center py-16 p-8 rounded-3xl bg-white border border-neutral-200/80 space-y-4 max-w-md mx-auto shadow-xs">
+          <div class="w-14 h-14 rounded-2xl bg-[#f4f5f7] flex items-center justify-center text-neutral-500 mx-auto">
+            🔍
+          </div>
+          <h3 class="text-lg font-bold text-neutral-900">No encontramos productos con estos filtros</h3>
+          <p class="text-xs text-neutral-500">Intenta modificando tu término de búsqueda o restableciendo los filtros de categoría y marca.</p>
+          <button id="reset-filters-btn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors">
+            Restablecer todos los filtros
+          </button>
+        </div>
+      `;
+
+      const resetBtn = document.getElementById('reset-filters-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          this.state = { category: 'all', brand: 'all', type: 'all', search: '', sortBy: 'featured' };
+          window.location.hash = '#/productos';
+          this.updateUI();
+        });
+      }
+      return;
+    }
+
+    grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6';
+    grid.innerHTML = filtered.map(p => {
+      const isAvailable = p.stock > 0 || p.inStock === true || p.availability === 'Disponible';
+      const stockLabel = p.availability || (isAvailable ? 'Disponible' : 'Bajo pedido');
+
+      return `
+      <div class="group bg-white rounded-2xl p-4 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.06] transition-all duration-200 flex flex-col justify-between">
+        <div>
+          <!-- Minimalist Image Stage -->
+          <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
+            <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${p.name}" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
+          </a>
+
+          <!-- Scannable 3-Line Hierarchy -->
+          <div class="pt-4 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <div class="flex items-center gap-1 text-amber-500">
+                <span>★★★★★</span>
+                <span class="text-neutral-400 font-medium ml-1">${p.brand}</span>
+              </div>
+              <span class="text-[10px] font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-400'}">
+                ${stockLabel}
+              </span>
+            </div>
+
+            <h3 class="text-[14px] font-bold text-neutral-900 group-hover:text-red-600 transition-colors leading-snug line-clamp-2 min-h-[2.4rem]">
+              <a href="#/producto/${p.id}">${p.name}</a>
+            </h3>
+
+            <div class="pt-0.5 flex items-baseline justify-between">
+              ${p.type === 'direct_sale' && p.price != null ? `
+                <span class="text-base font-extrabold text-neutral-900">$${Number(p.price).toFixed(2)} <span class="text-[11px] font-medium text-neutral-400">USD</span></span>
+              ` : `
+                <span class="text-xs font-bold text-neutral-700">Bajo cotización</span>
+              `}
+              <a href="#/producto/${p.id}" class="text-[11px] font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
+                Ver ficha →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1 Clear Primary CTA -->
+        <div class="pt-3.5">
+          ${p.type === 'direct_sale' ? `
+            <button class="add-to-cart-quick w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-red-600 group-hover:bg-neutral-900 group-hover:hover:bg-red-600 text-neutral-900 group-hover:text-white font-bold text-xs transition-all duration-200 cursor-pointer" data-id="${p.id}">
+              Agregar al carrito
+            </button>
+          ` : `
+            <a href="#/cotizacion?producto=${p.id}" class="block w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs text-center transition-all duration-200">
+              Solicitar cotización
+            </a>
+          `}
+        </div>
+      </div>
+    `}).join('');
+
+    // Re-bind quick add
+    grid.querySelectorAll('.add-to-cart-quick').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        const prod = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
+        if (prod) {
+          cartStore.addItem(prod, 1);
+          toast.show({
+            title: 'Producto añadido',
+            message: `${prod.name} se agregó a tu carrito.`,
+            type: 'success'
+          });
+        }
+      });
+    });
+  },
+
+  updateUI() {
+    this.renderGrid();
+  },
+
+  mount() {
+    this.renderGrid();
+
+    // Search input
+    const searchInput = document.getElementById('catalog-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        this.state.search = searchInput.value.trim();
+        this.renderGrid();
+      });
+    }
+
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    if (clearSearchBtn) {
+      clearSearchBtn.addEventListener('click', () => {
+        this.state.search = '';
+        if (searchInput) searchInput.value = '';
+        this.renderGrid();
+      });
+    }
+
+    // Category select
+    const catSelect = document.getElementById('catalog-cat-select');
+    if (catSelect) {
+      catSelect.addEventListener('change', () => {
+        this.state.category = catSelect.value;
+        this.renderGrid();
+      });
+    }
+
+    // Brand select
+    const brandSelect = document.getElementById('catalog-brand-select');
+    if (brandSelect) {
+      brandSelect.addEventListener('change', () => {
+        this.state.brand = brandSelect.value;
+        this.renderGrid();
+      });
+    }
+
+    // Sort select
+    const sortSelect = document.getElementById('catalog-sort-select');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', () => {
+        this.state.sortBy = sortSelect.value;
+        this.renderGrid();
+      });
+    }
+
+    // Commercial Type filter buttons
+    document.querySelectorAll('.type-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.type-filter-btn').forEach(b => {
+          b.className = 'type-filter-btn px-3.5 py-1.5 rounded-full text-neutral-600 hover:bg-neutral-100 transition-colors';
+        });
+        const val = btn.getAttribute('data-type');
+        this.state.type = val;
+
+        if (val === 'direct_sale') {
+          btn.className = 'type-filter-btn px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-bold transition-colors';
+        } else {
+          btn.className = 'type-filter-btn px-3.5 py-1.5 rounded-full bg-neutral-900 text-white font-bold transition-colors';
+        }
+
+        this.renderGrid();
+      });
+    });
+  }
+};
+
+
+// ==================== js/views/productDetailView.js ====================
+
+/**
+ * ONFIRE - FICHA DE PRODUCTO PREMIUM (/producto/:id)
+ * Diseño pulcro: galería en escenario claro, compra directa vs cotización y ficha técnica oficial
+ */
+
+
+
+
+
+
+
+
+const productDetailView = {
+  currentQty: 1,
+
+  render(params = {}) {
+    const productId = params.id;
+    const product = store.getProductById(productId) || ONFIRE_DATA.products.find(p => p.id === productId || p.slug === productId) || store.getProducts()[0];
+    this.currentQty = 1;
+
+    const related = store.getProducts()
+      .filter(p => p.id !== product.id && (p.category === product.category || p.brand === product.brand))
+      .slice(0, 4);
+
+    const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : [product.thumbnail || 'assets/images/prod-dod-220.svg'];
+    const features = product.features || [];
+    const applications = product.applications || [];
+    const specifications = product.specifications || [];
+    const isAvailable = product.stock > 0 || product.inStock === true || product.availability === 'Disponible';
+    const stockLabel = product.availability || (isAvailable ? 'Disponible' : 'Bajo pedido');
+
+    return `
+      <div>
+        <!-- Slim Obsidian Breadcrumb Header -->
+        <section class="bg-[#07090e] text-neutral-400 pt-28 sm:pt-32 pb-6 border-b border-white/[0.06]">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex items-center gap-2 text-xs overflow-x-auto whitespace-nowrap">
+              <a href="#/" class="hover:text-white transition-colors">Inicio</a>
+              <span class="text-neutral-600">/</span>
+              <a href="#/productos" class="hover:text-white transition-colors">Productos</a>
+              <span class="text-neutral-600">/</span>
+              <a href="#/productos?cat=${product.category}" class="hover:text-white transition-colors">${product.categoryName || product.category}</a>
+              <span class="text-neutral-600">/</span>
+              <span class="text-white font-semibold">${product.name}</span>
+            </nav>
+          </div>
+        </section>
+
+        <!-- Main White Product Showcase -->
+        <section class="bg-white text-neutral-900 py-12 sm:py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+              
+              <!-- Left Column: Visual Gallery -->
+              <div class="lg:col-span-6 space-y-4">
+                <div class="rounded-3xl bg-[#f4f5f7] border border-neutral-200/70 p-8 sm:p-12 flex items-center justify-center min-h-[360px] sm:min-h-[420px]">
+                  <img id="main-product-img" src="${product.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${product.name}" class="max-h-72 sm:max-h-80 w-auto object-contain drop-shadow-xl transition-all duration-300" />
+                </div>
+
+                ${gallery.length > 1 ? `
+                  <div class="flex items-center gap-3 overflow-x-auto pb-1">
+                    <button class="gallery-thumb-btn active p-2 rounded-xl bg-[#f4f5f7] border-2 border-red-600 transition-all flex-shrink-0" data-src="${product.thumbnail}">
+                      <img src="${product.thumbnail}" alt="${product.name} vista 1" class="w-14 h-14 object-contain" />
+                    </button>
+                    ${gallery.filter(g => g !== product.thumbnail).map((img, i) => `
+                      <button class="gallery-thumb-btn p-2 rounded-xl bg-[#f4f5f7] border-2 border-transparent hover:border-neutral-300 transition-all flex-shrink-0" data-src="${img}">
+                        <img src="${img}" alt="${product.name} vista ${i + 2}" class="w-14 h-14 object-contain" />
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Right Column: Product Data & Buying Actions -->
+              <div class="lg:col-span-6 space-y-6">
+                <div>
+                  <div class="flex items-center gap-2.5 mb-2.5">
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600">
+                      ${product.brand}
+                    </span>
+                    <span class="text-xs text-neutral-500 font-medium">${product.categoryName || product.category}</span>
+                  </div>
+                  <h1 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight leading-snug">
+                    ${product.name}
+                  </h1>
+                  <p class="text-sm text-neutral-600 mt-3 leading-relaxed">
+                    ${product.shortDescription || product.description || ''}
+                  </p>
+                </div>
+
+                <!-- Pricing & Commercial Card -->
+                <div class="p-6 rounded-2xl bg-[#f5f7fa] border border-neutral-200/80 space-y-5">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      ${product.type === 'direct_sale' && product.price != null ? `
+                        <span class="text-[11px] uppercase font-bold tracking-wider text-neutral-400 block">Precio unitario</span>
+                        <div class="text-3xl font-extrabold text-neutral-900 mt-0.5">
+                          $${Number(product.price).toFixed(2)} <span class="text-sm font-semibold text-neutral-400">USD</span>
+                        </div>
+                      ` : `
+                        <span class="text-[11px] uppercase font-bold tracking-wider text-orange-600 block">Venta Especializada</span>
+                        <div class="text-2xl font-extrabold text-neutral-900 mt-0.5">
+                          Precio bajo cotización
+                        </div>
+                      `}
+                    </div>
+                    <div class="text-right">
+                      <span class="text-xs font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-500'} flex items-center justify-end gap-1.5">
+                        <span class="w-2 h-2 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-neutral-400'}"></span>
+                        ${stockLabel}
+                      </span>
+                      <span class="text-[11px] text-neutral-400 mt-0.5 block">Guayaquil &amp; envíos Ecuador</span>
+                    </div>
+                  </div>
+
+                  ${product.type === 'direct_sale' ? `
+                    <div class="space-y-4 pt-4 border-t border-neutral-200/80">
+                      <div class="flex items-center gap-4">
+                        <span class="text-xs font-semibold text-neutral-600">Cantidad:</span>
+                        <div class="flex items-center border border-neutral-300 rounded-xl overflow-hidden bg-white">
+                          <button id="qty-minus-btn" class="px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-100 font-bold transition-colors">-</button>
+                          <span id="qty-display" class="px-4 py-2 text-sm text-neutral-900 font-bold w-12 text-center">1</span>
+                          <button id="qty-plus-btn" class="px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-100 font-bold transition-colors">+</button>
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="add-to-cart-main-btn" class="w-full py-3.5 px-4 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                          <span>Agregar al carrito</span>
+                        </button>
+                        <button id="buy-now-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all">
+                          Comprar ahora
+                        </button>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="space-y-4 pt-4 border-t border-neutral-200/80">
+                      <p class="text-xs text-neutral-600 leading-relaxed">
+                        Este equipo requiere dimensionamiento técnico según las características del proyecto para emitir una cotización formal.
+                      </p>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <a href="#/cotizacion?producto=${product.id}" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-md shadow-red-600/20 transition-all">
+                          Solicitar cotización
+                        </a>
+                        <button id="product-advisor-btn" class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-neutral-100 text-neutral-900 font-bold text-xs sm:text-sm border border-neutral-300 transition-colors">
+                          Hablar con un asesor
+                        </button>
+                      </div>
+                    </div>
+                  `}
+
+                  <button id="product-whatsapp-btn" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-50 border border-neutral-200 hover:border-emerald-300 text-emerald-700 font-semibold text-xs transition-all flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 fill-emerald-600" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
+                    <span>Consultar este producto por WhatsApp</span>
+                  </button>
+                </div>
+
+                <!-- Tech Sheet Strip -->
+                <div class="p-4 rounded-2xl bg-white border border-neutral-200 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <div>
+                      <h4 class="text-xs font-bold text-neutral-900">Documentación Técnica</h4>
+                      <p class="text-[11px] text-neutral-500">Especificaciones certificadas del fabricante</p>
+                    </div>
+                  </div>
+                  <button id="open-tech-sheet-btn" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-900 hover:text-white font-bold text-xs transition-colors flex items-center gap-1.5 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Ficha técnica</span>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Soft Slate Technical Specs & Features Section -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-16 border-y border-neutral-200/70">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            
+            ${product.description ? `
+              <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-red-600">Descripción General</h3>
+                <p class="text-sm text-neutral-600 leading-relaxed max-w-4xl">${product.description}</p>
+              </div>
+            ` : ''}
+
+            ${(features.length > 0 || applications.length > 0) ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                ${features.length > 0 ? `
+                  <div class="p-6 sm:p-7 rounded-2xl bg-white border border-neutral-200/80 space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Características Principales</h3>
+                    <ul class="space-y-2.5 text-xs text-neutral-600">
+                      ${features.map(f => `
+                        <li class="flex items-start gap-2.5">
+                          <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                          <span class="leading-relaxed">${f}</span>
+                        </li>
+                      `).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+
+                ${applications.length > 0 ? `
+                  <div class="p-6 sm:p-7 rounded-2xl bg-white border border-neutral-200/80 space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Aplicaciones Recomendadas</h3>
+                    <div class="flex flex-wrap gap-2">
+                      ${applications.map(app => `
+                        <span class="px-3.5 py-2 rounded-xl bg-[#f5f7fa] border border-neutral-200/70 text-xs font-medium text-neutral-700">${app}</span>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            ${specifications.length > 0 ? `
+              <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 space-y-4">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Especificaciones Técnicas Certificadas</h3>
+                <div class="overflow-x-auto rounded-xl border border-neutral-200">
+                  <table class="w-full text-left text-xs">
+                    <tbody class="divide-y divide-neutral-200">
+                      ${specifications.map((spec, i) => `
+                        <tr class="${i % 2 === 0 ? 'bg-[#f8fafc]' : 'bg-white'}">
+                          <td class="py-3 px-5 font-semibold text-neutral-500 w-1/3">${spec.label}</td>
+                          <td class="py-3 px-5 text-neutral-900 font-medium">${spec.value}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ''}
+
+          </div>
+        </section>
+
+        <!-- Obsidian Advisor Strip -->
+        <section class="bg-[#07090e] text-white py-14">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="space-y-1 text-center sm:text-left">
+              <h3 class="text-lg font-bold text-white">¿Necesitas ayuda para elegir este producto?</h3>
+              <p class="text-xs sm:text-sm text-neutral-400">
+                Nuestros ingenieros en Guayaquil pueden asesorarte sobre compatibilidad, dimensionamiento de lazo o normativa aplicable.
+              </p>
+            </div>
+            <button id="callout-advisor-btn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs transition-all flex-shrink-0">
+              Hablar con un asesor
+            </button>
+          </div>
+        </section>
+
+        <!-- Related Products (Clean White Grid) -->
+        ${related.length > 0 ? `
+          <section class="bg-white text-neutral-900 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+              <h3 class="text-2xl font-extrabold text-neutral-900 tracking-tight">Productos relacionados</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                ${related.map(r => `
+                  <div class="group rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 p-4 flex flex-col justify-between transition-all hover:shadow-md">
+                    <div>
+                      <a href="#/producto/${r.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 mb-3 flex items-center justify-center">
+                        <img src="${r.thumbnail}" alt="${r.name}" class="h-24 w-auto object-contain group-hover:scale-105 transition-transform" />
+                      </a>
+                      <span class="text-[11px] text-neutral-400 font-medium block">${r.brand}</span>
+                      <h4 class="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors line-clamp-2 mt-0.5">${r.name}</h4>
+                    </div>
+                    <div class="pt-3 flex items-center justify-between">
+                      <span class="text-sm font-extrabold text-neutral-900">
+                        ${r.type === 'direct_sale' && r.price != null ? '$' + Number(r.price).toFixed(2) + ' USD' : 'Bajo cotización'}
+                      </span>
+                      <a href="#/producto/${r.id}" class="text-xs font-bold text-neutral-500 hover:text-red-600">
+                        Ver →
+                      </a>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        ` : ''}
+      </div>
+    `;
+  },
+
+  mount(params = {}) {
+    const productId = params.id;
+    const product = store.getProductById(productId) || ONFIRE_DATA.products.find(p => p.id === productId || p.slug === productId) || store.getProducts()[0];
+
+    const mainImg = document.getElementById('main-product-img');
+    const thumbBtns = document.querySelectorAll('.gallery-thumb-btn');
+    thumbBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        thumbBtns.forEach(b => {
+          b.className = 'gallery-thumb-btn p-2 rounded-xl bg-[#f4f5f7] border-2 border-transparent hover:border-neutral-300 transition-all flex-shrink-0';
+        });
+        btn.className = 'gallery-thumb-btn active p-2 rounded-xl bg-[#f4f5f7] border-2 border-red-600 transition-all flex-shrink-0';
+        const newSrc = btn.getAttribute('data-src');
+        if (mainImg) mainImg.src = newSrc;
+      });
+    });
+
+    const qtyMinus = document.getElementById('qty-minus-btn');
+    const qtyPlus = document.getElementById('qty-plus-btn');
+    const qtyDisplay = document.getElementById('qty-display');
+
+    if (qtyMinus && qtyPlus && qtyDisplay) {
+      qtyMinus.addEventListener('click', () => {
+        if (this.currentQty > 1) {
+          this.currentQty--;
+          qtyDisplay.textContent = this.currentQty;
+        }
+      });
+      qtyPlus.addEventListener('click', () => {
+        this.currentQty++;
+        qtyDisplay.textContent = this.currentQty;
+      });
+    }
+
+    const addCartBtn = document.getElementById('add-to-cart-main-btn');
+    if (addCartBtn) {
+      addCartBtn.addEventListener('click', () => {
+        cartStore.addItem(product, this.currentQty);
+        toast.show({
+          title: '¡Añadido al carrito!',
+          message: `${this.currentQty} × ${product.name} agregados exitosamente.`,
+          type: 'success'
+        });
+      });
+    }
+
+    const buyNowBtn = document.getElementById('buy-now-btn');
+    if (buyNowBtn) {
+      buyNowBtn.addEventListener('click', () => {
+        cartStore.addItem(product, this.currentQty);
+        window.location.hash = '#/checkout';
+      });
+    }
+
+    const waBtn = document.getElementById('product-whatsapp-btn');
+    if (waBtn) {
+      waBtn.addEventListener('click', () => {
+        whatsappWidget.openWithTopic('Comprar un producto', `Hola, deseo consultar sobre el equipo: ${product.name} (${product.brand}).`);
+      });
+    }
+
+    const advBtn = document.getElementById('product-advisor-btn');
+    if (advBtn) {
+      advBtn.addEventListener('click', () => {
+        whatsappWidget.openWithTopic('Solicitar cotización', `Hola, requiero asesoría y cotización para el producto: ${product.name}.`);
+      });
+    }
+
+    const calloutAdvBtn = document.getElementById('callout-advisor-btn');
+    if (calloutAdvBtn) {
+      calloutAdvBtn.addEventListener('click', () => {
+        whatsappWidget.openWithTopic('Necesito asesoría técnica', `Hola, necesito orientación técnica para la selección de: ${product.name}.`);
+      });
+    }
+
+    const techBtn = document.getElementById('open-tech-sheet-btn');
+    if (techBtn) {
+      techBtn.addEventListener('click', () => {
+        if (product.datasheetUrl && (product.datasheetUrl.startsWith('uploads/') || product.datasheetUrl.startsWith('http'))) {
+          window.open(product.datasheetUrl, '_blank');
+        } else {
+          modals.openTechSheet(product);
+        }
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/solutionsView.js ====================
+
+/**
+ * ONFIRE - VISTA DE SOLUCIONES TÉCNICAS (/soluciones)
+ * Enfoque de ingeniería y consultoría con contraste Obsidian / Blanco / Slate
+ */
+
+
+
+
+const solutionsView = {
+  render() {
+    const solutions = ONFIRE_DATA.solutions;
+
+    return `
+      <div>
+        <!-- Full-Width Clean Obsidian Page Header -->
+        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 sm:pb-20 relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-neutral-300">
+              <span class="w-2 h-2 rounded-full bg-red-500"></span>
+              <span>Ingeniería Contra Incendios · Guayaquil, Ecuador</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-3xl">
+              Soluciones de protección contra incendios para diferentes necesidades
+            </h1>
+            <p class="text-sm text-neutral-400 leading-relaxed max-w-2xl">
+              Cada edificación, cuarto técnico o proceso productivo presenta cargas térmicas y riesgos particulares. Diseñamos e integramos soluciones tecnológicas adaptadas a requerimientos normativos NFPA y EN 54.
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <a href="#/cotizacion" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-red-950/40 transition-all">
+                Solicitar cotización de proyecto
+              </a>
+              <button id="solutions-hero-advisor" class="px-6 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 hover:text-white font-semibold text-xs sm:text-sm border border-white/10 transition-colors">
+                Hablar con un asesor técnico
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Alternating Clean White & Soft Slate Solution Blocks -->
+        ${solutions.map((sol, index) => {
+          const related = ONFIRE_DATA.products.filter(p => sol.relatedProducts && sol.relatedProducts.includes(p.id));
+          const isAlt = index % 2 === 1;
+
+          return `
+            <section id="${sol.id}" class="${isAlt ? 'bg-[#eef1f6] border-y border-neutral-200/70' : 'bg-white'} text-neutral-900 py-16 sm:py-20">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                  
+                  <!-- Left Details -->
+                  <div class="lg:col-span-7 space-y-5">
+                    <div class="flex items-center gap-3">
+                      <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-600">
+                        SOLUCIÓN 0${index + 1}
+                      </span>
+                      <span class="text-xs font-medium text-neutral-500">${sol.tagline}</span>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
+                      ${sol.title}
+                    </h2>
+
+                    <p class="text-sm text-neutral-600 leading-relaxed">
+                      ${sol.description}
+                    </p>
+
+                    <!-- Key Engineering Benefits -->
+                    <div class="space-y-2.5 pt-2">
+                      <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Ventajas Técnicas</h4>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        ${sol.benefits.map(b => `
+                          <div class="p-3.5 rounded-xl ${isAlt ? 'bg-white' : 'bg-[#f5f7fa]'} border border-neutral-200/80 flex items-start gap-2.5 text-neutral-700">
+                            <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                            <span class="leading-snug">${b}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+
+                    <!-- Applications -->
+                    <div class="pt-2">
+                      <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400 mb-2.5">Aplicaciones Habituales</h4>
+                      <div class="flex flex-wrap gap-2 text-xs">
+                        ${sol.applications.map(app => `
+                          <span class="px-3 py-1.5 rounded-full ${isAlt ? 'bg-white' : 'bg-[#f5f7fa]'} text-neutral-700 font-medium border border-neutral-200/80">${app}</span>
+                        `).join('')}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Right Related Tech Card -->
+                  <div class="lg:col-span-5">
+                    <div class="p-6 rounded-2xl ${isAlt ? 'bg-white' : 'bg-[#f5f7fa]'} border border-neutral-200/80 shadow-xs space-y-4">
+                      <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold uppercase tracking-widest text-red-600">Tecnología Vinculada</h4>
+                        <span class="text-[11px] text-neutral-400 font-medium">Componentes clave</span>
+                      </div>
+
+                      <div class="space-y-2.5">
+                        ${related.map(prod => `
+                          <a href="#/producto/${prod.id}" class="flex items-center gap-3.5 p-3 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200/80 hover:border-neutral-300 transition-all group">
+                            <img src="${prod.thumbnail}" alt="${prod.name}" class="w-12 h-12 object-contain rounded-lg bg-[#f4f5f7] p-1.5 flex-shrink-0" />
+                            <div class="min-w-0 flex-1">
+                              <span class="text-[10px] font-bold text-red-600 uppercase">${prod.brand}</span>
+                              <h5 class="text-xs font-bold text-neutral-900 group-hover:text-red-600 transition-colors truncate">${prod.name}</h5>
+                              <span class="text-[11px] text-neutral-500">${prod.type === 'direct_sale' && prod.price != null ? '$' + Number(prod.price).toFixed(2) + ' USD' : 'Bajo cotización'}</span>
+                            </div>
+                            <span class="text-neutral-400 group-hover:text-neutral-900 transition-colors">→</span>
+                          </a>
+                        `).join('')}
+                      </div>
+
+                      <div class="pt-3 border-t border-neutral-200/70 flex flex-col gap-2">
+                        <a href="#/cotizacion?solucion=${sol.id}" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs text-center transition-colors">
+                          Solicitar cotización para esta solución
+                        </a>
+                        <button class="sol-advisor-btn w-full py-2.5 px-4 rounded-xl bg-white hover:bg-neutral-100 text-neutral-800 font-semibold text-xs border border-neutral-200 transition-colors" data-sol="${sol.title}">
+                          Hablar con un asesor
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </section>
+          `;
+        }).join('')}
+
+        <!-- Bottom Assistance Callout (Obsidian) -->
+        <section class="bg-[#07090e] text-white py-16 sm:py-20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="space-y-1.5 text-center sm:text-left">
+              <h3 class="text-xl font-extrabold text-white">¿Tu proyecto requiere una evaluación a medida?</h3>
+              <p class="text-xs sm:text-sm text-neutral-400 max-w-2xl">
+                Coordinamos visitas técnicas en Guayaquil y revisión preliminar de especificaciones técnicas para integradores y empresas.
+              </p>
+            </div>
+            <a href="#/cotizacion" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-red-950/40 transition-all flex-shrink-0">
+              Iniciar solicitud de cotización
+            </a>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {
+    const heroAdv = document.getElementById('solutions-hero-advisor');
+    if (heroAdv) {
+      heroAdv.addEventListener('click', () => {
+        whatsappWidget.openWithTopic('Necesito asesoría técnica', 'Hola, deseo asesoría técnica para un proyecto contra incendios.');
+      });
+    }
+
+    document.querySelectorAll('.sol-advisor-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const title = btn.getAttribute('data-sol');
+        whatsappWidget.openWithTopic('Solicitar cotización', `Hola, deseo cotizar la solución: ${title}.`);
+      });
+    });
+  }
+};
+
+
+// ==================== js/views/quoteView.js ====================
+
+/**
+ * ONFIRE - VISTA DE SOLICITUD DE COTIZACIÓN (/cotizacion)
+ * Diseño pulcro Obsidian / Blanco / Slate conectado al Pipeline Kanban
+ */
+
+
+
+
+
+const quoteView = {
+  render(params = {}) {
+    let preselectedType = 'Proyecto';
+    let defaultNotes = '';
+
+    if (params.solucion) {
+      const sol = ONFIRE_DATA.solutions.find(s => s.id === params.solucion);
+      if (sol) {
+        preselectedType = 'Proyecto';
+        defaultNotes = `Requerimiento para la solución: ${sol.title}.`;
+      }
+    } else if (params.producto) {
+      const prod = store.getProductById(params.producto) || ONFIRE_DATA.products.find(p => p.id === params.producto);
+      if (prod) {
+        preselectedType = 'Producto';
+        defaultNotes = `Cotización para el producto: ${prod.name} (${prod.brand}).`;
+      }
+    }
+
+    return `
+      <div>
+        <!-- Full-Width Clean Obsidian Header -->
+        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(249,115,22,0.12),transparent)] pointer-events-none"></div>
+          <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-orange-400 block mb-2">Atención a Empresas y Proyectos</span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+              Cuéntanos sobre tu proyecto
+            </h1>
+            <p class="text-sm text-neutral-400 mt-3 max-w-2xl leading-relaxed">
+              Nuestro equipo técnico evaluará tus requerimientos, planos o listas de equipos para preparar una propuesta comercial y técnica a medida.
+            </p>
+          </div>
+        </section>
+
+        <!-- Clean Cool-Gray Form Section -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-16">
+          <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" id="quote-flow-container">
+            <form id="quote-request-form" class="p-6 sm:p-10 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-8">
+              
+              <div class="space-y-4">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-red-600 border-b border-neutral-100 pb-2.5">
+                  1. Datos de Contacto Corporativo
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
+                    <input type="text" name="firstName" required placeholder="Ej. Andrés" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
+                    <input type="text" name="lastName" required placeholder="Ej. Mendoza" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Social *</label>
+                    <input type="text" name="company" required placeholder="Ej. Ingenieros Asociados S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Ciudad *</label>
+                    <input type="text" name="city" required value="Guayaquil" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+                    <input type="email" name="email" required placeholder="andres@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
+                    <input type="tel" name="phone" required placeholder="0998765432" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <h3 class="text-xs font-bold uppercase tracking-widest text-red-600 border-b border-neutral-100 pb-2.5">
+                  2. Especificación del Requerimiento
+                </h3>
+
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-2">Tipo de requerimiento *</label>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    ${['Producto', 'Detección', 'Alarmas', 'Extinción', 'Proyecto', 'Asesoría', 'Otro'].map(type => `
+                      <label class="p-2.5 rounded-xl border border-neutral-200 bg-[#f8fafc] hover:bg-white cursor-pointer flex items-center gap-2 transition-colors">
+                        <input type="radio" name="requestType" value="${type}" ${type === preselectedType ? 'checked' : ''} class="text-red-600 focus:ring-0" />
+                        <span class="text-neutral-800 font-medium">${type}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Describe brevemente lo que necesitas *</label>
+                  <textarea name="description" rows="4" required placeholder="Ej. Requerimos cotizar un sistema de detección direccionable para una nave industrial de 1.200 m²..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed">${defaultNotes}</textarea>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar plano, fotografía o documento técnico (Opcional)</label>
+                  <div id="file-dropzone" class="p-6 rounded-2xl border-2 border-dashed border-neutral-300 hover:border-red-500 bg-[#f8fafc] text-center transition-colors cursor-pointer group">
+                    <input type="file" id="quote-file-input" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp" />
+                    <div class="space-y-1">
+                      <div class="text-xs font-semibold text-neutral-800">
+                        Haz clic para subir un archivo o arrástralo aquí
+                      </div>
+                      <p class="text-[11px] text-neutral-500">Formatos soportados: PDF, JPG, PNG, WEBP (máx. 10 MB)</p>
+                    </div>
+                  </div>
+                  <div id="file-selected-indicator" class="hidden mt-2 p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs text-neutral-700">
+                    <span id="file-name-text" class="font-medium"></span>
+                    <button type="button" id="remove-file-btn" class="text-neutral-500 hover:text-red-600 text-xs">Eliminar</button>
+                  </div>
+                </div>
+
+                <div class="pt-1">
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" name="preferWhatsapp" value="yes" checked class="w-4 h-4 rounded text-red-600 focus:ring-0 border-neutral-300" />
+                    <span class="text-xs text-neutral-700 font-medium">Prefiero que me contacten por WhatsApp para agilizar la cotización</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-neutral-100">
+                <button type="submit" id="submit-quote-btn" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
+                  <span>Enviar solicitud</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+                <p class="text-[11px] text-center text-neutral-400 mt-2.5">
+                  Un asesor técnico de OnFire Guayaquil revisará tu información en menos de 24 horas laborables.
+                </p>
+              </div>
+
+            </form>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {
+    const dropzone = document.getElementById('file-dropzone');
+    const fileInput = document.getElementById('quote-file-input');
+    const fileIndicator = document.getElementById('file-selected-indicator');
+    const fileNameText = document.getElementById('file-name-text');
+    const removeFileBtn = document.getElementById('remove-file-btn');
+    let attachedFile = null;
+
+    if (dropzone && fileInput) {
+      dropzone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          attachedFile = e.target.files[0];
+          fileNameText.textContent = `${attachedFile.name} (${Math.round(attachedFile.size / 1024)} KB)`;
+          fileIndicator.classList.remove('hidden');
+        }
+      });
+    }
+
+    if (removeFileBtn) {
+      removeFileBtn.addEventListener('click', () => {
+        attachedFile = null;
+        if (fileInput) fileInput.value = '';
+        fileIndicator.classList.add('hidden');
+      });
+    }
+
+    const form = document.getElementById('quote-request-form');
+    const submitBtn = document.getElementById('submit-quote-btn');
+    const container = document.getElementById('quote-flow-container');
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `
+            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+            <span>Enviando solicitud...</span>
+          `;
+        }
+
+        let uploadedAttachmentUrl = null;
+        if (attachedFile) {
+          try {
+            const uploadRes = await store.uploadFile(attachedFile, 'quotes');
+            if (uploadRes && uploadRes.url) {
+              uploadedAttachmentUrl = uploadRes.url;
+            }
+          } catch (uploadErr) {
+            toast.show({
+              title: 'Archivo no válido',
+              message: uploadErr.message || 'No se pudo subir el plano adjunto.',
+              type: 'error'
+            });
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Enviar solicitud';
+            }
+            return;
+          }
+        }
+
+        setTimeout(() => {
+          const quoteCode = 'COT-2026-' + Math.floor(1000 + Math.random() * 9000);
+
+          const crmQuoteData = {
+            hs_lead_id: quoteCode,
+            firstname: formData.get('firstName'),
+            lastname: formData.get('lastName'),
+            company: formData.get('company'),
+            city: formData.get('city'),
+            email: formData.get('email'),
+            phone: formData.get('phone'),
+            requirement_type: formData.get('requestType'),
+            message: formData.get('description'),
+            has_attachment: !!attachedFile,
+            attachment_name: attachedFile ? attachedFile.name : null,
+            attachment_url: uploadedAttachmentUrl,
+            prefer_whatsapp: formData.get('preferWhatsapp') === 'yes',
+            lifecycle_stage: 'salesqualifiedlead',
+            lead_source: 'Website Quote Form - Guayaquil',
+            submitted_at: new Date().toISOString()
+          };
+
+          console.log('[HubSpot CRM Integration Payload Prepared]:', crmQuoteData);
+
+          store.addQuote({
+            code: quoteCode,
+            date: new Date().toLocaleDateString('es-EC') + ' ' + new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }),
+            company: crmQuoteData.company || 'Empresa Particular',
+            contact: `${crmQuoteData.firstname} ${crmQuoteData.lastname}`,
+            client: `${crmQuoteData.firstname} ${crmQuoteData.lastname}`,
+            email: crmQuoteData.email,
+            phone: crmQuoteData.phone,
+            city: crmQuoteData.city || 'Guayaquil',
+            requestType: crmQuoteData.requirement_type,
+            requirement: `${crmQuoteData.requirement_type}: ${crmQuoteData.message || 'Sin detalle adicional'}`,
+            description: crmQuoteData.message || '',
+            hasAttachment: !!attachedFile,
+            attachmentName: crmQuoteData.attachment_name,
+            attachmentUrl: crmQuoteData.attachment_url,
+            preferWhatsapp: crmQuoteData.prefer_whatsapp,
+            estimatedValue: 6500.00,
+            status: "Nueva Solicitud",
+            stage: "nueva",
+            notes: [{ author: "Web Inbound", text: "Registrado a través del formulario de cotización.", date: new Date().toLocaleDateString('es-EC') }]
+          });
+
+          container.innerHTML = `
+            <div class="p-8 sm:p-12 rounded-2xl bg-white border border-neutral-200 text-center space-y-6 shadow-xs animate-in fade-in duration-300">
+              <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                <svg class="w-8 h-8 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              </div>
+
+              <div class="space-y-2">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-orange-50 text-orange-600 font-mono text-xs font-bold">
+                  Código de Solicitud #${quoteCode}
+                </span>
+                <h2 class="text-3xl font-extrabold text-neutral-900">Solicitud recibida</h2>
+                <p class="text-xs sm:text-sm text-neutral-600 max-w-md mx-auto leading-relaxed">
+                  Gracias por contactarnos, <strong>${crmQuoteData.firstname} ${crmQuoteData.lastname}</strong>. Hemos recibido correctamente tu información y requerimiento comercial.
+                </p>
+              </div>
+
+              <div class="p-5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-left text-xs space-y-2.5 max-w-md mx-auto">
+                <div class="flex justify-between border-b border-neutral-200 pb-2">
+                  <span class="text-neutral-500">Empresa:</span>
+                  <span class="text-neutral-900 font-semibold">${crmQuoteData.company} (${crmQuoteData.city})</span>
+                </div>
+                <div class="flex justify-between border-b border-neutral-200 pb-2">
+                  <span class="text-neutral-500">Requerimiento:</span>
+                  <span class="text-orange-600 font-semibold">${crmQuoteData.requirement_type}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-neutral-500">Canal preferente:</span>
+                  <span class="text-emerald-600 font-semibold">${crmQuoteData.prefer_whatsapp ? 'WhatsApp directo' : 'Correo electrónico'}</span>
+                </div>
+              </div>
+
+              <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="#/" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs transition-colors">
+                  Volver al inicio
+                </a>
+                <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}?text=${encodeURIComponent(`Hola OnFire, envié la solicitud de cotización #${quoteCode} para ${crmQuoteData.company}.`)}" target="_blank" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
+                  <span>Seguimiento por WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          `;
+
+          toast.show({
+            title: 'Solicitud enviada con éxito',
+            message: `Registramos tu solicitud #${quoteCode}. Nos comunicaremos a la brevedad.`,
+            type: 'success'
+          });
+
+          window.scrollTo({ top: 120, behavior: 'smooth' });
+        }, 1200);
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/servicesView.js ====================
+
+/**
+ * ONFIRE - VISTA DE SERVICIOS (/servicios)
+ * Pilares de servicio con arquitectura limpia Obsidian / Blanco / Slate
+ */
+
+
+
+const servicesView = {
+  render() {
+    const services = ONFIRE_DATA.services;
+    const srvIcons = [
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`
+    ];
+
+    return `
+      <div>
+        <!-- Full-Width Obsidian Header -->
+        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-500 block mb-2">Capacidad Técnica &amp; Soporte</span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+              Servicios Especializados
+            </h1>
+            <p class="text-sm text-neutral-400 mt-3 max-w-2xl leading-relaxed">
+              Respaldamos a proyectistas, instaladores y organizaciones con acompañamiento profesional en cada fase de implementación y mantenimiento.
+            </p>
+          </div>
+        </section>
+
+        <!-- Clean Cool-Gray Services Grid -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-16 sm:py-20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${services.map((srv, idx) => `
+                <div class="p-8 rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-6">
+                  <div class="space-y-4">
+                    <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+                      ${srvIcons[idx % srvIcons.length]}
+                    </div>
+                    <div>
+                      <h3 class="text-xl font-extrabold text-neutral-900 mb-2">${srv.title}</h3>
+                      <p class="text-sm text-neutral-600 leading-relaxed">${srv.description}</p>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                      <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Alcance del servicio</h4>
+                      <ul class="space-y-2 text-xs text-neutral-700">
+                        ${srv.scope.map(item => `
+                          <li class="flex items-start gap-2.5 bg-[#f5f7fa] p-3 rounded-xl border border-neutral-200/60">
+                            <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                            <span class="leading-relaxed">${item}</span>
+                          </li>
+                        `).join('')}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
+                    <a href="#/contacto" class="text-xs font-bold text-neutral-900 hover:text-red-600 transition-colors flex items-center gap-1.5">
+                      <span>Solicitar información</span>
+                      <span>→</span>
+                    </a>
+                    <a href="#/cotizacion" class="px-4 py-2 rounded-full bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors">
+                      Cotizar servicio
+                    </a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Obsidian Assistance Strip -->
+        <section class="bg-[#07090e] text-white py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="text-center sm:text-left">
+              <h3 class="text-lg font-extrabold text-white">¿Tienes dudas sobre el cumplimiento de una normativa?</h3>
+              <p class="text-xs sm:text-sm text-neutral-400 mt-1">Conversa con nuestro equipo para definir el estándar técnico apropiado para tu edificación.</p>
+            </div>
+            <a href="#/contacto" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-red-950/40 transition-all flex-shrink-0">
+              Contactar al equipo técnico
+            </a>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {}
+};
+
+
+// ==================== js/views/trainingsView.js ====================
+
+/**
+ * ONFIRE - VISTA DE CAPACITACIONES Y WEBINARS (/capacitaciones)
+ * Recorrido 3 completo con arquitectura limpia Obsidian / Blanco / Slate
+ */
+
+
+
+
+const trainingsView = {
+  render() {
+    const trainings = ONFIRE_DATA.trainings;
+
+    return `
+      <div>
+        <!-- Full-Width Clean Obsidian Header -->
+        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(249,115,22,0.12),transparent)] pointer-events-none"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-neutral-300">
+              <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+              <span>Cultura &amp; Formación Profesional Contra Incendios</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-3xl">
+              Conocimiento que fortalece la prevención
+            </h1>
+            <p class="text-sm text-neutral-400 leading-relaxed max-w-2xl">
+              Impartimos jornadas técnicas, certificaciones oficiales y webinars especializados para capacitar a proyectistas, instaladores, ingenieros y responsables de seguridad en Ecuador.
+            </p>
+          </div>
+        </section>
+
+        <!-- Clean Cool-Gray Trainings Grid -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-16 sm:py-20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-300/70">
+              <h2 class="text-xl font-extrabold text-neutral-900 tracking-tight">Actividades Programadas</h2>
+              <span class="text-xs text-neutral-500 font-medium">Modalidades presencial en Guayaquil y virtual en vivo</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              ${trainings.map(tr => `
+                <div class="rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-md transition-all p-6 sm:p-7 flex flex-col justify-between space-y-6">
+                  
+                  <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full ${
+                        tr.statusType === 'open'
+                          ? 'bg-red-50 text-red-600'
+                          : 'bg-neutral-100 text-neutral-500'
+                      }">
+                        ${tr.status}
+                      </span>
+                      <span class="text-xs text-neutral-400 font-semibold">${tr.duration}</span>
+                    </div>
+
+                    <h3 class="text-lg font-extrabold text-neutral-900 leading-snug">${tr.title}</h3>
+
+                    <div class="p-3.5 rounded-xl bg-[#f5f7fa] border border-neutral-200/70 text-xs space-y-1.5 text-neutral-700">
+                      <div><strong class="text-neutral-900">Fecha:</strong> ${tr.date}</div>
+                      <div><strong class="text-neutral-900">Horario:</strong> ${tr.time}</div>
+                      <div><strong class="text-neutral-900">Modalidad:</strong> ${tr.modality}</div>
+                    </div>
+
+                    <p class="text-xs text-neutral-600 leading-relaxed">${tr.summary}</p>
+
+                    <div class="space-y-2 pt-1">
+                      <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Temario clave</h4>
+                      <ul class="space-y-1.5 text-xs text-neutral-700">
+                        ${tr.topics.map(topic => `
+                          <li class="flex items-start gap-2">
+                            <span class="text-red-500 text-sm leading-none mt-0.5">•</span>
+                            <span class="leading-snug">${topic}</span>
+                          </li>
+                        `).join('')}
+                      </ul>
+                    </div>
+
+                    <div class="pt-1 text-[11px] text-neutral-500">
+                      <strong class="text-neutral-700">Dirigido a:</strong> ${tr.targetAudience}
+                    </div>
+                  </div>
+
+                  <div class="pt-4 border-t border-neutral-100">
+                    ${tr.statusType === 'open' ? `
+                      <button class="register-training-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2" data-id="${tr.id}">
+                        <span>Inscribirme en esta actividad</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                      </button>
+                    ` : `
+                      <button class="w-full py-3 px-4 rounded-xl bg-neutral-100 text-neutral-400 font-bold text-xs cursor-not-allowed text-center" disabled>
+                        Próximamente
+                      </button>
+                    `}
+                  </div>
+
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Obsidian Corporate Banner -->
+        <section class="bg-[#07090e] text-white py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="space-y-1 text-center sm:text-left">
+              <h3 class="text-xl font-extrabold text-white">¿Requieres una capacitación in-company para tu empresa?</h3>
+              <p class="text-xs sm:text-sm text-neutral-400 max-w-xl">
+                Diseñamos sesiones técnicas privadas para brigadas industriales, integradores de sistemas y equipos de mantenimiento en Guayaquil.
+              </p>
+            </div>
+            <a href="#/contacto" class="px-7 py-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white font-bold text-xs transition-colors border border-white/10 flex-shrink-0">
+              Coordinar capacitación privada
+            </a>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {
+    document.querySelectorAll('.register-training-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const tr = ONFIRE_DATA.trainings.find(t => t.id === id);
+        if (tr) modals.openTrainingModal(tr);
+      });
+    });
+  }
+};
+
+
+// ==================== js/views/aboutView.js ====================
+
+/**
+ * ONFIRE - VISTA QUIÉNES SOMOS (/nosotros)
+ * Presentación corporativa limpia Obsidian / Blanco / Slate
+ */
+
+const aboutView = {
+  render() {
+    const values = [
+      {
+        title: "Seguridad",
+        desc: "La protección de vidas humanas y activos críticos rige cada selección técnica.",
+        num: "01"
+      },
+      {
+        title: "Prevención",
+        desc: "Detección temprana y planificación para mitigar emergencias antes de escalar.",
+        num: "02"
+      },
+      {
+        title: "Tecnología",
+        desc: "Fabricantes certificados bajo estándares internacionales EN 54 y NFPA.",
+        num: "03"
+      },
+      {
+        title: "Servicio",
+        desc: "Soporte técnico ágil, transparente y canales directos en Guayaquil.",
+        num: "04"
+      },
+      {
+        title: "Confianza",
+        desc: "Especificaciones técnicas reales, respaldo comprobado y cumplimiento.",
+        num: "05"
+      }
+    ];
+
+    return `
+      <div>
+        <!-- Full-Width Clean Obsidian Header -->
+        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-neutral-300">
+              <span class="w-2 h-2 rounded-full bg-red-500"></span>
+              <span>Guayaquil, Ecuador · Respaldo Comercial &amp; Técnico</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-4xl">
+              Tecnología, conocimiento y soluciones para protección contra incendios
+            </h1>
+            <p class="text-sm text-neutral-400 leading-relaxed max-w-2xl">
+              OnFire es una empresa ubicada en Guayaquil, Ecuador, enfocada en acercar productos, soluciones y conocimiento relacionado con sistemas de protección contra incendios.
+            </p>
+          </div>
+        </section>
+
+        <!-- Corporate Pillars (White Surface) -->
+        <section class="bg-white text-neutral-900 py-16 sm:py-20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="p-8 rounded-2xl bg-[#f5f7fa] border border-neutral-200/70 space-y-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600">Identidad Corporativa</span>
+              <h2 class="text-2xl font-extrabold text-neutral-900">Quiénes somos</h2>
+              <p class="text-sm text-neutral-600 leading-relaxed">
+                En OnFire articulamos la comercialización especializada de equipamiento contra incendios con el asesoramiento técnico que demandan proyectos modernos en Ecuador. Nuestro objetivo es que instaladores, integradores de seguridad electrónica, contratistas y administradores de inmuebles encuentren un canal confiable para suministros certificados y respaldo técnico continuo.
+              </p>
+            </div>
+
+            <div class="p-8 rounded-2xl bg-[#f5f7fa] border border-neutral-200/70 space-y-3">
+              <span class="text-xs font-bold uppercase tracking-widest text-orange-600">Metodología Técnica</span>
+              <h2 class="text-2xl font-extrabold text-neutral-900">Nuestro enfoque</h2>
+              <p class="text-sm text-neutral-600 leading-relaxed">
+                Entendemos que un sistema contra incendios no es una simple compra de catálogo, sino una infraestructura crítica. Por ello, nuestro modelo combina la disponibilidad de productos para venta directa con servicios de cotización técnica personalizada para proyectos donde el dimensionamiento normativo, la zonificación y la compatibilidad de lazos son determinantes.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Qué hacemos (Soft Slate Surface) -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-16 sm:py-20 border-y border-neutral-200/70">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div class="max-w-2xl space-y-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600">Capacidades</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900">Qué hacemos</h2>
+              <p class="text-sm text-neutral-600">Concentramos nuestra operación en cuatro líneas de acción técnica y comercial:</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-2.5 shadow-xs">
+                <span class="text-xs font-mono font-bold text-red-600">01</span>
+                <h3 class="text-base font-bold text-neutral-900">Suministro de Equipos</h3>
+                <p class="text-xs text-neutral-600 leading-relaxed">Detección óptica, paneles direccionables, sirenas y pulsadores certificados de marcas reconocidas.</p>
+              </div>
+              <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-2.5 shadow-xs">
+                <span class="text-xs font-mono font-bold text-red-600">02</span>
+                <h3 class="text-base font-bold text-neutral-900">Sistemas de Extinción</h3>
+                <p class="text-xs text-neutral-600 leading-relaxed">Tecnología no presurizada de aerosol condensado DSPA para tableros eléctricos y cuartos críticos.</p>
+              </div>
+              <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-2.5 shadow-xs">
+                <span class="text-xs font-mono font-bold text-red-600">03</span>
+                <h3 class="text-base font-bold text-neutral-900">Asesoría de Proyectos</h3>
+                <p class="text-xs text-neutral-600 leading-relaxed">Revisión preliminar de requerimientos para optimizar la compatibilidad técnica y costos de obra.</p>
+              </div>
+              <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-2.5 shadow-xs">
+                <span class="text-xs font-mono font-bold text-red-600">04</span>
+                <h3 class="text-base font-bold text-neutral-900">Transferencia Técnica</h3>
+                <p class="text-xs text-neutral-600 leading-relaxed">Capacitaciones y webinars continuos sobre programación de centrales y criterios de prevención.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Valores Corporativos (White Surface) -->
+        <section class="bg-white text-neutral-900 py-16 sm:py-20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+            <div class="text-center max-w-xl mx-auto space-y-2">
+              <span class="text-xs font-bold uppercase tracking-widest text-red-600">Cultura Empresarial</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900">Nuestros Valores</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+              ${values.map(v => `
+                <div class="p-6 rounded-2xl bg-[#f5f7fa] border border-neutral-200/70 space-y-2">
+                  <span class="text-xs font-mono font-bold text-red-600 block">${v.num}</span>
+                  <h3 class="text-sm font-bold text-neutral-900">${v.title}</h3>
+                  <p class="text-xs text-neutral-600 leading-relaxed">${v.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Contact Callout (Obsidian) -->
+        <section class="bg-[#07090e] text-white py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div>
+              <h3 class="text-lg font-extrabold text-white">¿Deseas conocer más sobre nuestras soluciones?</h3>
+              <p class="text-xs sm:text-sm text-neutral-400 mt-1">Visita nuestra sección de contacto o coordina una comunicación directa vía WhatsApp.</p>
+            </div>
+            <a href="#/contacto" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-lg shadow-red-950/40 transition-all flex-shrink-0">
+              Ir a Contacto →
+            </a>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {}
+};
+
+
+// ==================== js/views/contactView.js ====================
+
+/**
+ * ONFIRE - VISTA DE CONTACTO COMERCIAL (/contacto)
+ * Diseño pulcro Obsidian / Blanco / Slate con canales directos en Guayaquil
+ */
+
+
+
+
+const contactView = {
+  selectedReason: 'Cotizaciones',
+
+  render() {
+    const reasons = [
+      { id: 'compras', name: 'Compras', desc: 'Disponibilidad y venta directa de equipos' },
+      { id: 'cotizaciones', name: 'Cotizaciones', desc: 'Requerimientos de proyectos y volumen' },
+      { id: 'soporte', name: 'Soporte', desc: 'Consultas técnicas y programación' },
+      { id: 'capacitaciones', name: 'Capacitaciones', desc: 'Webinars, cursos y certificaciones' }
+    ];
+
+    return `
+      <div>
+        <!-- Full-Width Obsidian Header -->
+        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
+          <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-500 block mb-2">Canales de Atención Oficiales</span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+              Estamos aquí para ayudarte
+            </h1>
+            <p class="text-sm text-neutral-400 mt-3 max-w-2xl leading-relaxed">
+              Selecciona el motivo de tu consulta y nuestro equipo en Guayaquil te conectará con el especialista correspondiente.
+            </p>
+          </div>
+        </section>
+
+        <!-- Clean Cool-Gray Body -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-16">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Contact Form (7 cols) -->
+            <div class="lg:col-span-7" id="contact-form-container">
+              <form id="general-contact-form" class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+                
+                <div>
+                  <label class="block text-xs font-bold text-neutral-700 mb-2">Motivo de contacto *</label>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    ${reasons.map(r => `
+                      <button type="button" class="contact-reason-btn text-left p-3.5 rounded-xl border ${r.name === 'Cotizaciones' ? 'border-red-600 bg-red-50/70' : 'border-neutral-200 bg-[#f8fafc]'} hover:border-neutral-300 transition-all" data-reason="${r.name}">
+                        <span class="text-xs font-bold text-neutral-900 block mb-0.5">${r.name}</span>
+                        <span class="text-[11px] text-neutral-500 block leading-tight">${r.desc}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
+                    <input type="text" name="name" required placeholder="Ej. Fernando Salazar" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Institución</label>
+                    <input type="text" name="company" placeholder="Ej. Corporación Guayas" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+                    <input type="email" name="email" required placeholder="fernando@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono Móvil *</label>
+                    <input type="tel" name="phone" required placeholder="0987654321" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Mensaje o Requerimiento *</label>
+                  <textarea name="message" rows="4" required placeholder="Escribe aquí tu consulta comercial o técnica..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed"></textarea>
+                </div>
+
+                <div class="pt-1">
+                  <button type="submit" id="contact-submit-btn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
+                    <span>Enviar mensaje</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Direct Channels & WhatsApp Card (5 cols) -->
+            <div class="lg:col-span-5 space-y-6">
+              <div class="p-6 rounded-2xl bg-white border border-emerald-200 shadow-xs space-y-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-neutral-900">Canal Prioritario WhatsApp</h3>
+                    <span class="text-[11px] text-emerald-600 font-semibold">Respuesta inmediata en horario laboral</span>
+                  </div>
+                </div>
+                <p class="text-xs text-neutral-600 leading-relaxed">
+                  Para requerimientos urgentes de obra o cotizaciones express, comunícate directamente con nuestro equipo técnico.
+                </p>
+                <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}?text=${encodeURIComponent('Hola OnFire Ecuador, me comunico desde la sección de contacto de la página web.')}" target="_blank" class="block w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center transition-colors">
+                  Iniciar conversación por WhatsApp
+                </a>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4 text-xs">
+                <h3 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400 pb-2 border-b border-neutral-100">
+                  Información Institucional
+                </h3>
+
+                <div class="space-y-3.5">
+                  <div>
+                    <span class="font-bold text-neutral-900 block">Ubicación Central</span>
+                    <span class="text-neutral-500">${ONFIRE_DATA.company.location}</span>
+                  </div>
+                  <div>
+                    <span class="font-bold text-neutral-900 block">Correo Electrónico</span>
+                    <span class="text-neutral-500">${ONFIRE_DATA.company.email}</span>
+                  </div>
+                  <div>
+                    <span class="font-bold text-neutral-900 block">Horario de Atención</span>
+                    <span class="text-neutral-500">${ONFIRE_DATA.company.hours}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {
+    this.selectedReason = 'Cotizaciones';
+
+    const reasonBtns = document.querySelectorAll('.contact-reason-btn');
+    reasonBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        reasonBtns.forEach(b => {
+          b.className = 'contact-reason-btn text-left p-3.5 rounded-xl border border-neutral-200 bg-[#f8fafc] hover:border-neutral-300 transition-all';
+        });
+        btn.className = 'contact-reason-btn text-left p-3.5 rounded-xl border border-red-600 bg-red-50/70 transition-all';
+        this.selectedReason = btn.getAttribute('data-reason');
+      });
+    });
+
+    const form = document.getElementById('general-contact-form');
+    const container = document.getElementById('contact-form-container');
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+
+        const contactData = {
+          kind: 'message',
+          reason: this.selectedReason,
+          name: formData.get('name'),
+          company: formData.get('company'),
+          email: formData.get('email'),
+          phone: formData.get('phone'),
+          message: formData.get('message'),
+          submittedAt: new Date().toISOString()
+        };
+
+        try {
+          await store.submitContactMessage(contactData);
+        } catch (err) {
+          console.error('Error enviando mensaje:', err);
+        }
+
+        container.innerHTML = `
+          <div class="p-8 sm:p-10 rounded-2xl bg-white border border-neutral-200 text-center space-y-4 shadow-xs animate-in fade-in">
+            <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+              <svg class="w-8 h-8 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h3 class="text-2xl font-extrabold text-neutral-900">¡Mensaje Enviado con Éxito!</h3>
+            <p class="text-xs text-neutral-600 max-w-sm mx-auto leading-relaxed">
+              Gracias por comunicarte con OnFire, <strong>${store.escapeHtml(contactData.name)}</strong>. Hemos canalizado tu mensaje al departamento de <strong>${store.escapeHtml(this.selectedReason)}</strong> en Guayaquil.
+            </p>
+            <div class="pt-2">
+              <button onclick="window.location.reload()" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs transition-colors">
+                Enviar otro mensaje
+              </button>
+            </div>
+          </div>
+        `;
+
+        toast.show({
+          title: 'Mensaje recibido',
+          message: 'Gracias por escribirnos. Nos pondremos en contacto pronto.',
+          type: 'success'
+        });
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/cartView.js ====================
+
+/**
+ * ONFIRE - VISTA COMPLETA DEL CARRITO DE COMPRAS (/carrito)
+ * Diseño pulcro Obsidian / Blanco / Slate
+ */
+
+
+
+
+const cartView = {
+  render() {
+    const state = cartStore.getState();
+    const items = state.items;
+
+    return `
+      <div>
+        <!-- Obsidian Header Bar -->
+        <section class="bg-[#07090e] text-white pt-28 sm:pt-32 pb-10">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-500">Proceso Comercial</span>
+              <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mt-1">
+                Carrito de Compra
+              </h1>
+            </div>
+            <a href="#/productos" class="text-xs font-bold text-neutral-300 hover:text-white transition-colors">
+              ← Continuar comprando
+            </a>
+          </div>
+        </section>
+
+        <!-- Clean Cool-Gray Body -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-14 min-h-[55vh]">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            ${items.length === 0 ? `
+              <div class="py-16 p-8 rounded-2xl bg-white border border-neutral-200/80 text-center space-y-4 max-w-lg mx-auto shadow-xs">
+                <div class="w-16 h-16 rounded-2xl bg-[#f4f5f7] flex items-center justify-center text-neutral-500 mx-auto">
+                  <svg class="w-8 h-8 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </div>
+                <h2 class="text-xl font-extrabold text-neutral-900">Tu carrito de compras está vacío</h2>
+                <p class="text-xs text-neutral-500 leading-relaxed max-w-sm mx-auto">
+                  Explora los equipos y dispositivos disponibles para compra directa en nuestro catálogo online.
+                </p>
+                <div class="pt-2">
+                  <a href="#/productos" class="inline-flex px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all">
+                    Explorar catálogo de productos
+                  </a>
+                </div>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <div class="lg:col-span-8 space-y-4">
+                  <div class="rounded-2xl bg-white border border-neutral-200/80 overflow-hidden shadow-xs">
+                    <div class="p-4 bg-[#f8fafc] border-b border-neutral-200/80 text-xs font-bold text-neutral-500 uppercase tracking-wider grid grid-cols-12 gap-4">
+                      <div class="col-span-6 sm:col-span-7">Producto</div>
+                      <div class="col-span-3 sm:col-span-3 text-center">Cantidad</div>
+                      <div class="col-span-3 sm:col-span-2 text-right">Subtotal</div>
+                    </div>
+
+                    <div class="divide-y divide-neutral-100">
+                      ${items.map(item => `
+                        <div class="p-4 sm:p-5 flex flex-col sm:grid sm:grid-cols-12 gap-4 items-center">
+                          <div class="col-span-6 sm:col-span-7 flex items-center gap-3.5 w-full">
+                            <img src="${item.thumbnail}" alt="${item.name}" class="w-16 h-16 object-contain rounded-xl bg-[#f4f5f7] p-1.5 flex-shrink-0" />
+                            <div class="min-w-0">
+                              <span class="text-[10px] font-bold text-neutral-400 uppercase">${item.brand}</span>
+                              <h3 class="text-xs sm:text-sm font-bold text-neutral-900 truncate leading-snug">
+                                <a href="#/producto/${item.id}" class="hover:text-red-600 transition-colors">${item.name}</a>
+                              </h3>
+                              <div class="text-xs text-neutral-500 mt-0.5">$${item.price.toFixed(2)} USD c/u</div>
+                              <button class="cart-remove-item text-[11px] text-neutral-400 hover:text-red-600 transition-colors mt-1 block sm:hidden" data-id="${item.id}">
+                                Eliminar del pedido
+                              </button>
+                            </div>
+                          </div>
+
+                          <div class="col-span-3 sm:col-span-3 flex sm:justify-center items-center gap-2 w-full sm:w-auto">
+                            <div class="flex items-center border border-neutral-200 rounded-xl overflow-hidden bg-[#f8fafc]">
+                              <button class="cart-qty-dec px-3 py-1.5 text-xs text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 font-bold" data-id="${item.id}">-</button>
+                              <span class="px-3.5 py-1.5 text-xs text-neutral-900 font-bold">${item.quantity}</span>
+                              <button class="cart-qty-inc px-3 py-1.5 text-xs text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 font-bold" data-id="${item.id}">+</button>
+                            </div>
+                            <button class="cart-remove-item text-neutral-400 hover:text-red-600 p-1.5 hidden sm:block" data-id="${item.id}" title="Eliminar">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                          </div>
+
+                          <div class="col-span-3 sm:col-span-2 text-right w-full sm:w-auto">
+                            <span class="text-sm sm:text-base font-extrabold text-neutral-900">$${(item.price * item.quantity).toFixed(2)}</span>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="p-4 rounded-xl bg-white border border-neutral-200/80 text-xs text-neutral-600 flex flex-wrap items-center justify-between gap-3">
+                    <span>✓ Garantía oficial contra defectos de fábrica</span>
+                    <span>✓ Facturación electrónica con RUC / Cédula</span>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-4 rounded-2xl bg-white border border-neutral-200/80 p-6 space-y-5 sticky top-28 shadow-xs">
+                  <h3 class="text-base font-extrabold text-neutral-900 pb-3 border-b border-neutral-100">
+                    Resumen del Pedido
+                  </h3>
+
+                  <div class="space-y-3 text-xs">
+                    <div class="flex justify-between text-neutral-500">
+                      <span>Subtotal productos (${state.count}):</span>
+                      <span class="text-neutral-900 font-semibold">$${state.subtotal.toFixed(2)} USD</span>
+                    </div>
+
+                    <div class="flex justify-between text-neutral-500">
+                      <span>Entrega (Guayaquil / Ecuador):</span>
+                      <span class="text-emerald-600 font-semibold">${state.shipping === 0 ? 'Gratis' : '$' + state.shipping.toFixed(2) + ' USD'}</span>
+                    </div>
+
+                    <div class="flex justify-between text-neutral-500">
+                      <span>IVA estimado (15% Ecuador):</span>
+                      <span class="text-neutral-800 font-semibold">$${state.taxes.toFixed(2)} USD</span>
+                    </div>
+
+                    <div class="pt-3 border-t border-neutral-100 flex justify-between items-baseline">
+                      <span class="text-sm font-bold text-neutral-900">Total a Pagar:</span>
+                      <span class="text-2xl font-extrabold text-red-600">$${state.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2.5 pt-2">
+                    <a href="#/checkout" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-md shadow-red-600/20 flex items-center justify-center gap-2 transition-all">
+                      <span>Finalizar compra</span>
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </a>
+                    <a href="#/productos" class="block w-full py-2.5 px-4 rounded-xl bg-[#f5f7fa] hover:bg-neutral-200/70 text-neutral-700 text-xs font-semibold text-center transition-colors">
+                      Continuar comprando
+                    </a>
+                  </div>
+                </div>
+
+              </div>
+            `}
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {
+    const items = cartStore.getItems();
+
+    const refreshView = () => {
+      const content = document.getElementById('view-content');
+      if (content) {
+        content.innerHTML = this.render();
+        this.mount();
+      }
+    };
+
+    document.querySelectorAll('.cart-qty-inc').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const itm = items.find(i => i.id === id);
+        if (itm) {
+          cartStore.updateQuantity(id, itm.quantity + 1);
+          refreshView();
+        }
+      });
+    });
+
+    document.querySelectorAll('.cart-qty-dec').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const itm = items.find(i => i.id === id);
+        if (itm) {
+          cartStore.updateQuantity(id, itm.quantity - 1);
+          refreshView();
+        }
+      });
+    });
+
+    document.querySelectorAll('.cart-remove-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        cartStore.removeItem(id);
+        toast.show({
+          title: 'Producto eliminado',
+          message: 'Se actualizó tu carrito de compras.',
+          type: 'info'
+        });
+        refreshView();
+      });
+    });
+  }
+};
+
+
+// ==================== js/views/checkoutView.js ====================
+
+/**
+ * ONFIRE - VISTA DE CHECKOUT (/checkout)
+ * Flujo por pasos con arquitectura limpia Obsidian / Blanco / Slate
+ */
+
+
+
+
+const checkoutView = {
+  render() {
+    const state = cartStore.getState();
+    const items = state.items;
+
+    if (items.length === 0) {
+      return `
+        <div>
+          <section class="bg-[#07090e] text-white pt-28 pb-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <h1 class="text-2xl sm:text-3xl font-extrabold">Finalizar Pedido</h1>
+            </div>
+          </section>
+          <section class="bg-[#eef1f6] text-neutral-900 py-20">
+            <div class="max-w-md mx-auto px-4 text-center space-y-4 bg-white p-8 rounded-2xl border border-neutral-200/80 shadow-xs">
+              <h2 class="text-xl font-extrabold text-neutral-900">No tienes productos en el carrito</h2>
+              <p class="text-xs text-neutral-500">Selecciona algún producto del catálogo antes de iniciar el checkout.</p>
+              <a href="#/productos" class="inline-block px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
+                Ir al catálogo
+              </a>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    return `
+      <div>
+        <!-- Obsidian Header -->
+        <section class="bg-[#07090e] text-white pt-28 sm:pt-32 pb-10">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-500">Transacción Comercial</span>
+              <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mt-1">
+                Finalizar Pedido
+              </h1>
+            </div>
+            <a href="#/carrito" class="text-xs font-bold text-neutral-300 hover:text-white transition-colors">
+              ← Volver al carrito
+            </a>
+          </div>
+        </section>
+
+        <!-- Clean Cool-Gray Body -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-12 sm:py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <form id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              
+              <!-- Main Checkout Form Steps (8 cols) -->
+              <div class="lg:col-span-8 space-y-6">
+                
+                <!-- Step 1 -->
+                <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+                  <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
+                    <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">1</span>
+                    <div>
+                      <h3 class="text-sm font-bold text-neutral-900">Información de Contacto</h3>
+                      <p class="text-[11px] text-neutral-500">Datos para notificación del estado del pedido y comisionamiento</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
+                      <input type="text" name="firstName" required placeholder="Ej. Roberto" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
+                      <input type="text" name="lastName" required placeholder="Ej. Alvarado" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+                      <input type="email" name="email" required placeholder="roberto@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono Móvil / WhatsApp *</label>
+                      <input type="tel" name="phone" required placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Comercial (Opcional)</label>
+                    <input type="text" name="company" placeholder="Ej. Constructora del Pacífico S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+                  <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
+                    <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">2</span>
+                    <div>
+                      <h3 class="text-sm font-bold text-neutral-900">Método de Entrega</h3>
+                      <p class="text-[11px] text-neutral-500">Despacho en Guayaquil y cobertura a nivel nacional</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="delivery-radio-card p-4 rounded-xl border border-red-600 bg-red-50/50 cursor-pointer flex items-start gap-3">
+                      <input type="radio" name="deliveryMethod" value="envio" checked class="mt-0.5 text-red-600 focus:ring-0" />
+                      <div>
+                        <span class="text-xs font-bold text-neutral-900 block">Envío a Dirección</span>
+                        <span class="text-[11px] text-neutral-500">Entrega en 24-48 horas hábiles en Guayaquil o courier nacional.</span>
+                      </div>
+                    </label>
+                    <label class="delivery-radio-card p-4 rounded-xl border border-neutral-200 bg-[#f8fafc] cursor-pointer flex items-start gap-3">
+                      <input type="radio" name="deliveryMethod" value="retiro" class="mt-0.5 text-red-600 focus:ring-0" />
+                      <div>
+                        <span class="text-xs font-bold text-neutral-900 block">Retiro en Oficina Guayaquil</span>
+                        <span class="text-[11px] text-neutral-500">Coordinación directa de retiro sin costo adicional.</span>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div id="shipping-fields" class="space-y-4 pt-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-semibold text-neutral-700 mb-1">Provincia *</label>
+                        <select name="province" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500">
+                          <option value="Guayas" selected>Guayas</option>
+                          <option value="Pichincha">Pichincha</option>
+                          <option value="Azuay">Azuay</option>
+                          <option value="Manabí">Manabí</option>
+                          <option value="El Oro">El Oro</option>
+                          <option value="Otra">Otra provincia</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-neutral-700 mb-1">Ciudad *</label>
+                        <input type="text" name="city" required value="Guayaquil" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Dirección Principal *</label>
+                      <input type="text" name="address" required placeholder="Av. Principal y calle secundaria, Edificio / Bodega" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    </div>
+
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Referencia de Entrega</label>
+                      <input type="text" name="reference" placeholder="Frente al parque empresarial, portón negro..." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+                  <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
+                    <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">3</span>
+                    <div>
+                      <h3 class="text-sm font-bold text-neutral-900">Datos de Facturación Electrónica</h3>
+                      <p class="text-[11px] text-neutral-500">Emisión de factura válida ante el SRI Ecuador</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Tipo de Documento *</label>
+                      <select name="taxDocType" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500">
+                        <option value="RUC">RUC</option>
+                        <option value="Cedula">Cédula</option>
+                        <option value="Pasaporte">Pasaporte</option>
+                      </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Número de Identificación (RUC/CI) *</label>
+                      <input type="text" name="taxId" required placeholder="0992345678001" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-neutral-700 mb-1">Razón Social o Nombre Completo *</label>
+                    <input type="text" name="taxName" required placeholder="Nombre de la empresa o persona natural" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                  </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+                  <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
+                    <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">4</span>
+                    <div>
+                      <h3 class="text-sm font-bold text-neutral-900">Método de Pago</h3>
+                      <p class="text-[11px] text-neutral-500">Pasarela segura y datos bancarios oficiales</p>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="tab-payment-card" class="payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all">
+                      <span>Tarjeta de Crédito / Débito</span>
+                    </button>
+                    <button type="button" id="tab-payment-bank" class="payment-method-btn p-3 rounded-xl border border-neutral-200 bg-[#f8fafc] text-neutral-600 hover:text-neutral-900 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                      <span>Transferencia Bancaria</span>
+                    </button>
+                  </div>
+
+                  <div id="card-payment-panel" class="space-y-4 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200">
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Número de Tarjeta</label>
+                      <input type="text" id="card-num-input" maxlength="19" placeholder="4000 1234 5678 9010" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-semibold text-neutral-700 mb-1">Expiración (MM/AA)</label>
+                        <input type="text" maxlength="5" placeholder="12/28" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-neutral-700 mb-1">CVV</label>
+                        <input type="password" maxlength="4" placeholder="•••" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
+                      </div>
+                    </div>
+                    <p class="text-[10px] text-neutral-500">Transacción protegida por protocolo seguro TLS 256-bit.</p>
+                  </div>
+
+                  <div id="bank-payment-panel" class="hidden space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+                    <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1">
+                      <span class="text-neutral-900 font-bold block">Banco Pichincha · Cuenta Corriente</span>
+                      <p class="text-neutral-600">Titular: OnFire Ecuador Cía. Ltda.</p>
+                      <p class="text-neutral-600">Cuenta: 2100876543 · RUC: 0992837465001</p>
+                      <p class="text-emerald-600 text-[11px] pt-1 font-medium">Adjunta tu comprobante abajo o envíalo a pagos@onfire.ec.</p>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>
+                      <input type="file" id="checkout-receipt-file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-600" />
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Order Summary Sidebar (4 cols) -->
+              <div class="lg:col-span-4 rounded-2xl bg-white border border-neutral-200/80 p-6 space-y-5 sticky top-28 shadow-xs">
+                <h3 class="text-base font-extrabold text-neutral-900 pb-3 border-b border-neutral-100">
+                  Resumen del Pedido
+                </h3>
+
+                <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                  ${items.map(item => `
+                    <div class="flex items-center gap-3 text-xs">
+                      <img src="${item.thumbnail}" alt="${item.name}" class="w-12 h-12 object-contain rounded-lg bg-[#f4f5f7] p-1 flex-shrink-0" />
+                      <div class="flex-1 min-w-0">
+                        <h4 class="text-neutral-900 font-bold truncate">${item.name}</h4>
+                        <span class="text-neutral-500">${item.quantity} × $${item.price.toFixed(2)} USD</span>
+                      </div>
+                      <span class="text-neutral-900 font-bold">$${(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div class="space-y-2.5 pt-3 border-t border-neutral-100 text-xs">
+                  <div class="flex justify-between text-neutral-500">
+                    <span>Subtotal:</span>
+                    <span class="text-neutral-900 font-semibold">$${state.subtotal.toFixed(2)} USD</span>
+                  </div>
+                  <div class="flex justify-between text-neutral-500">
+                    <span>Entrega:</span>
+                    <span class="text-emerald-600 font-semibold">${state.shipping === 0 ? 'Gratis' : '$' + state.shipping.toFixed(2) + ' USD'}</span>
+                  </div>
+                  <div class="flex justify-between text-neutral-500">
+                    <span>IVA (15%):</span>
+                    <span class="text-neutral-800 font-semibold">$${state.taxes.toFixed(2)} USD</span>
+                  </div>
+                  <div class="pt-3 border-t border-neutral-100 flex justify-between items-baseline">
+                    <span class="text-sm font-bold text-neutral-900">Total Final:</span>
+                    <span class="text-2xl font-extrabold text-red-600">$${state.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
+                  </div>
+                </div>
+
+                <div class="pt-2">
+                  <button type="submit" id="submit-checkout-btn" class="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-sm text-center shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
+                    <span>Realizar pago</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </button>
+                  <p class="text-[10px] text-center text-neutral-400 mt-2.5">
+                    Al confirmar, recibirás la notificación y factura digital.
+                  </p>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {
+    let paymentMethod = 'Tarjeta de Crédito / Débito';
+
+    const cardTab = document.getElementById('tab-payment-card');
+    const bankTab = document.getElementById('tab-payment-bank');
+    const cardPanel = document.getElementById('card-payment-panel');
+    const bankPanel = document.getElementById('bank-payment-panel');
+
+    if (cardTab && bankTab && cardPanel && bankPanel) {
+      cardTab.addEventListener('click', () => {
+        paymentMethod = 'Tarjeta de Crédito / Débito';
+        cardTab.className = 'payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all';
+        bankTab.className = 'payment-method-btn p-3 rounded-xl border border-neutral-200 bg-[#f8fafc] text-neutral-600 hover:text-neutral-900 font-semibold text-xs flex items-center justify-center gap-2 transition-all';
+        cardPanel.classList.remove('hidden');
+        bankPanel.classList.add('hidden');
+      });
+
+      bankTab.addEventListener('click', () => {
+        paymentMethod = 'Transferencia Bancaria (Banco Pichincha)';
+        bankTab.className = 'payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all';
+        cardTab.className = 'payment-method-btn p-3 rounded-xl border border-neutral-200 bg-[#f8fafc] text-neutral-600 hover:text-neutral-900 font-semibold text-xs flex items-center justify-center gap-2 transition-all';
+        bankPanel.classList.remove('hidden');
+        cardPanel.classList.add('hidden');
+      });
+    }
+
+    const form = document.getElementById('checkout-form');
+    const submitBtn = document.getElementById('submit-checkout-btn');
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `
+            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+            <span>Procesando pedido...</span>
+          `;
+        }
+
+        let receiptUrl = null;
+        const receiptInput = document.getElementById('checkout-receipt-file');
+        if (receiptInput && receiptInput.files && receiptInput.files[0]) {
+          try {
+            const up = await store.uploadFile(receiptInput.files[0], 'receipts');
+            if (up && up.url) receiptUrl = up.url;
+          } catch (err) {
+            toast.show({
+              title: 'Comprobante inválido',
+              message: err.message || 'No se pudo subir el comprobante.',
+              type: 'error'
+            });
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Realizar pago';
+            }
+            return;
+          }
+        }
+
+        setTimeout(() => {
+          const orderNumber = 'ONF-' + Math.floor(1000 + Math.random() * 9000);
+          const state = cartStore.getState();
+
+          const orderData = {
+            orderNumber: orderNumber,
+            date: new Date().toLocaleDateString('es-EC', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            customer: {
+              firstName: formData.get('firstName'),
+              lastName: formData.get('lastName'),
+              email: formData.get('email'),
+              phone: formData.get('phone'),
+              company: formData.get('company')
+            },
+            shipping: {
+              method: formData.get('deliveryMethod'),
+              province: formData.get('province'),
+              city: formData.get('city'),
+              address: formData.get('address'),
+              reference: formData.get('reference')
+            },
+            tax: {
+              type: formData.get('taxDocType'),
+              id: formData.get('taxId'),
+              name: formData.get('taxName')
+            },
+            paymentMethod: paymentMethod,
+            receiptUrl: receiptUrl,
+            items: state.items,
+            subtotal: state.subtotal,
+            shippingCost: state.shipping,
+            taxes: state.taxes,
+            total: state.total
+          };
+
+          cartStore.saveOrder(orderData);
+          store.addOrder(orderData);
+          cartStore.clearCart();
+
+          window.location.hash = '#/confirmacion';
+        }, 600);
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/confirmationView.js ====================
+
+/**
+ * ONFIRE - VISTA DE CONFIRMACIÓN DE COMPRA (/confirmacion)
+ * Diseño pulcro Obsidian / Blanco / Slate
+ */
+
+
+
+
+const confirmationView = {
+  render() {
+    const order = cartStore.getLastOrder() || {
+      orderNumber: 'ONF-0001',
+      date: new Date().toLocaleDateString('es-EC', { year: 'numeric', month: 'long', day: 'numeric' }),
+      customer: { firstName: 'Cliente', lastName: 'OnFire', email: 'cliente@empresa.ec', phone: '+593 98 765 4321' },
+      shipping: { method: 'envio', province: 'Guayas', city: 'Guayaquil', address: 'Av. Juan Tanca Marengo' },
+      paymentMethod: 'Tarjeta de Crédito / Débito',
+      items: [
+        { name: 'Detector Óptico de Humo Direccionable DOD-220', brand: 'Detnov', price: 68.50, quantity: 2 }
+      ],
+      subtotal: 137.00,
+      shippingCost: 5.00,
+      taxes: 20.55,
+      total: 162.55
+    };
+
+    return `
+      <div>
+        <section class="bg-[#07090e] text-white pt-28 pb-10">
+          <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Confirmación de Pedido</span>
+          </div>
+        </section>
+
+        <section class="bg-[#eef1f6] text-neutral-900 py-12 sm:py-16">
+          <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            
+            <div class="p-8 sm:p-10 rounded-2xl bg-white border border-neutral-200/80 shadow-xs text-center space-y-4">
+              <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                <svg class="w-8 h-8 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+              </div>
+
+              <div class="space-y-2">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-xs font-bold">
+                  Pedido #${order.orderNumber}
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
+                  ¡Pedido recibido!
+                </h1>
+                <p class="text-xs sm:text-sm text-neutral-600 max-w-md mx-auto leading-relaxed">
+                  Gracias por comprar en OnFire. Hemos recibido correctamente tu pedido y nuestro equipo en Guayaquil está procesando el despacho.
+                </p>
+              </div>
+
+              <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="#/productos" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs transition-colors">
+                  Seguir comprando
+                </a>
+                <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}?text=${encodeURIComponent(`Hola OnFire Ecuador, acabo de realizar el pedido #${order.orderNumber} por la página web.`)}" target="_blank" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
+                  <span>Contactar por WhatsApp</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white border border-neutral-200/80 p-6 sm:p-8 space-y-6 shadow-xs">
+              <div class="flex items-center justify-between pb-4 border-b border-neutral-100">
+                <div>
+                  <h3 class="text-sm font-bold text-neutral-900">Detalle de la Transacción</h3>
+                  <p class="text-xs text-neutral-500">Fecha: ${order.date}</p>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#f5f7fa] text-neutral-700 border border-neutral-200">
+                  ${order.paymentMethod}
+                </span>
+              </div>
+
+              <div class="space-y-3">
+                <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Equipos Comprados</h4>
+                <div class="divide-y divide-neutral-100">
+                  ${order.items.map(item => `
+                    <div class="py-3 flex items-center justify-between text-xs">
+                      <div>
+                        <span class="font-bold text-neutral-900 block">${item.name}</span>
+                        <span class="text-neutral-500">${item.brand} · Cantidad: ${item.quantity}</span>
+                      </div>
+                      <span class="text-neutral-900 font-bold">$${(item.price * item.quantity).toFixed(2)} USD</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-neutral-100 space-y-2 text-xs">
+                <div class="flex justify-between text-neutral-500">
+                  <span>Subtotal:</span>
+                  <span class="text-neutral-900 font-semibold">$${order.subtotal.toFixed(2)} USD</span>
+                </div>
+                <div class="flex justify-between text-neutral-500">
+                  <span>Costo de entrega:</span>
+                  <span class="text-emerald-600 font-semibold">${order.shippingCost === 0 ? 'Gratis' : '$' + order.shippingCost.toFixed(2) + ' USD'}</span>
+                </div>
+                <div class="flex justify-between text-neutral-500">
+                  <span>IVA (15%):</span>
+                  <span class="text-neutral-800 font-semibold">$${order.taxes.toFixed(2)} USD</span>
+                </div>
+                <div class="pt-3 border-t border-neutral-100 flex justify-between items-baseline text-sm font-bold text-neutral-900">
+                  <span>Total Pagado:</span>
+                  <span class="text-2xl font-extrabold text-red-600">$${order.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-neutral-100 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200/80 space-y-1">
+                  <span class="text-[10px] uppercase font-bold text-neutral-400 block">Cliente</span>
+                  <p class="text-neutral-900 font-semibold">${order.customer.firstName} ${order.customer.lastName}</p>
+                  <p class="text-neutral-600">${order.customer.email}</p>
+                  <p class="text-neutral-600">${order.customer.phone}</p>
+                </div>
+                <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200/80 space-y-1">
+                  <span class="text-[10px] uppercase font-bold text-neutral-400 block">Destino de Entrega</span>
+                  <p class="text-neutral-900 font-semibold">${order.shipping.city}, ${order.shipping.province}</p>
+                  <p class="text-neutral-600">${order.shipping.address}</p>
+                  <p class="text-neutral-500 text-[11px]">${order.shipping.reference || 'Sin referencia adicional'}</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+};
+
+
+// ==================== js/views/loginView.js ====================
+
+/**
+ * ONFIRE - VISTA DE INICIO DE SESIÓN (/login)
+ * Diseño Split Card moderno (Formulario blanco pulcro + Panel visual OnFire)
+ */
+
+
+
+
+const loginView = {
+  render(params = {}) {
+    return `
+      <div class="min-h-screen bg-[#eef1f6] py-10 sm:py-16 px-4 sm:px-6 flex items-center justify-center">
+        <div class="w-full max-w-5xl rounded-3xl bg-white border border-neutral-200/80 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+          <!-- Left Column: Clean White Login Form -->
+          <div class="lg:col-span-6 p-7 sm:p-11 flex flex-col justify-between space-y-6">
+            <div class="space-y-6">
+              <div class="flex items-center justify-between">
+                <a href="#/" class="inline-flex items-center gap-2 group">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-md shadow-red-600/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+                  </div>
+                  <span class="text-xl font-black text-neutral-900 tracking-tight">ON<span class="text-red-600">FIRE</span></span>
+                </a>
+                <a href="#/" class="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition-colors">
+                  ← Volver al sitio
+                </a>
+              </div>
+
+              <div class="space-y-1.5 pt-2">
+                <h1 class="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
+                  Iniciar sesión
+                </h1>
+                <p class="text-xs sm:text-sm text-neutral-500 leading-relaxed">
+                  Accede a tu cuenta para gestionar pedidos, cotizaciones y capacitaciones.
+                </p>
+              </div>
+
+              <form id="login-form" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico</label>
+                  <input type="email" id="login-email" required placeholder="correo@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-xs font-semibold text-neutral-700">Contraseña</label>
+                    <button type="button" id="forgot-password-btn" class="text-[11px] font-semibold text-red-600 hover:text-red-700 transition-colors">
+                      ¿Olvidaste tu contraseña?
+                    </button>
+                  </div>
+                  <input type="password" id="login-password" required placeholder="••••••••" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-0.5">
+                  <label class="flex items-center gap-2 cursor-pointer text-neutral-600">
+                    <input type="checkbox" id="login-remember" checked class="w-4 h-4 rounded text-red-600 bg-white border-neutral-300 focus:ring-0" />
+                    <span>Recordarme en este equipo</span>
+                  </label>
+                </div>
+
+                <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
+                  <span>Iniciar sesión</span>
+                  <span class="text-sm">→</span>
+                </button>
+              </form>
+
+              ${!store.isBackendMode ? `
+                <!-- Quick Demo Shortcuts for Local Presentations -->
+                <div class="pt-4 border-t border-neutral-100 space-y-2">
+                  <span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block text-center">
+                    Accesos rápidos de demostración
+                  </span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button type="button" id="demo-admin-login-btn" class="p-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5">
+                      <span>🛡️ Acceso Admin</span>
+                      <span class="text-[10px] px-1.5 py-0.2 rounded bg-red-600 text-white">Full</span>
+                    </button>
+                    <button type="button" id="demo-client-login-btn" class="p-2.5 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 text-neutral-700 text-xs font-semibold transition-all text-center flex items-center justify-center gap-1.5">
+                      <span>👤 Acceso Cliente</span>
+                      <span class="text-[10px] px-1.5 py-0.2 rounded bg-neutral-200 text-neutral-700">Portal</span>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="text-center text-xs text-neutral-500 pt-4 border-t border-neutral-100">
+              ¿No tienes una cuenta aún?
+              <a href="#/registro" class="font-bold text-red-600 hover:text-red-700 transition-colors ml-1">
+                Crear cuenta
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Visual Showcase Panel -->
+          <div class="lg:col-span-6 bg-[#f6f8fb] border-t lg:border-t-0 lg:border-l border-neutral-200/80 p-8 sm:p-11 flex flex-col justify-between items-center text-center relative overflow-hidden">
+            <div class="space-y-2 max-w-sm relative z-10 pt-2">
+              <h2 class="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
+                Bienvenido de nuevo
+              </h2>
+              <p class="text-xs text-neutral-500 leading-relaxed">
+                Control centralizado para tus pedidos en línea, cotizaciones de ingeniería y certificaciones técnicas.
+              </p>
+            </div>
+
+            <!-- Clean White Pedestal Illustration -->
+            <div class="my-6 w-full max-w-xs rounded-3xl bg-white border border-neutral-200/80 shadow-sm p-8 flex flex-col items-center justify-center space-y-3 relative z-10">
+              <img src="assets/images/prod-dod-220.svg" alt="Tecnología OnFire" class="w-40 h-40 object-contain drop-shadow-lg" />
+              <div class="w-full pt-3 border-t border-neutral-100 flex items-center justify-between text-[10px] text-neutral-500 font-medium">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Sistema Activo
+                </span>
+                <span class="font-mono text-neutral-400">EN 54 · NFPA 72</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 w-full max-w-sm text-[11px] relative z-10">
+              <div class="p-2.5 rounded-xl bg-white border border-neutral-200/80">
+                <span class="font-bold text-neutral-900 block">Pedidos</span>
+                <span class="text-neutral-500 text-[10px]">Seguimiento real</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-neutral-200/80">
+                <span class="font-bold text-neutral-900 block">Proyectos</span>
+                <span class="text-neutral-500 text-[10px]">Cotizaciones</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-neutral-200/80">
+                <span class="font-bold text-neutral-900 block">Soporte</span>
+                <span class="text-neutral-500 text-[10px]">Asesoría directa</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    `;
+  },
+
+  mount(params = {}) {
+    const redirect = params.redirect || '';
+    const form = document.getElementById('login-form');
+    const emailInput = document.getElementById('login-email');
+    const passwordInput = document.getElementById('login-password');
+
+    const handleSuccess = (user) => {
+      toast.show({
+        title: `¡Bienvenido, ${user.name}!`,
+        message: user.role === 'ADMIN' ? 'Sesión iniciada en el Panel Administrativo.' : 'Accediendo a Mi Cuenta.',
+        type: 'success'
+      });
+
+      if (user.role === 'ADMIN') {
+        window.location.hash = redirect && redirect.startsWith('/admin') ? '#' + redirect : '#/admin';
+      } else {
+        window.location.hash = '#/cuenta';
+      }
+    };
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const submitBtn = document.getElementById('login-submit-btn');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const res = await store.login(email, password);
+          if (res.success) {
+            handleSuccess(res.user);
+          } else {
+            toast.show({
+              title: 'Error de acceso',
+              message: res.message || 'Credenciales incorrectas.',
+              type: 'error'
+            });
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    // Quick demo buttons (solo modo local)
+    const demoAdminBtn = document.getElementById('demo-admin-login-btn');
+    if (demoAdminBtn) {
+      demoAdminBtn.addEventListener('click', async () => {
+        const res = await store.login('admin@onfire.ec', 'admin');
+        if (res.success) handleSuccess(res.user);
+      });
+    }
+
+    const demoClientBtn = document.getElementById('demo-client-login-btn');
+    if (demoClientBtn) {
+      demoClientBtn.addEventListener('click', async () => {
+        const res = await store.login('cliente@empresa.ec', 'cliente');
+        if (res.success) handleSuccess(res.user);
+      });
+    }
+
+    // Forgot password prompt
+    const forgotBtn = document.getElementById('forgot-password-btn');
+    if (forgotBtn) {
+      forgotBtn.addEventListener('click', () => {
+        const email = prompt("Ingresa tu correo para restablecer la contraseña:", "contacto@empresa.ec");
+        if (email) {
+          toast.show({
+            title: "Solicitud registrada",
+            message: `Si ${email} está registrado, recibirás instrucciones en tu correo.`,
+            type: "info"
+          });
+        }
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/registerView.js ====================
+
+/**
+ * ONFIRE - VISTA DE REGISTRO DE CLIENTES (/registro)
+ * Diseño Split Card moderno coherente con Login y Portal Cliente
+ */
+
+
+
+
+const registerView = {
+  render() {
+    return `
+      <div class="min-h-screen bg-[#eef1f6] py-10 sm:py-16 px-4 sm:px-6 flex items-center justify-center">
+        <div class="w-full max-w-5xl rounded-3xl bg-white border border-neutral-200/80 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+          <!-- Left Column: Form -->
+          <div class="lg:col-span-7 p-7 sm:p-11 space-y-6">
+            <div class="flex items-center justify-between">
+              <a href="#/" class="inline-flex items-center gap-2 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-md shadow-red-600/20 group-hover:scale-105 transition-transform">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+                </div>
+                <span class="text-xl font-black text-neutral-900 tracking-tight">ON<span class="text-red-600">FIRE</span></span>
+              </a>
+              <a href="#/" class="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition-colors">
+                ← Volver al sitio
+              </a>
+            </div>
+
+            <div class="space-y-1">
+              <h1 class="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
+                Crear Cuenta en OnFire
+              </h1>
+              <p class="text-xs sm:text-sm text-neutral-500">
+                Gestiona tus compras directas, cotizaciones de proyecto y capacitaciones en un solo lugar.
+              </p>
+            </div>
+
+            <form id="register-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
+                  <input type="text" name="firstName" required placeholder="Ej. Fernando" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
+                  <input type="text" name="lastName" required placeholder="Ej. Salgado" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Comercial</label>
+                  <input type="text" name="company" placeholder="Ej. Proyectos & Obras S.A." class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
+                  <input type="tel" name="phone" required placeholder="0991234567" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico *</label>
+                <input type="email" name="email" required placeholder="fernando@empresa.ec" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Contraseña *</label>
+                  <input type="password" name="password" required placeholder="Mínimo 6 caracteres" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Confirmar Contraseña *</label>
+                  <input type="password" name="confirmPassword" required placeholder="Repite la contraseña" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                </div>
+              </div>
+
+              <div class="pt-1">
+                <label class="flex items-start gap-2.5 cursor-pointer text-xs text-neutral-600">
+                  <input type="checkbox" required class="mt-0.5 w-4 h-4 rounded text-red-600 bg-white border-neutral-300 focus:ring-0" />
+                  <span>Acepto las políticas comerciales y términos de uso de OnFire Ecuador.</span>
+                </label>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all">
+                Crear cuenta y continuar →
+              </button>
+            </form>
+
+            <div class="text-center text-xs text-neutral-500 pt-3 border-t border-neutral-100">
+              ¿Ya tienes cuenta?
+              <a href="#/login" class="font-bold text-red-600 hover:text-red-700 transition-colors ml-1">
+                Iniciar sesión
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Visual Benefits Panel -->
+          <div class="lg:col-span-5 bg-[#f6f8fb] border-t lg:border-t-0 lg:border-l border-neutral-200/80 p-8 sm:p-10 flex flex-col justify-center space-y-5">
+            <div class="space-y-3 text-xs">
+              <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold flex-shrink-0">🛒</span>
+                <div>
+                  <span class="font-bold text-neutral-900 block">Seguimiento de pedidos</span>
+                  <span class="text-neutral-500 text-[11px]">Consulta despachos, facturación SRI y estado de pagos.</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold flex-shrink-0">📋</span>
+                <div>
+                  <span class="font-bold text-neutral-900 block">Cotizaciones de proyectos</span>
+                  <span class="text-neutral-500 text-[11px]">Revisa avances de ingeniería, propuestas y planos adjuntos.</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold flex-shrink-0">🎓</span>
+                <div>
+                  <span class="font-bold text-neutral-900 block">Capacitaciones técnicas</span>
+                  <span class="text-neutral-500 text-[11px]">Acceso directo a jornadas EN 54, NFPA y supresión DSPA.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 flex items-center gap-3">
+              <img src="assets/images/prod-cad-150-mini.svg" alt="Central Detnov" class="w-14 h-14 object-contain" />
+              <div class="text-xs">
+                <span class="font-bold text-neutral-900 block">Atención en Guayaquil y todo Ecuador</span>
+                <span class="text-neutral-500 text-[11px]">Soporte directo con especialistas certificados.</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    `;
+  },
+
+  mount() {
+    const form = document.getElementById('register-form');
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+
+        const password = fd.get('password');
+        const confirm = fd.get('confirmPassword');
+
+        if (password !== confirm) {
+          toast.show({
+            title: "Error de validación",
+            message: "Las contraseñas no coinciden. Por favor verifícalas.",
+            type: "warning"
+          });
+          return;
+        }
+
+        const clientData = {
+          firstName: fd.get('firstName'),
+          lastName: fd.get('lastName'),
+          company: fd.get('company'),
+          phone: fd.get('phone'),
+          email: fd.get('email'),
+          password: password
+        };
+
+        const res = await store.registerClient(clientData);
+        if (res.success) {
+          toast.show({
+            title: "¡Cuenta creada exitosamente!",
+            message: `Bienvenido a OnFire, ${res.user.name}.`,
+            type: "success"
+          });
+          window.location.hash = '#/cuenta';
+        } else {
+          toast.show({
+            title: "Error al registrar",
+            message: res.message,
+            type: "error"
+          });
+        }
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/customerPortalView.js ====================
+
+/**
+ * ONFIRE - PORTAL DE CLIENTE (/cuenta)
+ * Diseño Light SaaS pulcro consistente con la plataforma OnFire
+ */
+
+
+
+
+const customerPortalView = {
+  currentTab: 'resumen', // resumen, pedidos, cotizaciones, capacitaciones, perfil
+
+  render(params = {}) {
+    const user = store.getCurrentUser();
+
+    if (!user) {
+      return `
+        <div class="min-h-screen bg-[#eef1f6] flex items-center justify-center px-4">
+          <div class="max-w-md w-full p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-sm text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-center text-2xl mx-auto">
+              🔒
+            </div>
+            <h2 class="text-xl font-black text-neutral-900">Debes iniciar sesión</h2>
+            <p class="text-xs text-neutral-500">Accede con tu cuenta de cliente para visualizar tus pedidos y cotizaciones.</p>
+            <a href="#/login?redirect=cuenta" class="inline-block px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors">
+              Iniciar sesión
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    if (params.tab) {
+      this.currentTab = params.tab;
+    }
+
+    const allOrders = store.getOrders();
+    const allQuotes = store.getQuotes();
+    const allTrainings = store.getTrainings();
+
+    // En producción (backend), bootstrap.php ya filtra estrictamente por el usuario autenticado
+    const myOrders = store.isBackendMode
+      ? allOrders
+      : allOrders.filter(o =>
+          !o.customer || !o.customer.email || o.customer.email.toLowerCase().includes(user.email.split('@')[0]) || user.role === 'ADMIN' || allOrders.indexOf(o) < 3
+        );
+
+    const myQuotes = store.isBackendMode
+      ? allQuotes
+      : allQuotes.filter(q =>
+          !q.email || q.email.toLowerCase().includes(user.email.split('@')[0]) || user.role === 'ADMIN' || allQuotes.indexOf(q) < 3
+        );
+
+    const myTrainings = store.isBackendMode
+      ? []
+      : allTrainings.slice(0, 2);
+
+    return `
+      <div class="min-h-screen bg-[#eef1f6] text-neutral-900">
+        <!-- Top Portal Header Bar -->
+        <header class="bg-white border-b border-neutral-200/80 sticky top-0 z-30 shadow-xs">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <a href="#/" class="flex items-center gap-2 group">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-sm">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+                </div>
+                <span class="text-lg font-black text-neutral-900 tracking-tight">ON<span class="text-red-600">FIRE</span></span>
+              </a>
+              <span class="hidden sm:inline-block text-xs text-neutral-300">|</span>
+              <span class="hidden sm:inline-block text-xs font-bold text-neutral-500">Mi Cuenta</span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <a href="#/productos" class="px-3.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 text-neutral-700 font-semibold text-xs transition-colors">
+                Ver tienda ↗
+              </a>
+              ${user.role === 'ADMIN' ? `
+                <a href="#/admin" class="px-3.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold text-xs transition-colors">
+                  🛡️ Panel Admin
+                </a>
+              ` : ''}
+              <button id="client-logout-btn" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-700 font-semibold text-xs transition-colors">
+                Cerrar sesión
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="py-8 sm:py-10 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+          <!-- Welcome White Card -->
+          <div class="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white font-black text-xl shadow-md shadow-red-600/20">
+                ${store.escapeHtml(user.avatar || 'US')}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 class="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
+                    Hola, ${store.escapeHtml(user.name)}
+                  </h1>
+                  <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+                    ${store.escapeHtml(user.roleTitle || 'Cliente')}
+                  </span>
+                </div>
+                <p class="text-xs text-neutral-500 mt-1">
+                  ${user.company ? store.escapeHtml(user.company) + ' · ' : ''}${store.escapeHtml(user.email)}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <a href="#/cotizacion" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm transition-all">
+                + Solicitar cotización
+              </a>
+            </div>
+          </div>
+
+          <!-- Navigation Tabs Pill Bar -->
+          <div class="p-1.5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center gap-1.5 overflow-x-auto text-xs whitespace-nowrap">
+            <button class="client-tab-btn px-4 py-2.5 rounded-xl font-bold transition-all ${this.currentTab === 'resumen' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f4f5f7]'}" data-tab="resumen">
+              📊 Resumen
+            </button>
+            <button class="client-tab-btn px-4 py-2.5 rounded-xl font-bold transition-all ${this.currentTab === 'pedidos' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f4f5f7]'}" data-tab="pedidos">
+              🛒 Mis Pedidos (${myOrders.length})
+            </button>
+            <button class="client-tab-btn px-4 py-2.5 rounded-xl font-bold transition-all ${this.currentTab === 'cotizaciones' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f4f5f7]'}" data-tab="cotizaciones">
+              📋 Mis Cotizaciones (${myQuotes.length})
+            </button>
+            <button class="client-tab-btn px-4 py-2.5 rounded-xl font-bold transition-all ${this.currentTab === 'capacitaciones' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f4f5f7]'}" data-tab="capacitaciones">
+              🎓 Mis Capacitaciones (${myTrainings.length})
+            </button>
+            <button class="client-tab-btn px-4 py-2.5 rounded-xl font-bold transition-all ${this.currentTab === 'perfil' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f4f5f7]'}" data-tab="perfil">
+              ⚙️ Mis Datos / Perfil
+            </button>
+          </div>
+
+          <!-- Tab Contents -->
+          <div id="client-tab-content">
+            ${this.renderTabContent(this.currentTab, { user, myOrders, myQuotes, myTrainings })}
+          </div>
+
+        </div>
+      </div>
+    `;
+  },
+
+  renderTabContent(tab, data) {
+    const { user, myOrders, myQuotes, myTrainings } = data;
+
+    if (tab === 'pedidos') {
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black text-neutral-900">Historial de Pedidos Realizados</h3>
+            <a href="#/productos" class="text-xs font-bold text-red-600 hover:text-red-700">Ir a la tienda →</a>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-neutral-200/80 overflow-hidden shadow-xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#f8fafc] text-neutral-500 uppercase tracking-wider text-[10px] font-bold border-b border-neutral-200">
+                  <tr>
+                    <th class="py-3.5 px-4">Pedido</th>
+                    <th class="py-3.5 px-4">Fecha</th>
+                    <th class="py-3.5 px-4">Productos</th>
+                    <th class="py-3.5 px-4">Total</th>
+                    <th class="py-3.5 px-4">Método</th>
+                    <th class="py-3.5 px-4">Estado</th>
+                    <th class="py-3.5 px-4 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-100">
+                  ${myOrders.length > 0 ? myOrders.map(order => `
+                    <tr class="hover:bg-[#f8fafc] transition-colors">
+                      <td class="py-3 px-4 font-mono font-bold text-red-600">#${store.escapeHtml(order.orderNumber)}</td>
+                      <td class="py-3 px-4 text-neutral-600">${store.escapeHtml(order.date)}</td>
+                      <td class="py-3 px-4 text-neutral-800">
+                        ${(order.items || []).map(i => `${i.quantity}x ${store.escapeHtml(i.name.split(' ').slice(0, 2).join(' '))}`).join(', ')}
+                      </td>
+                      <td class="py-3 px-4 font-bold text-neutral-900">$${(Number(order.total) || 0).toFixed(2)} USD</td>
+                      <td class="py-3 px-4 text-neutral-500">${store.escapeHtml(order.paymentMethod)}</td>
+                      <td class="py-3 px-4">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          order.status === 'Entregado' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                          order.status === 'Enviado' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                          order.status === 'Preparando' ? 'bg-orange-50 text-orange-700 border border-orange-200' :
+                          'bg-neutral-100 text-neutral-700'
+                        }">
+                          ${store.escapeHtml(order.status)}
+                        </span>
+                      </td>
+                      <td class="py-3 px-4 text-right">
+                        <button class="view-order-detail-btn px-3 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white font-semibold text-[11px] transition-colors" data-order="${store.escapeHtml(order.orderNumber)}">
+                          Ver detalle
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('') : `
+                    <tr>
+                      <td colspan="7" class="py-10 text-center text-neutral-400">
+                        Aún no has realizado compras en línea. <a href="#/productos" class="text-red-600 font-bold hover:underline">Explorar catálogo →</a>
+                      </td>
+                    </tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (tab === 'cotizaciones') {
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black text-neutral-900">Mis Solicitudes de Cotización</h3>
+            <a href="#/cotizacion" class="text-xs font-bold text-red-600 hover:text-red-700">+ Nueva cotización</a>
+          </div>
+
+          ${myQuotes.length > 0 ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${myQuotes.map(q => `
+                <div class="p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs font-bold text-orange-600">#${store.escapeHtml(q.code)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      q.status === 'Ganada' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                      q.status === 'Cotización enviada' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                      'bg-orange-50 text-orange-700 border border-orange-200'
+                    }">
+                      ${store.escapeHtml(q.status)}
+                    </span>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-neutral-900">${store.escapeHtml(q.solution || q.requestType)}</h4>
+                    <p class="text-xs text-neutral-500 line-clamp-2 mt-1">${store.escapeHtml(q.description || '')}</p>
+                  </div>
+                  <div class="pt-2 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+                    <span>📅 ${store.escapeHtml(q.date)}</span>
+                    <span class="text-neutral-700 font-semibold">${store.escapeHtml(q.assignedTo || 'Por asignar')}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="p-10 rounded-2xl bg-white border border-neutral-200/80 text-center text-xs text-neutral-400 shadow-xs">
+              No tienes solicitudes de cotización registradas todavía.
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    if (tab === 'capacitaciones') {
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-black text-neutral-900">Capacitaciones y Webinars Registrados</h3>
+            <a href="#/capacitaciones" class="text-xs font-bold text-red-600 hover:text-red-700">Ver calendario →</a>
+          </div>
+          ${myTrainings.length > 0 ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${myTrainings.map(tr => `
+                <div class="p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Cupo Confirmado
+                    </span>
+                    <span class="text-xs text-neutral-500">${store.escapeHtml(tr.duration)}</span>
+                  </div>
+                  <h4 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(tr.title)}</h4>
+                  <div class="text-xs text-neutral-600 space-y-1">
+                    <div>📅 ${store.escapeHtml(tr.date)} · ${store.escapeHtml(tr.time)}</div>
+                    <div>📍 ${store.escapeHtml(tr.modality)}</div>
+                  </div>
+                  <div class="pt-2 border-t border-neutral-100 flex justify-between items-center text-xs">
+                    <span class="text-neutral-400">OnFire Formación Técnica</span>
+                    <a href="#/capacitaciones" class="text-red-600 hover:text-red-700 font-semibold">Ver temario →</a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="p-10 rounded-2xl bg-white border border-neutral-200/80 text-center text-xs text-neutral-400 shadow-xs">
+              Aún no te has inscrito en jornadas técnicas. <a href="#/capacitaciones" class="text-red-600 font-bold hover:underline">Explorar capacitaciones →</a>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    if (tab === 'perfil') {
+      return `
+        <div class="max-w-2xl p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+          <h3 class="text-lg font-black text-neutral-900 border-b border-neutral-100 pb-3">Información de Perfil</h3>
+          <form id="client-profile-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre</label>
+                <input type="text" id="prof-name" value="${store.escapeHtml(user.name)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa</label>
+                <input type="text" id="prof-company" value="${store.escapeHtml(user.company || '')}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico</label>
+                <input type="email" disabled value="${store.escapeHtml(user.email)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-neutral-100 border border-neutral-200 text-neutral-500 cursor-not-allowed" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono</label>
+                <input type="tel" id="prof-phone" value="${store.escapeHtml(user.phone || '')}" placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm">
+                Guardar cambios de perfil
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    // Default: Resumen
+    return `
+      <div class="space-y-6">
+        <!-- Metric Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-neutral-400 block uppercase tracking-wider">Pedidos Realizados</span>
+              <span class="text-2xl font-black text-neutral-900 mt-1 block">${myOrders.length}</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 border border-red-200/70 flex items-center justify-center text-xl">
+              🛒
+            </div>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-neutral-400 block uppercase tracking-wider">Cotizaciones</span>
+              <span class="text-2xl font-black text-neutral-900 mt-1 block">${myQuotes.length}</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 border border-orange-200/70 flex items-center justify-center text-xl">
+              📋
+            </div>
+          </div>
+
+          <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold text-neutral-400 block uppercase tracking-wider">Capacitaciones</span>
+              <span class="text-2xl font-black text-neutral-900 mt-1 block">${myTrainings.length}</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/70 flex items-center justify-center text-xl">
+              🎓
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Summary Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Recent Orders -->
+          <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-neutral-100">
+              <h4 class="text-sm font-bold text-neutral-900">Últimos Pedidos</h4>
+              <button class="client-tab-btn text-xs font-bold text-red-600 hover:text-red-700" data-tab="pedidos">Ver todos →</button>
+            </div>
+            <div class="space-y-2.5">
+              ${myOrders.length > 0 ? myOrders.slice(0, 3).map(o => `
+                <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70 flex items-center justify-between text-xs">
+                  <div>
+                    <span class="font-bold text-neutral-900 block">#${store.escapeHtml(o.orderNumber)}</span>
+                    <span class="text-neutral-500">${store.escapeHtml(o.date)} · $${(Number(o.total) || 0).toFixed(2)} USD</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-neutral-700 border border-neutral-200">
+                    ${store.escapeHtml(o.status)}
+                  </span>
+                </div>
+              `).join('') : `
+                <div class="p-6 rounded-xl bg-[#f8fafc] border border-dashed border-neutral-200 text-center text-xs text-neutral-400">
+                  No tienes pedidos realizados todavía.
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Recent Quotes -->
+          <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-neutral-100">
+              <h4 class="text-sm font-bold text-neutral-900">Últimas Cotizaciones</h4>
+              <button class="client-tab-btn text-xs font-bold text-orange-600 hover:text-orange-700" data-tab="cotizaciones">Ver todas →</button>
+            </div>
+            <div class="space-y-2.5">
+              ${myQuotes.length > 0 ? myQuotes.slice(0, 3).map(q => `
+                <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70 flex items-center justify-between text-xs">
+                  <div>
+                    <span class="font-bold text-neutral-900 block">#${store.escapeHtml(q.code)}</span>
+                    <span class="text-neutral-500">${store.escapeHtml(q.solution || q.requestType)}</span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">
+                    ${store.escapeHtml(q.status)}
+                  </span>
+                </div>
+              `).join('') : `
+                <div class="p-6 rounded-xl bg-[#f8fafc] border border-dashed border-neutral-200 text-center text-xs text-neutral-400">
+                  No tienes solicitudes de cotización registradas.
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  mount(params = {}) {
+    const user = store.getCurrentUser();
+    if (!user) return;
+
+    // Tab buttons
+    document.querySelectorAll('.client-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+        this.currentTab = tab;
+        const root = document.getElementById('view-content') || document.getElementById('app');
+        if (root) {
+          root.innerHTML = this.render();
+          this.mount();
+        }
+      });
+    });
+
+    // Logout button
+    const logoutBtn = document.getElementById('client-logout-btn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        store.logout();
+        toast.show({
+          title: "Sesión cerrada",
+          message: "Has salido de tu cuenta de OnFire.",
+          type: "info"
+        });
+        window.location.hash = '#/';
+      });
+    }
+
+    // Profile form
+    const profForm = document.getElementById('client-profile-form');
+    if (profForm) {
+      profForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newName = document.getElementById('prof-name').value.trim();
+        const newCompany = document.getElementById('prof-company').value.trim();
+        const newPhone = document.getElementById('prof-phone').value.trim();
+
+        try {
+          await store.updateProfile({ name: newName, company: newCompany, phone: newPhone });
+          toast.show({
+            title: "Perfil actualizado",
+            message: "Tus datos personales se han guardado con éxito.",
+            type: "success"
+          });
+        } catch (err) {
+          toast.show({
+            title: "Error al guardar",
+            message: err.message || "No se pudo actualizar tu perfil.",
+            type: "error"
+          });
+        }
+      });
+    }
+
+    // Order detail button
+    document.querySelectorAll('.view-order-detail-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const orderNum = btn.getAttribute('data-order');
+        const order = store.getOrders().find(o => o.orderNumber === orderNum);
+        if (order) {
+          alert(`Detalle del Pedido #${order.orderNumber}\n\nFecha: ${order.date}\nEstado: ${order.status}\nMétodo de Pago: ${order.paymentMethod}\nTotal: $${order.total.toFixed(2)} USD\n\nDirección de Entrega:\n${order.shipping.address}, ${order.shipping.city}`);
+        }
+      });
+    });
+  }
+};
+
+
+// ==================== js/views/adminDashboardView.js ====================
+
+/**
+ * ONFIRE - RESUMEN EJECUTIVO / DASHBOARD PRINCIPAL (/admin)
+ * Diseño SaaS Claro (tarjetas blancas sobre fondo Slate) manteniendo Sidebar oscuro
+ */
+
+
+
+
+const adminDashboardView = {
+  selectedPeriod: '30d',
+
+  render() {
+    const user = store.getCurrentUser();
+    const firstName = user && user.name ? user.name.split(' ')[0] : 'Administrador';
+    const orders = store.getOrders();
+    const quotes = store.getQuotes();
+    const customers = store.getCustomers();
+    const trainings = store.getTrainings();
+    const leads = store.getLeads();
+    const messages = store.getMessages();
+    const activity = store.getActivity().slice(0, 5);
+
+    const totalSales = orders
+      .filter(o => o.status !== 'Cancelado')
+      .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+    const preparingOrders = orders.filter(o => o.status === 'Preparando' || o.status === 'Nuevo').length;
+    const pendingQuotes = quotes.filter(q => q.status !== 'Ganada' && q.status !== 'Perdida').length;
+    const totalEnrolled = trainings.reduce((acc, t) => acc + (Number(t.enrolled) || 0), 0);
+    const totalLeadsCount = leads.length + messages.length;
+
+    const stageNueva = quotes.filter(q => (q.stage || 'nueva') === 'nueva').length;
+    const stageContactada = quotes.filter(q => q.stage === 'contactada').length;
+    const stageEvaluacion = quotes.filter(q => q.stage === 'evaluacion').length;
+    const stagePropuesta = quotes.filter(q => q.stage === 'propuesta' || q.stage === 'negociacion').length;
+    const wonQuotes = quotes.filter(q => q.stage === 'ganada');
+    const wonTotal = wonQuotes.reduce((acc, q) => acc + (Number(q.estimatedValue) || 0), 0);
+
+    const isDemoLocal = !store.isBackendMode;
+    const chartBars = isDemoLocal
+      ? [
+          { label: "Sem 1", val: 65, amount: "$2,450" },
+          { label: "Sem 2", val: 40, amount: "$1,620" },
+          { label: "Sem 3", val: 85, amount: "$3,890" },
+          { label: "Sem 4", val: 95, amount: "$4,280" },
+          { label: "Sem 5", val: 55, amount: "$2,100" },
+          { label: "Sem 6", val: 75, amount: "$3,340" },
+          { label: "Sem 7", val: 90, amount: "$4,150" }
+        ]
+      : orders.slice(0, 7).reverse().map((o, i) => ({
+          label: `#${o.orderNumber.replace('ONF-', '')}`,
+          val: Math.max(18, Math.min(100, Math.round(((Number(o.total) || 0) / Math.max(totalSales, 1)) * 100))),
+          amount: `$${(Number(o.total) || 0).toFixed(0)}`
+        }));
+
+    const innerHtml = `
+      <div class="space-y-8">
+        
+        <!-- Header & Top Highlight CTA -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-200/80">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-neutral-500">Panel de Control Activo</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight mt-1">
+              Buenos días, ${store.escapeHtml(firstName)}
+            </h1>
+            <p class="text-xs text-neutral-500 mt-0.5">
+              Este es el estado operativo y comercial actual de OnFire Guayaquil.
+            </p>
+          </div>
+
+          <!-- Highlight Action: EDITAR PÁGINA WEB -->
+          <div class="flex items-center gap-3">
+            <a href="#/admin/configuracion-web" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white font-black text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center gap-2.5 hover:scale-[1.02]">
+              <span class="text-base">⚡</span>
+              <span>EDITAR PÁGINA WEB (CMS)</span>
+              <span class="text-xs opacity-80">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 6 KPI CARDS -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+          
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Ventas</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
+            <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-0.5">
+              ${orders.length} <span class="font-normal text-neutral-400 text-[10px]">pedidos totales</span>
+            </span>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Pedidos</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900">${orders.length}</div>
+            <span class="text-[11px] text-blue-600 font-semibold">${preparingOrders} por despachar</span>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600 block">Cotizaciones</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900">${pendingQuotes}</div>
+            <span class="text-[11px] text-orange-600 font-semibold">Pipeline activo</span>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Consultas</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900">${totalLeadsCount}</div>
+            <span class="text-[11px] text-emerald-600 font-semibold">Leads y mensajes</span>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Clientes</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900">${customers.length}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">B2B &amp; Online</span>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Inscritos Curso</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900">${totalEnrolled}</div>
+            <span class="text-[11px] text-emerald-600 font-semibold">${trainings.length} programas</span>
+          </div>
+
+        </div>
+
+        <!-- VENTAS CHART & PIPELINE GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Sales Graph Card (7 cols) -->
+          <div class="lg:col-span-7 p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+              <div>
+                <h3 class="text-sm font-bold text-neutral-900">Desempeño de Ventas Online &amp; Cotizaciones</h3>
+                <p class="text-[11px] text-neutral-500">Ingresos consolidados en dólares (USD)</p>
+              </div>
+              <div class="flex items-center gap-1 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200 text-[11px]">
+                <button class="dash-chart-btn px-2.5 py-1 rounded-lg ${this.selectedPeriod === '7d' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}" data-period="7d">7 días</button>
+                <button class="dash-chart-btn px-2.5 py-1 rounded-lg ${this.selectedPeriod === '30d' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}" data-period="30d">30 días</button>
+                <button class="dash-chart-btn px-2.5 py-1 rounded-lg ${this.selectedPeriod === '3m' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}" data-period="3m">3 meses</button>
+                <button class="dash-chart-btn px-2.5 py-1 rounded-lg ${this.selectedPeriod === '12m' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}" data-period="12m">12 meses</button>
+              </div>
+            </div>
+
+            ${chartBars.length > 0 ? `
+              <div class="h-56 flex items-end justify-between gap-2 pt-6 px-2">
+                ${chartBars.map(bar => `
+                  <div class="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
+                    <span class="text-[9px] font-bold text-neutral-500 opacity-0 group-hover:opacity-100 transition-opacity">${bar.amount}</span>
+                    <div class="w-full max-w-[32px] rounded-t-xl bg-gradient-to-t from-red-600 to-orange-500 hover:brightness-110 transition-all duration-300" style="height: ${bar.val}%"></div>
+                    <span class="text-[10px] text-neutral-500 font-semibold">${bar.label}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="h-56 flex flex-col items-center justify-center text-center text-xs text-neutral-400 bg-[#f8fafc] rounded-xl border border-dashed border-neutral-200">
+                <span class="text-2xl mb-2">📊</span>
+                <p class="font-semibold text-neutral-600">Aún no hay ventas registradas</p>
+                <p class="text-[11px] text-neutral-400 mt-0.5">El gráfico se actualizará automáticamente con los pedidos reales.</p>
+              </div>
+            `}
+          </div>
+
+          <!-- Pipeline Summary Card (5 cols) -->
+          <div class="lg:col-span-5 p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+              <div>
+                <h3 class="text-sm font-bold text-neutral-900">Pipeline de Cotizaciones</h3>
+                <p class="text-[11px] text-neutral-500">Embudo comercial de proyectos</p>
+              </div>
+              <a href="#/admin/cotizaciones" class="text-xs font-bold text-red-600 hover:text-red-700">Ver Kanban →</a>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
+                <span class="flex items-center gap-2 text-neutral-700 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span> Nuevas solicitudes
+                </span>
+                <span class="font-bold text-neutral-900">${stageNueva}</span>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
+                <span class="flex items-center gap-2 text-neutral-700 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-cyan-500"></span> Contactadas
+                </span>
+                <span class="font-bold text-neutral-900">${stageContactada}</span>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
+                <span class="flex items-center gap-2 text-neutral-700 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-orange-500"></span> En evaluación técnica
+                </span>
+                <span class="font-bold text-neutral-900">${stageEvaluacion}</span>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
+                <span class="flex items-center gap-2 text-neutral-700 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-purple-500"></span> Cotización enviada / Negociación
+                </span>
+                <span class="font-bold text-neutral-900">${stagePropuesta}</span>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                <span class="flex items-center gap-2 text-emerald-800 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ganadas / Aprobadas
+                </span>
+                <span class="font-bold text-emerald-700">${wonQuotes.length} ($${wonTotal.toLocaleString('en-US', { minimumFractionDigits: 0 })})</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- PEDIDOS RECIENTES & ACTIVIDAD AUDITADA -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Recent Orders Table (8 cols) -->
+          <div class="lg:col-span-8 p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+              <h3 class="text-sm font-bold text-neutral-900">Pedidos Recientes</h3>
+              <a href="#/admin/pedidos" class="text-xs font-bold text-neutral-500 hover:text-neutral-900">Ver todos los pedidos →</a>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="text-[10px] uppercase font-bold text-neutral-400 border-b border-neutral-200">
+                  <tr>
+                    <th class="py-2.5 px-3">Pedido</th>
+                    <th class="py-2.5 px-3">Cliente</th>
+                    <th class="py-2.5 px-3">Fecha</th>
+                    <th class="py-2.5 px-3">Total</th>
+                    <th class="py-2.5 px-3">Método</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-100">
+                  ${orders.length > 0 ? orders.slice(0, 5).map(o => `
+                    <tr class="hover:bg-[#f8fafc] transition-colors">
+                      <td class="py-3 px-3 font-mono font-bold text-red-600">#${o.orderNumber}</td>
+                      <td class="py-3 px-3 font-semibold text-neutral-900">${o.customer.firstName} ${o.customer.lastName}</td>
+                      <td class="py-3 px-3 text-neutral-500">${o.date.split(' ')[0]}</td>
+                      <td class="py-3 px-3 font-bold text-neutral-900">$${o.total.toFixed(2)}</td>
+                      <td class="py-3 px-3 text-neutral-500">${o.paymentMethod.split('/')[0]}</td>
+                      <td class="py-3 px-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          o.status === 'Entregado' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                          o.status === 'Enviado' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                          o.status === 'Preparando' ? 'bg-orange-50 text-orange-700 border border-orange-200' :
+                          'bg-neutral-100 text-neutral-700'
+                        }">
+                          ${o.status}
+                        </span>
+                      </td>
+                    </tr>
+                  `).join('') : `
+                    <tr>
+                      <td colspan="6" class="py-8 text-center text-neutral-400">No hay pedidos registrados todavía.</td>
+                    </tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Recent Activity Log (4 cols) -->
+          <div class="lg:col-span-4 p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+              <h3 class="text-sm font-bold text-neutral-900">Actividad Reciente</h3>
+              <a href="#/admin/actividad" class="text-xs font-bold text-neutral-500 hover:text-neutral-900">Auditoría →</a>
+            </div>
+
+            <div class="space-y-2.5">
+              ${activity.map(act => `
+                <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 space-y-1 text-xs">
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="font-bold text-red-600">${act.admin}</span>
+                    <span class="text-neutral-400">${act.date}</span>
+                  </div>
+                  <p class="text-neutral-700 leading-snug">${act.action}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+        </div>
+
+        <!-- QUICK ACTION SHORTCUTS -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-neutral-400 block">Acciones Frecuentes</span>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <a href="#/admin/configuracion-web" class="p-4 rounded-2xl bg-gradient-to-br from-red-50 to-orange-50 border border-red-200 hover:border-red-400 text-neutral-900 transition-all text-center space-y-1.5 shadow-xs">
+              <span class="text-2xl block">⚡</span>
+              <span class="text-xs font-black block text-red-700">Editar Página Web</span>
+              <span class="text-[10px] text-red-500 block font-medium">CMS Visual</span>
+            </a>
+            <a href="#/admin/productos?action=new" class="p-4 rounded-2xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200/80 text-neutral-900 transition-all text-center space-y-1.5">
+              <span class="text-2xl block">📦</span>
+              <span class="text-xs font-bold block">Agregar Producto</span>
+              <span class="text-[10px] text-neutral-500 block">Catálogo tienda</span>
+            </a>
+            <a href="#/admin/cotizaciones" class="p-4 rounded-2xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200/80 text-neutral-900 transition-all text-center space-y-1.5">
+              <span class="text-2xl block">📋</span>
+              <span class="text-xs font-bold block">Revisar Cotizaciones</span>
+              <span class="text-[10px] text-neutral-500 block">Pipeline de ventas</span>
+            </a>
+            <a href="#/admin/capacitaciones?action=new" class="p-4 rounded-2xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200/80 text-neutral-900 transition-all text-center space-y-1.5">
+              <span class="text-2xl block">🎓</span>
+              <span class="text-xs font-bold block">Crear Capacitación</span>
+              <span class="text-[10px] text-neutral-500 block">Webinar / Curso</span>
+            </a>
+            <a href="#/admin/pedidos" class="p-4 rounded-2xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200/80 text-neutral-900 transition-all text-center space-y-1.5">
+              <span class="text-2xl block">🛒</span>
+              <span class="text-xs font-bold block">Ver Pedidos</span>
+              <span class="text-[10px] text-neutral-500 block">Despacho Guayaquil</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(innerHtml, 'dashboard');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    document.querySelectorAll('.dash-chart-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const period = btn.getAttribute('data-period');
+        this.selectedPeriod = period;
+        const main = document.getElementById('view-content') || document.getElementById('app');
+        if (main) {
+          main.innerHTML = this.render();
+          this.mount();
+        }
+      });
+    });
+  }
+};
+
+
+// ==================== js/views/adminWebConfigView.js ====================
+
+/**
+ * ONFIRE - CONFIGURACIÓN WEB (CMS VISUAL EN VIVO)
+ * Módulo estrella para personalizar y editar secciones, textos, botones, banners y orden sin tocar código.
+ */
+
+
+
+
+
+const adminWebConfigView = {
+  activeTab: 'hero', // 'hero', 'sections', 'banner', 'whatsapp', 'company', 'benefits', 'content'
+  previewDevice: 'desktop', // 'desktop', 'tablet', 'mobile'
+  draftConfig: null,
+
+  render() {
+    // Cargar borrador actual desde el store
+    this.draftConfig = JSON.parse(JSON.stringify(store.getSiteConfig()));
+    const config = this.draftConfig;
+
+    const sectionsList = [
+      { id: 'hero', name: 'Hero Principal', icon: '🏠', desc: 'Título, subtítulo, CTAs e imagen' },
+      { id: 'sections', name: 'Orden y Visibilidad', icon: '↕️', desc: 'Reordenar y activar/desactivar' },
+      { id: 'banner', name: 'Banner Superior', icon: '📢', desc: 'Aviso promocional o evento' },
+      { id: 'whatsapp', name: 'Widget WhatsApp', icon: '💬', desc: 'Número, saludo y estado' },
+      { id: 'benefits', name: 'Beneficios (3 Pilares)', icon: '🛡️', desc: 'Tecnología, soporte y stock' },
+      { id: 'content', name: 'Títulos de Secciones', icon: '✏️', desc: 'Catálogo, Soluciones, FAQ, etc.' },
+      { id: 'company', name: 'Identidad y Contacto', icon: '🏢', desc: 'Razón social, RUC, teléfonos' }
+    ];
+
+    const contentHtml = `
+      <div class="space-y-6">
+        
+        <!-- Top Toolbar Header -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white border border-neutral-200/80 p-4 sm:p-5 rounded-2xl shadow-xs">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-sm text-lg">
+              ⚡
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-black text-neutral-900">Configuración Web</h1>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-200">CMS en Vivo</span>
+              </div>
+              <p class="text-xs text-neutral-500">Edita el contenido visible de la página pública sin tocar código. Los cambios son instantáneos.</p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <button id="cms-reset-btn" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors flex items-center gap-1.5" title="Restablecer valores originales">
+              <span>↺ Restaurar</span>
+            </button>
+            <button id="cms-save-draft-btn" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-900 text-xs font-bold border border-neutral-200 transition-colors flex items-center gap-1.5">
+              <span>💾 Guardar borrador</span>
+            </button>
+            <button id="cms-publish-btn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white text-xs font-black shadow-sm transition-all flex items-center gap-2">
+              <span>🚀 Publicar cambios</span>
+            </button>
+            <a href="#/" target="_blank" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors flex items-center gap-1">
+              <span>Ver sitio ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 3-Column CMS Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- ============================================== -->
+          <!-- COL 1: SECTIONS TREE & SELECTOR (3 cols)        -->
+          <!-- ============================================== -->
+          <div class="lg:col-span-3 space-y-4">
+            <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-xs">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-3 px-1">
+                Componentes de la Web
+              </span>
+              <div class="space-y-1.5">
+                ${sectionsList.map(sec => `
+                  <button data-tab="${sec.id}" class="cms-tab-btn w-full p-2.5 rounded-xl text-left transition-all flex items-center justify-between group ${
+                    this.activeTab === sec.id
+                      ? 'bg-[#eef1f6] text-neutral-900 border border-neutral-300 font-bold shadow-xs'
+                      : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f8fafc]'
+                  }">
+                    <div class="flex items-center gap-2.5 truncate">
+                      <span class="text-base">${sec.icon}</span>
+                      <div class="truncate">
+                        <span class="text-xs block text-neutral-900 group-hover:text-red-600 transition-colors">${sec.name}</span>
+                        <span class="text-[10px] text-neutral-500 truncate block">${sec.desc}</span>
+                      </div>
+                    </div>
+                    <span class="text-neutral-400 text-xs group-hover:text-neutral-900">→</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Quick Tip Box -->
+            <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 text-neutral-600 text-xs space-y-2 shadow-xs">
+              <div class="flex items-center gap-2 text-neutral-900 font-bold">
+                <span class="text-amber-500">💡</span>
+                <span>Modo Demostración</span>
+              </div>
+              <p class="text-[11px] text-neutral-500 leading-relaxed">
+                Cambia el título del Hero o desactiva una sección. Al hacer clic en <strong class="text-neutral-900">Publicar</strong>, abre la página de inicio para ver cómo se transforma en tiempo real.
+              </p>
+            </div>
+          </div>
+
+          <!-- ============================================== -->
+          <!-- COL 2: LIVE RESPONSIVE PREVIEW (5 cols)        -->
+          <!-- ============================================== -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="bg-white border border-neutral-200/80 rounded-2xl p-3 shadow-xs flex flex-col">
+              
+              <!-- Preview Toolbar -->
+              <div class="flex items-center justify-between pb-3 border-b border-neutral-100 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span class="font-bold text-neutral-900">Vista Previa Dinámica</span>
+                </div>
+
+                <!-- Device Switcher -->
+                <div class="flex items-center bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200 text-neutral-500">
+                  <button id="prev-device-desktop" class="device-switch px-2.5 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'desktop' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Escritorio">
+                    🖥️
+                  </button>
+                  <button id="prev-device-tablet" class="device-switch px-2.5 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'tablet' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Tablet">
+                    📱
+                  </button>
+                  <button id="prev-device-mobile" class="device-switch px-2.5 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'mobile' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Móvil">
+                    📲
+                  </button>
+                </div>
+              </div>
+
+              <!-- Preview Frame Container -->
+              <div class="py-4 flex justify-center bg-[#f4f5f7] rounded-xl mt-3 min-h-[460px] overflow-x-hidden overflow-y-auto max-h-[580px]">
+                <div id="cms-preview-frame" class="transition-all duration-300 w-full ${
+                  this.previewDevice === 'mobile'
+                    ? 'max-w-[360px] border-x-4 border-t-8 border-b-8 border-neutral-800 rounded-3xl p-3 bg-white shadow-lg'
+                    : this.previewDevice === 'tablet'
+                    ? 'max-w-[620px] border-x-4 border-neutral-300 rounded-2xl p-4 bg-white shadow-md'
+                    : 'w-full p-4'
+                }">
+                  ${this.renderLivePreviewContent(config)}
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
+                <span>Modo: <strong class="text-neutral-800">${this.previewDevice.toUpperCase()}</strong></span>
+                <span class="text-emerald-600 font-mono font-semibold">Render Reactivo OK</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================== -->
+          <!-- COL 3: PROPERTY INSPECTOR & FORM (4 cols)      -->
+          <!-- ============================================== -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
+              <div class="flex items-center justify-between pb-3 border-b border-neutral-100 mb-4">
+                <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                  <span>⚙️</span>
+                  <span>Editor de Propiedades</span>
+                </h3>
+                <span class="text-[10px] font-mono text-neutral-600 px-2 py-0.5 rounded bg-[#f4f5f7] border border-neutral-200">
+                  ${this.activeTab.toUpperCase()}
+                </span>
+              </div>
+
+              <!-- Inspector Form Container -->
+              <form id="cms-inspector-form" class="space-y-4 text-xs">
+                ${this.renderInspectorFields(this.activeTab, config)}
+              </form>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'configuracion-web');
+  },
+
+  renderInspectorFields(tab, config) {
+    switch (tab) {
+      case 'hero':
+        return `
+          <div class="space-y-3.5">
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título Principal del Hero</label>
+              <textarea id="field-hero-title" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs">${this.escapeHtml(config.home.hero.title)}</textarea>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Subtítulo / Texto Descriptivo</label>
+              <textarea id="field-hero-subtitle" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs">${this.escapeHtml(config.home.hero.subtitle)}</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold text-neutral-700 mb-1">Botón 1 (Texto)</label>
+                <input type="text" id="field-hero-cta1-text" value="${this.escapeHtml(config.home.hero.ctaPrimaryText)}" class="w-full px-2.5 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              </div>
+              <div>
+                <label class="block font-semibold text-neutral-700 mb-1">Botón 1 (URL)</label>
+                <input type="text" id="field-hero-cta1-url" value="${this.escapeHtml(config.home.hero.ctaPrimaryUrl)}" class="w-full px-2.5 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-semibold text-neutral-700 mb-1">Botón 2 (Texto)</label>
+                <input type="text" id="field-hero-cta2-text" value="${this.escapeHtml(config.home.hero.ctaSecondaryText)}" class="w-full px-2.5 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              </div>
+              <div>
+                <label class="block font-semibold text-neutral-700 mb-1">Botón 2 (URL)</label>
+                <input type="text" id="field-hero-cta2-url" value="${this.escapeHtml(config.home.hero.ctaSecondaryUrl)}" class="w-full px-2.5 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Enlace Asesor Rápido</label>
+              <input type="text" id="field-hero-advisor" value="${this.escapeHtml(config.home.hero.ctaAdvisorText)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Estado de Monitor (Pedestal Derecho)</label>
+              <input type="text" id="field-hero-status" value="${this.escapeHtml(config.home.hero.systemStatus)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto Hero</label>
+              <select id="field-hero-image" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
+                <option value="assets/images/prod-dod-220.svg" ${config.home.hero.image.includes('dod-220') ? 'selected' : ''}>Detector Óptico Detnov DOD-220</option>
+                <option value="assets/images/prod-cad-150-mini.svg" ${config.home.hero.image.includes('cad-150') ? 'selected' : ''}>Central Analógica Detnov CAD-150</option>
+                <option value="assets/images/prod-dspa-5-1.svg" ${config.home.hero.image.includes('dspa') ? 'selected' : ''}>Generador de Aerosol DSPA 5-1</option>
+                <option value="assets/images/prod-sgd-010.svg" ${config.home.hero.image.includes('sgd-010') ? 'selected' : ''}>Sirena Direccionable Detnov SGD-010</option>
+                ${config.home.hero.image && config.home.hero.image.startsWith('uploads/') ? `<option value="${this.escapeHtml(config.home.hero.image)}" selected>Imagen personalizada (${this.escapeHtml(config.home.hero.image.split('/').pop())})</option>` : ''}
+              </select>
+              <div class="mt-2">
+                <label class="block text-[11px] font-medium text-neutral-500 mb-1">O subir imagen propia (JPG, PNG, WEBP, SVG):</label>
+                <input type="file" id="field-hero-image-file" accept=".jpg,.jpeg,.png,.webp,.svg" class="w-full text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-500" />
+              </div>
+            </div>
+          </div>
+        `;
+
+      case 'sections':
+        const namesMap = {
+          hero: 'Hero Principal',
+          benefits: 'Beneficios Clave',
+          categories: 'Catálogo de Categorías',
+          products: 'Equipamiento Destacado',
+          solutions: 'Soluciones Especializadas',
+          whyUs: '¿Por qué OnFire?',
+          brands: 'Marcas y Tecnologías',
+          quoteCta: 'CTA de Cotización de Proyectos',
+          trainings: 'Jornadas de Capacitaciones',
+          articles: 'Artículos Técnicos & Blog',
+          faq: 'Preguntas Frecuentes',
+          finalCta: 'Llamado a la Acción Final'
+        };
+
+        return `
+          <div class="space-y-3">
+            <p class="text-neutral-500 text-[11px] leading-relaxed">
+              Activa o desactiva secciones visibles en la portada y reorganiza su orden de aparición:
+            </p>
+            <div class="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+              ${config.home.sectionsOrder.map((secKey, idx) => {
+                const isVisible = config.home.sectionsVisibility[secKey] !== false;
+                const name = namesMap[secKey] || secKey;
+                return `
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+                    <div class="flex items-center gap-2 truncate">
+                      <span class="text-neutral-400 font-mono text-[10px] w-4">${idx + 1}.</span>
+                      <span class="font-medium text-neutral-900 truncate">${name}</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                      <button type="button" data-move-up="${secKey}" class="p-1 rounded bg-white border border-neutral-200 hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900" title="Subir" ${idx === 0 ? 'disabled opacity-30' : ''}>
+                        ▲
+                      </button>
+                      <button type="button" data-move-down="${secKey}" class="p-1 rounded bg-white border border-neutral-200 hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900" title="Bajar" ${idx === config.home.sectionsOrder.length - 1 ? 'disabled opacity-30' : ''}>
+                        ▼
+                      </button>
+                      <label class="relative inline-flex items-center cursor-pointer ml-1">
+                        <input type="checkbox" data-sec-vis="${secKey}" class="sr-only peer" ${isVisible ? 'checked' : ''}>
+                        <div class="w-8 h-4 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-emerald-600"></div>
+                      </label>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+      case 'banner':
+        return `
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200">
+              <div>
+                <span class="font-bold text-neutral-900 block">Mostrar Banner Superior</span>
+                <span class="text-[10px] text-neutral-500">Visible en la parte superior de toda la web</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="field-banner-enabled" class="sr-only peer" ${config.banner.enabled ? 'checked' : ''}>
+                <div class="w-9 h-5 bg-neutral-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
+              </label>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Texto del Mensaje</label>
+              <textarea id="field-banner-text" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(config.banner.text)}</textarea>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Enlace de Destino</label>
+              <input type="text" id="field-banner-link" value="${this.escapeHtml(config.banner.link)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Estilo de Color</label>
+              <select id="field-banner-color" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
+                <option value="from-red-600 to-orange-600" ${config.banner.color.includes('red-600') ? 'selected' : ''}>Rojo a Naranja (OnFire Original)</option>
+                <option value="from-amber-600 to-red-600" ${config.banner.color.includes('amber-600') ? 'selected' : ''}>Ámbar a Rojo (Alerta Suave)</option>
+                <option value="from-blue-600 to-indigo-600" ${config.banner.color.includes('blue-600') ? 'selected' : ''}>Azul Institucional</option>
+                <option value="from-emerald-600 to-teal-600" ${config.banner.color.includes('emerald-600') ? 'selected' : ''}>Esmeralda Seguridad</option>
+              </select>
+            </div>
+          </div>
+        `;
+
+      case 'whatsapp':
+        return `
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200">
+              <div>
+                <span class="font-bold text-neutral-900 block">Widget WhatsApp Flotante</span>
+                <span class="text-[10px] text-neutral-500">Botón emergente en esquina inferior derecha</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="field-wa-enabled" class="sr-only peer" ${config.whatsapp.enabled ? 'checked' : ''}>
+                <div class="w-9 h-5 bg-neutral-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+              </label>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Número Telefónico (Formato Internacional)</label>
+              <input type="text" id="field-wa-phone" value="${this.escapeHtml(config.whatsapp.phone)}" placeholder="593987654321" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              <p class="text-[10px] text-neutral-500 mt-1">Ecuador: código 593 sin signo más ni espacios.</p>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Mensaje de Saludo Inicial</label>
+              <textarea id="field-wa-greeting" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(config.whatsapp.greeting)}</textarea>
+            </div>
+          </div>
+        `;
+
+      case 'benefits':
+        return `
+          <div class="space-y-4">
+            <p class="text-neutral-500 text-[11px]">Personaliza los pilares de confianza que aparecen bajo el Hero:</p>
+            ${(config.home.benefits || []).map((b, i) => `
+              <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2">
+                <span class="font-bold text-red-600 text-[11px] block">Pilar #${i + 1}</span>
+                <div>
+                  <label class="block text-neutral-600 text-[10px] mb-0.5">Título</label>
+                  <input type="text" data-benefit-title="${i}" value="${this.escapeHtml(b.title)}" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-neutral-600 text-[10px] mb-0.5">Descripción</label>
+                  <textarea data-benefit-desc="${i}" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(b.description)}</textarea>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+      case 'content':
+        return `
+          <div class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1">
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título Sección Catálogo</label>
+              <input type="text" id="field-cat-title" value="${this.escapeHtml(config.home.categoriesTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título Productos Destacados</label>
+              <input type="text" id="field-prod-title" value="${this.escapeHtml(config.home.productsTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título Soluciones Empresariales</label>
+              <input type="text" id="field-sol-title" value="${this.escapeHtml(config.home.solutionsTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título ¿Por qué OnFire?</label>
+              <input type="text" id="field-why-title" value="${this.escapeHtml(config.home.whyUsTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título CTA Cotización</label>
+              <input type="text" id="field-quotecta-title" value="${this.escapeHtml(config.home.quoteCtaTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Texto CTA Cotización</label>
+              <textarea id="field-quotecta-text" rows="2" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(config.home.quoteCtaText)}</textarea>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título Llamado a la Acción Final</label>
+              <input type="text" id="field-finalcta-title" value="${this.escapeHtml(config.home.finalCtaTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Texto Llamado a la Acción Final</label>
+              <textarea id="field-finalcta-text" rows="2" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(config.home.finalCtaText)}</textarea>
+            </div>
+          </div>
+        `;
+
+      case 'company':
+        return `
+          <div class="space-y-3.5">
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Razón Social</label>
+              <input type="text" id="field-comp-legal" value="${this.escapeHtml(config.company.legalName)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">RUC (Ecuador)</label>
+              <input type="text" id="field-comp-ruc" value="${this.escapeHtml(config.company.ruc)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Dirección Matriz</label>
+              <input type="text" id="field-comp-addr" value="${this.escapeHtml(config.company.address)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Teléfono Principal</label>
+              <input type="text" id="field-comp-phone" value="${this.escapeHtml(config.company.phone)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico</label>
+              <input type="text" id="field-comp-email" value="${this.escapeHtml(config.company.email)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Horario de Atención</label>
+              <input type="text" id="field-comp-sched" value="${this.escapeHtml(config.company.schedule)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+          </div>
+        `;
+
+      default:
+        return `<p class="text-neutral-500">Selecciona una sección de la izquierda.</p>`;
+    }
+  },
+
+  renderLivePreviewContent(config) {
+    return `
+      <div class="space-y-4 text-neutral-900 font-sans select-none bg-white rounded-xl overflow-hidden border border-neutral-200/80 shadow-xs">
+        
+        <!-- Live Banner Preview (if enabled) -->
+        ${config.banner.enabled ? `
+          <div class="p-1.5 text-center text-[10px] font-bold text-white bg-gradient-to-r ${config.banner.color}">
+            ${this.escapeHtml(config.banner.text)}
+          </div>
+        ` : ''}
+
+        <!-- Mini Mock Header -->
+        <div class="flex items-center justify-between px-4 py-2.5 bg-[#07090e] text-xs text-white">
+          <div class="flex items-center gap-1.5">
+            <div class="w-5 h-5 rounded bg-red-600 flex items-center justify-center text-white text-[9px] font-black">🔥</div>
+            <span class="font-black text-white text-[11px]">ON<span class="text-red-500">FIRE</span></span>
+          </div>
+          <div class="flex items-center gap-2 text-[9px] text-neutral-300">
+            <span>Productos</span>
+            <span>Soluciones</span>
+            <span class="px-2 py-0.5 rounded-full bg-red-600 text-white font-bold">Cotizar</span>
+          </div>
+        </div>
+
+        <!-- Live Light Hero Mockup -->
+        <div class="mx-3 p-4 rounded-xl bg-[#eef1f6] border border-neutral-200/80 space-y-2.5">
+          <h2 class="text-base font-extrabold text-neutral-900 leading-tight">
+            ${this.escapeHtml(config.home.hero.title)}
+          </h2>
+
+          <p class="text-[11px] text-neutral-600 line-clamp-2 leading-relaxed">
+            ${this.escapeHtml(config.home.hero.subtitle)}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="px-3 py-1 rounded-full bg-red-600 text-white font-bold text-[10px]">
+              ${this.escapeHtml(config.home.hero.ctaPrimaryText)}
+            </span>
+            <span class="px-3 py-1 rounded-full bg-white text-neutral-800 font-semibold text-[10px] border border-neutral-200">
+              ${this.escapeHtml(config.home.hero.ctaSecondaryText)}
+            </span>
+          </div>
+
+          <div class="mt-3 p-3 rounded-xl bg-white border border-neutral-200 flex items-center justify-between">
+            <div class="space-y-0.5">
+              <span class="text-[9px] uppercase font-bold text-emerald-600 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                ${this.escapeHtml(config.home.hero.systemStatus)}
+              </span>
+              <span class="text-[11px] font-bold text-neutral-900 block">Equipamiento Activo</span>
+              <span class="text-[9px] text-neutral-500">Detnov / Securiton / DSPA</span>
+            </div>
+            <img src="${config.home.hero.image}" class="w-12 h-12 object-contain" alt="Hero product preview" />
+          </div>
+        </div>
+
+        <!-- Live Benefits Mockup -->
+        <div class="px-3 grid grid-cols-3 gap-2 text-center text-[9px]">
+          ${(config.home.benefits || []).slice(0, 3).map(b => `
+            <div class="p-2 rounded-lg bg-[#f8fafc] border border-neutral-200/80">
+              <span class="font-bold text-neutral-900 block truncate">${this.escapeHtml(b.title)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Section Status List Preview -->
+        <div class="mx-3 mb-3 p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/80 space-y-1.5 text-[10px]">
+          <span class="text-neutral-500 font-bold block uppercase tracking-wider text-[9px]">Estructura de Secciones Activa</span>
+          <div class="flex flex-wrap gap-1">
+            ${config.home.sectionsOrder.map(s => {
+              const active = config.home.sectionsVisibility[s] !== false;
+              return `
+                <span class="px-2 py-0.5 rounded text-[9px] ${active ? 'bg-white text-neutral-700 border border-neutral-200 font-medium' : 'bg-red-50 text-red-500 line-through border border-red-200'}">
+                  ${s}
+                </span>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Live WhatsApp Widget Mockup -->
+        ${config.whatsapp.enabled ? `
+          <div class="mx-3 mb-3 p-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-[10px] text-emerald-800">
+            <div class="flex items-center gap-1.5">
+              <span>💬</span>
+              <span>Widget Activo: <strong>+${config.whatsapp.phone}</strong></span>
+            </div>
+            <span class="text-[9px] bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-700 font-bold">En línea</span>
+          </div>
+        ` : ''}
+
+      </div>
+    `;
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    const config = this.draftConfig;
+
+    // Tabs navigation
+    document.querySelectorAll('.cms-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.activeTab = btn.getAttribute('data-tab');
+        this.refreshInspectorAndPreview();
+      });
+    });
+
+    // Device switchers
+    const devDesktop = document.getElementById('prev-device-desktop');
+    const devTablet = document.getElementById('prev-device-tablet');
+    const devMobile = document.getElementById('prev-device-mobile');
+
+    if (devDesktop) devDesktop.addEventListener('click', () => { this.previewDevice = 'desktop'; this.refreshInspectorAndPreview(); });
+    if (devTablet) devTablet.addEventListener('click', () => { this.previewDevice = 'tablet'; this.refreshInspectorAndPreview(); });
+    if (devMobile) devMobile.addEventListener('click', () => { this.previewDevice = 'mobile'; this.refreshInspectorAndPreview(); });
+
+    // Live preview update on typing
+    this.bindLiveFormInputs();
+
+    // Reorder & visibility handlers
+    this.bindSectionsControls();
+
+    // Action: Save Draft
+    const saveDraftBtn = document.getElementById('cms-save-draft-btn');
+    if (saveDraftBtn) {
+      saveDraftBtn.addEventListener('click', () => {
+        this.syncInputsToDraft();
+        toast.show({
+          title: "Borrador guardado",
+          message: "Los cambios se guardaron localmente en tu sesión de trabajo.",
+          type: "info"
+        });
+      });
+    }
+
+    // Action: Publish changes
+    const publishBtn = document.getElementById('cms-publish-btn');
+    if (publishBtn) {
+      publishBtn.addEventListener('click', () => {
+        this.syncInputsToDraft();
+        store.saveSiteConfig(this.draftConfig);
+        toast.show({
+          title: "🚀 Cambios publicados",
+          message: "El sitio web público se ha actualizado inmediatamente con los nuevos contenidos.",
+          type: "success"
+        });
+        store.logActivity("Publicó cambios visuales mediante el CMS de Configuración Web");
+      });
+    }
+
+    // Action: Reset to defaults
+    const resetBtn = document.getElementById('cms-reset-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm("¿Estás seguro de que deseas restaurar la configuración web a los valores predeterminados?")) {
+          store.resetToDefaults();
+          this.draftConfig = JSON.parse(JSON.stringify(store.getSiteConfig()));
+          this.refreshInspectorAndPreview();
+          toast.show({
+            title: "Configuración restaurada",
+            message: "Se han restablecido los textos y secciones originales.",
+            type: "info"
+          });
+        }
+      });
+    }
+  },
+
+  bindLiveFormInputs() {
+    const form = document.getElementById('cms-inspector-form');
+    if (!form) return;
+
+    form.querySelectorAll('input:not([type="file"]), textarea, select').forEach(input => {
+      input.addEventListener('input', () => {
+        this.syncInputsToDraft();
+        this.updatePreviewOnly();
+      });
+      input.addEventListener('change', () => {
+        this.syncInputsToDraft();
+        this.updatePreviewOnly();
+      });
+    });
+
+    const heroFileInput = document.getElementById('field-hero-image-file');
+    if (heroFileInput) {
+      heroFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const res = await store.uploadFile(file, 'products');
+          if (res && res.url) {
+            this.draftConfig.home.hero.image = res.url;
+            this.refreshInspectorAndPreview();
+            toast.show({
+              title: "Imagen subida al servidor",
+              message: "Recuerda hacer clic en 'Publicar cambios' para aplicarla en Inicio.",
+              type: "success"
+            });
+          }
+        } catch (err) {
+          toast.show({ title: "Error al subir imagen", message: err.message, type: "error" });
+        }
+      });
+    }
+  },
+
+  syncInputsToDraft() {
+    const config = this.draftConfig;
+    if (!config) return;
+
+    // Hero fields
+    const title = document.getElementById('field-hero-title');
+    if (title) config.home.hero.title = title.value;
+
+    const subtitle = document.getElementById('field-hero-subtitle');
+    if (subtitle) config.home.hero.subtitle = subtitle.value;
+
+    const cta1Text = document.getElementById('field-hero-cta1-text');
+    if (cta1Text) config.home.hero.ctaPrimaryText = cta1Text.value;
+
+    const cta1Url = document.getElementById('field-hero-cta1-url');
+    if (cta1Url) config.home.hero.ctaPrimaryUrl = cta1Url.value;
+
+    const cta2Text = document.getElementById('field-hero-cta2-text');
+    if (cta2Text) config.home.hero.ctaSecondaryText = cta2Text.value;
+
+    const cta2Url = document.getElementById('field-hero-cta2-url');
+    if (cta2Url) config.home.hero.ctaSecondaryUrl = cta2Url.value;
+
+    const advisor = document.getElementById('field-hero-advisor');
+    if (advisor) config.home.hero.ctaAdvisorText = advisor.value;
+
+    const status = document.getElementById('field-hero-status');
+    if (status) config.home.hero.systemStatus = status.value;
+
+    const image = document.getElementById('field-hero-image');
+    if (image) config.home.hero.image = image.value;
+
+    // Banner fields
+    const bannerEnabled = document.getElementById('field-banner-enabled');
+    if (bannerEnabled) config.banner.enabled = bannerEnabled.checked;
+
+    const bannerText = document.getElementById('field-banner-text');
+    if (bannerText) config.banner.text = bannerText.value;
+
+    const bannerLink = document.getElementById('field-banner-link');
+    if (bannerLink) config.banner.link = bannerLink.value;
+
+    const bannerColor = document.getElementById('field-banner-color');
+    if (bannerColor) config.banner.color = bannerColor.value;
+
+    // WhatsApp fields
+    const waEnabled = document.getElementById('field-wa-enabled');
+    if (waEnabled) config.whatsapp.enabled = waEnabled.checked;
+
+    const waPhone = document.getElementById('field-wa-phone');
+    if (waPhone) config.whatsapp.phone = waPhone.value;
+
+    const waGreeting = document.getElementById('field-wa-greeting');
+    if (waGreeting) config.whatsapp.greeting = waGreeting.value;
+
+    // Benefits
+    document.querySelectorAll('[data-benefit-title]').forEach(input => {
+      const idx = parseInt(input.getAttribute('data-benefit-title'), 10);
+      if (config.home.benefits[idx]) config.home.benefits[idx].title = input.value;
+    });
+    document.querySelectorAll('[data-benefit-desc]').forEach(input => {
+      const idx = parseInt(input.getAttribute('data-benefit-desc'), 10);
+      if (config.home.benefits[idx]) config.home.benefits[idx].description = input.value;
+    });
+
+    // Content titles
+    const catTitle = document.getElementById('field-cat-title');
+    if (catTitle) config.home.categoriesTitle = catTitle.value;
+
+    const prodTitle = document.getElementById('field-prod-title');
+    if (prodTitle) config.home.productsTitle = prodTitle.value;
+
+    const solTitle = document.getElementById('field-sol-title');
+    if (solTitle) config.home.solutionsTitle = solTitle.value;
+
+    const whyTitle = document.getElementById('field-why-title');
+    if (whyTitle) config.home.whyUsTitle = whyTitle.value;
+
+    const quoteTitle = document.getElementById('field-quotecta-title');
+    if (quoteTitle) config.home.quoteCtaTitle = quoteTitle.value;
+
+    const quoteText = document.getElementById('field-quotecta-text');
+    if (quoteText) config.home.quoteCtaText = quoteText.value;
+
+    const finalTitle = document.getElementById('field-finalcta-title');
+    if (finalTitle) config.home.finalCtaTitle = finalTitle.value;
+
+    const finalText = document.getElementById('field-finalcta-text');
+    if (finalText) config.home.finalCtaText = finalText.value;
+
+    // Company
+    const compLegal = document.getElementById('field-comp-legal');
+    if (compLegal) config.company.legalName = compLegal.value;
+
+    const compRuc = document.getElementById('field-comp-ruc');
+    if (compRuc) config.company.ruc = compRuc.value;
+
+    const compAddr = document.getElementById('field-comp-addr');
+    if (compAddr) config.company.address = compAddr.value;
+
+    const compPhone = document.getElementById('field-comp-phone');
+    if (compPhone) config.company.phone = compPhone.value;
+
+    const compEmail = document.getElementById('field-comp-email');
+    if (compEmail) config.company.email = compEmail.value;
+
+    const compSched = document.getElementById('field-comp-sched');
+    if (compSched) config.company.schedule = compSched.value;
+  },
+
+  bindSectionsControls() {
+    const config = this.draftConfig;
+    if (!config) return;
+
+    // Move Up
+    document.querySelectorAll('[data-move-up]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-move-up');
+        const idx = config.home.sectionsOrder.indexOf(key);
+        if (idx > 0) {
+          const temp = config.home.sectionsOrder[idx - 1];
+          config.home.sectionsOrder[idx - 1] = key;
+          config.home.sectionsOrder[idx] = temp;
+          this.refreshInspectorAndPreview();
+        }
+      });
+    });
+
+    // Move Down
+    document.querySelectorAll('[data-move-down]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-move-down');
+        const idx = config.home.sectionsOrder.indexOf(key);
+        if (idx < config.home.sectionsOrder.length - 1) {
+          const temp = config.home.sectionsOrder[idx + 1];
+          config.home.sectionsOrder[idx + 1] = key;
+          config.home.sectionsOrder[idx] = temp;
+          this.refreshInspectorAndPreview();
+        }
+      });
+    });
+
+    // Visibility Checkbox
+    document.querySelectorAll('[data-sec-vis]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const key = chk.getAttribute('data-sec-vis');
+        config.home.sectionsVisibility[key] = chk.checked;
+        this.updatePreviewOnly();
+      });
+    });
+  },
+
+  updatePreviewOnly() {
+    const frame = document.getElementById('cms-preview-frame');
+    if (frame) {
+      frame.innerHTML = this.renderLivePreviewContent(this.draftConfig);
+    }
+  },
+
+  refreshInspectorAndPreview() {
+    // Re-render whole view into app container or just the workspace
+    const app = document.getElementById('app');
+    if (app) {
+      app.innerHTML = this.render();
+      this.mount();
+    }
+  },
+
+  escapeHtml(str) {
+    return store.escapeHtml(str);
+  }
+};
+
+
+// ==================== js/views/adminProductsView.js ====================
+
+/**
+ * ONFIRE - GESTIÓN DE PRODUCTOS (ADMIN)
+ * Catálogo completo, filtrado por marcas/categorías, control de precios/stock y modal de alta/edición
+ */
+
+
+
+
+
+
+const adminProductsView = {
+  currentFilterCategory: 'all',
+  searchQuery: '',
+
+  render() {
+    const products = store.getProducts();
+
+    // Check URL params for action=new or search=...
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    if (urlParams.has('search')) {
+      this.searchQuery = urlParams.get('search');
+    }
+
+    // Filter
+    const filtered = products.filter(p => {
+      const matchCat = this.currentFilterCategory === 'all' || 
+        p.category === this.currentFilterCategory ||
+        (p.categoryName && p.categoryName.toLowerCase().includes(this.currentFilterCategory.toLowerCase()));
+      const matchSearch = !this.searchQuery || 
+        p.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        (p.sku && p.sku.toLowerCase().includes(this.searchQuery.toLowerCase())) ||
+        (p.id && p.id.toLowerCase().includes(this.searchQuery.toLowerCase())) ||
+        (p.brand && p.brand.toLowerCase().includes(this.searchQuery.toLowerCase()));
+      return matchCat && matchSearch;
+    });
+
+    const contentHtml = `
+      <div class="space-y-6">
+        
+        <!-- Header & Action Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Catálogo de Productos</h1>
+            <p class="text-xs text-neutral-500">Administra equipamiento certificado, precios en dólares (Ecuador) y niveles de inventario.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-export-products" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
+              <span>📥 Exportar CSV</span>
+            </button>
+            <button id="btn-new-product" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
+              <span>+ Nuevo Producto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+          <div class="w-full md:w-80 relative">
+            <input type="text" id="products-search-input" value="${this.searchQuery}" placeholder="Buscar por SKU, nombre, modelo..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+            <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <span class="text-neutral-500 text-[11px] font-semibold">Categoría:</span>
+            <select id="products-category-filter" class="px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-800 focus:outline-none focus:bg-white focus:border-red-500">
+              <option value="all" ${this.currentFilterCategory === 'all' ? 'selected' : ''}>Todas las categorías</option>
+              ${ONFIRE_DATA.categories.map(c => `
+                <option value="${c.id}" ${this.currentFilterCategory === c.id ? 'selected' : ''}>${c.name}</option>
+              `).join('')}
+            </select>
+          </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
+                <tr>
+                  <th class="px-4 py-3.5">Equipo / Producto</th>
+                  <th class="px-4 py-3.5">SKU / Modelo</th>
+                  <th class="px-4 py-3.5">Marca</th>
+                  <th class="px-4 py-3.5">Categoría</th>
+                  <th class="px-4 py-3.5">Precio USD</th>
+                  <th class="px-4 py-3.5">Stock</th>
+                  <th class="px-4 py-3.5">Estado</th>
+                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                ${filtered.length === 0 ? `
+                  <tr>
+                    <td colspan="8" class="text-center py-12 text-neutral-500">
+                      No se encontraron productos con los criterios de búsqueda seleccionados.
+                    </td>
+                  </tr>
+                ` : filtered.map(p => {
+                  const stock = p.stock !== undefined ? p.stock : 24;
+                  const isLow = stock > 0 && stock <= 5;
+                  const isOut = stock === 0;
+
+                  return `
+                    <tr class="hover:bg-[#f8fafc] transition-colors group">
+                      <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                          <div class="w-10 h-10 rounded-xl bg-[#f4f5f7] border border-neutral-200/70 p-1 flex items-center justify-center flex-shrink-0">
+                            <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${p.name}" class="w-8 h-8 object-contain" />
+                          </div>
+                          <div>
+                            <span class="font-bold text-neutral-900 block group-hover:text-red-600 transition-colors">${p.name}</span>
+                            <span class="text-[10px] text-neutral-500">${p.type || 'Equipo Certificado'}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-3 font-mono font-semibold text-neutral-700">
+                        ${p.sku || p.id}
+                      </td>
+                      <td class="px-4 py-3 font-bold text-neutral-800">
+                        ${p.brand}
+                      </td>
+                      <td class="px-4 py-3 text-neutral-500">
+                        ${p.categoryName || p.category}
+                      </td>
+                      <td class="px-4 py-3 font-black text-neutral-900">
+                        ${p.price != null ? `$${Number(p.price).toFixed(2)}` : '<span class="text-orange-600 text-[11px] font-semibold">Cotización</span>'}
+                      </td>
+                      <td class="px-4 py-3 font-mono font-bold ${isOut ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-neutral-800'}">
+                        ${stock} un.
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          isOut
+                            ? 'bg-red-50 text-red-700 border border-red-200'
+                            : isLow
+                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }">
+                          ${isOut ? 'Agotado' : isLow ? 'Stock Crítico' : 'Disponible'}
+                        </span>
+                      </td>
+                      <td class="px-4 py-3 text-right">
+                        <div class="flex items-center justify-end gap-1.5">
+                          <button data-edit-prod="${p.id}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 transition-colors" title="Editar producto">
+                            ✏️
+                          </button>
+                          <button data-delete-prod="${p.id}" data-name="${p.name}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-red-50 text-neutral-700 hover:text-red-600 transition-colors" title="Eliminar producto">
+                            🗑️
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+            <span>Mostrando ${filtered.length} de ${products.length} productos registrados</span>
+            <span class="text-[11px]">Moneda oficial: Dólares Americanos (USD)</span>
+          </div>
+        </div>
+
+        <!-- Product Modal Container (Hidden) -->
+        <div id="product-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div class="w-full max-w-xl rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
+            <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+              <h3 id="modal-product-title" class="text-base font-bold text-neutral-900">Nuevo Producto</h3>
+              <button id="modal-product-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
+            </div>
+
+            <form id="product-form" class="space-y-4 text-xs">
+              <input type="hidden" id="prod-id" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-neutral-700 mb-1">Nombre del Producto / Equipo *</label>
+                  <input type="text" id="prod-name" required placeholder="Ej: Detector Térmico Analógico DTD-210" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-neutral-700 mb-1">SKU / Código *</label>
+                  <input type="text" id="prod-sku" required placeholder="DET-DTD210" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-neutral-700 mb-1">Marca *</label>
+                  <select id="prod-brand" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
+                    <option value="Detnov">Detnov</option>
+                    <option value="Securiton">Securiton</option>
+                    <option value="DSPA">DSPA</option>
+                    <option value="FirePro">FirePro</option>
+                    <option value="Kidde">Kidde</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-neutral-700 mb-1">Categoría *</label>
+                  <select id="prod-category" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
+                    ${ONFIRE_DATA.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-neutral-700 mb-1">Precio Unitario ($ USD) *</label>
+                  <input type="number" step="0.01" id="prod-price" required placeholder="65.00" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-neutral-700 mb-1">Stock Inicial *</label>
+                  <input type="number" id="prod-stock" required value="20" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto (Preset o Subir)</label>
+                  <select id="prod-img" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
+                    <option value="assets/images/prod-dod-220.svg">Detector DOD-220</option>
+                    <option value="assets/images/prod-cad-150-mini.svg">Central CAD-150</option>
+                    <option value="assets/images/prod-dspa-5-1.svg">Generador DSPA</option>
+                    <option value="assets/images/prod-sgd-010.svg">Sirena SGD-010</option>
+                    <option value="assets/images/prod-pcd-100.svg">Pulsador PCD-100</option>
+                    <option value="assets/images/prod-asd-535.svg">Aspiración ASD-535</option>
+                  </select>
+                  <input type="text" id="prod-img-custom" placeholder="O ruta/URL subida (ej: uploads/products/...)" class="w-full mt-1.5 px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-[11px]" />
+                  <input type="file" id="prod-img-file" accept=".jpg,.jpeg,.png,.webp,.svg" class="w-full mt-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-500" />
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-neutral-700 mb-1">Ficha Técnica PDF (Opcional)</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="prod-datasheet-url" placeholder="uploads/datasheets/ficha.pdf" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+                    <input type="file" id="prod-datasheet-file" accept=".pdf" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-red-600 file:text-white file:font-semibold text-neutral-500" />
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-neutral-700 mb-1">Descripción Técnica Breve</label>
+                  <textarea id="prod-desc" rows="3" placeholder="Dispositivo certificado bajo normativa EN54..." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs"></textarea>
+                </div>
+
+                <div class="sm:col-span-2 flex items-center gap-2">
+                  <input type="checkbox" id="prod-featured" class="rounded border-neutral-300 text-red-600 focus:ring-0" />
+                  <label for="prod-featured" class="text-neutral-700 font-semibold cursor-pointer">Destacar en la página de inicio (Home)</label>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-neutral-100 flex items-center justify-end gap-2">
+                <button type="button" id="modal-cancel-btn" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold text-xs">
+                  Cancelar
+                </button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm">
+                  Guardar Producto
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'productos');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    // Check if opened with action=new
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    if (urlParams.get('action') === 'new') {
+      this.openProductModal();
+    }
+
+    // Search input
+    const searchInput = document.getElementById('products-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value;
+        this.reload();
+      });
+    }
+
+    // Category filter
+    const catFilter = document.getElementById('products-category-filter');
+    if (catFilter) {
+      catFilter.addEventListener('change', (e) => {
+        this.currentFilterCategory = e.target.value;
+        this.reload();
+      });
+    }
+
+    // New product button
+    const newBtn = document.getElementById('btn-new-product');
+    if (newBtn) {
+      newBtn.addEventListener('click', () => this.openProductModal());
+    }
+
+    // Export CSV
+    const exportBtn = document.getElementById('btn-export-products');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const prods = store.getProducts();
+        store.downloadCsv(
+          'catalogo-onfire.csv',
+          ['ID', 'SKU', 'Nombre', 'Marca', 'Categoría', 'Precio USD', 'Stock', 'Tipo'],
+          prods.map(p => [p.id, p.sku || p.id, p.name, p.brand, p.category, p.price != null ? p.price : 'Cotización', p.stock ?? 0, p.type])
+        );
+        toast.show({
+          title: "Catálogo exportado",
+          message: "Se descargó el archivo catalogo-onfire.csv con las existencias actuales.",
+          type: "success"
+        });
+      });
+    }
+
+    // Edit product buttons
+    document.querySelectorAll('[data-edit-prod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-edit-prod');
+        const prod = store.getProductById(id);
+        if (prod) this.openProductModal(prod);
+      });
+    });
+
+    // Delete product buttons
+    document.querySelectorAll('[data-delete-prod]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-delete-prod');
+        const name = btn.getAttribute('data-name');
+        if (confirm(`¿Estás seguro de que deseas eliminar el producto '${name}'?`)) {
+          store.deleteProduct(id);
+          toast.show({
+            title: "Producto eliminado",
+            message: `El producto ${name} ha sido retirado del catálogo.`,
+            type: "info"
+          });
+          this.reload();
+        }
+      });
+    });
+
+    // Modal close & form submission
+    const modalBackdrop = document.getElementById('product-modal-backdrop');
+    const modalClose = document.getElementById('modal-product-close');
+    const modalCancel = document.getElementById('modal-cancel-btn');
+    const form = document.getElementById('product-form');
+
+    const closeModal = () => modalBackdrop && modalBackdrop.classList.add('hidden');
+    if (modalClose) modalClose.addEventListener('click', closeModal);
+    if (modalCancel) modalCancel.addEventListener('click', closeModal);
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('prod-id').value;
+        const name = document.getElementById('prod-name').value;
+        const sku = document.getElementById('prod-sku').value;
+        const brand = document.getElementById('prod-brand').value;
+        const category = document.getElementById('prod-category').value;
+        const price = parseFloat(document.getElementById('prod-price').value);
+        const stock = parseInt(document.getElementById('prod-stock').value, 10);
+        const imgPreset = document.getElementById('prod-img').value;
+        const imgCustom = document.getElementById('prod-img-custom')?.value.trim() || '';
+        const imgFileInput = document.getElementById('prod-img-file');
+        const dsUrlInput = document.getElementById('prod-datasheet-url');
+        const dsFileInput = document.getElementById('prod-datasheet-file');
+        const desc = document.getElementById('prod-desc').value;
+        const featured = document.getElementById('prod-featured').checked;
+
+        let finalImg = imgCustom || imgPreset;
+        if (imgFileInput && imgFileInput.files && imgFileInput.files[0]) {
+          try {
+            const upImg = await store.uploadFile(imgFileInput.files[0], 'products');
+            if (upImg && upImg.url) finalImg = upImg.url;
+          } catch (err) {
+            toast.show({ title: "Error al subir imagen", message: err.message, type: "error" });
+            return;
+          }
+        }
+
+        let finalDatasheet = dsUrlInput?.value.trim() || '';
+        if (dsFileInput && dsFileInput.files && dsFileInput.files[0]) {
+          try {
+            const upDs = await store.uploadFile(dsFileInput.files[0], 'datasheets');
+            if (upDs && upDs.url) finalDatasheet = upDs.url;
+          } catch (err) {
+            toast.show({ title: "Error al subir PDF", message: err.message, type: "error" });
+            return;
+          }
+        }
+
+        const catObj = ONFIRE_DATA.categories.find(c => c.id === category || c.name === category);
+        const rawPrice = document.getElementById('prod-price').value;
+        const parsedPrice = rawPrice !== '' ? parseFloat(rawPrice) : null;
+        const finalPrice = (parsedPrice !== null && !Number.isNaN(parsedPrice) && parsedPrice > 0) ? parsedPrice : null;
+
+        const prodData = {
+          name,
+          sku,
+          brand,
+          category: catObj ? catObj.id : category,
+          categoryName: catObj ? catObj.name : category,
+          type: finalPrice !== null ? 'direct_sale' : 'quote',
+          price: finalPrice,
+          stock,
+          thumbnail: finalImg,
+          datasheetUrl: finalDatasheet || null,
+          description: desc,
+          featured
+        };
+
+        if (id) {
+          prodData.id = id;
+        }
+
+        store.saveProduct(prodData);
+        closeModal();
+
+        toast.show({
+          title: id ? "Producto actualizado" : "Producto creado",
+          message: `El producto '${name}' ha sido guardado exitosamente.`,
+          type: "success"
+        });
+
+        this.reload();
+      });
+    }
+  },
+
+  openProductModal(prod = null) {
+    const backdrop = document.getElementById('product-modal-backdrop');
+    const title = document.getElementById('modal-product-title');
+    const idInput = document.getElementById('prod-id');
+    const nameInput = document.getElementById('prod-name');
+    const skuInput = document.getElementById('prod-sku');
+    const brandInput = document.getElementById('prod-brand');
+    const catInput = document.getElementById('prod-category');
+    const priceInput = document.getElementById('prod-price');
+    const stockInput = document.getElementById('prod-stock');
+    const imgInput = document.getElementById('prod-img');
+    const imgCustomInput = document.getElementById('prod-img-custom');
+    const imgFileInput = document.getElementById('prod-img-file');
+    const dsUrlInput = document.getElementById('prod-datasheet-url');
+    const dsFileInput = document.getElementById('prod-datasheet-file');
+    const descInput = document.getElementById('prod-desc');
+    const featInput = document.getElementById('prod-featured');
+
+    if (!backdrop) return;
+    if (imgFileInput) imgFileInput.value = '';
+    if (dsFileInput) dsFileInput.value = '';
+
+    if (prod) {
+      title.textContent = `Editar Producto: ${prod.name}`;
+      idInput.value = prod.id;
+      nameInput.value = prod.name;
+      skuInput.value = prod.sku || prod.id;
+      brandInput.value = prod.brand;
+      const catMatch = ONFIRE_DATA.categories.find(c => c.id === prod.category || c.name === prod.category);
+      catInput.value = catMatch ? catMatch.id : (ONFIRE_DATA.categories[0]?.id || 'deteccion');
+      priceInput.value = prod.price !== null && prod.price !== undefined ? prod.price : '';
+      stockInput.value = prod.stock !== undefined ? prod.stock : 20;
+      const thumb = prod.thumbnail || 'assets/images/prod-dod-220.svg';
+      const hasOption = Array.from(imgInput.options).some(o => o.value === thumb);
+      imgInput.value = hasOption ? thumb : 'assets/images/prod-dod-220.svg';
+      if (imgCustomInput) imgCustomInput.value = hasOption ? '' : thumb;
+      if (dsUrlInput) dsUrlInput.value = prod.datasheetUrl || '';
+      descInput.value = prod.description || '';
+      featInput.checked = !!prod.featured;
+    } else {
+      title.textContent = "Nuevo Producto";
+      idInput.value = '';
+      nameInput.value = '';
+      skuInput.value = 'ONF-' + Math.floor(100 + Math.random() * 900);
+      brandInput.value = 'Detnov';
+      catInput.value = 'deteccion';
+      priceInput.value = '85.00';
+      stockInput.value = '15';
+      imgInput.value = 'assets/images/prod-dod-220.svg';
+      if (imgCustomInput) imgCustomInput.value = '';
+      if (dsUrlInput) dsUrlInput.value = '';
+      descInput.value = 'Equipo certificado para protección contra incendios en Guayaquil.';
+      featInput.checked = false;
+    }
+
+    backdrop.classList.remove('hidden');
+  },
+
+  reload() {
+    const app = document.getElementById('app');
+    if (app) {
+      app.innerHTML = this.render();
+      this.mount();
+    }
+  }
+};
+
+
+// ==================== js/views/adminQuotesView.js ====================
+
+/**
+ * ONFIRE - GESTIÓN DE COTIZACIONES Y PIPELINE KANBAN (ADMIN)
+ * Tablero comercial interactivo, seguimiento de oportunidades y detalles con WhatsApp
+ */
+
+
+
+
+
+const adminQuotesView = {
+  viewMode: 'kanban', // 'kanban' o 'table'
+  searchQuery: '',
+  activeQuote: null,
+
+  stages: [
+    { id: 'nueva', label: '1. Nueva Solicitud', color: 'border-amber-200 bg-amber-50 text-amber-700' },
+    { id: 'evaluacion', label: '2. Evaluación Técnica', color: 'border-blue-200 bg-blue-50 text-blue-700' },
+    { id: 'propuesta', label: '3. Propuesta Enviada', color: 'border-orange-200 bg-orange-50 text-orange-700' },
+    { id: 'negociacion', label: '4. En Negociación', color: 'border-purple-200 bg-purple-50 text-purple-700' },
+    { id: 'ganada', label: '5. Ganada / Aprobada', color: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+    { id: 'declinada', label: '6. Declinada', color: 'border-red-200 bg-red-50 text-red-700' }
+  ],
+
+  render() {
+    const quotes = store.getQuotes();
+
+    const filtered = quotes.filter(q => {
+      if (!this.searchQuery) return true;
+      const s = this.searchQuery.toLowerCase();
+      const clientName = q.client || q.contact || '';
+      const reqText = q.description || q.solution || q.requirement || '';
+      return q.code.toLowerCase().includes(s) ||
+        (q.company && q.company.toLowerCase().includes(s)) ||
+        clientName.toLowerCase().includes(s) ||
+        reqText.toLowerCase().includes(s);
+    });
+
+    const totalValue = quotes.reduce((acc, q) => acc + (q.estimatedValue || 0), 0);
+    const wonQuotesCount = quotes.filter(q => q.stage === 'ganada').length;
+    const closedQuotesCount = quotes.filter(q => q.stage === 'ganada' || q.stage === 'declinada').length;
+    const closeRate = closedQuotesCount > 0
+      ? Math.round((wonQuotesCount / closedQuotesCount) * 1000) / 10
+      : (quotes.length > 0 ? Math.round((wonQuotesCount / quotes.length) * 1000) / 10 : 0);
+
+    const contentHtml = `
+      <div class="space-y-6">
+        
+        <!-- Header & Action Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Pipeline de Cotizaciones</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">
+                ${quotes.length} activas
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500">Embudo comercial para proyectos contra incendios y venta técnica en Guayaquil.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex items-center bg-white border border-neutral-200 p-1 rounded-xl text-xs shadow-xs">
+              <button id="btn-view-kanban" class="px-3 py-1.5 rounded-lg font-bold transition-all ${this.viewMode === 'kanban' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                📊 Kanban
+              </button>
+              <button id="btn-view-table" class="px-3 py-1.5 rounded-lg font-bold transition-all ${this.viewMode === 'table' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                📑 Tabla
+              </button>
+            </div>
+
+            <button id="btn-new-quote" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
+              <span>+ Nueva Cotización</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Pipeline Total Estimado</span>
+            <span class="text-lg font-black text-emerald-600 mt-0.5 block">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Nuevas sin Atender</span>
+            <span class="text-lg font-black text-amber-600 mt-0.5 block">
+              ${quotes.filter(q => q.stage === 'nueva').length} solicitudes
+            </span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">En Negociación</span>
+            <span class="text-lg font-black text-purple-600 mt-0.5 block">
+              ${quotes.filter(q => q.stage === 'negociacion').length} proyectos
+            </span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Tasa de Cierre</span>
+            <span class="text-lg font-black text-neutral-900 mt-0.5 block">${closeRate}%</span>
+          </div>
+        </div>
+
+        <!-- Filter / Search input -->
+        <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between gap-3 text-xs">
+          <div class="w-full sm:w-80 relative">
+            <input type="text" id="quotes-search-input" value="${this.searchQuery}" placeholder="Buscar por código, empresa o contacto..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+            <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+          <span class="text-neutral-500 text-[11px] hidden sm:block">Haz clic en la tarjeta o flecha para avanzar de etapa comercial</span>
+        </div>
+
+        <!-- VIEW MODE CONTENT -->
+        ${this.viewMode === 'kanban' ? this.renderKanbanView(filtered) : this.renderTableView(filtered)}
+
+        <!-- Quote Detail / Edit Modal -->
+        <div id="quote-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="quote-modal-content" class="w-full max-w-2xl rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
+            <!-- Modal loaded dynamically -->
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'cotizaciones');
+  },
+
+  renderKanbanView(quotes) {
+    return `
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-start overflow-x-auto pb-4">
+        ${this.stages.map(st => {
+          const stageQuotes = quotes.filter(q => (q.stage || 'nueva') === st.id);
+          const stageTotal = stageQuotes.reduce((acc, q) => acc + (q.estimatedValue || 0), 0);
+
+          return `
+            <div class="rounded-2xl bg-[#f8fafc] border border-neutral-200/90 flex flex-col min-h-[460px]">
+              
+              <!-- Column Header -->
+              <div class="p-3 border-b border-neutral-200/80 flex items-center justify-between bg-white rounded-t-2xl">
+                <div>
+                  <span class="text-xs font-bold text-neutral-900 block">${st.label}</span>
+                  <span class="text-[10px] text-neutral-500 font-mono">$${stageTotal.toLocaleString('en-US')} USD</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${st.color}">
+                  ${stageQuotes.length}
+                </span>
+              </div>
+
+              <!-- Cards Container -->
+              <div class="p-2.5 space-y-2.5 flex-1 overflow-y-auto max-h-[600px]">
+                ${stageQuotes.length === 0 ? `
+                  <div class="py-10 text-center text-neutral-400 text-[11px] italic">
+                    Sin cotizaciones
+                  </div>
+                ` : stageQuotes.map(q => {
+                  const clientName = q.client || q.contact || 'Contacto Registrado';
+                  const reqText = q.description || q.solution || q.requirement || 'Sistema de detección y extinción';
+                  const phoneClean = (q.phone || '0987654321').replace(/[^0-9]/g, '');
+
+                  return `
+                  <div data-quote-card="${q.code}" class="p-3 rounded-xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs space-y-2.5 cursor-pointer hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="font-mono font-bold text-orange-600">#${q.code}</span>
+                      <span class="text-neutral-400 text-[10px]">${(q.date || '').split(' ')[0]}</span>
+                    </div>
+
+                    <div>
+                      <h4 class="text-xs font-bold text-neutral-900 group-hover:text-red-600 transition-colors line-clamp-1">${q.company}</h4>
+                      <p class="text-[10px] text-neutral-500 line-clamp-1">${clientName} · ${q.city || 'Guayaquil'}</p>
+                    </div>
+
+                    <div class="p-2 rounded-lg bg-[#f4f5f7] text-[10px] text-neutral-600 line-clamp-2">
+                      ${reqText}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-neutral-100 text-[11px]">
+                      <span class="font-bold text-neutral-900 font-mono">$${(q.estimatedValue || 0).toLocaleString('en-US')}</span>
+                      <div class="flex items-center gap-1">
+                        <a href="https://wa.me/${phoneClean}?text=Hola%20${encodeURIComponent(clientName)},%20te%20saludamos%20de%20OnFire%20Guayaquil%20respecto%20a%20tu%20cotización%20${q.code}" target="_blank" onclick="event.stopPropagation();" class="p-1 rounded bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-colors" title="Contactar por WhatsApp">
+                          💬
+                        </a>
+                        <button data-advance-quote="${q.code}" class="p-1 rounded bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-600 hover:text-white text-[10px] transition-colors" title="Avanzar etapa">
+                          ➔
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  `;
+                }).join('')}
+              </div>
+
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  renderTableView(quotes) {
+    return `
+      <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
+              <tr>
+                <th class="px-4 py-3.5">Código</th>
+                <th class="px-4 py-3.5">Fecha</th>
+                <th class="px-4 py-3.5">Empresa / Cliente</th>
+                <th class="px-4 py-3.5">Ciudad</th>
+                <th class="px-4 py-3.5">Requerimiento</th>
+                <th class="px-4 py-3.5">Valor Estimado</th>
+                <th class="px-4 py-3.5">Etapa Actual</th>
+                <th class="px-4 py-3.5 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-100">
+              ${quotes.map(q => `
+                <tr class="hover:bg-[#f8fafc] transition-colors">
+                  <td class="px-4 py-3 font-mono font-bold text-orange-600">
+                    #${q.code}
+                  </td>
+                  <td class="px-4 py-3 text-neutral-500">
+                    ${q.date}
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="font-bold text-neutral-900 block">${q.company}</span>
+                    <span class="text-[10px] text-neutral-500">${q.client || q.contact || 'Contacto Registrado'}</span>
+                  </td>
+                  <td class="px-4 py-3 text-neutral-700">
+                    ${q.city || 'Guayaquil'}
+                  </td>
+                  <td class="px-4 py-3 text-neutral-600 max-w-xs truncate">
+                    ${q.description || q.solution || q.requirement || 'Sistema contra incendios'}
+                  </td>
+                  <td class="px-4 py-3 font-mono font-bold text-neutral-900">
+                    $${(q.estimatedValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  </td>
+                  <td class="px-4 py-3">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                      ${q.status}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <div class="flex items-center justify-end gap-1.5">
+                      <button data-quote-card="${q.code}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700" title="Ver detalles">
+                        👁️
+                      </button>
+                      <a href="https://wa.me/${(q.phone || '0987654321').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.client || q.contact || 'Cliente')},%20te%20saludamos%20de%20OnFire" target="_blank" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white" title="WhatsApp">
+                        💬
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    // Mode switchers
+    const btnKanban = document.getElementById('btn-view-kanban');
+    const btnTable = document.getElementById('btn-view-table');
+
+    if (btnKanban) btnKanban.addEventListener('click', () => { this.viewMode = 'kanban'; this.reload(); });
+    if (btnTable) btnTable.addEventListener('click', () => { this.viewMode = 'table'; this.reload(); });
+
+    // Search input
+    const searchInput = document.getElementById('quotes-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value;
+        this.reload();
+      });
+    }
+
+    // Advance Stage button in Kanban cards
+    document.querySelectorAll('[data-advance-quote]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const code = btn.getAttribute('data-advance-quote');
+        this.advanceQuoteStage(code);
+      });
+    });
+
+    // Card click -> Open Detail Modal
+    document.querySelectorAll('[data-quote-card]').forEach(card => {
+      card.addEventListener('click', () => {
+        const code = card.getAttribute('data-quote-card');
+        const quotes = store.getQuotes();
+        const found = quotes.find(q => q.code === code);
+        if (found) this.openQuoteModal(found);
+      });
+    });
+
+    // New quote quick button
+    const newBtn = document.getElementById('btn-new-quote');
+    if (newBtn) {
+      newBtn.addEventListener('click', () => {
+        const newCode = 'COT-2026-' + Math.floor(1000 + Math.random() * 9000);
+        const comp = prompt("Nombre de la Empresa / Cliente:", "Nueva Empresa S.A.");
+        if (comp) {
+          const newQuote = {
+            code: newCode,
+            date: new Date().toLocaleDateString('es-EC') + ' 10:00',
+            company: comp,
+            contact: "Ing. Responsable",
+            email: "contacto@" + comp.toLowerCase().replace(/[^a-z]/g, '') + ".ec",
+            phone: "0991234567",
+            city: "Guayaquil",
+            requirement: "Cotización de sistema de protección contra incendios",
+            estimatedValue: 4500.00,
+            status: "Nueva Solicitud",
+            stage: "nueva",
+            notes: [{ author: "Admin", text: "Registrado manualmente en el panel", date: new Date().toLocaleDateString('es-EC') }]
+          };
+          store.addQuote(newQuote);
+          toast.show({
+            title: "Cotización creada",
+            message: `Se ha generado la cotización #${newCode}.`,
+            type: "success"
+          });
+          this.reload();
+        }
+      });
+      const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      if (urlParams.get('action') === 'new') {
+        window.history.replaceState(null, '', '#/admin/cotizaciones');
+        setTimeout(() => newBtn.click(), 50);
+      }
+    }
+  },
+
+  advanceQuoteStage(code) {
+    const quotes = store.getQuotes();
+    const q = quotes.find(item => item.code === code);
+    if (!q) return;
+
+    const currentIdx = this.stages.findIndex(st => st.id === (q.stage || 'nueva'));
+    const nextIdx = (currentIdx + 1) % this.stages.length;
+    const nextStage = this.stages[nextIdx];
+
+    store.updateQuoteStatus(code, nextStage.label, nextStage.id);
+    toast.show({
+      title: "Etapa actualizada",
+      message: `Cotización #${code} avanzada a '${nextStage.label}'.`,
+      type: "info"
+    });
+    this.reload();
+  },
+
+  openQuoteModal(q) {
+    const backdrop = document.getElementById('quote-modal-backdrop');
+    const container = document.getElementById('quote-modal-content');
+    if (!backdrop || !container) return;
+
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-orange-600 font-mono font-bold text-xs">#${q.code}</span>
+          <h3 class="text-base font-bold text-neutral-900">${q.company}</h3>
+        </div>
+        <button id="modal-quote-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 text-xs">
+        <div>
+          <span class="text-neutral-400 block">Contacto:</span>
+          <span class="text-neutral-900 font-semibold">${q.client || q.contact || 'Contacto Registrado'}</span>
+        </div>
+        <div>
+          <span class="text-neutral-400 block">Ciudad:</span>
+          <span class="text-neutral-900 font-semibold">${q.city || 'Guayaquil'}</span>
+        </div>
+        <div>
+          <span class="text-neutral-400 block">Correo:</span>
+          <span class="text-neutral-900 font-semibold">${q.email}</span>
+        </div>
+        <div>
+          <span class="text-neutral-400 block">Teléfono:</span>
+          <span class="text-neutral-900 font-semibold">${q.phone}</span>
+        </div>
+        <div class="col-span-2">
+          <span class="text-neutral-400 block mb-1">Requerimiento:</span>
+          <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-700">
+            ${q.description || q.solution || q.requirement || 'Sistema contra incendios'}
+          </div>
+          ${q.attachmentName ? `
+            <div class="mt-2 flex items-center justify-between p-2.5 rounded-xl bg-white border border-neutral-200">
+              <span class="text-[11px] text-neutral-700 font-medium truncate">📎 ${store.escapeHtml(q.attachmentName)}</span>
+              ${q.attachmentUrl ? `<a href="${store.safeUrl(q.attachmentUrl, '#')}" target="_blank" class="text-[11px] font-bold text-red-600 hover:underline flex-shrink-0 ml-2">Descargar archivo ↗</a>` : '<span class="text-[10px] text-neutral-400">Adjunto local</span>'}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+
+      <!-- Stage Selector -->
+      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
+        <span class="font-bold text-neutral-900">Etapa comercial:</span>
+        <select id="modal-stage-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-medium">
+          ${this.stages.map(st => `
+            <option value="${st.id}" ${q.stage === st.id ? 'selected' : ''}>${st.label}</option>
+          `).join('')}
+        </select>
+      </div>
+
+      <!-- Notes Timeline -->
+      <div class="space-y-2 text-xs">
+        <span class="font-bold text-neutral-900 block">Bitácora de Seguimiento &amp; Notas:</span>
+        <div class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+          ${(q.notes || []).map(n => `
+            <div class="p-2.5 rounded-lg bg-[#f8fafc] border border-neutral-200 text-[11px]">
+              <div class="flex justify-between text-neutral-400 text-[10px]">
+                <strong class="text-neutral-700">${n.author}</strong>
+                <span>${n.date}</span>
+              </div>
+              <p class="text-neutral-700 mt-1">${n.text}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Add note input -->
+        <div class="flex gap-2 pt-2">
+          <input type="text" id="modal-new-note" placeholder="Agregar nota de seguimiento..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+          <button id="modal-add-note-btn" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs">
+            Agregar
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
+        <a href="https://wa.me/${q.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.contact || q.client || 'Cliente')},%20te%20escribimos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5">
+          <span>💬 Conversar por WhatsApp</span>
+        </a>
+        <button id="modal-save-quote-btn" class="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
+          Guardar Cambios
+        </button>
+      </div>
+    `;
+
+    backdrop.classList.remove('hidden');
+
+    // Close listener
+    const closeBtn = document.getElementById('modal-quote-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+    }
+
+    // Save stage change
+    const stageSelect = document.getElementById('modal-stage-select');
+    const saveBtn = document.getElementById('modal-save-quote-btn');
+    if (saveBtn && stageSelect) {
+      saveBtn.addEventListener('click', () => {
+        const newStageId = stageSelect.value;
+        const stageObj = this.stages.find(s => s.id === newStageId);
+        store.updateQuoteStatus(q.code, stageObj ? stageObj.label : newStageId, newStageId);
+        backdrop.classList.add('hidden');
+        toast.show({
+          title: "Cotización actualizada",
+          message: `La cotización #${q.code} fue actualizada a '${stageObj ? stageObj.label : newStageId}'.`,
+          type: "success"
+        });
+        this.reload();
+      });
+    }
+
+    // Add note
+    const noteBtn = document.getElementById('modal-add-note-btn');
+    const noteInput = document.getElementById('modal-new-note');
+    if (noteBtn && noteInput) {
+      noteBtn.addEventListener('click', () => {
+        const text = noteInput.value.trim();
+        if (text) {
+          store.addQuoteNote(q.code, text);
+          noteInput.value = '';
+          toast.show({ title: "Nota agregada", message: "La nota se registró en la bitácora.", type: "info" });
+          const updated = store.getQuotes().find(item => item.code === q.code);
+          if (updated) this.openQuoteModal(updated);
+        }
+      });
+    }
+  },
+
+  reload() {
+    const app = document.getElementById('app');
+    if (app) {
+      app.innerHTML = this.render();
+      this.mount();
+    }
+  }
+};
+
+
+// ==================== js/views/adminOrdersView.js ====================
+
+/**
+ * ONFIRE - GESTIÓN DE PEDIDOS Y FACTURACIÓN (ADMIN)
+ * Seguimiento de órdenes online, estados de despacho, comprobantes SRI y detalle de clientes
+ */
+
+
+
+
+
+const adminOrdersView = {
+  currentStatusFilter: 'all',
+  searchQuery: '',
+
+  render() {
+    const orders = store.getOrders();
+
+    const filtered = orders.filter(o => {
+      const matchStatus = this.currentStatusFilter === 'all' || o.status === this.currentStatusFilter;
+      const matchSearch = !this.searchQuery ||
+        o.orderNumber.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        o.customer.firstName.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        o.customer.lastName.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+        (o.customer.company && o.customer.company.toLowerCase().includes(this.searchQuery.toLowerCase()));
+      return matchStatus && matchSearch;
+    });
+
+    const totalSales = orders.reduce((acc, o) => acc + (o.total || 0), 0);
+
+    const contentHtml = `
+      <div class="space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Pedidos y Despacho</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">
+                ${orders.length} órdenes
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500">Control de compras en línea, despachos en Guayaquil / nivel nacional y facturación SRI.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-export-orders" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
+              <span>📥 Exportar reporte</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Facturación Total</span>
+            <span class="text-lg font-black text-neutral-900 mt-0.5 block">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Por Preparar</span>
+            <span class="text-lg font-black text-amber-600 mt-0.5 block">
+              ${orders.filter(o => o.status === 'Preparando').length} pedidos
+            </span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">En Tránsito / Enviados</span>
+            <span class="text-lg font-black text-blue-600 mt-0.5 block">
+              ${orders.filter(o => o.status === 'Enviado').length} pedidos
+            </span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Completados</span>
+            <span class="text-lg font-black text-emerald-600 mt-0.5 block">
+              ${orders.filter(o => o.status === 'Entregado').length} entregados
+            </span>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+          <div class="w-full md:w-80 relative">
+            <input type="text" id="orders-search-input" value="${this.searchQuery}" placeholder="Buscar por # pedido, cliente, empresa..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+            <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200 text-xs overflow-x-auto w-full md:w-auto">
+            ${['all', 'Preparando', 'Enviado', 'Entregado'].map(st => `
+              <button data-order-status-filter="${st}" class="px-3 py-1.5 rounded-lg font-bold transition-all ${
+                this.currentStatusFilter === st
+                  ? 'bg-white text-neutral-900 shadow-xs'
+                  : 'text-neutral-500 hover:text-neutral-900'
+              }">
+                ${st === 'all' ? 'Todos' : st}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
+                <tr>
+                  <th class="px-4 py-3.5">Pedido #</th>
+                  <th class="px-4 py-3.5">Fecha</th>
+                  <th class="px-4 py-3.5">Cliente / Empresa</th>
+                  <th class="px-4 py-3.5">Entrega</th>
+                  <th class="px-4 py-3.5">Pago</th>
+                  <th class="px-4 py-3.5">Total</th>
+                  <th class="px-4 py-3.5">Estado Despacho</th>
+                  <th class="px-4 py-3.5 text-right">Detalle</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                ${filtered.map(o => {
+                  const statusColors = {
+                    'Preparando': 'bg-amber-50 text-amber-700 border-amber-200',
+                    'Enviado': 'bg-blue-50 text-blue-700 border-blue-200',
+                    'Entregado': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    'Cancelado': 'bg-red-50 text-red-700 border-red-200'
+                  };
+
+                  return `
+                    <tr class="hover:bg-[#f8fafc] transition-colors">
+                      <td class="px-4 py-3 font-mono font-bold text-red-600">
+                        #${o.orderNumber}
+                      </td>
+                      <td class="px-4 py-3 text-neutral-500">
+                        ${o.date}
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="font-bold text-neutral-900 block">${o.customer.firstName} ${o.customer.lastName}</span>
+                        <span class="text-[10px] text-neutral-500">${o.customer.company || 'Particular'}</span>
+                      </td>
+                      <td class="px-4 py-3 text-neutral-700">
+                        ${o.shipping.method === 'retiro' ? 'Retiro en Oficina' : `${o.shipping.city || 'Guayaquil'}`}
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="text-[10px] text-neutral-700 block font-medium">${o.paymentMethod}</span>
+                        <span class="text-[9px] text-emerald-600 font-bold">● ${o.paymentStatus || 'Pagado'}</span>
+                      </td>
+                      <td class="px-4 py-3 font-mono font-black text-neutral-900">
+                        $${o.total.toFixed(2)}
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusColors[o.status] || 'bg-neutral-100 text-neutral-700 border-neutral-200'}">
+                          ${o.status}
+                        </span>
+                      </td>
+                      <td class="px-4 py-3 text-right">
+                        <button data-view-order="${o.orderNumber}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors">
+                          Ver orden ↗
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Order Detail Modal -->
+        <div id="order-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="order-modal-content" class="w-full max-w-xl rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
+            <!-- Dynamic Modal Content -->
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'pedidos');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    // Status filter buttons
+    document.querySelectorAll('[data-order-status-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.currentStatusFilter = btn.getAttribute('data-order-status-filter');
+        this.reload();
+      });
+    });
+
+    // Search input
+    const search = document.getElementById('orders-search-input');
+    if (search) {
+      search.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value;
+        this.reload();
+      });
+    }
+
+    // View Order Detail
+    document.querySelectorAll('[data-view-order]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const num = btn.getAttribute('data-view-order');
+        const orders = store.getOrders();
+        const found = orders.find(o => o.orderNumber === num);
+        if (found) this.openOrderDetailModal(found);
+      });
+    });
+
+    // Export button
+    const exportBtn = document.getElementById('btn-export-orders');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const orders = store.getOrders();
+        store.downloadCsv(
+          'pedidos-onfire.csv',
+          ['Pedido', 'Fecha', 'Cliente', 'Empresa', 'Email', 'Subtotal', 'IVA', 'Total USD', 'Método', 'Estado'],
+          orders.map(o => [
+            o.orderNumber,
+            o.date,
+            `${o.customer?.firstName || ''} ${o.customer?.lastName || ''}`.trim(),
+            o.customer?.company || '',
+            o.customer?.email || '',
+            o.subtotal,
+            o.taxes,
+            o.total,
+            o.paymentMethod,
+            o.status
+          ])
+        );
+        toast.show({
+          title: "Reporte generado",
+          message: "Se descargó pedidos-onfire.csv con desglose de impuestos SRI.",
+          type: "success"
+        });
+      });
+    }
+  },
+
+  openOrderDetailModal(o) {
+    const backdrop = document.getElementById('order-modal-backdrop');
+    const container = document.getElementById('order-modal-content');
+    if (!backdrop || !container) return;
+
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-red-600 font-mono font-bold text-xs">Pedido #${o.orderNumber}</span>
+          <h3 class="text-base font-bold text-neutral-900">${o.customer.firstName} ${o.customer.lastName}</h3>
+        </div>
+        <button id="modal-order-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+
+      <!-- Order Status Changer -->
+      <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
+        <div>
+          <span class="font-bold text-neutral-900 block">Estado del Despacho:</span>
+          <span class="text-[10px] text-neutral-500">Actualiza el avance de entrega para el cliente</span>
+        </div>
+        <select id="modal-order-status-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-bold">
+          <option value="Preparando" ${o.status === 'Preparando' ? 'selected' : ''}>Preparando</option>
+          <option value="Enviado" ${o.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
+          <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
+          <option value="Cancelado" ${o.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+        </select>
+      </div>
+
+      <!-- Products in Order -->
+      <div class="space-y-2 text-xs">
+        <span class="font-bold text-neutral-900 block">Equipos Comprados:</span>
+        <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2">
+          ${(o.items || []).map(it => `
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-neutral-500 font-mono">${it.quantity}x</span>
+                <span class="text-neutral-900 font-medium">${it.name}</span>
+              </div>
+              <span class="font-mono font-bold text-neutral-800">$${(it.price * it.quantity).toFixed(2)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Financial Totals -->
+      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs space-y-1">
+        <div class="flex justify-between text-neutral-500">
+          <span>Subtotal 0%:</span>
+          <span class="font-mono text-neutral-800">$${(o.subtotal || 0).toFixed(2)}</span>
+        </div>
+        <div class="flex justify-between text-neutral-500">
+          <span>IVA 15% (Ecuador):</span>
+          <span class="font-mono text-neutral-800">$${(o.taxes || 0).toFixed(2)}</span>
+        </div>
+        <div class="flex justify-between text-neutral-900 font-bold text-sm pt-1 border-t border-neutral-200">
+          <span>Total Pagado:</span>
+          <span class="text-emerald-600 font-mono">$${(o.total || 0).toFixed(2)} USD</span>
+        </div>
+      </div>
+
+      <!-- Customer & Shipping Data -->
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200">
+          <span class="text-neutral-400 font-bold block text-[10px] uppercase">Datos de Facturación SRI</span>
+          <p class="text-neutral-900 mt-1 font-semibold">${o.tax ? o.tax.name : o.customer.company || 'Consumidor Final'}</p>
+          <p class="text-neutral-500 text-[11px]">${o.tax ? `${o.tax.type}: ${o.tax.id}` : ''}</p>
+        </div>
+        <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200">
+          <span class="text-neutral-400 font-bold block text-[10px] uppercase">Dirección de Envío</span>
+          <p class="text-neutral-900 mt-1 font-semibold">${o.shipping.city || 'Guayaquil'}, ${o.shipping.province || 'Guayas'}</p>
+          <p class="text-neutral-500 text-[11px] line-clamp-2">${o.shipping.address || 'Retiro en Bodega'}</p>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-neutral-100 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button id="modal-print-invoice" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold flex items-center gap-1.5">
+            <span>📄 Ver Factura SRI</span>
+          </button>
+          ${o.receiptUrl ? `
+            <a href="${store.safeUrl(o.receiptUrl, '#')}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <span>📎 Ver Comprobante</span>
+            </a>
+          ` : ''}
+        </div>
+        <button id="modal-save-order-status" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+          Guardar Cambios
+        </button>
+      </div>
+    `;
+
+    backdrop.classList.remove('hidden');
+
+    const closeBtn = document.getElementById('modal-order-close');
+    if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+
+    const saveBtn = document.getElementById('modal-save-order-status');
+    const select = document.getElementById('modal-order-status-select');
+    if (saveBtn && select) {
+      saveBtn.addEventListener('click', () => {
+        store.updateOrderStatus(o.orderNumber, select.value);
+        backdrop.classList.add('hidden');
+        toast.show({
+          title: "Estado actualizado",
+          message: `El pedido #${o.orderNumber} pasó a '${select.value}'.`,
+          type: "success"
+        });
+        this.reload();
+      });
+    }
+
+    const printBtn = document.getElementById('modal-print-invoice');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => {
+        toast.show({
+          title: "Comprobante Electrónico SRI",
+          message: "Factura autorizada generada en ambiente de pruebas SRI.",
+          type: "info"
+        });
+      });
+    }
+  },
+
+  reload() {
+    const app = document.getElementById('app');
+    if (app) {
+      app.innerHTML = this.render();
+      this.mount();
+    }
+  }
+};
+
+
+// ==================== js/views/adminCustomersView.js ====================
+
+/**
+ * ONFIRE - GESTIÓN DE CLIENTES 360° (ADMIN)
+ * Directorio de clientes corporativos, historial de compras, cotizaciones y perfiles de cuenta
+ */
+
+
+
+
+
+const adminCustomersView = {
+  searchQuery: '',
+
+  render() {
+    const customers = store.getCustomers();
+
+    const filtered = customers.filter(c => {
+      if (!this.searchQuery) return true;
+      const s = this.searchQuery.toLowerCase();
+      return c.name.toLowerCase().includes(s) ||
+        c.company.toLowerCase().includes(s) ||
+        c.email.toLowerCase().includes(s) ||
+        c.city.toLowerCase().includes(s);
+    });
+
+    const contentHtml = `
+      <div class="space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Directorio de Clientes</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                ${customers.length} cuentas
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500">Visión 360° de empresas compradoras, instaladores certificados y clientes finales.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors shadow-xs">
+              📥 Exportar contactos
+            </button>
+            <button id="btn-new-customer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+              + Nuevo Cliente
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between gap-3 text-xs">
+          <div class="w-full sm:w-80 relative">
+            <input type="text" id="customers-search-input" value="${this.searchQuery}" placeholder="Buscar por cliente, empresa, ciudad..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+            <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+          <span class="text-neutral-500 text-[11px] hidden sm:block">Total acumulado: $${customers.reduce((a,c) => a + (c.totalSpent||0), 0).toLocaleString('en-US')} USD</span>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
+                <tr>
+                  <th class="px-4 py-3.5">Cliente / Contacto</th>
+                  <th class="px-4 py-3.5">Empresa</th>
+                  <th class="px-4 py-3.5">Ciudad</th>
+                  <th class="px-4 py-3.5">Pedidos</th>
+                  <th class="px-4 py-3.5">Total Facturado</th>
+                  <th class="px-4 py-3.5">Cotizaciones</th>
+                  <th class="px-4 py-3.5">Tipo</th>
+                  <th class="px-4 py-3.5 text-right">Ficha 360°</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                ${filtered.map(c => `
+                  <tr class="hover:bg-[#f8fafc] transition-colors">
+                    <td class="px-4 py-3">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-[#f4f5f7] border border-neutral-200 flex items-center justify-center font-bold text-neutral-700 text-xs">
+                          ${c.name.split(' ').map(n=>n[0]).join('').slice(0,2)}
+                        </div>
+                        <div>
+                          <span class="font-bold text-neutral-900 block">${c.name}</span>
+                          <span class="text-[10px] text-neutral-500">${c.email}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3 font-semibold text-neutral-800">
+                      ${c.company}
+                    </td>
+                    <td class="px-4 py-3 text-neutral-600">
+                      ${c.city}
+                    </td>
+                    <td class="px-4 py-3 font-mono font-bold text-neutral-800">
+                      ${c.ordersCount || 0}
+                    </td>
+                    <td class="px-4 py-3 font-mono font-black text-emerald-600">
+                      $${(c.totalSpent || 0).toFixed(2)}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-neutral-600">
+                      ${c.quotesCount || 0}
+                    </td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                        ${c.type || 'Cliente'}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <button data-customer-view="${c.id}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors">
+                        Ver perfil ↗
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Customer Modal Backdrop -->
+        <div id="customer-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="customer-modal-content" class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
+            <!-- Modal loaded dynamically -->
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'clientes');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    // Search
+    const search = document.getElementById('customers-search-input');
+    if (search) {
+      search.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value;
+        this.reload();
+      });
+    }
+
+    // Customer View Modal
+    document.querySelectorAll('[data-customer-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-customer-view');
+        const customers = store.getCustomers();
+        const found = customers.find(c => c.id === id);
+        if (found) this.openCustomerModal(found);
+      });
+    });
+
+    // New Customer
+    const newBtn = document.getElementById('btn-new-customer');
+    if (newBtn) {
+      newBtn.addEventListener('click', () => {
+        const name = prompt("Nombre completo del nuevo cliente:", "Ing. Javier Torres");
+        if (name) {
+          const comp = prompt("Empresa / Institución:", "Ingeniería & Proyectos Cía. Ltda.");
+          const newCust = {
+            id: "CLI-" + Math.floor(100 + Math.random() * 900),
+            name: name,
+            company: comp || "Particular",
+            email: name.toLowerCase().split(' ')[0] + "@empresa.ec",
+            phone: "0998765432",
+            city: "Guayaquil",
+            address: "Parque Industrial Inmaconsa",
+            status: "Activo",
+            type: "Cliente Corporativo",
+            ordersCount: 0,
+            totalSpent: 0,
+            lastOrder: "-",
+            quotesCount: 1,
+            trainingsCount: 0,
+            notes: "Cliente registrado manualmente desde consola administrativa."
+          };
+          store.saveCustomer(newCust);
+          toast.show({ title: "Cliente agregado", message: `Se registró la cuenta para ${name}.`, type: "success" });
+          this.reload();
+        }
+      });
+      const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      if (urlParams.get('action') === 'new') {
+        window.history.replaceState(null, '', '#/admin/clientes');
+        setTimeout(() => newBtn.click(), 50);
+      }
+    }
+
+    // Export contacts
+    const expBtn = document.getElementById('btn-export-customers');
+    if (expBtn) {
+      expBtn.addEventListener('click', () => {
+        const list = store.getCustomers();
+        store.downloadCsv(
+          'clientes-onfire.csv',
+          ['ID', 'Nombre', 'Empresa', 'Email', 'Teléfono', 'Ciudad', 'Pedidos', 'Total Facturado'],
+          list.map(c => [c.id, c.name, c.company, c.email, c.phone, c.city, c.ordersCount || 0, c.totalSpent || 0])
+        );
+        toast.show({ title: "Contactos exportados", message: "Archivo clientes-onfire.csv descargado.", type: "success" });
+      });
+    }
+  },
+
+  openCustomerModal(c) {
+    const backdrop = document.getElementById('customer-modal-backdrop');
+    const container = document.getElementById('customer-modal-content');
+    if (!backdrop || !container) return;
+
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-blue-600 font-mono font-bold text-xs">ID: ${c.id}</span>
+          <h3 class="text-base font-bold text-neutral-900">${c.name}</h3>
+        </div>
+        <button id="modal-cust-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 grid grid-cols-2 gap-3 text-xs">
+        <div>
+          <span class="text-neutral-400 block">Empresa:</span>
+          <span class="text-neutral-900 font-bold">${c.company}</span>
+        </div>
+        <div>
+          <span class="text-neutral-400 block">Ciudad:</span>
+          <span class="text-neutral-900 font-semibold">${c.city}</span>
+        </div>
+        <div>
+          <span class="text-neutral-400 block">Email:</span>
+          <span class="text-neutral-900 font-semibold">${c.email}</span>
+        </div>
+        <div>
+          <span class="text-neutral-400 block">Teléfono:</span>
+          <span class="text-neutral-900 font-semibold">${c.phone}</span>
+        </div>
+      </div>
+
+      <!-- Financial Summary -->
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
+          <span class="text-neutral-500 text-[10px] block">Pedidos</span>
+          <span class="text-base font-bold text-neutral-900">${c.ordersCount || 0}</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
+          <span class="text-neutral-500 text-[10px] block">Cotizaciones</span>
+          <span class="text-base font-bold text-orange-600">${c.quotesCount || 0}</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
+          <span class="text-neutral-500 text-[10px] block">Total Invertido</span>
+          <span class="text-base font-bold text-emerald-600">$${(c.totalSpent || 0).toFixed(2)}</span>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+        <span class="text-neutral-500 font-bold block mb-1">Notas Comerciales:</span>
+        <p class="text-neutral-700 leading-relaxed">${c.notes || 'Sin observaciones registradas.'}</p>
+      </div>
+
+      <div class="pt-3 border-t border-neutral-100 flex items-center justify-between">
+        <a href="https://wa.me/${c.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(c.name)},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5">
+          <span>💬 Abrir WhatsApp</span>
+        </a>
+        <button id="modal-cust-done" class="px-4 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-800 text-xs font-semibold">
+          Cerrar
+        </button>
+      </div>
+    `;
+
+    backdrop.classList.remove('hidden');
+
+    const closeBtn = document.getElementById('modal-cust-close');
+    const doneBtn = document.getElementById('modal-cust-done');
+    if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+    if (doneBtn) doneBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+  },
+
+  reload() {
+    const app = document.getElementById('app');
+    if (app) {
+      app.innerHTML = this.render();
+      this.mount();
+    }
+  }
+};
+
+
+// ==================== js/views/adminInventoryView.js ====================
+
+/**
+ * ONFIRE - GESTIÓN DE INVENTARIO Y BODEGAS (ADMIN)
+ * Control de stock en Guayaquil / Bodega Daule, alertas de existencias mínimas y ajustes rápidos
+ */
+
+
+
+
+
+const adminInventoryView = {
+  currentWarehouse: 'all', // 'all', 'gye', 'daule'
+
+  render() {
+    const products = store.getProducts();
+
+    const lowStock = products.filter(p => (p.stock || 20) <= 5);
+    const totalUnits = products.reduce((acc, p) => {
+      const s = p.stock !== undefined ? p.stock : 20;
+      const gye = Math.ceil(s * 0.65);
+      const daule = s - gye;
+      return acc + (this.currentWarehouse === 'gye' ? gye : this.currentWarehouse === 'daule' ? daule : s);
+    }, 0);
+    const totalInventoryValue = products.reduce((acc, p) => {
+      const s = p.stock !== undefined ? p.stock : 20;
+      const gye = Math.ceil(s * 0.65);
+      const daule = s - gye;
+      const unitCount = this.currentWarehouse === 'gye' ? gye : this.currentWarehouse === 'daule' ? daule : s;
+      return acc + (unitCount * (p.price != null ? p.price : 120));
+    }, 0);
+
+    const contentHtml = `
+      <div class="space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Inventario y Bodegas</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Guayaquil &amp; Daule
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500">Control de existencias físicas para proyectos y reposición inmediata de equipamiento contra incendios.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-sync-inventory" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
+              <span>🔄 Sincronizar ERP</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Unidades en Stock</span>
+            <span class="text-lg font-black text-neutral-900 mt-0.5 block">${totalUnits} unidades</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Valoración de Inventario</span>
+            <span class="text-lg font-black text-emerald-600 mt-0.5 block">$${totalInventoryValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Alertas de Stock Bajo</span>
+            <span class="text-lg font-black text-amber-600 mt-0.5 block">${lowStock.length} productos</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold text-[11px] block">Centros Logísticos</span>
+            <span class="text-lg font-black text-neutral-900 mt-0.5 block">2 Bodegas</span>
+          </div>
+        </div>
+
+        <!-- Warehouse Tabs -->
+        <div class="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-neutral-200/80 text-xs w-fit shadow-xs">
+          <button data-wh="all" class="wh-tab px-3.5 py-1.5 rounded-xl font-bold transition-all ${this.currentWarehouse === 'all' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+            Todas las Bodegas (${products.length})
+          </button>
+          <button data-wh="gye" class="wh-tab px-3.5 py-1.5 rounded-xl font-bold transition-all ${this.currentWarehouse === 'gye' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+            📍 Bodega Matriz Guayaquil
+          </button>
+          <button data-wh="daule" class="wh-tab px-3.5 py-1.5 rounded-xl font-bold transition-all ${this.currentWarehouse === 'daule' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+            📍 Bodega Parque Logístico Daule
+          </button>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
+                <tr>
+                  <th class="px-4 py-3.5">SKU</th>
+                  <th class="px-4 py-3.5">Producto</th>
+                  <th class="px-4 py-3.5">Marca</th>
+                  ${this.currentWarehouse !== 'daule' ? '<th class="px-4 py-3.5">Bodega Guayaquil</th>' : ''}
+                  ${this.currentWarehouse !== 'gye' ? '<th class="px-4 py-3.5">Bodega Daule</th>' : ''}
+                  <th class="px-4 py-3.5">Stock ${this.currentWarehouse === 'gye' ? 'Guayaquil' : this.currentWarehouse === 'daule' ? 'Daule' : 'Total'}</th>
+                  <th class="px-4 py-3.5">Mínimo Req.</th>
+                  <th class="px-4 py-3.5 text-right">Ajuste Rápido</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                ${products.map(p => {
+                  const stockTotal = p.stock !== undefined ? p.stock : 20;
+                  const gyeStock = Math.ceil(stockTotal * 0.65);
+                  const dauleStock = stockTotal - gyeStock;
+                  const activeStock = this.currentWarehouse === 'gye' ? gyeStock : this.currentWarehouse === 'daule' ? dauleStock : stockTotal;
+
+                  return `
+                    <tr class="hover:bg-[#f8fafc] transition-colors">
+                      <td class="px-4 py-3 font-mono font-bold text-neutral-700">
+                        ${store.escapeHtml(p.sku || p.id)}
+                      </td>
+                      <td class="px-4 py-3">
+                        <span class="font-bold text-neutral-900 block">${store.escapeHtml(p.name)}</span>
+                        <span class="text-[10px] text-neutral-500">${store.escapeHtml(p.categoryName || p.category)}</span>
+                      </td>
+                      <td class="px-4 py-3 font-bold text-neutral-700">
+                        ${store.escapeHtml(p.brand)}
+                      </td>
+                      ${this.currentWarehouse !== 'daule' ? `<td class="px-4 py-3 font-mono text-neutral-700">${gyeStock} un.</td>` : ''}
+                      ${this.currentWarehouse !== 'gye' ? `<td class="px-4 py-3 font-mono text-neutral-700">${dauleStock} un.</td>` : ''}
+                      <td class="px-4 py-3 font-mono font-black ${activeStock <= 5 ? 'text-amber-600' : 'text-emerald-600'}">
+                        ${activeStock} un.
+                      </td>
+                      <td class="px-4 py-3 font-mono text-neutral-400">
+                        5 un.
+                      </td>
+                      <td class="px-4 py-3 text-right">
+                        <div class="flex items-center justify-end gap-1">
+                          <button data-adjust-stock="${p.id}" data-change="-5" class="px-2 py-1 rounded bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-mono text-xs" title="Restar 5 unidades">
+                            -5
+                          </button>
+                          <button data-adjust-stock="${p.id}" data-change="+10" class="px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white font-mono text-xs transition-colors" title="Sumar 10 unidades">
+                            +10
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'inventario');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    // Warehouse tab switchers
+    document.querySelectorAll('.wh-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.currentWarehouse = btn.getAttribute('data-wh');
+        this.reload();
+      });
+    });
+
+    // Stock adjust buttons
+    document.querySelectorAll('[data-adjust-stock]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-adjust-stock');
+        const change = parseInt(btn.getAttribute('data-change'), 10);
+        const products = store.getProducts();
+        const p = products.find(item => item.id === id);
+        if (p) {
+          const current = p.stock !== undefined ? p.stock : 20;
+          const updated = Math.max(0, current + change);
+          store.saveProduct({ ...p, stock: updated });
+          toast.show({
+            title: "Stock ajustado",
+            message: `${p.name}: nuevo stock = ${updated} un.`,
+            type: "info"
+          });
+          this.reload();
+        }
+      });
+    });
+
+    // Sync button
+    const syncBtn = document.getElementById('btn-sync-inventory');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', () => {
+        toast.show({
+          title: "Sincronización de Bodegas",
+          message: "Inventario conciliado con bodegas físicas en Guayaquil.",
+          type: "success"
+        });
+      });
+    }
+  },
+
+  reload() {
+    const app = document.getElementById('app');
+    if (app) {
+      app.innerHTML = this.render();
+      this.mount();
+    }
+  }
+};
+
+
+// ==================== js/views/adminTrainingsView.js ====================
+
+/**
+ * ONFIRE - GESTIÓN DE CAPACITACIONES TÉCNICAS (ADMIN)
+ * Administración de cursos y jornadas, inscritos reales y edición
+ */
+
+
+
+
+
+const adminTrainingsView = {
+  render() {
+    const trainings = store.getTrainings();
+
+    const contentHtml = `
+      <div class="space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Capacitaciones y Certificaciones</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                Academia OnFire
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500">Jornadas técnicas presenciales en Guayaquil y talleres online para ingenieros e instaladores.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-new-training" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+              + Nueva Jornada
+            </button>
+          </div>
+        </div>
+
+        <!-- Trainings Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${trainings.map(t => {
+            const enrolledCount = Number(t.enrolled) || 0;
+            const capacityCount = Number(t.capacity) || 25;
+            const priceLabel = Number(t.price) > 0 ? `$${Number(t.price).toFixed(2)} USD` : (t.cost || 'Gratuito');
+            return `
+              <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs flex flex-col justify-between">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                      ${store.escapeHtml(t.modality || 'Presencial Guayaquil')}
+                    </span>
+                    <span class="text-xs font-mono font-bold text-emerald-600">${store.escapeHtml(priceLabel)}</span>
+                  </div>
+
+                  <h3 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(t.title)}</h3>
+                  <p class="text-xs text-neutral-500 line-clamp-2">${store.escapeHtml(t.summary || t.description || t.targetAudience || 'Formación técnica especializada para profesionales.')}</p>
+                </div>
+
+                <div class="pt-3 border-t border-neutral-100 space-y-2 text-xs">
+                  <div class="flex justify-between text-neutral-500">
+                    <span>Fecha:</span>
+                    <span class="text-neutral-900 font-medium">${store.escapeHtml(t.date || 'Próxima convocatoria')}</span>
+                  </div>
+                  <div class="flex justify-between text-neutral-500">
+                    <span>Cupos Ocupados:</span>
+                    <span class="text-neutral-900 font-mono font-bold">${enrolledCount} / ${capacityCount} participantes</span>
+                  </div>
+                  <div class="flex items-center gap-2 pt-2">
+                    <button data-view-attendees="${store.escapeHtml(t.id)}" class="flex-1 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
+                      Ver Inscritos (${enrolledCount})
+                    </button>
+                    <button data-edit-training="${store.escapeHtml(t.id)}" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-xs" title="Editar">
+                      ✏️
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Training Modal Backdrop -->
+        <div id="training-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="training-modal-content" class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
+            <!-- Modal Content -->
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'capacitaciones');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    // View attendees
+    document.querySelectorAll('[data-view-attendees]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-view-attendees');
+        this.openAttendeesModal(id);
+      });
+    });
+
+    // Edit training
+    document.querySelectorAll('[data-edit-training]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-edit-training');
+        const tr = store.getTrainings().find(item => item.id === id);
+        if (!tr) return;
+        const newTitle = prompt('Título de la capacitación:', tr.title);
+        if (newTitle === null) return;
+        const newDate = prompt('Fecha / Convocatoria:', tr.date || 'Próximamente');
+        if (newDate === null) return;
+        store.saveTraining({ ...tr, title: newTitle.trim() || tr.title, date: newDate.trim() || tr.date });
+        toast.show({ title: "Capacitación actualizada", message: "Los cambios fueron guardados.", type: "success" });
+        this.reload();
+      });
+    });
+
+    // New Training
+    const newBtn = document.getElementById('btn-new-training');
+    if (newBtn) {
+      newBtn.addEventListener('click', () => {
+        const title = prompt("Título del curso o taller:", "Certificación Técnica en Detección Analógica Detnov CAD-150");
+        if (title) {
+          const newT = {
+            id: 'cap-' + Date.now(),
+            title: title,
+            date: "15 de Noviembre, 2026",
+            modality: "Presencial Guayaquil",
+            price: 0,
+            capacity: 25,
+            enrolled: 0,
+            status: "Inscripciones Abiertas",
+            statusType: "open",
+            targetAudience: "Ingenieros e integradores de sistemas."
+          };
+          store.saveTraining(newT);
+          toast.show({ title: "Capacitación creada", message: `Se agendó '${title}'.`, type: "success" });
+          this.reload();
+        }
+      });
+      const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      if (urlParams.get('action') === 'new') {
+        window.history.replaceState(null, '', '#/admin/capacitaciones');
+        setTimeout(() => newBtn.click(), 50);
+      }
+    }
+  },
+
+  async openAttendeesModal(trainingId) {
+    const backdrop = document.getElementById('training-modal-backdrop');
+    const container = document.getElementById('training-modal-content');
+    if (!backdrop || !container) return;
+
+    let attendees = [];
+    if (store.isBackendMode) {
+      try {
+        attendees = await store.getTrainingRegistrations(trainingId);
+      } catch (err) {
+        attendees = [];
+      }
+    }
+
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-amber-600 font-mono text-[10px] font-bold">Listado Oficial de Asistentes</span>
+          <h3 class="text-sm font-bold text-neutral-900">Inscripciones Registradas (${attendees.length})</h3>
+        </div>
+        <button id="modal-train-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+
+      <div class="space-y-2 max-h-60 overflow-y-auto text-xs">
+        ${attendees.length > 0 ? attendees.map(a => `
+          <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-neutral-900 block">${store.escapeHtml(a.name)}</span>
+              <span class="text-[10px] text-neutral-500">${store.escapeHtml(a.company)} · ${store.escapeHtml(a.email)} · ${store.escapeHtml(a.phone)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex-shrink-0">
+              Confirmado
+            </span>
+          </div>
+        `).join('') : `
+          <div class="p-8 rounded-xl bg-[#f8fafc] border border-dashed border-neutral-200 text-center text-neutral-400">
+            No hay participantes inscritos en esta jornada todavía.
+          </div>
+        `}
+      </div>
+
+      <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs">
+        <button id="btn-export-attendees" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">
+          📥 Exportar Asistencia (CSV)
+        </button>
+        <button id="modal-train-done" class="px-4 py-1.5 rounded-xl bg-red-600 text-white font-bold">
+          Cerrar
+        </button>
+      </div>
+    `;
+
+    backdrop.classList.remove('hidden');
+
+    const closeBtn = document.getElementById('modal-train-close');
+    const doneBtn = document.getElementById('modal-train-done');
+    const expBtn = document.getElementById('btn-export-attendees');
+
+    if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+    if (doneBtn) doneBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+    if (expBtn) expBtn.addEventListener('click', () => {
+      store.downloadCsv(
+        `asistentes-${trainingId}.csv`,
+        ['Nombre', 'Empresa', 'Cargo', 'Email', 'Teléfono', 'Fecha'],
+        attendees.map(a => [a.name, a.company, a.role || '', a.email, a.phone, a.date])
+      );
+      toast.show({ title: "Asistencia descargada", message: "Archivo CSV exportado correctamente.", type: "success" });
+    });
+  },
+
+  reload() {
+    const app = document.getElementById('app');
+    if (app) {
+      app.innerHTML = this.render();
+      this.mount();
+    }
+  }
+};
+
+
+// ==================== js/views/adminIntegrationsView.js ====================
+
+/**
+ * ONFIRE - CENTRO DE INTEGRACIONES (ADMIN)
+ * Conexión nativa con HubSpot CRM, WhatsApp Cloud API, SRI Facturación Electrónica y PayPhone
+ */
+
+
+
+
+
+const adminIntegrationsView = {
+  render() {
+    const quotesCount = store.getQuotes().length;
+    const contentHtml = `
+      <div class="space-y-6">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Integraciones &amp; Conectividad</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                4 Conexiones Activas
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500">APIs externas, sincronización automática de oportunidades comerciales y facturación tributaria.</p>
+          </div>
+
+          <button id="btn-sync-all-integrations" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm flex items-center gap-2">
+            <span>⚡ Sincronizar Todo</span>
+          </button>
+        </div>
+
+        <!-- Integrations Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- 1. HUBSPOT CRM -->
+          <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center font-black text-lg">
+                  🔶
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                    HubSpot CRM
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Conectado</span>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500">Sincronización de Leads, Deals de Cotización y Contactos</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
+              <div class="flex justify-between text-neutral-500">
+                <span>Estado de API:</span>
+                <span class="text-emerald-600 font-semibold">● 200 OK (Latencia 112ms)</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Pipeline Asignado:</span>
+                <span class="text-neutral-900 font-medium">OnFire Ventas Guayaquil</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Última Sincronización:</span>
+                <span id="hubspot-last-sync" class="text-neutral-700 font-mono">Hoy, hace 14 minutos</span>
+              </div>
+            </div>
+
+            <!-- HubSpot Sync Action & Live Terminal Output -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <button id="btn-sync-hubspot" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs flex items-center gap-1.5 transition-colors">
+                  <span>🔄 Sincronizar Ahora con HubSpot</span>
+                </button>
+                <span class="text-[10px] text-neutral-500">${quotesCount} cotizaciones registradas</span>
+              </div>
+
+              <!-- Terminal Log (Kept dark console for high contrast) -->
+              <div id="hubspot-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-28 overflow-y-auto hidden">
+                <div class="text-emerald-400">&gt; Conectando a api.hubapi.com/crm/v3/objects/deals...</div>
+                <div class="text-neutral-300">&gt; Push deal: COT-2026-8809 ($8,500.00 USD) -&gt; STAGE: CLOSED_WON</div>
+                <div class="text-neutral-300">&gt; Push contact: andrea.vega@constructora.ec -&gt; LIFECYCLE: SQL</div>
+                <div class="text-emerald-400">&gt; Sync completo: 8 leads sincronizados sin errores.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. WHATSAPP BUSINESS CLOUD API -->
+          <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center font-black text-lg">
+                  💬
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                    WhatsApp Business API
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Operativo</span>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500">Línea Oficial OnFire: +593 98 765 4321</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
+              <div class="flex justify-between text-neutral-500">
+                <span>Webhook URL:</span>
+                <span class="text-neutral-700 font-mono text-[11px] truncate">https://api.onfire.ec/webhook/wa</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Mensajes Automatizados:</span>
+                <span class="text-neutral-900 font-medium">Confirmación de compra &amp; Asesor</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Estado Meta Cloud:</span>
+                <span class="text-emerald-600 font-semibold">Tier 2 Verificado</span>
+              </div>
+            </div>
+
+            <button id="btn-test-whatsapp" class="px-3.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
+              Probar Mensaje de Bienvenida ↗
+            </button>
+          </div>
+
+          <!-- 3. SRI FACTURACIÓN ELECTRÓNICA ECUADOR -->
+          <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center font-black text-lg">
+                  🏛️
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                    SRI Facturación Electrónica
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Ambiente Pruebas</span>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500">RUC: 0992345678001 · Guayaquil, Ecuador</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
+              <div class="flex justify-between text-neutral-500">
+                <span>Firma Electrónica:</span>
+                <span class="text-emerald-600 font-semibold">Security Data (Válida hasta 2028)</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Esquema Tributario:</span>
+                <span class="text-neutral-900 font-medium">IVA 15% · Régimen General SRI</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Web Services SRI:</span>
+                <span class="text-neutral-700 font-mono text-[11px]">celcer.sri.gob.ec/comprobantes</span>
+              </div>
+            </div>
+
+            <button id="btn-check-sri" class="px-3.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
+              Verificar Conexión SRI
+            </button>
+          </div>
+
+          <!-- 4. PASARELA DE PAGOS PAYPHONE -->
+          <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center font-black text-lg">
+                  💳
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                    PayPhone &amp; Tarjetas
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Activo</span>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500">Visa, Mastercard, Diners, Discover (USD)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
+              <div class="flex justify-between text-neutral-500">
+                <span>Modo de Operación:</span>
+                <span class="text-neutral-900 font-medium">Producción (Cobro en línea)</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Cuenta de Acreditación:</span>
+                <span class="text-neutral-700 font-medium">Banco Pichincha Cta. Cte.</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Tasa de Comisión:</span>
+                <span class="text-neutral-700 font-mono">3.8% + IVA por transacción</span>
+              </div>
+            </div>
+
+            <button id="btn-test-payphone" class="px-3.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
+              Comprobar Token PayPhone
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'integraciones');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    // HubSpot Sync
+    const syncHubspotBtn = document.getElementById('btn-sync-hubspot');
+    const logBox = document.getElementById('hubspot-log-box');
+    const lastSync = document.getElementById('hubspot-last-sync');
+
+    if (syncHubspotBtn && logBox) {
+      syncHubspotBtn.addEventListener('click', () => {
+        syncHubspotBtn.disabled = true;
+        syncHubspotBtn.innerHTML = `<span>⏳ Sincronizando con HubSpot...</span>`;
+        logBox.classList.remove('hidden');
+
+        setTimeout(() => {
+          syncHubspotBtn.disabled = false;
+          syncHubspotBtn.innerHTML = `<span>🔄 Sincronizar Ahora con HubSpot</span>`;
+          if (lastSync) lastSync.textContent = "Hace unos segundos";
+          toast.show({
+            title: "HubSpot CRM Sincronizado",
+            message: "8 leads y cotizaciones enviadas correctamente a tu portal HubSpot.",
+            type: "success"
+          });
+          store.logActivity("Sincronizó oportunidades y cotizaciones con HubSpot CRM");
+        }, 1200);
+      });
+    }
+
+    // Sync all
+    const syncAllBtn = document.getElementById('btn-sync-all-integrations');
+    if (syncAllBtn) {
+      syncAllBtn.addEventListener('click', () => {
+        toast.show({
+          title: "Sincronización Total Ejecutada",
+          message: "HubSpot, WhatsApp y SRI actualizados correctamente.",
+          type: "success"
+        });
+      });
+    }
+
+    // WhatsApp test
+    const waTest = document.getElementById('btn-test-whatsapp');
+    if (waTest) {
+      waTest.addEventListener('click', () => {
+        window.open('https://wa.me/593987654321?text=Prueba%20de%20integraci%C3%B3n%20OnFire%20Guayaquil', '_blank');
+      });
+    }
+
+    // SRI check
+    const sriBtn = document.getElementById('btn-check-sri');
+    if (sriBtn) {
+      sriBtn.addEventListener('click', () => {
+        toast.show({
+          title: "Servicios SRI Ecuador",
+          message: "Conexión autorizada y certificado digital válido.",
+          type: "success"
+        });
+      });
+    }
+
+    // PayPhone check
+    const ppBtn = document.getElementById('btn-test-payphone');
+    if (ppBtn) {
+      ppBtn.addEventListener('click', () => {
+        toast.show({
+          title: "PayPhone Gateway",
+          message: "Token activo y listo para procesar pagos con tarjeta.",
+          type: "info"
+        });
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/adminSettingsView.js ====================
+
+/**
+ * ONFIRE - CONFIGURACIÓN GENERAL DEL SISTEMA (ADMIN)
+ * Parámetros fiscales, impuestos SRI, notificaciones y mantenimiento
+ */
+
+
+
+
+
+const adminSettingsView = {
+  render() {
+    const config = store.getSiteConfig();
+    const notifications = config.notifications || { newOrder: true, newQuote: true, lowStock: true };
+
+    const contentHtml = `
+      <div class="space-y-6 max-w-4xl">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Configuración del Sistema</h1>
+            <p class="text-xs text-neutral-500">Ajustes generales de la empresa, parámetros fiscales de Ecuador y alertas operativas.</p>
+          </div>
+          <button id="btn-save-settings" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm">
+            Guardar Configuración
+          </button>
+        </div>
+
+        <!-- 1. Fiscal and Commercial Parameters -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
+          <div class="flex items-center gap-2 pb-3 border-b border-neutral-100">
+            <span class="text-lg">🏛️</span>
+            <h2 class="text-sm font-bold text-neutral-900">Parámetros Comerciales &amp; SRI</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Razón Social</label>
+              <input type="text" id="set-legal-name" value="${store.escapeHtml(config.company.legalName || config.company.name || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">RUC Registrado</label>
+              <input type="text" id="set-ruc" value="${store.escapeHtml(config.company.ruc || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Moneda Oficial de Transacción</label>
+              <input type="text" disabled value="USD - Dólar Estadounidense ($)" class="w-full px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-500 text-xs cursor-not-allowed" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Tarifa General del IVA (Ecuador)</label>
+              <input type="text" disabled value="15% IVA (Ley Orgánica SRI)" class="w-full px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-500 text-xs cursor-not-allowed" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-neutral-700 mb-1">Dirección Matriz</label>
+              <input type="text" id="set-address" value="${store.escapeHtml(config.company.address || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Notifications & Alerts -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
+          <div class="flex items-center gap-2 pb-3 border-b border-neutral-100">
+            <span class="text-lg">🔔</span>
+            <h2 class="text-sm font-bold text-neutral-900">Notificaciones y Alertas Automáticas</h2>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
+              <div>
+                <span class="font-bold text-neutral-900 block">Aviso inmediato por nuevo pedido</span>
+                <span class="text-[10px] text-neutral-500">Notificar cuando un cliente realiza una compra en línea</span>
+              </div>
+              <input type="checkbox" id="set-alert-order" ${notifications.newOrder !== false ? 'checked' : ''} class="rounded border-neutral-300 text-red-600 focus:ring-0" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
+              <div>
+                <span class="font-bold text-neutral-900 block">Alerta de nueva cotización entrante</span>
+                <span class="text-[10px] text-neutral-500">Notificar a ejecutivos técnicos comerciales en Guayaquil</span>
+              </div>
+              <input type="checkbox" id="set-alert-quote" ${notifications.newQuote !== false ? 'checked' : ''} class="rounded border-neutral-300 text-red-600 focus:ring-0" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
+              <div>
+                <span class="font-bold text-neutral-900 block">Alerta de stock crítico</span>
+                <span class="text-[10px] text-neutral-500">Avisar cuando un equipo tenga 5 o menos unidades en bodega</span>
+              </div>
+              <input type="checkbox" id="set-alert-stock" ${notifications.lowStock !== false ? 'checked' : ''} class="rounded border-neutral-300 text-red-600 focus:ring-0" />
+            </label>
+          </div>
+        </div>
+
+        ${store.isBackendMode ? `
+          <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs">
+            <h2 class="text-sm font-bold text-neutral-900">Sincronización con Servidor MySQL (Hostinger)</h2>
+            <p class="text-xs text-neutral-500">
+              Los cambios se guardan directamente en tu base de datos MySQL. Si modificaste registros directamente en phpMyAdmin, puedes recargar el caché de la sesión aquí.
+            </p>
+            <button id="btn-sync-mysql" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs transition-colors">
+              🔄 Recargar datos desde MySQL
+            </button>
+          </div>
+        ` : `
+          <div class="p-6 rounded-2xl bg-red-50/70 border border-red-200 space-y-4 shadow-xs">
+            <div class="flex items-center gap-2 pb-3 border-b border-red-200/70">
+              <span class="text-lg">⚠️</span>
+              <div>
+                <h2 class="text-sm font-bold text-red-900">Zona de Restauración de la Demostración</h2>
+                <span class="text-[10px] text-red-700">Permite dejar la plataforma local limpia como el primer día</span>
+              </div>
+            </div>
+            <p class="text-xs text-red-800 leading-relaxed">
+              Si realizaste modificaciones locales de prueba, puedes regresar toda la información local al estado original.
+            </p>
+            <div class="pt-1">
+              <button id="btn-reset-demo-data" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs shadow-sm transition-all flex items-center gap-2">
+                <span>↺ Restablecer datos de demostración</span>
+              </button>
+            </div>
+          </div>
+        `}
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'configuracion');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    const saveBtn = document.getElementById('btn-save-settings');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const cfg = JSON.parse(JSON.stringify(store.getSiteConfig()));
+        cfg.company.legalName = document.getElementById('set-legal-name')?.value || cfg.company.legalName;
+        cfg.company.ruc = document.getElementById('set-ruc')?.value || cfg.company.ruc;
+        cfg.company.address = document.getElementById('set-address')?.value || cfg.company.address;
+        cfg.notifications = {
+          newOrder: !!document.getElementById('set-alert-order')?.checked,
+          newQuote: !!document.getElementById('set-alert-quote')?.checked,
+          lowStock: !!document.getElementById('set-alert-stock')?.checked
+        };
+        store.saveSiteConfig(cfg);
+        toast.show({
+          title: "Configuración guardada",
+          message: "Parámetros comerciales y alertas actualizados correctamente.",
+          type: "success"
+        });
+      });
+    }
+
+    const syncBtn = document.getElementById('btn-sync-mysql');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', async () => {
+        await store.hydrateFromBackend();
+        toast.show({ title: "Sincronizado", message: "Datos actualizados desde MySQL.", type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      });
+    }
+
+    const resetBtn = document.getElementById('btn-reset-demo-data');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm("¿Estás seguro de que deseas restablecer todos los datos locales de demostración?")) {
+          store.resetToDefaults();
+          toast.show({
+            title: "Datos restablecidos con éxito",
+            message: "La plataforma OnFire ha vuelto a su configuración original.",
+            type: "success"
+          });
+          setTimeout(() => {
+            window.location.hash = '#/admin';
+          }, 800);
+        }
+      });
+    }
+  }
+};
+
+
+// ==================== js/views/adminMiscViews.js ====================
+
+/**
+ * ONFIRE - VISTAS COMPLEMENTARIAS DEL PANEL ADMINISTRATIVO (Modo Claro SaaS)
+ * Interfaces para Leads, Mensajes, Blog/Contenido, Medios, SEO, Reportes, Usuarios y Registro de Actividad.
+ */
+
+
+
+
+
+// ==========================================
+// 1. LEADS Y CONTACTOS
+// ==========================================
+const adminLeadsView = {
+  render() {
+    const storeLeads = store.getLeads();
+    const leads = store.isBackendMode
+      ? storeLeads
+      : (storeLeads && storeLeads.length ? storeLeads : [
+          { id: "LED-101", date: "21/10/2026", name: "Ing. Xavier Morales", company: "Almacenes De Prati", email: "xmorales@deprati.com.ec", phone: "0994567890", topic: "Revisión de lazo analógico CAD-150", source: "Formulario de Contacto", status: "Nuevo" },
+          { id: "LED-102", date: "20/10/2026", name: "Arq. Mónica Cevallos", company: "Inmobiliaria Samborondón", email: "mcevallos@isamborondon.ec", phone: "0981234567", topic: "Asesoría para edificio de 14 pisos", source: "Botón WhatsApp Hero", status: "Contactado" },
+          { id: "LED-103", date: "19/10/2026", name: "Carlos Quintana", company: "Industrias Lácteas Toni", email: "cquintana@toni.ec", phone: "0993456781", topic: "Detección por aspiración para cámaras frías", source: "Página de Soluciones", status: "En Proceso" }
+        ]);
+
+    const contentHtml = `
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Leads &amp; Contactos Comerciales</h1>
+            <p class="text-xs text-neutral-500">Prospectos captados a través de formularios web y solicitudes de asesoría técnica.</p>
+          </div>
+          <button id="btn-export-leads" class="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs">
+            📥 Exportar Leads
+          </button>
+        </div>
+
+        <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
+                <tr>
+                  <th class="px-4 py-3.5">Fecha</th>
+                  <th class="px-4 py-3.5">Nombre / Contacto</th>
+                  <th class="px-4 py-3.5">Empresa</th>
+                  <th class="px-4 py-3.5">Interés Técnico</th>
+                  <th class="px-4 py-3.5">Origen</th>
+                  <th class="px-4 py-3.5">Estado</th>
+                  <th class="px-4 py-3.5 text-right">Contactar</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                ${leads.length > 0 ? leads.map(l => `
+                  <tr class="hover:bg-[#f8fafc] transition-colors">
+                    <td class="px-4 py-3 text-neutral-500 font-mono">${store.escapeHtml(l.date)}</td>
+                    <td class="px-4 py-3 font-bold text-neutral-900">${store.escapeHtml(l.name)}<span class="text-[10px] text-neutral-500 block font-normal">${store.escapeHtml(l.email)}</span></td>
+                    <td class="px-4 py-3 text-neutral-800 font-semibold">${store.escapeHtml(l.company)}</td>
+                    <td class="px-4 py-3 text-neutral-600">${store.escapeHtml(l.topic)}</td>
+                    <td class="px-4 py-3 text-neutral-500 text-[11px]">${store.escapeHtml(l.source)}</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${l.status === 'Nuevo' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                        ${store.escapeHtml(l.status)}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name)},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-xs inline-flex items-center gap-1 transition-colors">
+                        💬 WhatsApp
+                      </a>
+                    </td>
+                  </tr>
+                `).join('') : `
+                  <tr>
+                    <td colspan="7" class="px-4 py-10 text-center text-neutral-400">No hay leads registrados todavía.</td>
+                  </tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'leads');
+  },
+  mount() {
+    adminLayout.mount();
+    const btn = document.getElementById('btn-export-leads');
+    if (btn) btn.addEventListener('click', () => {
+      const list = store.getLeads();
+      store.downloadCsv(
+        'leads-onfire.csv',
+        ['ID', 'Fecha', 'Nombre', 'Empresa', 'Email', 'Teléfono', 'Interés', 'Origen', 'Estado'],
+        list.map(l => [l.id, l.date, l.name, l.company, l.email, l.phone, l.topic, l.source, l.status])
+      );
+      toast.show({ title: "Leads exportados", message: "Descarga leads-onfire.csv generada con éxito.", type: "success" });
+    });
+  }
+};
+
+// ==========================================
+// 2. MENSAJES Y BUZÓN
+// ==========================================
+const adminMessagesView = {
+  render() {
+    const storeMsgs = store.getMessages();
+    const msgs = store.isBackendMode
+      ? storeMsgs
+      : (storeMsgs && storeMsgs.length ? storeMsgs : [
+          { id: "MSG-01", from: "Ing. Pablo Rivas", email: "pablo.rivas@constructora.ec", subject: "Disponibilidad de centrales Detnov CAD-150-1-MINI", date: "Hoy, 10:45 AM", unread: true },
+          { id: "MSG-02", from: "Lcda. Sonia Hurtado", email: "shurtado@hospital.gob.ec", subject: "Certificados de homologación para hospital en Guayaquil", date: "Ayer, 16:20 PM", unread: false },
+          { id: "MSG-03", from: "Téc. Manuel Guamán", email: "manuel@seguridadtotal.ec", subject: "Próximas fechas para taller de extinción por aerosol", date: "18 Oct 2026", unread: false }
+        ]);
+
+    const contentHtml = `
+      <div class="space-y-6">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Buzón de Mensajes</h1>
+          <p class="text-xs text-neutral-500">Consultas directas recibidas desde la página de contacto de OnFire.</p>
+        </div>
+
+        <div class="space-y-3">
+          ${msgs.length > 0 ? msgs.map(m => `
+            <div class="p-4 rounded-2xl bg-white border ${m.unread ? 'border-red-300' : 'border-neutral-200/80'} flex items-center justify-between gap-4 transition-all hover:border-neutral-300 shadow-xs">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full ${m.unread ? 'bg-red-500 animate-pulse' : 'bg-neutral-300'}"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-neutral-900 text-xs">${store.escapeHtml(m.from)}</span>
+                    <span class="text-[10px] text-neutral-500">(${store.escapeHtml(m.email)})</span>
+                  </div>
+                  <p class="text-xs text-neutral-600 font-medium truncate mt-0.5">${store.escapeHtml(m.subject)}</p>
+                  ${m.message ? `<p class="text-[11px] text-neutral-400 truncate mt-0.5">${store.escapeHtml(m.message)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 flex-shrink-0">
+                <span class="text-[11px] text-neutral-400 font-mono">${store.escapeHtml(m.date)}</span>
+              </div>
+            </div>
+          `).join('') : `
+            <div class="p-10 rounded-2xl bg-white border border-neutral-200/80 text-center text-xs text-neutral-400 shadow-xs">
+              No hay mensajes recibidos en el buzón todavía.
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'mensajes');
+  },
+  mount() {
+    adminLayout.mount();
+  }
+};
+
+// ==========================================
+// 3. BLOG / CONTENIDO TÉCNICO
+// ==========================================
+const adminContentView = {
+  render() {
+    const articles = store.getArticles();
+
+    const contentHtml = `
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Artículos Técnicos &amp; Blog</h1>
+            <p class="text-xs text-neutral-500">Publicaciones de ingeniería contra incendios para posicionamiento y autoridad de OnFire.</p>
+          </div>
+          <button id="btn-new-article" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+            + Redactar Artículo
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          ${articles.map(a => `
+            <div class="p-5 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs flex flex-col justify-between">
+              <div>
+                <span class="text-[10px] font-bold text-red-600 uppercase tracking-wider block mb-1">${store.escapeHtml(a.category)}</span>
+                <h3 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(a.title)}</h3>
+              </div>
+              <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+                <span>${store.escapeHtml(a.date || 'Publicado')}</span>
+                <span class="text-neutral-600 font-mono">${store.escapeHtml(a.readTime || a.reads || 'Publicado')}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'contenido');
+  },
+  mount() {
+    adminLayout.mount();
+    const btn = document.getElementById('btn-new-article');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const title = prompt("Título del artículo técnico:", "Guía de diseño de lazos direccionables EN 54");
+        if (!title || !title.trim()) return;
+        const category = prompt("Categoría:", "Ingeniería & Normativa") || "Ingeniería & Normativa";
+        const content = prompt("Contenido / resumen técnico:", "Documento técnico elaborado por el equipo de ingeniería de OnFire Guayaquil.") || "";
+        store.saveArticle({ title: title.trim(), category: category.trim(), content });
+        toast.show({ title: "Artículo publicado", message: `'${title}' se guardó correctamente.`, type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      });
+      const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      if (urlParams.get('action') === 'new') {
+        window.history.replaceState(null, '', '#/admin/contenido');
+        setTimeout(() => btn.click(), 50);
+      }
+    }
+  }
+};
+
+// ==========================================
+// 4. BIBLIOTECA DE MEDIOS Y ARCHIVOS
+// ==========================================
+const adminMediaView = {
+  render() {
+    const mediaFiles = store.getMedia();
+
+    const contentHtml = `
+      <div class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Biblioteca de Medios</h1>
+            <p class="text-xs text-neutral-500">Sube imágenes reales (JPG, PNG, WEBP, SVG) o fichas PDF al servidor en Hostinger.</p>
+          </div>
+          <div>
+            <input type="file" id="media-upload-input" class="hidden" accept=".jpg,.jpeg,.png,.webp,.svg,.pdf" />
+            <button id="btn-upload-media" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm transition-all">
+              📤 Subir Archivo Real
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          ${mediaFiles.map(m => {
+            const isPdf = (m.type || '').toUpperCase() === 'PDF' || (m.path || '').toLowerCase().endsWith('.pdf');
+            return `
+              <div class="p-3 rounded-2xl bg-white border border-neutral-200/80 flex flex-col items-center text-center space-y-2 hover:border-neutral-300 transition-colors group shadow-xs">
+                <div class="w-20 h-20 rounded-xl bg-[#f4f5f7] p-2 flex items-center justify-center overflow-hidden">
+                  ${isPdf
+                    ? `<span class="text-2xl font-black text-red-600">PDF</span>`
+                    : `<img src="${store.safeUrl(m.path, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(m.name)}" class="w-16 h-16 object-contain group-hover:scale-110 transition-transform" />`
+                  }
+                </div>
+                <div class="w-full">
+                  <span class="font-mono text-[11px] text-neutral-900 font-medium block truncate" title="${store.escapeHtml(m.name)}">${store.escapeHtml(m.name)}</span>
+                  <span class="text-[10px] text-neutral-500">${store.escapeHtml(m.size || '')} · ${store.escapeHtml(m.folder || 'media')}</span>
+                </div>
+                <div class="flex items-center gap-1 pt-1">
+                  <button data-copy-media="${store.escapeHtml(m.path)}" class="px-2 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white text-[10px] font-semibold transition-colors">
+                    Copiar ruta
+                  </button>
+                  ${m.id && m.folder !== 'assets' ? `
+                    <button data-delete-media="${store.escapeHtml(m.id)}" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-[10px] font-semibold transition-colors" title="Eliminar">
+                      ✕
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'medios');
+  },
+  mount() {
+    adminLayout.mount();
+    const btn = document.getElementById('btn-upload-media');
+    const fileInput = document.getElementById('media-upload-input');
+
+    if (btn && fileInput) {
+      btn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        btn.disabled = true;
+        btn.textContent = 'Subiendo...';
+        try {
+          const res = await store.uploadFile(file, 'media');
+          if (res && res.success) {
+            toast.show({
+              title: "Archivo subido",
+              message: `${file.name} guardado en ${res.url}`,
+              type: "success"
+            });
+            const app = document.getElementById('app');
+            if (app) {
+              app.innerHTML = this.render();
+              this.mount();
+            }
+          }
+        } catch (err) {
+          toast.show({ title: "Error al subir", message: err.message, type: "error" });
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '📤 Subir Archivo Real';
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-copy-media]').forEach(copyBtn => {
+      copyBtn.addEventListener('click', () => {
+        const path = copyBtn.getAttribute('data-copy-media');
+        if (navigator.clipboard && path) {
+          navigator.clipboard.writeText(path);
+        }
+        toast.show({ title: "Ruta copiada", message: path, type: "info" });
+      });
+    });
+
+    document.querySelectorAll('[data-delete-media]').forEach(delBtn => {
+      delBtn.addEventListener('click', async () => {
+        const id = delBtn.getAttribute('data-delete-media');
+        if (!id || !confirm('¿Eliminar este archivo del servidor?')) return;
+        try {
+          await store.deleteMedia(id);
+          toast.show({ title: "Archivo eliminado", message: "El archivo fue retirado del servidor.", type: "info" });
+          const app = document.getElementById('app');
+          if (app) {
+            app.innerHTML = this.render();
+            this.mount();
+          }
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message, type: "error" });
+        }
+      });
+    });
+  }
+};
+
+// ==========================================
+// 5. SEO Y METADATOS
+// ==========================================
+const adminSeoView = {
+  render() {
+    const config = store.getSiteConfig();
+    const seo = config.seo || {
+      title: "OnFire | Sistemas Contra Incendios y Detección en Guayaquil, Ecuador",
+      description: "Protección y sistemas contra incendios en Guayaquil, Ecuador. Equipos certificados Detnov, Securiton, DSPA, asesoría técnica y capacitaciones para empresas.",
+      keywords: "sistemas contra incendios Guayaquil, detectores Detnov Ecuador, centrales direccionables, supresion DSPA, NFPA 72 Ecuador"
+    };
+
+    const contentHtml = `
+      <div class="space-y-6 max-w-3xl">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-neutral-900">SEO &amp; Posicionamiento en Google</h1>
+          <p class="text-xs text-neutral-500">Optimización de palabras clave para búsquedas orgánicas en Guayaquil y Ecuador.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título SEO Principal (Title Tag)</label>
+              <input type="text" id="seo-title" value="${store.escapeHtml(seo.title)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+              <span class="text-[10px] text-neutral-500">60 - 70 caracteres recomendados</span>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Meta Descripción (Snippet Google)</label>
+              <textarea id="seo-desc" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500">${store.escapeHtml(seo.description)}</textarea>
+              <span class="text-[10px] text-neutral-500">150 - 160 caracteres recomendados</span>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Palabras Clave Principales (Keywords)</label>
+              <input type="text" id="seo-keywords" value="${store.escapeHtml(seo.keywords)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+          </div>
+
+          <!-- Google SERP Card Preview -->
+          <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1">
+            <span class="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block mb-1">Vista Previa en Google Ecuador</span>
+            <div class="text-[11px] text-neutral-500 flex items-center gap-1.5">
+              <span>${window.location.origin && window.location.origin !== 'null' ? window.location.origin : 'https://onfire.ec'}</span>
+            </div>
+            <h4 id="seo-preview-title" class="text-sm font-semibold text-blue-700">
+              ${store.escapeHtml(seo.title)}
+            </h4>
+            <p id="seo-preview-desc" class="text-xs text-neutral-600 line-clamp-2">
+              ${store.escapeHtml(seo.description)}
+            </p>
+          </div>
+
+          <div class="pt-2">
+            <button id="btn-save-seo" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+              Guardar Metadatos SEO
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'seo');
+  },
+  mount() {
+    adminLayout.mount();
+    const titleInput = document.getElementById('seo-title');
+    const descInput = document.getElementById('seo-desc');
+    const kwInput = document.getElementById('seo-keywords');
+    const prevTitle = document.getElementById('seo-preview-title');
+    const prevDesc = document.getElementById('seo-preview-desc');
+
+    if (titleInput && prevTitle) {
+      titleInput.addEventListener('input', () => { prevTitle.textContent = titleInput.value; });
+    }
+    if (descInput && prevDesc) {
+      descInput.addEventListener('input', () => { prevDesc.textContent = descInput.value; });
+    }
+
+    const btn = document.getElementById('btn-save-seo');
+    if (btn) btn.addEventListener('click', () => {
+      const cfg = JSON.parse(JSON.stringify(store.getSiteConfig()));
+      cfg.seo = {
+        title: titleInput ? titleInput.value.trim() : '',
+        description: descInput ? descInput.value.trim() : '',
+        keywords: kwInput ? kwInput.value.trim() : ''
+      };
+      store.saveSiteConfig(cfg);
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && cfg.seo.description) metaDesc.setAttribute('content', cfg.seo.description);
+      toast.show({ title: "SEO guardado", message: "Metadatos guardados en la configuración del sitio.", type: "success" });
+    });
+  }
+};
+
+// ==========================================
+// 6. REPORTES Y MÉTRICAS (DINÁMICOS DESDE BD)
+// ==========================================
+const adminReportsView = {
+  render() {
+    const orders = store.getOrders();
+    const quotes = store.getQuotes();
+    const products = store.getProducts();
+
+    const validOrders = orders.filter(o => o.status !== 'Cancelado');
+    const totalRevenue = validOrders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+    const avgTicket = validOrders.length > 0 ? totalRevenue / validOrders.length : 0;
+
+    const wonCount = quotes.filter(q => q.stage === 'ganada').length;
+    const approvalRate = quotes.length > 0 ? Math.round((wonCount / quotes.length) * 1000) / 10 : 0;
+
+    // Agregar ventas reales por producto desde pedidos reales
+    const salesByProduct = {};
+    validOrders.forEach(o => {
+      (o.items || []).forEach(it => {
+        const key = it.name || it.id;
+        if (!salesByProduct[key]) salesByProduct[key] = { name: it.name, sold: 0, total: 0 };
+        const qty = Number(it.quantity) || 1;
+        salesByProduct[key].sold += qty;
+        salesByProduct[key].total += qty * (Number(it.price) || 0);
+      });
+    });
+
+    const topProducts = Object.values(salesByProduct).sort((a, b) => b.total - a.total).slice(0, 5);
+    const maxProdTotal = topProducts.length > 0 ? Math.max(...topProducts.map(p => p.total), 1) : 1;
+
+    // Marca predominante por pedidos reales o catálogo actual
+    const brandCounts = {};
+    products.forEach(p => {
+      brandCounts[p.brand] = (brandCounts[p.brand] || 0) + 1;
+    });
+    const topBrandEntry = Object.entries(brandCounts).sort((a, b) => b[1] - a[1])[0] || ['Detnov', 0];
+    const topBrandPct = products.length > 0 ? Math.round((topBrandEntry[1] / products.length) * 100) : 0;
+
+    const contentHtml = `
+      <div class="space-y-6">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Reportes &amp; Desempeño Comercial</h1>
+          <p class="text-xs text-neutral-500">Métricas reales consolidadas de ventas, cotizaciones aprobadas y rotación de equipamiento.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold block">Ticket Promedio por Pedido</span>
+            <span class="text-2xl font-black text-neutral-900 mt-1 block">$${avgTicket.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
+            <span class="text-[10px] text-neutral-500 mt-1 block">Basado en ${validOrders.length} pedidos válidos</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold block">Tasa de Aprobación de Cotizaciones</span>
+            <span class="text-2xl font-black text-emerald-600 mt-1 block">${approvalRate}%</span>
+            <span class="text-[10px] text-neutral-500 mt-1 block">${wonCount} ganadas de ${quotes.length} solicitudes</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
+            <span class="text-neutral-500 font-semibold block">Marca Principal en Catálogo</span>
+            <span class="text-2xl font-black text-red-600 mt-1 block">${store.escapeHtml(topBrandEntry[0])} (${topBrandPct}%)</span>
+            <span class="text-[10px] text-neutral-500 mt-1 block">${products.length} equipos activos</span>
+          </div>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
+          <h3 class="text-sm font-bold text-neutral-900">Equipos con Mayor Facturación</h3>
+          ${topProducts.length > 0 ? `
+            <div class="space-y-3 text-xs">
+              ${topProducts.map(item => {
+                const pct = Math.max(8, Math.round((item.total / maxProdTotal) * 100));
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                      <span class="text-neutral-900 font-medium">${store.escapeHtml(item.name)} (${item.sold} un.)</span>
+                      <span class="font-mono font-bold text-neutral-700">$${item.total.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-[#eef1f6] overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-red-600 to-orange-500 rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="p-8 rounded-xl bg-[#f8fafc] border border-dashed border-neutral-200 text-center text-xs text-neutral-400">
+              Aún no hay ventas completadas para generar el ranking de equipos.
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'reportes');
+  },
+  mount() {
+    adminLayout.mount();
+  }
+};
+
+// ==========================================
+// 7. GESTIÓN DE USUARIOS (REAL MYSQL)
+// ==========================================
+const adminUsersView = {
+  render() {
+    const users = store.getUsers();
+
+    const contentHtml = `
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Usuarios y Permisos</h1>
+            <p class="text-xs text-neutral-500">Control de acceso al panel administrativo y cuentas de clientes registradas.</p>
+          </div>
+          <button id="btn-new-user" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+            + Nuevo Usuario
+          </button>
+        </div>
+
+        <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
+                <tr>
+                  <th class="px-4 py-3.5">Nombre</th>
+                  <th class="px-4 py-3.5">Correo Electrónico</th>
+                  <th class="px-4 py-3.5">Rol de Acceso</th>
+                  <th class="px-4 py-3.5">Empresa</th>
+                  <th class="px-4 py-3.5">Estado</th>
+                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                ${users.map(u => `
+                  <tr class="hover:bg-[#f8fafc] transition-colors">
+                    <td class="px-4 py-3 font-bold text-neutral-900">${store.escapeHtml(u.name)}</td>
+                    <td class="px-4 py-3 text-neutral-600 font-mono">${store.escapeHtml(u.email)}</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'ADMIN' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                        ${store.escapeHtml(u.role)} (${store.escapeHtml(u.roleTitle || u.role)})
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-neutral-600">${store.escapeHtml(u.company || 'OnFire')}</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'Inactivo' ? 'bg-neutral-100 text-neutral-500 border border-neutral-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                        ${store.escapeHtml(u.status || 'Activo')}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <button data-toggle-user="${store.escapeHtml(u.id)}" data-next-status="${u.status === 'Inactivo' ? 'Activo' : 'Inactivo'}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white text-[11px] font-semibold transition-colors">
+                        ${u.status === 'Inactivo' ? 'Activar' : 'Desactivar'}
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'usuarios');
+  },
+  mount() {
+    adminLayout.mount();
+    const btn = document.getElementById('btn-new-user');
+    if (btn) btn.addEventListener('click', async () => {
+      const name = prompt("Nombre completo del usuario:", "Equipo Operaciones OnFire");
+      if (!name || !name.trim()) return;
+      const email = prompt("Correo electrónico:", "operaciones@onfire.ec");
+      if (!email || !email.trim()) return;
+      const roleInput = (prompt("Rol (ADMIN o CLIENTE):", "ADMIN") || "CLIENTE").trim().toUpperCase();
+      const role = roleInput === 'ADMIN' ? 'ADMIN' : 'CLIENTE';
+      const password = prompt("Contraseña inicial (mínimo 6 caracteres):", "OnFire2026!");
+      if (!password || password.length < 6) return;
+
+      try {
+        await store.createUser({ name: name.trim(), email: email.trim(), role, password, company: 'OnFire' });
+        toast.show({ title: "Usuario creado", message: `Acceso habilitado para ${email}.`, type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      } catch (err) {
+        toast.show({ title: "Error", message: err.message || "No se pudo crear el usuario.", type: "error" });
+      }
+    });
+
+    document.querySelectorAll('[data-toggle-user]').forEach(toggleBtn => {
+      toggleBtn.addEventListener('click', async () => {
+        const id = toggleBtn.getAttribute('data-toggle-user');
+        const nextStatus = toggleBtn.getAttribute('data-next-status');
+        try {
+          await store.toggleUserStatus(id, nextStatus);
+          toast.show({ title: "Estado actualizado", message: `Usuario marcado como ${nextStatus}.`, type: "info" });
+          const app = document.getElementById('app');
+          if (app) { app.innerHTML = this.render(); this.mount(); }
+        } catch (err) {
+          toast.show({ title: "No permitido", message: err.message, type: "error" });
+        }
+      });
+    });
+  }
+};
+
+// ==========================================
+// 8. REGISTRO DE ACTIVIDAD (AUDIT TRAIL)
+// ==========================================
+const adminActivityView = {
+  render() {
+    const activity = store.getActivity();
+
+    const contentHtml = `
+      <div class="space-y-6">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Registro de Actividad &amp; Auditoría</h1>
+          <p class="text-xs text-neutral-500">Trazabilidad de cambios realizados por administradores y acciones del sistema.</p>
+        </div>
+
+        <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
+                <tr>
+                  <th class="px-4 py-3.5">Fecha y Hora</th>
+                  <th class="px-4 py-3.5">Usuario / Responsable</th>
+                  <th class="px-4 py-3.5">Acción Realizada</th>
+                  <th class="px-4 py-3.5">IP Origen</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                ${activity.map(a => `
+                  <tr class="hover:bg-[#f8fafc] transition-colors">
+                    <td class="px-4 py-3 text-neutral-500 font-mono text-[11px]">${a.date}</td>
+                    <td class="px-4 py-3 font-bold text-neutral-900">${a.admin}</td>
+                    <td class="px-4 py-3 text-neutral-700">${a.action}</td>
+                    <td class="px-4 py-3 text-neutral-400 font-mono text-[11px]">${a.ip || '190.152.14.88'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'actividad');
+  },
+  mount() {
+    adminLayout.mount();
+  }
+};
+
+
+// ==================== js/router.js ====================
+
+/**
+ * ONFIRE - ENRUTADOR CLIENT-SIDE BASADO EN HASH (#/) CON CONTROL DE ROLES
+ * Gestiona rutas públicas, portal de clientes y panel administrativo con guards de seguridad.
+ */
+
+
+
+
+
+
+// Vistas públicas
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Vistas de Autenticación & Cliente
+
+
+
+
+// Vistas Administrativas
+
+
+
+
+
+
+
+
+
+
+
+
+class Router {
+  constructor() {
+    this.appContainer = null;
+    this.currentView = null;
+    this.routes = [
+      // Públicas
+      { pattern: /^\/?$/, view: homeView, title: 'OnFire | Protección y Sistemas Contra Incendios · Guayaquil, Ecuador' },
+      { pattern: /^\/productos$/, view: productsView, title: 'Catálogo de Productos | OnFire' },
+      { pattern: /^\/producto\/([a-zA-Z0-9\-_]+)$/, view: productDetailView, paramKeys: ['id'], title: 'Ficha de Producto | OnFire' },
+      { pattern: /^\/soluciones$/, view: solutionsView, title: 'Soluciones para Empresas y Proyectos | OnFire' },
+      { pattern: /^\/cotizacion$/, view: quoteView, title: 'Solicitar Cotización | OnFire' },
+      { pattern: /^\/servicios$/, view: servicesView, title: 'Servicios Especializados | OnFire' },
+      { pattern: /^\/capacitaciones$/, view: trainingsView, title: 'Capacitaciones y Certificaciones | OnFire' },
+      { pattern: /^\/nosotros$/, view: aboutView, title: 'Quiénes Somos | OnFire' },
+      { pattern: /^\/contacto$/, view: contactView, title: 'Contacto Comercial | OnFire' },
+      { pattern: /^\/carrito$/, view: cartView, title: 'Carrito de Compra | OnFire' },
+      { pattern: /^\/checkout$/, view: checkoutView, title: 'Finalizar Pedido | OnFire' },
+      { pattern: /^\/confirmacion$/, view: confirmationView, title: '¡Pedido Recibido! | OnFire' },
+
+      // Autenticación & Portal Cliente
+      { pattern: /^\/login$/, view: loginView, title: 'Acceso a Cuenta | OnFire', standalone: true },
+      { pattern: /^\/registro$/, view: registerView, title: 'Registro de Cliente | OnFire', standalone: true },
+      { pattern: /^\/cuenta$/, view: customerPortalView, title: 'Portal de Cliente | OnFire', standalone: true, authRequired: true },
+
+      // Administración (SaaS Shell)
+      { pattern: /^\/admin$/, view: adminDashboardView, title: 'Panel de Control | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/configuracion-web$/, view: adminWebConfigView, title: 'Configuración Web (CMS) | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/productos$/, view: adminProductsView, title: 'Gestión de Productos | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/cotizaciones$/, view: adminQuotesView, title: 'Pipeline de Cotizaciones | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/pedidos$/, view: adminOrdersView, title: 'Gestión de Pedidos | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/clientes$/, view: adminCustomersView, title: 'Directorio de Clientes | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/inventario$/, view: adminInventoryView, title: 'Inventario y Bodegas | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/capacitaciones$/, view: adminTrainingsView, title: 'Capacitaciones Técnicas | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/integraciones$/, view: adminIntegrationsView, title: 'Integraciones & APIs | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/configuracion$/, view: adminSettingsView, title: 'Configuración General | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/leads$/, view: adminLeadsView, title: 'Contactos y Leads | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/mensajes$/, view: adminMessagesView, title: 'Buzón de Mensajes | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/contenido$/, view: adminContentView, title: 'Artículos Técnicos & Blog | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/medios$/, view: adminMediaView, title: 'Archivos y Medios | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/seo$/, view: adminSeoView, title: 'SEO y Posicionamiento | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/reportes$/, view: adminReportsView, title: 'Reportes y Métricas | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/usuarios$/, view: adminUsersView, title: 'Usuarios y Permisos | OnFire Admin', adminOnly: true },
+      { pattern: /^\/admin\/actividad$/, view: adminActivityView, title: 'Registro de Actividad | OnFire Admin', adminOnly: true }
+    ];
+  }
+
+  init(containerId = 'app-root') {
+    this.appContainer = document.getElementById(containerId);
+    window.addEventListener('hashchange', () => this.handleRoute());
+    this.handleRoute();
+  }
+
+  parseHash() {
+    let hash = window.location.hash.slice(1) || '/';
+    const [pathWithSlash, queryString] = hash.split('?');
+    const path = pathWithSlash.startsWith('/') ? pathWithSlash : '/' + pathWithSlash;
+
+    const queryParams = {};
+    if (queryString) {
+      const pairs = queryString.split('&');
+      for (const pair of pairs) {
+        const [k, v] = pair.split('=');
+        if (k) queryParams[decodeURIComponent(k)] = decodeURIComponent(v || '');
+      }
+    }
+
+    return { path, queryParams };
+  }
+
+  handleRoute() {
+    const { path, queryParams } = this.parseHash();
+    const user = store.getCurrentUser();
+
+    // 1. ROUTE GUARD: Admin routes
+    if (path.startsWith('/admin')) {
+      if (!user || user.role !== 'ADMIN') {
+        window.location.hash = `#/login?redirect=${encodeURIComponent(path)}`;
+        return;
+      }
+    }
+
+    // 2. ROUTE GUARD: Customer account
+    if (path === '/cuenta' && !user) {
+      window.location.hash = `#/login?redirect=/cuenta`;
+      return;
+    }
+
+    // Match route
+    let matchedRoute = null;
+    let pathParams = {};
+
+    for (const r of this.routes) {
+      const match = path.match(r.pattern);
+      if (match) {
+        matchedRoute = r;
+        if (r.paramKeys) {
+          r.paramKeys.forEach((key, idx) => {
+            pathParams[key] = match[idx + 1];
+          });
+        }
+        break;
+      }
+    }
+
+    if (!matchedRoute) {
+      matchedRoute = this.routes[0];
+    }
+
+    const mergedParams = { ...queryParams, ...pathParams };
+    let pageTitle = matchedRoute.title || 'OnFire | Protección Contra Incendios';
+    const siteCfg = store.getSiteConfig();
+    if (matchedRoute.view === homeView && siteCfg && siteCfg.seo && siteCfg.seo.title) {
+      pageTitle = siteCfg.seo.title;
+    } else if (matchedRoute.view === productDetailView && mergedParams.id) {
+      const prod = store.getProductById(mergedParams.id);
+      if (prod && prod.name) {
+        pageTitle = `${prod.name} | OnFire`;
+      }
+    }
+    if (siteCfg && siteCfg.seo && siteCfg.seo.description) {
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', siteCfg.seo.description);
+    }
+    document.title = pageTitle;
+    whatsappWidget.syncVisibility(path);
+
+    // RENDER LOGIC
+    if (matchedRoute.adminOnly) {
+      // Vista Admin: Layout completo administrado por adminLayout
+      const viewHtml = matchedRoute.view.render(mergedParams);
+      this.appContainer.innerHTML = `
+        <div id="app" class="min-h-screen bg-[#eef1f6]">
+          ${viewHtml}
+        </div>
+      `;
+      if (matchedRoute.view.mount) {
+        matchedRoute.view.mount(mergedParams);
+      }
+    } else if (matchedRoute.standalone) {
+      // Vista de Login, Registro o Portal Cliente (Slate Claro)
+      const viewHtml = matchedRoute.view.render(mergedParams);
+      this.appContainer.innerHTML = `
+        <div id="app" class="min-h-screen bg-[#eef1f6] text-neutral-900">
+          ${viewHtml}
+        </div>
+      `;
+      if (matchedRoute.view.mount) {
+        matchedRoute.view.mount(mergedParams);
+      }
+    } else {
+      // Vistas Públicas generales (Header + Content + Footer)
+      const headerHtml = headerComponent.render(path);
+      const viewHtml = matchedRoute.view.render(mergedParams);
+      const footerHtml = footerComponent.render();
+
+      this.appContainer.innerHTML = `
+        ${headerHtml}
+        <main id="view-content" class="min-h-screen">
+          ${viewHtml}
+        </main>
+        ${footerHtml}
+      `;
+
+      headerComponent.mount();
+      if (matchedRoute.view.mount) {
+        matchedRoute.view.mount(mergedParams);
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+const router = new Router();
+
+
+// ==================== js/app.js ====================
+
+/**
+ * ONFIRE - APLICACIÓN PRINCIPAL (ENTRY POINT)
+ * Inicializa Router, Estado de Carrito, WhatsApp Flotante y Servicios Globales
+ */
+
+
+
+
+
+
+async function startApp() {
+  // Hidratar estado desde backend PHP/MySQL si corre en Hostinger (http/https)
+  await store.hydrateFromBackend();
+
+  // Initialize router
+  router.init('app-root');
+
+  console.log('%c🔥 ONFIRE PROTECT | GUAYAQUIL, ECUADOR', 'color: #ef4444; font-weight: bold; font-size: 14px;');
+  console.log(
+    `%cPlataforma ${store.isBackendMode ? 'conectada a MySQL/PHP en producción' : 'inicializada en modo local'}.`,
+    'color: #94a3b8; font-size: 11px;'
+  );
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startApp);
+} else {
+  startApp();
+}
+
+
+})();

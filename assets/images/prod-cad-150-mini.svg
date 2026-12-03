@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 340" width="100%" height="100%">
+  <defs>
+    <linearGradient id="panelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e2633"/>
+      <stop offset="100%" stop-color="#0f131a"/>
+    </linearGradient>
+    <linearGradient id="lcdScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <filter id="panelShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  
+  <!-- Main Cabinet Body -->
+  <rect x="25" y="20" width="390" height="295" rx="16" fill="url(#panelGrad)" stroke="#334155" stroke-width="2.5" filter="url(#panelShadow)"/>
+  
+  <!-- Subtle Front Inset Bezel -->
+  <rect x="42" y="36" width="356" height="263" rx="10" fill="#141a24" stroke="#1e293b" stroke-width="1.5"/>
+  
+  <!-- Header Bar -->
+  <rect x="42" y="36" width="356" height="42" rx="10" fill="#0b0f17"/>
+  <text x="62" y="62" font-family="system-ui, sans-serif" font-size="16" font-weight="900" fill="#f8fafc" letter-spacing="2">DETNOV</text>
+  <rect x="156" y="50" width="70" height="18" rx="4" fill="#ef4444" opacity="0.2"/>
+  <text x="191" y="63" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#ef4444" text-anchor="middle">CAD-150-1</text>
+  
+  <!-- Key Lock -->
+  <circle cx="370" cy="57" r="10" fill="#475569" stroke="#64748b" stroke-width="1.5"/>
+  <circle cx="370" cy="57" r="5" fill="#1e293b"/>
+  <line x1="370" y1="54" x2="370" y2="60" stroke="#94a3b8" stroke-width="2"/>
+  
+  <!-- Graphic Backlit LCD Screen -->
+  <rect x="62" y="94" width="200" height="96" rx="6" fill="url(#lcdScreen)" stroke="#10b981" stroke-width="1.5"/>
+  <!-- Telemetry text on LCD -->
+  <text x="74" y="118" font-family="monospace" font-size="11" font-weight="700" fill="#6ee7b7">DETNOV CAD-150 MINI</text>
+  <text x="74" y="136" font-family="monospace" font-size="9.5" fill="#a7f3d0">SISTEMA EN REPOSO</text>
+  <text x="74" y="152" font-family="monospace" font-size="8.5" fill="#34d399">LAZO 1: ACTIVO (000/250)</text>
+  <text x="74" y="172" font-family="monospace" font-size="8.5" fill="#10b981">2026-10-20  09:42:15</text>
+  
+  <!-- Status LED Panel -->
+  <g transform="translate(280, 96)">
+    <!-- Alarm LED -->
+    <circle cx="12" cy="12" r="5.5" fill="#ef4444"/>
+    <circle cx="12" cy="12" r="9" fill="#ef4444" opacity="0.25"/>
+    <text x="26" y="16" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#e2e8f0">FUEGO</text>
+    
+    <!-- Fault LED -->
+    <circle cx="12" cy="36" r="5.5" fill="#eab308"/>
+    <text x="26" y="40" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#94a3b8">AVERÍA</text>
+    
+    <!-- Power LED -->
+    <circle cx="12" cy="60" r="5.5" fill="#22c55e"/>
+    <circle cx="12" cy="60" r="9" fill="#22c55e" opacity="0.3"/>
+    <text x="26" y="64" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#22c55e">SERVICIO</text>
+    
+    <!-- Disablement LED -->
+    <circle cx="12" cy="84" r="5.5" fill="#64748b"/>
+    <text x="26" y="88" font-family="system-ui, sans-serif" font-size="9" font-weight="600" fill="#94a3b8">DESCONEXIÓN</text>
+  </g>
+  
+  <!-- Membrane Keypad & Navigation Buttons -->
+  <g transform="translate(62, 210)">
+    <!-- Nav arrows cluster -->
+    <rect x="0" y="4" width="34" height="28" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+    <path d="M 17,12 L 11,22 L 23,22 Z" fill="#94a3b8"/>
+    
+    <rect x="38" y="4" width="34" height="28" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+    <path d="M 44,18 L 54,12 L 54,24 Z" fill="#94a3b8"/>
+    
+    <rect x="76" y="4" width="34" height="28" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+    <path d="M 94,18 L 84,12 L 84,24 Z" fill="#94a3b8"/>
+    
+    <rect x="114" y="4" width="34" height="28" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+    <path d="M 131,24 L 125,14 L 137,14 Z" fill="#94a3b8"/>
+    
+    <!-- Action buttons -->
+    <rect x="160" y="4" width="68" height="28" rx="6" fill="#dc2626" stroke="#ef4444" stroke-width="1"/>
+    <text x="194" y="22" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#ffffff" text-anchor="middle">SILENCIAR</text>
+    
+    <rect x="234" y="4" width="68" height="28" rx="6" fill="#2563eb" stroke="#3b82f6" stroke-width="1"/>
+    <text x="268" y="22" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#ffffff" text-anchor="middle">REARME</text>
+    
+    <rect x="308" y="4" width="48" height="28" rx="6" fill="#334155" stroke="#475569" stroke-width="1"/>
+    <text x="332" y="22" font-family="system-ui, sans-serif" font-size="8.5" font-weight="700" fill="#cbd5e1" text-anchor="middle">TEST</text>
+  </g>
+  
+  <!-- Lower Spec Label -->
+  <text x="62" y="280" font-family="system-ui, sans-serif" font-size="8.5" fill="#64748b">DIRECCIONABLE ANALÓGICA · CONFORME EN 54-2 Y EN 54-4 · CERTIFICACIÓN EUROPEA CE</text>
+</svg>

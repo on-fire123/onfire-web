@@ -1,0 +1,17 @@
+# Seguridad estricta en carpeta uploads/ (Hostinger)
+# Impide ejecutar cualquier script subido y evita listar directorios
+Options -Indexes
+
+<FilesMatch "\.(php|php\d?|phtml|phar|pl|py|jsp|asp|sh|cgi|exe|html|htm|js)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>

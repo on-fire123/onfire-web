@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 380" width="100%" height="100%">
+  <!-- Switchgear enclosure border -->
+  <rect x="30" y="25" width="320" height="330" rx="12" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+  
+  <!-- Circuit breakers rails inside panel -->
+  <rect x="55" y="55" width="270" height="60" rx="4" fill="#0f172a"/>
+  <g fill="#475569">
+    <rect x="70" y="65" width="20" height="40" rx="2"/><rect x="100" y="65" width="20" height="40" rx="2"/>
+    <rect x="130" y="65" width="20" height="40" rx="2"/><rect x="160" y="65" width="20" height="40" rx="2"/>
+    <rect x="190" y="65" width="20" height="40" rx="2"/><rect x="220" y="65" width="20" height="40" rx="2"/>
+  </g>
+  
+  <!-- DSPA 11-1 Mounted inside directly above breakers -->
+  <circle cx="190" cy="220" r="70" fill="#0f172a" stroke="#d97706" stroke-width="2.5"/>
+  <text x="190" y="215" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">DSPA 11-1</text>
+  <text x="190" y="235" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#f59e0b" text-anchor="middle">PROTECCIÓN LOCALIZADA</text>
+  
+  <text x="190" y="325" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#cbd5e1" text-anchor="middle">EXTINCIÓN DIRECTA EN TABLEROS ELÉCTRICOS</text>
+</svg>

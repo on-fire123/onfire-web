@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <radialGradient id="dodBase" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </radialGradient>
+    <radialGradient id="dodChamber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="70%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <filter id="dodShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+    <linearGradient id="ledGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="none"/>
+  
+  <!-- Outer Glow / Background disc -->
+  <circle cx="200" cy="205" r="160" fill="#000000" opacity="0.15" filter="url(#dodShadow)"/>
+  
+  <!-- Outer Ring Base -->
+  <circle cx="200" cy="200" r="150" fill="url(#dodBase)" stroke="#94a3b8" stroke-width="2"/>
+  
+  <!-- Stepped Ridge -->
+  <circle cx="200" cy="200" r="132" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <circle cx="200" cy="200" r="118" fill="url(#dodBase)" stroke="#cbd5e1" stroke-width="1"/>
+  
+  <!-- Slotted Smoke Chamber Ring -->
+  <circle cx="200" cy="200" r="92" fill="url(#dodChamber)" stroke="#334155" stroke-width="3"/>
+  
+  <!-- Radial Smoke Vents -->
+  <g stroke="#475569" stroke-width="2.5" opacity="0.85">
+    <line x1="200" y1="110" x2="200" y2="128"/>
+    <line x1="200" y1="272" x2="200" y2="290"/>
+    <line x1="110" y1="200" x2="128" y2="200"/>
+    <line x1="272" y1="200" x2="290" y2="200"/>
+    <line x1="136" y1="136" x2="149" y2="149"/>
+    <line x1="251" y1="251" x2="264" y2="264"/>
+    <line x1="136" y1="264" x2="149" y2="251"/>
+    <line x1="251" y1="149" x2="264" y2="136"/>
+    <line x1="165" y1="116" x2="171" y2="132"/>
+    <line x1="235" y1="116" x2="229" y2="132"/>
+    <line x1="165" y1="284" x2="171" y2="268"/>
+    <line x1="235" y1="284" x2="229" y2="268"/>
+  </g>
+  
+  <!-- Central Cap -->
+  <circle cx="200" cy="200" r="62" fill="url(#dodBase)" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="200" cy="200" r="54" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+  
+  <!-- Detnov Branding & Model Text -->
+  <text x="200" y="194" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#0f172a" text-anchor="middle" letter-spacing="1.5">DETNOV</text>
+  <text x="200" y="210" font-family="system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#64748b" text-anchor="middle" letter-spacing="1">DOD-220</text>
+  <text x="200" y="222" font-family="system-ui, sans-serif" font-size="7.5" font-weight="500" fill="#94a3b8" text-anchor="middle">EN 54-7 / EN 54-17</text>
+  
+  <!-- Dual LED Indicators -->
+  <circle cx="160" cy="198" r="4.5" fill="url(#ledGlow)" stroke="#fca5a5" stroke-width="1.2"/>
+  <circle cx="160" cy="198" r="8" fill="#ef4444" opacity="0.3"/>
+  
+  <circle cx="240" cy="198" r="4.5" fill="url(#ledGlow)" stroke="#fca5a5" stroke-width="1.2"/>
+  <circle cx="240" cy="198" r="8" fill="#ef4444" opacity="0.3"/>
+  
+  <!-- Certification Badge Dot -->
+  <circle cx="200" cy="318" r="3" fill="#22c55e"/>
+</svg>

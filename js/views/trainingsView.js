@@ -1,0 +1,129 @@
+/**
+ * ONFIRE - VISTA DE CAPACITACIONES Y WEBINARS (/capacitaciones)
+ * Recorrido 3 completo con arquitectura limpia Obsidian / Blanco / Slate
+ */
+
+import { ONFIRE_DATA } from '../data.js';
+import { modals } from '../components/modals.js';
+
+export const trainingsView = {
+  render() {
+    const trainings = ONFIRE_DATA.trainings;
+
+    return `
+      <div>
+        <!-- Full-Width Clean Obsidian Header -->
+        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 relative overflow-hidden">
+          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(249,115,22,0.12),transparent)] pointer-events-none"></div>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-neutral-300">
+              <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+              <span>Cultura &amp; Formación Profesional Contra Incendios</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-3xl">
+              Conocimiento que fortalece la prevención
+            </h1>
+            <p class="text-sm text-neutral-400 leading-relaxed max-w-2xl">
+              Impartimos jornadas técnicas, certificaciones oficiales y webinars especializados para capacitar a proyectistas, instaladores, ingenieros y responsables de seguridad en Ecuador.
+            </p>
+          </div>
+        </section>
+
+        <!-- Clean Cool-Gray Trainings Grid -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-16 sm:py-20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-neutral-300/70">
+              <h2 class="text-xl font-extrabold text-neutral-900 tracking-tight">Actividades Programadas</h2>
+              <span class="text-xs text-neutral-500 font-medium">Modalidades presencial en Guayaquil y virtual en vivo</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              ${trainings.map(tr => `
+                <div class="rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-md transition-all p-6 sm:p-7 flex flex-col justify-between space-y-6">
+                  
+                  <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full ${
+                        tr.statusType === 'open'
+                          ? 'bg-red-50 text-red-600'
+                          : 'bg-neutral-100 text-neutral-500'
+                      }">
+                        ${tr.status}
+                      </span>
+                      <span class="text-xs text-neutral-400 font-semibold">${tr.duration}</span>
+                    </div>
+
+                    <h3 class="text-lg font-extrabold text-neutral-900 leading-snug">${tr.title}</h3>
+
+                    <div class="p-3.5 rounded-xl bg-[#f5f7fa] border border-neutral-200/70 text-xs space-y-1.5 text-neutral-700">
+                      <div><strong class="text-neutral-900">Fecha:</strong> ${tr.date}</div>
+                      <div><strong class="text-neutral-900">Horario:</strong> ${tr.time}</div>
+                      <div><strong class="text-neutral-900">Modalidad:</strong> ${tr.modality}</div>
+                    </div>
+
+                    <p class="text-xs text-neutral-600 leading-relaxed">${tr.summary}</p>
+
+                    <div class="space-y-2 pt-1">
+                      <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Temario clave</h4>
+                      <ul class="space-y-1.5 text-xs text-neutral-700">
+                        ${tr.topics.map(topic => `
+                          <li class="flex items-start gap-2">
+                            <span class="text-red-500 text-sm leading-none mt-0.5">•</span>
+                            <span class="leading-snug">${topic}</span>
+                          </li>
+                        `).join('')}
+                      </ul>
+                    </div>
+
+                    <div class="pt-1 text-[11px] text-neutral-500">
+                      <strong class="text-neutral-700">Dirigido a:</strong> ${tr.targetAudience}
+                    </div>
+                  </div>
+
+                  <div class="pt-4 border-t border-neutral-100">
+                    ${tr.statusType === 'open' ? `
+                      <button class="register-training-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2" data-id="${tr.id}">
+                        <span>Inscribirme en esta actividad</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                      </button>
+                    ` : `
+                      <button class="w-full py-3 px-4 rounded-xl bg-neutral-100 text-neutral-400 font-bold text-xs cursor-not-allowed text-center" disabled>
+                        Próximamente
+                      </button>
+                    `}
+                  </div>
+
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Obsidian Corporate Banner -->
+        <section class="bg-[#07090e] text-white py-16">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="space-y-1 text-center sm:text-left">
+              <h3 class="text-xl font-extrabold text-white">¿Requieres una capacitación in-company para tu empresa?</h3>
+              <p class="text-xs sm:text-sm text-neutral-400 max-w-xl">
+                Diseñamos sesiones técnicas privadas para brigadas industriales, integradores de sistemas y equipos de mantenimiento en Guayaquil.
+              </p>
+            </div>
+            <a href="#/contacto" class="px-7 py-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white font-bold text-xs transition-colors border border-white/10 flex-shrink-0">
+              Coordinar capacitación privada
+            </a>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  mount() {
+    document.querySelectorAll('.register-training-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const tr = ONFIRE_DATA.trainings.find(t => t.id === id);
+        if (tr) modals.openTrainingModal(tr);
+      });
+    });
+  }
+};

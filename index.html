@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OnFire | Tecnología y Soluciones Contra Incendios · Guayaquil, Ecuador</title>
+  
+  <meta name="description" content="OnFire - Especialistas en protección y sistemas contra incendios en Guayaquil, Ecuador. Detección inteligente, supresión por aerosol DSPA, asesoría técnica, capacitaciones y comercialización de equipos certificados.">
+  <meta name="author" content="OnFire Ecuador">
+  <meta name="theme-color" content="#07090e">
+
+  <!-- Favicon: Sleek Flame Shield Emblem -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ef4444'><path d='M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z'/></svg>">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              red: '#ef4444',
+              orange: '#f97316',
+              ember: '#ea580c',
+              dark: '#07090e',
+              surface: '#0f131a',
+              card: '#121824',
+              border: '#1e293b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-[#07090e] text-neutral-100 antialiased selection:bg-red-500 selection:text-white">
+  
+  <!-- Root SPA Container -->
+  <div id="app-root">
+    <!-- Rendered dynamically by Router -->
+    <div class="min-h-screen flex items-center justify-center">
+      <div class="flex items-center gap-3">
+        <span class="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+        <span class="text-sm font-bold text-neutral-400">Iniciando OnFire...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone Application Bundle (Full support for file:/// and http://) -->
+  <script src="js/bundle.js"></script>
+</body>
+</html>

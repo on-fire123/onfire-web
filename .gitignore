@@ -1,0 +1,20 @@
+# Configuración y secretos de producción (usar config/database.example.php como plantilla)
+config/database.php
+.env
+.env.*
+
+# Archivos subidos por usuarios/admin en producción o pruebas (mantener carpeta y .htaccess)
+uploads/*
+!uploads/.htaccess
+
+# Carpetas temporales y artefactos locales
+chrome_temp/
+test_results/
+*.zip
+__pycache__/
+*.pyc
+*.log
+
+# Archivos del sistema / editor
+.DS_Store
+Thumbs.db

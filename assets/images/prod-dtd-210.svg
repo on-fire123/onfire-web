@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <radialGradient id="dtdBase" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </radialGradient>
+    <filter id="dtdShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="15" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  
+  <!-- Outer Body Base -->
+  <circle cx="200" cy="200" r="150" fill="url(#dtdBase)" stroke="#94a3b8" stroke-width="2" filter="url(#dtdShadow)"/>
+  
+  <circle cx="200" cy="200" r="128" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <circle cx="200" cy="200" r="110" fill="url(#dtdBase)" stroke="#cbd5e1" stroke-width="1"/>
+  
+  <!-- Conical Heat Guard -->
+  <circle cx="200" cy="200" r="75" fill="#1e293b" stroke="#334155" stroke-width="2.5"/>
+  
+  <!-- Aerodynamic Vane Fins -->
+  <g stroke="#64748b" stroke-width="2">
+    <line x1="200" y1="130" x2="200" y2="160"/>
+    <line x1="200" y1="240" x2="200" y2="270"/>
+    <line x1="130" y1="200" x2="160" y2="200"/>
+    <line x1="240" y1="200" x2="270" y2="200"/>
+  </g>
+  
+  <!-- Central Exposed Thermistor Sensor -->
+  <circle cx="200" cy="200" r="28" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="200" cy="200" r="14" fill="#f59e0b"/>
+  <circle cx="200" cy="200" r="7" fill="#dc2626"/>
+  
+  <!-- Dual Status LEDs -->
+  <circle cx="155" cy="190" r="4.5" fill="#ef4444" stroke="#fca5a5" stroke-width="1"/>
+  <circle cx="245" cy="190" r="4.5" fill="#ef4444" stroke="#fca5a5" stroke-width="1"/>
+  
+  <!-- Text Label -->
+  <text x="200" y="105" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle" letter-spacing="1.5">DETNOV</text>
+  <text x="200" y="305" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">DTD-210 · TERMOVELOCIMÉTRICO 58°C</text>
+</svg>

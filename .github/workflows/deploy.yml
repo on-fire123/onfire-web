@@ -1,0 +1,52 @@
+name: Deploy OnFire a Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Build bundle y desplegar vía FTPS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Regenerar js/bundle.js
+        run: python build_bundle.py
+
+      - name: Subir archivos a Hostinger (FTPS)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || 'public_html/' }}
+          protocol: ftps
+          security: loose
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            config/database.php
+            uploads/*/**
+            chrome_temp/**
+            test_results/**
+            build_bundle.py
+            run_e2e_tests.py
+            *.zip
+            README.md
+            DEPLOY_HOSTINGER.md
+            **/__pycache__/**
+            **/*.pyc
+            **/*.log
+            **/.DS_Store
+            **/Thumbs.db

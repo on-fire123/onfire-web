@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="100%" height="100%">
+  <defs>
+    <linearGradient id="pcdRed" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="glassCover" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.3"/>
+    </linearGradient>
+    <filter id="pcdShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  
+  <!-- Red Box Body -->
+  <rect x="40" y="35" width="280" height="290" rx="20" fill="url(#pcdRed)" stroke="#991b1b" stroke-width="3" filter="url(#pcdShadow)"/>
+  
+  <!-- Inner Recess -->
+  <rect x="65" y="60" width="230" height="225" rx="12" fill="#7f1d1d" stroke="#450a0a" stroke-width="2"/>
+  
+  <!-- Detnov Label Top -->
+  <text x="180" y="92" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="2">DETNOV</text>
+  
+  <!-- Resettable Center Element -->
+  <rect x="90" y="112" width="180" height="120" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  
+  <!-- Flame & Arrows Graphic -->
+  <g transform="translate(180, 160)">
+    <!-- Flame icon -->
+    <path d="M 0,-30 C 12,-18 16,-6 10,6 C 8,10 4,14 0,16 C -4,14 -8,10 -10,6 C -16,-6 -12,-18 0,-30 Z" fill="#ef4444"/>
+    <path d="M 0,-16 C 5,-10 6,-4 3,2 C 1,4 0,6 0,6 C 0,6 -1,4 -3,2 C -6,-4 -5,-10 0,-16 Z" fill="#f59e0b"/>
+    
+    <!-- Arrows -->
+    <path d="M -60,0 L -40,0 M -45,-6 L -40,0 L -45,6" stroke="#0f172a" stroke-width="3" fill="none"/>
+    <path d="M 60,0 L 40,0 M 45,-6 L 40,0 L 45,6" stroke="#0f172a" stroke-width="3" fill="none"/>
+  </g>
+  
+  <text x="180" y="215" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0f172a" text-anchor="middle" letter-spacing="1.5">EMPUJAR AQUÍ</text>
+  <text x="180" y="226" font-family="system-ui, sans-serif" font-size="7.5" font-weight="600" fill="#64748b" text-anchor="middle">PUSH HERE</text>
+  
+  <!-- Keyhole / Reset Slot -->
+  <rect x="168" y="255" width="24" height="6" rx="2" fill="#1e293b"/>
+  <text x="180" y="272" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#fca5a5" text-anchor="middle">REARME CON LLAVE</text>
+  
+  <!-- Protective Transparent Hinged Flap Inset -->
+  <rect x="65" y="60" width="230" height="225" rx="12" fill="url(#glassCover)" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.4"/>
+  <line x1="75" y1="75" x2="160" y2="75" stroke="#ffffff" stroke-width="2" stroke-opacity="0.6"/>
+  
+  <!-- Model Text Bottom -->
+  <text x="180" y="312" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#fecaca" text-anchor="middle">PCD-100 · EN 54-11</text>
+</svg>

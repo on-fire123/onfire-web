@@ -1,0 +1,1307 @@
+/**
+ * ONFIRE - GESTOR DE ESTADO CENTRAL Y PERSISTENCIA (STORE)
+ * Administra catálogo dinámico, pedidos, cotizaciones, clientes, configuración web (CMS) y autenticación.
+ */
+
+import { ONFIRE_DATA } from './data.js';
+import { apiClient } from './api.js';
+
+// Claves de almacenamiento local
+const KEYS = {
+  CONFIG: 'onfire_site_config_v2',
+  PRODUCTS: 'onfire_products_v2',
+  ORDERS: 'onfire_orders_v2',
+  QUOTES: 'onfire_quotes_v2',
+  CUSTOMERS: 'onfire_customers_v2',
+  LEADS: 'onfire_leads_v2',
+  MESSAGES: 'onfire_messages_v2',
+  TRAININGS: 'onfire_trainings_v2',
+  ARTICLES: 'onfire_articles_v2',
+  USERS: 'onfire_users_v2',
+  AUTH: 'onfire_auth_v2',
+  ACTIVITY: 'onfire_activity_v2',
+  MEDIA: 'onfire_media_v2'
+};
+
+// Configuración inicial del sitio web (CMS)
+const DEFAULT_SITE_CONFIG = {
+  version: 3,
+  banner: {
+    enabled: true,
+    text: "🔥 Nuevas jornadas de certificación técnica en Guayaquil y online",
+    link: "#/capacitaciones",
+    color: "from-red-600 to-orange-600"
+  },
+  company: { ...ONFIRE_DATA.company },
+  home: {
+    hero: {
+      title: "Protección contra incendios más inteligente",
+      subtitle: "Equipos certificados y soluciones técnicas para tu empresa.",
+      ctaPrimaryText: "Explorar productos",
+      ctaPrimaryUrl: "#/productos",
+      ctaSecondaryText: "Solicitar cotización",
+      ctaSecondaryUrl: "#/cotizacion",
+      ctaAdvisorText: "Hablar con un asesor técnico",
+      image: "assets/images/prod-dod-220.svg",
+      systemStatus: "Sistema Activo 24/7",
+      normativeBadge: "Guayaquil · EN 54 & NFPA"
+    },
+    sectionsOrder: [
+      'hero',
+      'benefits',
+      'categories',
+      'products',
+      'solutions',
+      'whyUs',
+      'brands',
+      'quoteCta',
+      'trainings',
+      'articles',
+      'faq',
+      'finalCta'
+    ],
+    sectionsVisibility: {
+      hero: true,
+      benefits: true,
+      categories: true,
+      products: true,
+      solutions: true,
+      whyUs: true,
+      brands: true,
+      quoteCta: true,
+      trainings: true,
+      articles: true,
+      faq: true,
+      finalCta: true
+    },
+    benefits: [...ONFIRE_DATA.benefits],
+    categoriesTitle: "Encuentra lo que necesitas",
+    categoriesSubtitle: "Catálogo Estructurado",
+    productsTitle: "Productos destacados",
+    productsSubtitle: "Equipamiento Seleccionado",
+    solutionsTitle: "Soluciones para empresas y proyectos",
+    solutionsSubtitle: "Ingeniería & Proyectos",
+    whyUsTitle: "Más que productos: soluciones para proteger lo que importa",
+    brandsTitle: "Marcas y tecnologías",
+    quoteCtaTitle: "¿Tienes un proyecto o necesitas una solución especializada?",
+    quoteCtaText: "Cuéntanos qué necesitas y nuestro equipo podrá conocer mejor tu requerimiento. Evaluamos planos, compatibilidad de lazos y selección de tecnología.",
+    finalCtaTitle: "Protege hoy lo que has construido",
+    finalCtaText: "Encuentra productos, tecnología y soluciones especializadas para fortalecer la protección contra incendios de tu empresa o proyecto."
+  },
+  theme: {
+    primaryColor: '#ef4444',
+    secondaryColor: '#f97316',
+    bgColor: '#07090e',
+    cardRadius: 'rounded-2xl',
+    buttonStyle: 'rounded-xl'
+  },
+  whatsapp: {
+    phone: ONFIRE_DATA.company.phoneClean,
+    greeting: "Hola 👋 ¿Cómo podemos ayudarte hoy?",
+    enabled: true
+  }
+};
+
+// Pedidos demo pre-cargados
+const DEFAULT_ORDERS = [
+  {
+    orderNumber: "ONF-1024",
+    date: "20/10/2026 15:42",
+    customer: { firstName: "Roberto", lastName: "Alvarado", email: "roberto@electroseg.ec", phone: "0991234567", company: "ElectroSeguridad S.A." },
+    shipping: { method: "envio", province: "Guayas", city: "Guayaquil", address: "Av. Juan Tanca Marengo Km 2.5, Bodega 4" },
+    tax: { type: "RUC", id: "0992345678001", name: "ElectroSeguridad Cía. Ltda." },
+    paymentMethod: "Tarjeta de Crédito / Débito",
+    paymentStatus: "Pagado",
+    status: "Enviado",
+    items: [
+      { id: "detnov-dod-220", name: "Detector Óptico de Humo Direccionable DOD-220", brand: "Detnov", price: 68.50, quantity: 6, thumbnail: "assets/images/prod-dod-220.svg" },
+      { id: "detnov-sgd-010", name: "Sirena Óptico-Acústica SGD-010", brand: "Detnov", price: 42.00, quantity: 2, thumbnail: "assets/images/prod-sgd-010.svg" }
+    ],
+    subtotal: 495.00,
+    shippingCost: 0.00,
+    taxes: 74.25,
+    total: 569.25
+  },
+  {
+    orderNumber: "ONF-1023",
+    date: "19/10/2026 11:20",
+    customer: { firstName: "Andrea", lastName: "Vega", email: "andrea.vega@constructora.ec", phone: "0984567890", company: "Constructora del Litoral" },
+    shipping: { method: "retiro", province: "Guayas", city: "Guayaquil", address: "Retiro en Oficina OnFire Guayaquil" },
+    tax: { type: "RUC", id: "0998765432001", name: "Constructora del Litoral S.A." },
+    paymentMethod: "Transferencia Bancaria",
+    paymentStatus: "Pagado",
+    status: "Preparando",
+    items: [
+      { id: "detnov-cad-150-1-mini", name: "Central Analógica Direccionable CAD-150-1-MINI", brand: "Detnov", price: 640.00, quantity: 1, thumbnail: "assets/images/prod-cad-150-mini.svg" },
+      { id: "detnov-pcd-100", name: "Pulsador Manual Rearmable PCD-100", brand: "Detnov", price: 26.50, quantity: 4, thumbnail: "assets/images/prod-pcd-100.svg" }
+    ],
+    subtotal: 746.00,
+    shippingCost: 0.00,
+    taxes: 111.90,
+    total: 857.90
+  },
+  {
+    orderNumber: "ONF-1022",
+    date: "18/10/2026 09:15",
+    customer: { firstName: "Carlos", lastName: "Morales", email: "cmorales@logistica.com.ec", phone: "0993456781", company: "Parque Logístico San Jorge" },
+    shipping: { method: "envio", province: "Guayas", city: "Daule", address: "Km 10.5 Vía a Samborondón" },
+    tax: { type: "RUC", id: "0991238947001", name: "Logística San Jorge S.A." },
+    paymentMethod: "Tarjeta de Crédito / Débito",
+    paymentStatus: "Pagado",
+    status: "Entregado",
+    items: [
+      { id: "detnov-dod-220", name: "Detector Óptico de Humo DOD-220", brand: "Detnov", price: 68.50, quantity: 12, thumbnail: "assets/images/prod-dod-220.svg" }
+    ],
+    subtotal: 822.00,
+    shippingCost: 0.00,
+    taxes: 123.30,
+    total: 945.30
+  },
+  {
+    orderNumber: "ONF-1021",
+    date: "17/10/2026 16:50",
+    customer: { firstName: "Patricio", lastName: "Salgado", email: "patricio.s@industrias.ec", phone: "0987654312", company: "Alimentos del Guayas" },
+    shipping: { method: "envio", province: "Guayas", city: "Guayaquil", address: "Vía a Daule Km 7.5" },
+    tax: { type: "RUC", id: "0993847261001", name: "Alimentos del Guayas C.A." },
+    paymentMethod: "Transferencia Bancaria",
+    paymentStatus: "Pago pendiente",
+    status: "Nuevo",
+    items: [
+      { id: "detnov-mad-401", name: "Módulo de Entrada Técnica MAD-401", brand: "Detnov", price: 38.00, quantity: 4, thumbnail: "assets/images/prod-mad-401.svg" },
+      { id: "detnov-sgd-010", name: "Sirena SGD-010", brand: "Detnov", price: 42.00, quantity: 3, thumbnail: "assets/images/prod-sgd-010.svg" }
+    ],
+    subtotal: 278.00,
+    shippingCost: 0.00,
+    taxes: 41.70,
+    total: 319.70
+  }
+];
+
+// Cotizaciones demo (Pipeline)
+const DEFAULT_QUOTES = [
+  {
+    code: "COT-2026-8812",
+    client: "Ing. Esteban Paredes",
+    company: "Data Center Pacífico",
+    email: "eparedes@dcpacifico.ec",
+    phone: "0998877665",
+    city: "Guayaquil",
+    requestType: "Extinción",
+    solution: "Supresión por Aerosol Condensado DSPA",
+    description: "Requerimos protección focalizada para 6 tableros eléctricos principales de distribución y 4 racks de servidores críticos sin utilizar agua ni tuberías.",
+    status: "En evaluación", // Nueva, Contactada, En evaluación, Preparando propuesta, Cotización enviada, Negociación, Ganada, Perdida
+    stage: "evaluacion",
+    assignedTo: "Ing. Especialista OnFire",
+    estimatedValue: 4800,
+    date: "20/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: true,
+    attachmentName: "Plano_Tableros_DataCenter.pdf",
+    notes: [
+      { author: "Admin", text: "Se revisó plano. Se recomiendan 6 generadores DSPA 11-1 y 1 DSPA 5-1 de respaldo.", date: "20/10/2026 16:00" }
+    ]
+  },
+  {
+    code: "COT-2026-8811",
+    client: "Arq. Mónica Ramos",
+    company: "Torre Corporativa Plaza 100",
+    email: "mramos@arquitectos.ec",
+    phone: "0994433221",
+    city: "Guayaquil",
+    requestType: "Proyecto",
+    solution: "Central CAD-150-2 Lazos",
+    description: "Ampliación de sistema de detección en 4 pisos de oficinas nuevas con 180 puntos direccionables y enlace a central existente.",
+    status: "Cotización enviada",
+    stage: "propuesta",
+    assignedTo: "Carlos Méndez",
+    estimatedValue: 6200,
+    date: "19/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: true,
+    attachmentName: "Especificaciones_Pisos_Plaza100.pdf",
+    notes: [
+      { author: "Carlos M.", text: "Propuesta formal enviada en PDF al correo del cliente.", date: "19/10/2026 14:30" }
+    ]
+  },
+  {
+    code: "COT-2026-8810",
+    client: "Carlos Villacís",
+    company: "Distribuidora Farmacéutica del Sur",
+    email: "cvillacis@farma.ec",
+    phone: "0981122334",
+    city: "Guayaquil",
+    requestType: "Detección",
+    solution: "Detección Inteligente y Temprana",
+    description: "Detección térmica y óptica para bodega climatizada de medicamentos con certificación de cuerpo de bomberos.",
+    status: "Negociación",
+    stage: "negociacion",
+    assignedTo: "Ing. Especialista OnFire",
+    estimatedValue: 3950,
+    date: "18/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: false,
+    notes: [
+      { author: "Admin", text: "Reunión técnica programada por Teams para definir fecha de entrega.", date: "19/10/2026 10:00" }
+    ]
+  },
+  {
+    code: "COT-2026-8809",
+    client: "Gabriel Ortiz",
+    company: "Molinos del Guayas",
+    email: "gortiz@molinos.ec",
+    phone: "0997766554",
+    city: "Durán",
+    requestType: "Extinción",
+    solution: "Generador Portátil DSPA 5-1",
+    description: "Suministro de 2 generadores portátiles de primera intervención DSPA 5-1 para brigada interna de emergencia.",
+    status: "Ganada",
+    stage: "ganada",
+    assignedTo: "Carlos Méndez",
+    estimatedValue: 2400,
+    date: "16/10/2026",
+    preferWhatsapp: false,
+    hasAttachment: false,
+    notes: [
+      { author: "Carlos M.", text: "Orden de compra recibida. Factura en proceso de emisión.", date: "17/10/2026 12:00" }
+    ]
+  },
+  {
+    code: "COT-2026-8808",
+    client: "Lucía Cárdenas",
+    company: "Hotel Boutique Malecón",
+    email: "gerencia@hotelmalecon.ec",
+    phone: "0985544332",
+    city: "Guayaquil",
+    requestType: "Alarmas",
+    solution: "Sistemas de Alarma y Evacuación",
+    description: "Actualización de pulsadores manuales y sirenas acústicas en pasillos y recepción.",
+    status: "Contactada",
+    stage: "contactada",
+    assignedTo: "Equipo Comercial",
+    estimatedValue: 1850,
+    date: "20/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: false,
+    notes: [
+      { author: "Admin", text: "Contactado por WhatsApp. Solicitó visita de inspección mañana.", date: "20/10/2026 17:15" }
+    ]
+  },
+  {
+    code: "COT-2026-8807",
+    client: "Fernando Rivas",
+    company: "Plásticos Industriales S.A.",
+    email: "frivas@plasticos.ec",
+    phone: "0992233445",
+    city: "Guayaquil",
+    requestType: "Proyecto",
+    solution: "Ingeniería Integral Contra Incendios",
+    description: "Estudio de carga de fuego y selección de detección para nave de inyección de polímeros.",
+    status: "Nueva",
+    stage: "nueva",
+    assignedTo: "Por asignar",
+    estimatedValue: 5500,
+    date: "21/10/2026",
+    preferWhatsapp: true,
+    hasAttachment: true,
+    attachmentName: "Distribucion_Planta.pdf",
+    notes: []
+  }
+];
+
+// Clientes 360° demo
+const DEFAULT_CUSTOMERS = [
+  {
+    id: "CLI-001",
+    name: "Roberto Alvarado",
+    company: "ElectroSeguridad S.A.",
+    email: "roberto@electroseg.ec",
+    phone: "0991234567",
+    city: "Guayaquil",
+    address: "Av. Juan Tanca Marengo Km 2.5, Bodega 4",
+    status: "Activo",
+    type: "Integrador",
+    ordersCount: 4,
+    totalSpent: 2840.50,
+    lastOrder: "20/10/2026",
+    quotesCount: 2,
+    trainingsCount: 2,
+    notes: "Cliente recurrente con descuentos de integrador. Excelente cumplimiento de pagos."
+  },
+  {
+    id: "CLI-002",
+    name: "Andrea Vega",
+    company: "Constructora del Litoral S.A.",
+    email: "andrea.vega@constructora.ec",
+    phone: "0984567890",
+    city: "Guayaquil",
+    address: "Km 1.5 Vía a Samborondón, Edificio Torre del Sol",
+    status: "Activo",
+    type: "Constructora",
+    ordersCount: 2,
+    totalSpent: 1650.00,
+    lastOrder: "19/10/2026",
+    quotesCount: 3,
+    trainingsCount: 1,
+    notes: "Gestiona proyectos residenciales y corporativos en Samborondón y Guayaquil."
+  },
+  {
+    id: "CLI-003",
+    name: "Carlos Morales",
+    company: "Parque Logístico San Jorge",
+    email: "cmorales@logistica.com.ec",
+    phone: "0993456781",
+    city: "Daule",
+    address: "Km 10.5 Vía a Samborondón",
+    status: "Activo",
+    type: "Industrial",
+    ordersCount: 3,
+    totalSpent: 3120.00,
+    lastOrder: "18/10/2026",
+    quotesCount: 1,
+    trainingsCount: 0,
+    notes: "Complejo de bodegas con normativas de aseguradoras internacionales."
+  },
+  {
+    id: "CLI-004",
+    name: "Patricio Salgado",
+    company: "Alimentos del Guayas C.A.",
+    email: "patricio.s@industrias.ec",
+    phone: "0987654312",
+    city: "Guayaquil",
+    address: "Vía a Daule Km 7.5",
+    status: "Activo",
+    type: "Empresa",
+    ordersCount: 1,
+    totalSpent: 319.70,
+    lastOrder: "17/10/2026",
+    quotesCount: 2,
+    trainingsCount: 1,
+    notes: "Interesados en extinción DSPA para tableros eléctricos de planta procesadora."
+  }
+];
+
+// Usuarios para autenticación demo
+const DEFAULT_USERS = [
+  {
+    id: "usr-admin",
+    name: "Carlos Méndez",
+    role: "ADMIN",
+    email: "admin@onfire.ec",
+    password: "admin", // Demo simplificada
+    avatar: "CM",
+    roleTitle: "Administrador General",
+    status: "Activo",
+    lastLogin: "21/10/2026 07:15"
+  },
+  {
+    id: "usr-client",
+    name: "Roberto Alvarado",
+    role: "CLIENTE",
+    email: "cliente@empresa.ec",
+    password: "cliente",
+    company: "ElectroSeguridad S.A.",
+    phone: "0991234567",
+    avatar: "RA",
+    roleTitle: "Cliente Registrado",
+    status: "Activo",
+    lastLogin: "20/10/2026 15:30"
+  }
+];
+
+// Registro de actividad
+const DEFAULT_ACTIVITY = [
+  { id: "act-1", admin: "Carlos Méndez", action: "Publicó cambios en Página de Inicio (Hero)", date: "21/10/2026 07:10", ip: "190.152.14.88" },
+  { id: "act-2", admin: "Sistema", action: "Nuevo pedido #ONF-1024 registrado por Roberto Alvarado", date: "20/10/2026 15:42", ip: "186.42.110.12" },
+  { id: "act-3", admin: "Carlos Méndez", action: "Actualizó estado de cotización COT-2026-8809 a 'Ganada'", date: "20/10/2026 12:00", ip: "190.152.14.88" },
+  { id: "act-4", admin: "Carlos Méndez", action: "Creó nueva capacitación técnica 'Supresión DSPA'", date: "19/10/2026 16:20", ip: "190.152.14.88" }
+];
+
+class OnFireStore {
+  constructor() {
+    this.subscribers = [];
+    this.isBackendMode = false;
+    this.memoryState = {
+      user: null,
+      config: null,
+      products: null,
+      orders: [],
+      quotes: [],
+      customers: [],
+      users: [],
+      trainings: null,
+      leads: [],
+      messages: [],
+      media: [],
+      activity: []
+    };
+    this.init();
+  }
+
+  async hydrateFromBackend() {
+    if (!apiClient.isHttpProtocol()) {
+      return false;
+    }
+    try {
+      const res = await apiClient.get('bootstrap.php');
+      if (res && res.success) {
+        this.isBackendMode = true;
+        this.memoryState = {
+          user: res.user || null,
+          config: res.config || DEFAULT_SITE_CONFIG,
+          products: Array.isArray(res.products) && res.products.length ? res.products : ONFIRE_DATA.products,
+          orders: Array.isArray(res.orders) ? res.orders : [],
+          quotes: Array.isArray(res.quotes) ? res.quotes : [],
+          customers: Array.isArray(res.customers) ? res.customers : [],
+          users: Array.isArray(res.users) ? res.users : [],
+          trainings: Array.isArray(res.trainings) && res.trainings.length ? res.trainings : ONFIRE_DATA.trainings,
+          leads: Array.isArray(res.leads) ? res.leads : [],
+          messages: Array.isArray(res.messages) ? res.messages : [],
+          media: Array.isArray(res.media) ? res.media : [],
+          activity: Array.isArray(res.activity) ? res.activity : []
+        };
+        this.notify('backend:hydrated', this.memoryState);
+        return true;
+      }
+    } catch (err) {
+      console.warn('Backend PHP no disponible, operando en modo local:', err.message);
+    }
+    return false;
+  }
+
+  init() {
+    // Si no existen en localStorage, cargar los valores por defecto
+    const existingCfg = this.load(KEYS.CONFIG);
+    if (!existingCfg) {
+      this.save(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
+    } else if ((existingCfg.version || 2) < 3 && existingCfg.home && existingCfg.home.hero) {
+      // Migrar textos por defecto largos de v2 a v3 sin pisar ediciones personalizadas
+      if (existingCfg.home.hero.title === "Tecnología y soluciones para una protección contra incendios más inteligente") {
+        existingCfg.home.hero.title = DEFAULT_SITE_CONFIG.home.hero.title;
+        existingCfg.home.hero.subtitle = DEFAULT_SITE_CONFIG.home.hero.subtitle;
+        existingCfg.home.hero.normativeBadge = DEFAULT_SITE_CONFIG.home.hero.normativeBadge;
+      }
+      existingCfg.version = 3;
+      this.save(KEYS.CONFIG, existingCfg);
+    }
+    if (!localStorage.getItem(KEYS.PRODUCTS)) {
+      this.save(KEYS.PRODUCTS, ONFIRE_DATA.products);
+    }
+    if (!localStorage.getItem(KEYS.ORDERS)) {
+      this.save(KEYS.ORDERS, DEFAULT_ORDERS);
+    }
+    if (!localStorage.getItem(KEYS.QUOTES)) {
+      this.save(KEYS.QUOTES, DEFAULT_QUOTES);
+    }
+    if (!localStorage.getItem(KEYS.CUSTOMERS)) {
+      this.save(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
+    }
+    if (!localStorage.getItem(KEYS.USERS)) {
+      this.save(KEYS.USERS, DEFAULT_USERS);
+    }
+    if (!localStorage.getItem(KEYS.ACTIVITY)) {
+      this.save(KEYS.ACTIVITY, DEFAULT_ACTIVITY);
+    }
+    if (!localStorage.getItem(KEYS.TRAININGS)) {
+      this.save(KEYS.TRAININGS, ONFIRE_DATA.trainings);
+    }
+  }
+
+  load(key, fallback = null) {
+    try {
+      const data = localStorage.getItem(key);
+      return data ? JSON.parse(data) : fallback;
+    } catch (e) {
+      console.warn(`Error al leer clave ${key} de localStorage:`, e);
+      return fallback;
+    }
+  }
+
+  save(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      this.notify(key, value);
+    } catch (e) {
+      console.warn(`Error al guardar clave ${key} en localStorage:`, e);
+    }
+  }
+
+  subscribe(callback) {
+    this.subscribers.push(callback);
+    return () => {
+      this.subscribers = this.subscribers.filter(fn => fn !== callback);
+    };
+  }
+
+  notify(key, data) {
+    this.subscribers.forEach(fn => {
+      try { fn(key, data); } catch (err) { console.error('Error en suscriptor store:', err); }
+    });
+    window.dispatchEvent(new CustomEvent('onfire:store-updated', { detail: { key, data } }));
+  }
+
+  // ==========================================
+  // CONFIGURACIÓN WEB (CMS)
+  // ==========================================
+  getSiteConfig() {
+    if (this.isBackendMode && this.memoryState.config) {
+      return this.memoryState.config;
+    }
+    return this.load(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
+  }
+
+  saveSiteConfig(newConfig) {
+    if (this.isBackendMode) {
+      this.memoryState.config = newConfig;
+      this.notify(KEYS.CONFIG, newConfig);
+      apiClient.post('config.php', { config: newConfig })
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error guardando CMS en backend:', err));
+      return true;
+    }
+    this.save(KEYS.CONFIG, newConfig);
+    this.logActivity("Actualizó la configuración web del sitio");
+    return true;
+  }
+
+  // ==========================================
+  // PRODUCTOS
+  // ==========================================
+  getProducts() {
+    if (this.isBackendMode && Array.isArray(this.memoryState.products)) {
+      return this.memoryState.products;
+    }
+    return this.load(KEYS.PRODUCTS, ONFIRE_DATA.products);
+  }
+
+  getProductById(id) {
+    const products = this.getProducts();
+    return products.find(p => p.id === id || p.slug === id) || null;
+  }
+
+  saveProduct(productData) {
+    if (this.isBackendMode) {
+      const products = [...this.getProducts()];
+      const idx = products.findIndex(p => p.id === productData.id);
+      if (idx > -1) {
+        products[idx] = { ...products[idx], ...productData };
+      } else {
+        const assignedId = productData.id || ('prod-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900));
+        productData.id = assignedId;
+        productData.slug = productData.slug || assignedId;
+        products.unshift({ thumbnail: 'assets/images/prod-dod-220.svg', ...productData });
+      }
+      this.memoryState.products = products;
+      this.notify(KEYS.PRODUCTS, products);
+
+      apiClient.post('products.php', { ...productData, isNew: idx === -1 })
+        .then(res => {
+          if (res && res.product) {
+            this.hydrateFromBackend();
+          }
+        })
+        .catch(err => console.error('Error guardando producto:', err));
+      return true;
+    }
+
+    let products = this.getProducts();
+    const existingIndex = products.findIndex(p => p.id === productData.id);
+
+    if (existingIndex > -1) {
+      products[existingIndex] = { ...products[existingIndex], ...productData };
+      this.logActivity(`Actualizó producto: ${productData.name}`);
+    } else {
+      // Nuevo producto
+      const newId = productData.id || 'prod-' + Date.now();
+      const newProd = {
+        id: newId,
+        slug: productData.slug || newId,
+        thumbnail: productData.thumbnail || "assets/images/prod-dod-220.svg",
+        gallery: [productData.thumbnail || "assets/images/prod-dod-220.svg"],
+        features: productData.features || ["Equipo certificado para protección contra incendios."],
+        specifications: productData.specifications || [{ label: "Marca", value: productData.brand || "Detnov" }],
+        applications: productData.applications || ["Edificaciones comerciales e industriales"],
+        ...productData
+      };
+      products.unshift(newProd);
+      this.logActivity(`Creó nuevo producto: ${newProd.name}`);
+    }
+
+    this.save(KEYS.PRODUCTS, products);
+    return true;
+  }
+
+  deleteProduct(id) {
+    if (this.isBackendMode) {
+      this.memoryState.products = this.getProducts().filter(prod => prod.id !== id);
+      this.notify(KEYS.PRODUCTS, this.memoryState.products);
+      apiClient.del(`products.php?id=${encodeURIComponent(id)}`)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error eliminando producto:', err));
+      return true;
+    }
+
+    let products = this.getProducts();
+    const p = products.find(prod => prod.id === id);
+    products = products.filter(prod => prod.id !== id);
+    this.save(KEYS.PRODUCTS, products);
+    if (p) this.logActivity(`Eliminó producto: ${p.name}`);
+    return true;
+  }
+
+  // ==========================================
+  // PEDIDOS
+  // ==========================================
+  getOrders() {
+    if (this.isBackendMode) {
+      return this.memoryState.orders || [];
+    }
+    return this.load(KEYS.ORDERS, DEFAULT_ORDERS);
+  }
+
+  addOrder(order) {
+    if (this.isBackendMode) {
+      this.memoryState.orders = [order, ...(this.memoryState.orders || [])];
+      this.notify(KEYS.ORDERS, this.memoryState.orders);
+      apiClient.post('orders.php', order)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error registrando pedido:', err));
+      return true;
+    }
+
+    const orders = this.getOrders();
+    orders.unshift(order);
+    this.save(KEYS.ORDERS, orders);
+    this.logActivity(`Nuevo pedido recibido: #${order.orderNumber} por $${order.total.toFixed(2)} USD`);
+
+    // Sincronizar / crear cliente si no existe
+    this.syncCustomerFromOrder(order);
+    return true;
+  }
+
+  updateOrderStatus(orderNumber, newStatus, newPaymentStatus = null) {
+    if (this.isBackendMode) {
+      const orders = [...(this.memoryState.orders || [])];
+      const idx = orders.findIndex(o => o.orderNumber === orderNumber);
+      if (idx > -1) {
+        orders[idx].status = newStatus;
+        if (newPaymentStatus) orders[idx].paymentStatus = newPaymentStatus;
+        this.memoryState.orders = orders;
+        this.notify(KEYS.ORDERS, orders);
+      }
+      apiClient.patch('orders.php', { orderNumber, status: newStatus, paymentStatus: newPaymentStatus })
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error actualizando pedido:', err));
+      return true;
+    }
+
+    const orders = this.getOrders();
+    const idx = orders.findIndex(o => o.orderNumber === orderNumber);
+    if (idx > -1) {
+      orders[idx].status = newStatus;
+      if (newPaymentStatus) orders[idx].paymentStatus = newPaymentStatus;
+      this.save(KEYS.ORDERS, orders);
+      this.logActivity(`Actualizó estado del pedido #${orderNumber} a '${newStatus}'`);
+      return true;
+    }
+    return false;
+  }
+
+  // ==========================================
+  // COTIZACIONES
+  // ==========================================
+  getQuotes() {
+    if (this.isBackendMode) {
+      return this.memoryState.quotes || [];
+    }
+    return this.load(KEYS.QUOTES, DEFAULT_QUOTES);
+  }
+
+  addQuote(quote) {
+    if (this.isBackendMode) {
+      this.memoryState.quotes = [quote, ...(this.memoryState.quotes || [])];
+      this.notify(KEYS.QUOTES, this.memoryState.quotes);
+      apiClient.post('quotes.php', quote)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error guardando cotización:', err));
+      return true;
+    }
+
+    const quotes = this.getQuotes();
+    quotes.unshift(quote);
+    this.save(KEYS.QUOTES, quotes);
+    this.logActivity(`Nueva solicitud de cotización recibida: #${quote.code} (${quote.company})`);
+    return true;
+  }
+
+  updateQuoteStatus(code, newStatus, newStage = null) {
+    if (this.isBackendMode) {
+      const quotes = [...(this.memoryState.quotes || [])];
+      const idx = quotes.findIndex(q => q.code === code);
+      if (idx > -1) {
+        quotes[idx].status = newStatus;
+        if (newStage) quotes[idx].stage = newStage;
+        this.memoryState.quotes = quotes;
+        this.notify(KEYS.QUOTES, quotes);
+      }
+      apiClient.patch('quotes.php', { code, status: newStatus, stage: newStage })
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error actualizando cotización:', err));
+      return true;
+    }
+
+    const quotes = this.getQuotes();
+    const idx = quotes.findIndex(q => q.code === code);
+    if (idx > -1) {
+      quotes[idx].status = newStatus;
+      if (newStage) quotes[idx].stage = newStage;
+      this.save(KEYS.QUOTES, quotes);
+      this.logActivity(`Actualizó cotización #${code} a '${newStatus}'`);
+      return true;
+    }
+    return false;
+  }
+
+  addQuoteNote(code, noteText, author = "Admin") {
+    if (this.isBackendMode) {
+      const quotes = [...(this.memoryState.quotes || [])];
+      const idx = quotes.findIndex(q => q.code === code);
+      if (idx > -1) {
+        if (!quotes[idx].notes) quotes[idx].notes = [];
+        quotes[idx].notes.unshift({ author, text: noteText, date: new Date().toLocaleDateString('es-EC') });
+        this.memoryState.quotes = quotes;
+        this.notify(KEYS.QUOTES, quotes);
+      }
+      apiClient.patch('quotes.php', { code, noteText, author })
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error agregando nota:', err));
+      return true;
+    }
+
+    const quotes = this.getQuotes();
+    const idx = quotes.findIndex(q => q.code === code);
+    if (idx > -1) {
+      if (!quotes[idx].notes) quotes[idx].notes = [];
+      quotes[idx].notes.unshift({
+        author,
+        text: noteText,
+        date: new Date().toLocaleDateString('es-EC') + ' ' + new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })
+      });
+      this.save(KEYS.QUOTES, quotes);
+      return true;
+    }
+    return false;
+  }
+
+  // ==========================================
+  // CLIENTES
+  // ==========================================
+  getCustomers() {
+    if (this.isBackendMode) {
+      return this.memoryState.customers || [];
+    }
+    return this.load(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
+  }
+
+  saveCustomer(custData) {
+    if (this.isBackendMode) {
+      this.memoryState.customers = [custData, ...(this.memoryState.customers || [])];
+      this.notify(KEYS.CUSTOMERS, this.memoryState.customers);
+      apiClient.post('customers.php', custData)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error guardando cliente:', err));
+      return true;
+    }
+    const list = this.getCustomers();
+    list.unshift(custData);
+    this.save(KEYS.CUSTOMERS, list);
+    this.logActivity(`Registró cliente CRM: ${custData.name}`);
+    return true;
+  }
+
+  syncCustomerFromOrder(order) {
+    const customers = this.getCustomers();
+    const email = order.customer.email.toLowerCase();
+    const existing = customers.find(c => c.email.toLowerCase() === email);
+
+    if (existing) {
+      existing.ordersCount = (existing.ordersCount || 0) + 1;
+      existing.totalSpent = (existing.totalSpent || 0) + (order.total || 0);
+      existing.lastOrder = order.date.split(' ')[0];
+    } else {
+      customers.unshift({
+        id: "CLI-" + Math.floor(100 + Math.random() * 900),
+        name: `${order.customer.firstName} ${order.customer.lastName}`,
+        company: order.customer.company || "Particular",
+        email: order.customer.email,
+        phone: order.customer.phone,
+        city: order.shipping.city || "Guayaquil",
+        address: order.shipping.address || "",
+        status: "Activo",
+        type: "Cliente Online",
+        ordersCount: 1,
+        totalSpent: order.total || 0,
+        lastOrder: order.date.split(' ')[0],
+        quotesCount: 0,
+        trainingsCount: 0,
+        notes: "Registrado automáticamente a través de compra en línea."
+      });
+    }
+
+    this.save(KEYS.CUSTOMERS, customers);
+  }
+
+  // ==========================================
+  // CAPACITACIONES
+  // ==========================================
+  getTrainings() {
+    if (this.isBackendMode && Array.isArray(this.memoryState.trainings)) {
+      return this.memoryState.trainings;
+    }
+    return this.load(KEYS.TRAININGS, ONFIRE_DATA.trainings);
+  }
+
+  saveTraining(trainingData) {
+    if (this.isBackendMode) {
+      apiClient.post('trainings.php', trainingData)
+        .then(() => this.hydrateFromBackend())
+        .catch(err => console.error('Error guardando capacitación:', err));
+    }
+    const trainings = this.getTrainings();
+    const idx = trainings.findIndex(t => t.id === trainingData.id);
+    if (idx > -1) {
+      trainings[idx] = { ...trainings[idx], ...trainingData };
+      if (!this.isBackendMode) this.logActivity(`Actualizó capacitación: ${trainingData.title}`);
+    } else {
+      trainingData.id = trainingData.id || 'cap-' + Date.now();
+      trainings.unshift(trainingData);
+      if (!this.isBackendMode) this.logActivity(`Creó nueva capacitación: ${trainingData.title}`);
+    }
+    if (this.isBackendMode) {
+      this.memoryState.trainings = trainings;
+      this.notify(KEYS.TRAININGS, trainings);
+    } else {
+      this.save(KEYS.TRAININGS, trainings);
+    }
+  }
+
+  registerTraining(regData) {
+    if (this.isBackendMode) {
+      return apiClient.post('trainings.php?action=register', regData)
+        .then(res => {
+          this.hydrateFromBackend();
+          return res;
+        });
+    }
+    const trainings = this.getTrainings();
+    const idx = trainings.findIndex(t => t.id === regData.trainingId);
+    if (idx > -1) {
+      trainings[idx].enrolled = (trainings[idx].enrolled || 0) + 1;
+      this.save(KEYS.TRAININGS, trainings);
+    }
+    return Promise.resolve({ success: true });
+  }
+
+  async getTrainingRegistrations(trainingId) {
+    if (this.isBackendMode) {
+      const res = await apiClient.get(`trainings.php?action=registrations&trainingId=${encodeURIComponent(trainingId)}`);
+      return res.registrations || [];
+    }
+    return [];
+  }
+
+  getArticles() {
+    const cfg = this.getSiteConfig();
+    if (cfg && Array.isArray(cfg.articles) && cfg.articles.length > 0) {
+      return cfg.articles;
+    }
+    return ONFIRE_DATA.articles || [];
+  }
+
+  saveArticle(article) {
+    const cfg = JSON.parse(JSON.stringify(this.getSiteConfig()));
+    const current = this.getArticles();
+    const newArt = {
+      id: article.id || 'art-' + Date.now(),
+      title: article.title,
+      category: article.category || 'Ingeniería & Normativa',
+      date: article.date || new Date().toLocaleDateString('es-EC', { month: 'long', year: 'numeric' }),
+      reads: article.reads || '0 lecturas',
+      readTime: article.readTime || '5 min lectura',
+      content: article.content || article.summary || 'Artículo técnico publicado por OnFire Ingeniería.',
+      status: 'Publicado'
+    };
+    cfg.articles = [newArt, ...current];
+    return this.saveSiteConfig(cfg);
+  }
+
+  async createUser(userData) {
+    if (this.isBackendMode) {
+      const res = await apiClient.post('users.php', userData);
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const users = this.getUsers();
+    const newUser = {
+      id: 'usr-' + Date.now(),
+      name: userData.name,
+      email: userData.email.trim().toLowerCase(),
+      role: userData.role || 'CLIENTE',
+      roleTitle: userData.role === 'ADMIN' ? 'Administrador' : 'Cliente Registrado',
+      company: userData.company || 'OnFire',
+      phone: userData.phone || '',
+      password: userData.password || 'OnFire2026!',
+      avatar: (userData.name || 'OF').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase(),
+      status: 'Activo',
+      lastLogin: ''
+    };
+    users.unshift(newUser);
+    this.save(KEYS.USERS, users);
+    return { success: true, user: newUser };
+  }
+
+  async toggleUserStatus(userId, nextStatus) {
+    if (this.isBackendMode) {
+      const res = await apiClient.patch('users.php', { id: userId, status: nextStatus });
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const users = this.getUsers();
+    const idx = users.findIndex(u => u.id === userId);
+    if (idx > -1) {
+      users[idx].status = nextStatus;
+      this.save(KEYS.USERS, users);
+    }
+    return { success: true };
+  }
+
+  async updateProfile(profileData) {
+    if (this.isBackendMode) {
+      const res = await apiClient.post('auth.php?action=update_profile', profileData);
+      if (res && res.user) {
+        this.memoryState.user = res.user;
+        this.notify(KEYS.AUTH, res.user);
+      }
+      return res;
+    }
+    const user = this.getCurrentUser();
+    if (user) {
+      user.name = profileData.name;
+      user.company = profileData.company;
+      user.phone = profileData.phone;
+      this.save(KEYS.AUTH, user);
+    }
+    return { success: true, user };
+  }
+
+  downloadCsv(filename, headers, rows) {
+    const esc = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
+    const csvLines = [headers.map(esc).join(',')].concat(rows.map(r => r.map(esc).join(',')));
+    const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ==========================================
+  // LEADS, MENSAJES & MEDIOS (ARCHIVOS)
+  // ==========================================
+  getLeads() {
+    if (this.isBackendMode) {
+      return this.memoryState.leads || [];
+    }
+    return this.load(KEYS.LEADS, []);
+  }
+
+  getMessages() {
+    if (this.isBackendMode) {
+      return this.memoryState.messages || [];
+    }
+    return this.load(KEYS.MESSAGES, []);
+  }
+
+  submitContactMessage(contactData) {
+    if (this.isBackendMode) {
+      return apiClient.post('leads.php', contactData)
+        .then(res => {
+          this.hydrateFromBackend();
+          return res;
+        });
+    }
+    const msgs = this.getMessages();
+    msgs.unshift({
+      id: 'MSG-' + Date.now(),
+      from: contactData.name,
+      email: contactData.email,
+      subject: contactData.reason || contactData.topic,
+      message: contactData.message,
+      date: new Date().toLocaleDateString('es-EC'),
+      unread: true
+    });
+    this.save(KEYS.MESSAGES, msgs);
+    return Promise.resolve({ success: true });
+  }
+
+  getMedia() {
+    if (this.isBackendMode) {
+      return this.memoryState.media || [];
+    }
+    return this.load(KEYS.MEDIA, [
+      { id: "m-1", name: "prod-dod-220.svg", type: "SVG", size: "3.5 KB", path: "assets/images/prod-dod-220.svg", folder: "assets" },
+      { id: "m-2", name: "prod-cad-150-mini.svg", type: "SVG", size: "5.2 KB", path: "assets/images/prod-cad-150-mini.svg", folder: "assets" },
+      { id: "m-3", name: "prod-dspa-5-1.svg", type: "SVG", size: "4.7 KB", path: "assets/images/prod-dspa-5-1.svg", folder: "assets" },
+      { id: "m-4", name: "prod-sgd-010.svg", type: "SVG", size: "2.3 KB", path: "assets/images/prod-sgd-010.svg", folder: "assets" },
+      { id: "m-5", name: "prod-pcd-100.svg", type: "SVG", size: "3.1 KB", path: "assets/images/prod-pcd-100.svg", folder: "assets" }
+    ]);
+  }
+
+  async uploadFile(file, folder = 'media') {
+    if (!file) return { success: false, error: 'Archivo vacío' };
+    if (this.isBackendMode) {
+      const res = await apiClient.uploadFile(file, folder);
+      if (res && res.file && ['media', 'products', 'datasheets'].includes(folder)) {
+        this.memoryState.media = [res.file, ...(this.memoryState.media || [])];
+        this.notify(KEYS.MEDIA, this.memoryState.media);
+      }
+      return res;
+    }
+    // Fallback local en file:/// para demostración offline
+    const fakeUrl = 'uploads/' + folder + '/' + file.name.replace(/\s+/g, '_');
+    const localFile = {
+      id: 'med-' + Date.now(),
+      name: file.name,
+      fileName: file.name,
+      type: (file.name.split('.').pop() || 'FILE').toUpperCase(),
+      size: Math.max(1, Math.round(file.size / 1024)) + ' KB',
+      path: fakeUrl,
+      folder
+    };
+    const media = this.getMedia();
+    media.unshift(localFile);
+    this.save(KEYS.MEDIA, media);
+    return { success: true, url: fakeUrl, file: localFile };
+  }
+
+  async deleteMedia(id) {
+    if (this.isBackendMode) {
+      await apiClient.del(`media.php?id=${encodeURIComponent(id)}`);
+      this.memoryState.media = (this.memoryState.media || []).filter(m => m.id !== id);
+      this.notify(KEYS.MEDIA, this.memoryState.media);
+      return true;
+    }
+    const media = this.getMedia().filter(m => m.id !== id);
+    this.save(KEYS.MEDIA, media);
+    return true;
+  }
+
+  // ==========================================
+  // REGISTRO DE ACTIVIDAD
+  // ==========================================
+  getActivity() {
+    if (this.isBackendMode) {
+      return this.memoryState.activity || [];
+    }
+    return this.load(KEYS.ACTIVITY, DEFAULT_ACTIVITY);
+  }
+
+  logActivity(actionText, adminName = null) {
+    if (this.isBackendMode) {
+      return;
+    }
+    const user = this.getCurrentUser();
+    const admin = adminName || (user ? user.name : "Sistema");
+    const activity = this.getActivity();
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('es-EC') + ' ' + now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
+
+    activity.unshift({
+      id: "act-" + Date.now(),
+      admin: admin,
+      action: actionText,
+      date: dateStr,
+      ip: "190.152.14.88"
+    });
+
+    // Mantener los últimos 50 eventos
+    this.save(KEYS.ACTIVITY, activity.slice(0, 50));
+  }
+
+  // ==========================================
+  // AUTENTICACIÓN & SESIÓN
+  // ==========================================
+  getUsers() {
+    if (this.isBackendMode) {
+      return this.memoryState.users || [];
+    }
+    return this.load(KEYS.USERS, DEFAULT_USERS);
+  }
+
+  getCurrentUser() {
+    if (this.isBackendMode) {
+      return this.memoryState.user || null;
+    }
+    return this.load(KEYS.AUTH, null);
+  }
+
+  login(email, password) {
+    if (this.isBackendMode) {
+      return apiClient.post('auth.php?action=login', { email, password })
+        .then(async res => {
+          this.memoryState.user = res.user;
+          await this.hydrateFromBackend();
+          return { success: true, user: res.user };
+        })
+        .catch(err => ({
+          success: false,
+          message: err.message || 'Credenciales inválidas.'
+        }));
+    }
+
+    const users = this.getUsers();
+    const found = users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
+
+    if (!found) {
+      return { success: false, message: "Correo electrónico no registrado en OnFire." };
+    }
+
+    // Para la demo, validación permisiva o password
+    if (password && found.password && found.password !== password) {
+      return { success: false, message: "Contraseña incorrecta." };
+    }
+
+    // Crear sesión
+    const sessionUser = {
+      id: found.id,
+      name: found.name,
+      email: found.email,
+      role: found.role, // "ADMIN" o "CLIENTE"
+      roleTitle: found.roleTitle || (found.role === 'ADMIN' ? 'Administrador' : 'Cliente'),
+      company: found.company || "OnFire",
+      avatar: found.avatar || found.name.split(' ').map(n => n[0]).join('').slice(0, 2),
+      loggedInAt: new Date().toISOString()
+    };
+
+    this.save(KEYS.AUTH, sessionUser);
+    this.logActivity(`Inicio de sesión de ${sessionUser.name} (${sessionUser.role})`, sessionUser.name);
+    return { success: true, user: sessionUser };
+  }
+
+  registerClient(clientData) {
+    if (this.isBackendMode) {
+      return apiClient.post('auth.php?action=register', clientData)
+        .then(async res => {
+          this.memoryState.user = res.user;
+          await this.hydrateFromBackend();
+          return { success: true, user: res.user };
+        })
+        .catch(err => ({
+          success: false,
+          message: err.message || 'No se pudo completar el registro.'
+        }));
+    }
+
+    const users = this.getUsers();
+    const exists = users.find(u => u.email.toLowerCase() === clientData.email.trim().toLowerCase());
+
+    if (exists) {
+      return { success: false, message: "Este correo ya cuenta con una cuenta registrada." };
+    }
+
+    const newUser = {
+      id: "usr-" + Date.now(),
+      name: `${clientData.firstName} ${clientData.lastName}`.trim(),
+      role: "CLIENTE",
+      email: clientData.email.trim().toLowerCase(),
+      password: clientData.password,
+      company: clientData.company || "Particular",
+      phone: clientData.phone || "",
+      avatar: (clientData.firstName[0] || 'C') + (clientData.lastName[0] || 'L'),
+      roleTitle: "Cliente Registrado",
+      status: "Activo",
+      lastLogin: new Date().toLocaleDateString('es-EC')
+    };
+
+    users.push(newUser);
+    this.save(KEYS.USERS, users);
+
+    // Auto login
+    this.login(newUser.email, newUser.password);
+    return { success: true, user: newUser };
+  }
+
+  logout() {
+    if (this.isBackendMode) {
+      this.memoryState.user = null;
+      this.memoryState.orders = [];
+      this.memoryState.quotes = [];
+      this.memoryState.customers = [];
+      this.memoryState.users = [];
+      this.memoryState.media = [];
+      this.memoryState.activity = [];
+      apiClient.post('auth.php?action=logout', {}).catch(() => {});
+      this.notify(KEYS.AUTH, null);
+      return;
+    }
+
+    const user = this.getCurrentUser();
+    if (user) {
+      this.logActivity(`Cierre de sesión de ${user.name}`, user.name);
+    }
+    localStorage.removeItem(KEYS.AUTH);
+    this.notify(KEYS.AUTH, null);
+  }
+
+  // ==========================================
+  // UTILIDADES DE SEGURIDAD HTML / URL
+  // ==========================================
+  escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  safeUrl(url, fallback = '#/') {
+    if (!url || typeof url !== 'string') return fallback;
+    const trimmed = url.trim();
+    if (
+      trimmed.startsWith('#') ||
+      trimmed.startsWith('/') ||
+      trimmed.startsWith('assets/') ||
+      /^https?:\/\//i.test(trimmed) ||
+      /^mailto:/i.test(trimmed) ||
+      /^tel:/i.test(trimmed)
+    ) {
+      return this.escapeHtml(trimmed);
+    }
+    return fallback;
+  }
+
+  // ==========================================
+  // RESET DEMO A VALORES DE FÁBRICA
+  // ==========================================
+  resetToDefaults() {
+    this.save(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
+    this.save(KEYS.PRODUCTS, ONFIRE_DATA.products);
+    this.save(KEYS.ORDERS, DEFAULT_ORDERS);
+    this.save(KEYS.QUOTES, DEFAULT_QUOTES);
+    this.save(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
+    this.save(KEYS.USERS, DEFAULT_USERS);
+    this.save(KEYS.ACTIVITY, DEFAULT_ACTIVITY);
+    this.save(KEYS.TRAININGS, ONFIRE_DATA.trainings);
+    this.logActivity("Restableció todos los datos de demostración a valores de fábrica");
+    return true;
+  }
+}
+
+export const store = new OnFireStore();
+if (typeof window !== 'undefined') {
+  window.store = store;
+}

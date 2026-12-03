@@ -1,0 +1,185 @@
+/**
+ * ONFIRE - CONFIGURACIÓN GENERAL DEL SISTEMA (ADMIN)
+ * Parámetros fiscales, impuestos SRI, notificaciones y mantenimiento
+ */
+
+import { store } from '../store.js';
+import { adminLayout } from './adminLayout.js';
+import { toast } from '../components/toast.js';
+
+export const adminSettingsView = {
+  render() {
+    const config = store.getSiteConfig();
+    const notifications = config.notifications || { newOrder: true, newQuote: true, lowStock: true };
+
+    const contentHtml = `
+      <div class="space-y-6 max-w-4xl">
+        
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Configuración del Sistema</h1>
+            <p class="text-xs text-neutral-500">Ajustes generales de la empresa, parámetros fiscales de Ecuador y alertas operativas.</p>
+          </div>
+          <button id="btn-save-settings" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm">
+            Guardar Configuración
+          </button>
+        </div>
+
+        <!-- 1. Fiscal and Commercial Parameters -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
+          <div class="flex items-center gap-2 pb-3 border-b border-neutral-100">
+            <span class="text-lg">🏛️</span>
+            <h2 class="text-sm font-bold text-neutral-900">Parámetros Comerciales &amp; SRI</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Razón Social</label>
+              <input type="text" id="set-legal-name" value="${store.escapeHtml(config.company.legalName || config.company.name || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">RUC Registrado</label>
+              <input type="text" id="set-ruc" value="${store.escapeHtml(config.company.ruc || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Moneda Oficial de Transacción</label>
+              <input type="text" disabled value="USD - Dólar Estadounidense ($)" class="w-full px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-500 text-xs cursor-not-allowed" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Tarifa General del IVA (Ecuador)</label>
+              <input type="text" disabled value="15% IVA (Ley Orgánica SRI)" class="w-full px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-500 text-xs cursor-not-allowed" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-neutral-700 mb-1">Dirección Matriz</label>
+              <input type="text" id="set-address" value="${store.escapeHtml(config.company.address || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Notifications & Alerts -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
+          <div class="flex items-center gap-2 pb-3 border-b border-neutral-100">
+            <span class="text-lg">🔔</span>
+            <h2 class="text-sm font-bold text-neutral-900">Notificaciones y Alertas Automáticas</h2>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
+              <div>
+                <span class="font-bold text-neutral-900 block">Aviso inmediato por nuevo pedido</span>
+                <span class="text-[10px] text-neutral-500">Notificar cuando un cliente realiza una compra en línea</span>
+              </div>
+              <input type="checkbox" id="set-alert-order" ${notifications.newOrder !== false ? 'checked' : ''} class="rounded border-neutral-300 text-red-600 focus:ring-0" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
+              <div>
+                <span class="font-bold text-neutral-900 block">Alerta de nueva cotización entrante</span>
+                <span class="text-[10px] text-neutral-500">Notificar a ejecutivos técnicos comerciales en Guayaquil</span>
+              </div>
+              <input type="checkbox" id="set-alert-quote" ${notifications.newQuote !== false ? 'checked' : ''} class="rounded border-neutral-300 text-red-600 focus:ring-0" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
+              <div>
+                <span class="font-bold text-neutral-900 block">Alerta de stock crítico</span>
+                <span class="text-[10px] text-neutral-500">Avisar cuando un equipo tenga 5 o menos unidades en bodega</span>
+              </div>
+              <input type="checkbox" id="set-alert-stock" ${notifications.lowStock !== false ? 'checked' : ''} class="rounded border-neutral-300 text-red-600 focus:ring-0" />
+            </label>
+          </div>
+        </div>
+
+        ${store.isBackendMode ? `
+          <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs">
+            <h2 class="text-sm font-bold text-neutral-900">Sincronización con Servidor MySQL (Hostinger)</h2>
+            <p class="text-xs text-neutral-500">
+              Los cambios se guardan directamente en tu base de datos MySQL. Si modificaste registros directamente en phpMyAdmin, puedes recargar el caché de la sesión aquí.
+            </p>
+            <button id="btn-sync-mysql" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs transition-colors">
+              🔄 Recargar datos desde MySQL
+            </button>
+          </div>
+        ` : `
+          <div class="p-6 rounded-2xl bg-red-50/70 border border-red-200 space-y-4 shadow-xs">
+            <div class="flex items-center gap-2 pb-3 border-b border-red-200/70">
+              <span class="text-lg">⚠️</span>
+              <div>
+                <h2 class="text-sm font-bold text-red-900">Zona de Restauración de la Demostración</h2>
+                <span class="text-[10px] text-red-700">Permite dejar la plataforma local limpia como el primer día</span>
+              </div>
+            </div>
+            <p class="text-xs text-red-800 leading-relaxed">
+              Si realizaste modificaciones locales de prueba, puedes regresar toda la información local al estado original.
+            </p>
+            <div class="pt-1">
+              <button id="btn-reset-demo-data" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs shadow-sm transition-all flex items-center gap-2">
+                <span>↺ Restablecer datos de demostración</span>
+              </button>
+            </div>
+          </div>
+        `}
+
+      </div>
+    `;
+
+    return adminLayout.render(contentHtml, 'configuracion');
+  },
+
+  mount() {
+    adminLayout.mount();
+
+    const saveBtn = document.getElementById('btn-save-settings');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const cfg = JSON.parse(JSON.stringify(store.getSiteConfig()));
+        cfg.company.legalName = document.getElementById('set-legal-name')?.value || cfg.company.legalName;
+        cfg.company.ruc = document.getElementById('set-ruc')?.value || cfg.company.ruc;
+        cfg.company.address = document.getElementById('set-address')?.value || cfg.company.address;
+        cfg.notifications = {
+          newOrder: !!document.getElementById('set-alert-order')?.checked,
+          newQuote: !!document.getElementById('set-alert-quote')?.checked,
+          lowStock: !!document.getElementById('set-alert-stock')?.checked
+        };
+        store.saveSiteConfig(cfg);
+        toast.show({
+          title: "Configuración guardada",
+          message: "Parámetros comerciales y alertas actualizados correctamente.",
+          type: "success"
+        });
+      });
+    }
+
+    const syncBtn = document.getElementById('btn-sync-mysql');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', async () => {
+        await store.hydrateFromBackend();
+        toast.show({ title: "Sincronizado", message: "Datos actualizados desde MySQL.", type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      });
+    }
+
+    const resetBtn = document.getElementById('btn-reset-demo-data');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (confirm("¿Estás seguro de que deseas restablecer todos los datos locales de demostración?")) {
+          store.resetToDefaults();
+          toast.show({
+            title: "Datos restablecidos con éxito",
+            message: "La plataforma OnFire ha vuelto a su configuración original.",
+            type: "success"
+          });
+          setTimeout(() => {
+            window.location.hash = '#/admin';
+          }, 800);
+        }
+      });
+    }
+  }
+};

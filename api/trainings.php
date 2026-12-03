@@ -1,0 +1,112 @@
+<?php
+/**
+ * ONFIRE - CAPACITACIONES TÉCNICAS E INSCRIPCIONES
+ */
+
+require_once __DIR__ . '/_bootstrap.php';
+
+$pdo = getPDO();
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$action = $_GET['action'] ?? '';
+
+if ($method === 'GET' && $action === 'registrations') {
+    requireAdmin();
+    $trainingId = trim((string)($_GET['trainingId'] ?? ''));
+    if ($trainingId !== '') {
+        $stmt = $pdo->prepare('SELECT * FROM training_registrations WHERE training_id = ? ORDER BY created_at DESC');
+        $stmt->execute([$trainingId]);
+    } else {
+        $stmt = $pdo->query('SELECT * FROM training_registrations ORDER BY created_at DESC');
+    }
+    $rows = $stmt->fetchAll();
+    $registrations = array_map(static function ($r) {
+        return [
+            'id' => $r['id'],
+            'trainingId' => $r['training_id'],
+            'name' => trim($r['first_name'] . ' ' . $r['last_name']),
+            'company' => $r['company'] ?: 'Particular',
+            'role' => $r['job_role'],
+            'email' => $r['email'],
+            'phone' => $r['phone'],
+            'date' => date('d/m/Y H:i', strtotime($r['created_at']))
+        ];
+    }, $rows);
+    jsonResponse(['success' => true, 'registrations' => $registrations]);
+}
+
+if ($method === 'GET') {
+    $rows = $pdo->query('SELECT * FROM trainings ORDER BY created_at DESC')->fetchAll();
+    jsonResponse(['success' => true, 'trainings' => array_map('formatTrainingRow', $rows)]);
+}
+
+if ($method === 'POST' && $action === 'register') {
+    $data = getJsonBody();
+    $trainingId = trim((string)($data['trainingId'] ?? ''));
+    $firstName = trim((string)($data['firstName'] ?? ''));
+    $lastName = trim((string)($data['lastName'] ?? ''));
+    $company = trim((string)($data['company'] ?? ''));
+    $jobRole = trim((string)($data['role'] ?? ''));
+    $email = strtolower(trim((string)($data['email'] ?? '')));
+    $phone = trim((string)($data['phone'] ?? ''));
+
+    if ($trainingId === '' || $firstName === '' || $email === '') {
+        jsonResponse(['success' => false, 'error' => 'Completa los campos obligatorios para inscribirte.'], 400);
+    }
+
+    $ins = $pdo->prepare(
+        'INSERT INTO training_registrations (training_id, first_name, last_name, company, job_role, email, phone)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
+    );
+    $ins->execute([$trainingId, $firstName, $lastName, $company, $jobRole, $email, $phone]);
+
+    $upd = $pdo->prepare('UPDATE trainings SET enrolled = enrolled + 1 WHERE id = ?');
+    $upd->execute([$trainingId]);
+
+    logActivity($pdo, "Nueva inscripción a capacitación ($trainingId): $firstName $lastName", "$firstName $lastName");
+    jsonResponse(['success' => true], 201);
+}
+
+if ($method === 'POST') {
+    $admin = requireAdmin();
+    $data = getJsonBody();
+    $title = trim((string)($data['title'] ?? ''));
+    if ($title === '') {
+        jsonResponse(['success' => false, 'error' => 'El título de la capacitación es requerido.'], 400);
+    }
+
+    $id = trim((string)($data['id'] ?? '')) ?: ('cap-' . time() . '-' . bin2hex(random_bytes(2)));
+    $category = trim((string)($data['category'] ?? 'Formación Técnica'));
+    $modality = trim((string)($data['modality'] ?? 'Presencial · Guayaquil'));
+    $dateLabel = trim((string)($data['date'] ?? 'Próximamente'));
+    $timeLabel = trim((string)($data['time'] ?? '09:00 - 13:00'));
+    $duration = trim((string)($data['duration'] ?? '4 horas'));
+    $instructor = trim((string)($data['instructor'] ?? 'Equipo Ingeniería OnFire'));
+    $audience = trim((string)($data['targetAudience'] ?? 'Ingenieros y personal técnico'));
+    $topics = !empty($data['topics']) && is_array($data['topics']) ? $data['topics'] : ['Normativa y aplicación práctica'];
+    $price = (float)($data['price'] ?? 0);
+    $capacity = max(1, (int)($data['capacity'] ?? 25));
+    $enrolled = max(0, (int)($data['enrolled'] ?? 0));
+    $status = trim((string)($data['status'] ?? 'Inscripciones Abiertas'));
+    $statusType = trim((string)($data['statusType'] ?? 'open'));
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO trainings (id, title, category, modality, date_label, time_label, duration, instructor, target_audience, topics_json, price, capacity, enrolled, status, status_type)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           title = VALUES(title), category = VALUES(category), modality = VALUES(modality),
+           date_label = VALUES(date_label), time_label = VALUES(time_label), duration = VALUES(duration),
+           instructor = VALUES(instructor), target_audience = VALUES(target_audience),
+           topics_json = VALUES(topics_json), price = VALUES(price), capacity = VALUES(capacity),
+           status = VALUES(status), status_type = VALUES(status_type)'
+    );
+    $stmt->execute([
+        $id, $title, $category, $modality, $dateLabel, $timeLabel, $duration,
+        $instructor, $audience, json_encode($topics, JSON_UNESCAPED_UNICODE),
+        $price, $capacity, $enrolled, $status, $statusType
+    ]);
+
+    logActivity($pdo, "Guardó capacitación: $title", $admin['name']);
+    jsonResponse(['success' => true, 'id' => $id]);
+}
+
+jsonResponse(['success' => false, 'error' => 'Método no permitido.'], 405);

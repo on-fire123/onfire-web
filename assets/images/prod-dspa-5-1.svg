@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="canisterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b91c1c"/>
+      <stop offset="35%" stop-color="#ef4444"/>
+      <stop offset="70%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="metalSteel" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <filter id="dspaShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  
+  <!-- Tactical Heavy Duty Handle on Top -->
+  <path d="M 130,100 C 130,45 250,45 250,100" fill="none" stroke="#0f172a" stroke-width="18" stroke-linecap="round" filter="url(#dspaShadow)"/>
+  <path d="M 130,100 C 130,50 250,50 250,100" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+  
+  <!-- Safety Pull Pin & Ring -->
+  <circle cx="105" cy="85" r="14" fill="none" stroke="#f59e0b" stroke-width="3.5"/>
+  <line x1="118" y1="85" x2="140" y2="85" stroke="#f59e0b" stroke-width="4"/>
+  <rect x="92" y="102" width="26" height="12" rx="3" fill="#dc2626"/>
+  <text x="105" y="111" font-family="system-ui, sans-serif" font-size="6" font-weight="900" fill="#fff" text-anchor="middle">PULL</text>
+  
+  <!-- Canister Collar / Neck -->
+  <rect x="145" y="90" width="90" height="24" rx="4" fill="url(#metalSteel)"/>
+  
+  <!-- Main Aerosol Generator Canister -->
+  <rect x="90" y="110" width="200" height="230" rx="14" fill="url(#canisterGrad)" stroke="#450a0a" stroke-width="2.5" filter="url(#dspaShadow)"/>
+  
+  <!-- Radial Discharge Perimeter Nozzles / Grid -->
+  <g fill="#1e293b">
+    <rect x="100" y="125" width="180" height="14" rx="3"/>
+    <circle cx="115" cy="132" r="4" fill="#f8fafc"/>
+    <circle cx="135" cy="132" r="4" fill="#f8fafc"/>
+    <circle cx="155" cy="132" r="4" fill="#f8fafc"/>
+    <circle cx="175" cy="132" r="4" fill="#f8fafc"/>
+    <circle cx="195" cy="132" r="4" fill="#f8fafc"/>
+    <circle cx="215" cy="132" r="4" fill="#f8fafc"/>
+    <circle cx="235" cy="132" r="4" fill="#f8fafc"/>
+    <circle cx="255" cy="132" r="4" fill="#f8fafc"/>
+  </g>
+  
+  <!-- Center Technical Label -->
+  <rect x="105" y="155" width="170" height="150" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  
+  <!-- DSPA Official Brand Mark -->
+  <text x="190" y="185" font-family="system-ui, sans-serif" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="3">DSPA</text>
+  <text x="190" y="200" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#38bdf8" text-anchor="middle">CONDENSED AEROSOL 5-1</text>
+  
+  <!-- Features specs on badge -->
+  <line x1="120" y1="210" x2="260" y2="210" stroke="#334155" stroke-width="1"/>
+  <text x="190" y="226" font-family="system-ui, sans-serif" font-size="8.5" fill="#e2e8f0" text-anchor="middle">VOLUMEN MÁX: 110 m³</text>
+  <text x="190" y="240" font-family="system-ui, sans-serif" font-size="8.5" fill="#e2e8f0" text-anchor="middle">DESCARGA: 25 SEG · 360°</text>
+  <text x="190" y="254" font-family="system-ui, sans-serif" font-size="8.5" fill="#34d399" text-anchor="middle">NO CONDUCTOR · ODP = 0 · GWP = 0</text>
+  <text x="190" y="268" font-family="system-ui, sans-serif" font-size="8" fill="#94a3b8" text-anchor="middle">SIN PRESURIZACIÓN · EPA SNAP</text>
+  
+  <!-- Class badges: A B C F -->
+  <g transform="translate(130, 278)">
+    <rect x="0" y="0" width="24" height="18" rx="3" fill="#22c55e"/><text x="12" y="13" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">A</text>
+    <rect x="30" y="0" width="24" height="18" rx="3" fill="#ef4444"/><text x="42" y="13" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">B</text>
+    <rect x="60" y="0" width="24" height="18" rx="3" fill="#3b82f6"/><text x="72" y="13" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">C</text>
+    <rect x="90" y="0" width="24" height="18" rx="3" fill="#eab308"/><text x="102" y="13" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">F</text>
+  </g>
+  
+  <!-- Base bumper -->
+  <rect x="90" y="325" width="200" height="22" rx="4" fill="#0f172a"/>
+  <text x="190" y="375" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#f87171" text-anchor="middle">PRIMERA RESPUESTA INDUSTRIAL</text>
+</svg>
