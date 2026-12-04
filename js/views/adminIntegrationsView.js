@@ -217,76 +217,173 @@ export const adminIntegrationsView = {
 
           <!-- 3. SRI FACTURACIÓN ELECTRÓNICA ECUADOR -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
-            <div class="flex items-start justify-between">
+            <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center font-black text-lg">
                   🏛️
                 </div>
                 <div>
-                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
                     SRI Facturación Electrónica
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Ambiente Pruebas</span>
+                    <span id="sri-env-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                      ${store.isBackendMode ? 'Verificando...' : 'Ambiente Pruebas'}
+                    </span>
                   </h3>
-                  <p class="text-[11px] text-neutral-500">RUC: 0992345678001 · Guayaquil, Ecuador</p>
+                  <p id="sri-company-subtitle" class="text-[11px] text-neutral-500">RUC: 0992345678001 · Guayaquil, Ecuador</p>
                 </div>
               </div>
+              <button type="button" id="btn-toggle-sri-cfg" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors shrink-0">
+                ⚙️ Configurar
+              </button>
             </div>
 
             <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
               <div class="flex justify-between text-neutral-500">
-                <span>Firma Electrónica:</span>
-                <span class="text-emerald-600 font-semibold">Security Data (Válida hasta 2028)</span>
-              </div>
-              <div class="flex justify-between text-neutral-500">
-                <span>Esquema Tributario:</span>
-                <span class="text-neutral-900 font-medium">IVA 15% · Régimen General SRI</span>
-              </div>
-              <div class="flex justify-between text-neutral-500">
                 <span>Web Services SRI:</span>
-                <span class="text-neutral-700 font-mono text-[11px]">celcer.sri.gob.ec/comprobantes</span>
+                <span id="sri-ws-status" class="text-neutral-700 font-semibold">${store.isBackendMode ? 'Consultando...' : 'celcer.sri.gob.ec'}</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Serie / Punto Emisión:</span>
+                <span id="sri-series-label" class="text-neutral-900 font-mono font-medium">001-001 · IVA 15%</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Firma Electrónica:</span>
+                <span id="sri-signature-label" class="text-emerald-600 font-semibold">Security Data (Válida hasta 2028)</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Última Verificación:</span>
+                <span id="sri-last-check" class="text-neutral-700 font-mono">—</span>
               </div>
             </div>
 
-            <button id="btn-check-sri" class="px-3.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
-              Verificar Conexión SRI
-            </button>
+            <!-- Panel configuración SRI -->
+            <form id="sri-config-form" class="hidden p-3.5 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Ambiente SRI</label>
+                  <select id="sri-env-input" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900 focus:outline-none focus:border-blue-500">
+                    <option value="1">1 - Pruebas (celcer)</option>
+                    <option value="2">2 - Producción (cel)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Establecimiento</label>
+                  <input type="text" id="sri-estab-input" maxlength="3" value="001" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Punto Emisión</label>
+                  <input type="text" id="sri-pto-input" maxlength="3" value="001" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Contabilidad</label>
+                  <select id="sri-acc-input" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900">
+                    <option value="SI">SI - Obligado</option>
+                    <option value="NO">NO</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Entidad Firma</label>
+                  <input type="text" id="sri-provider-input" value="Security Data" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Vigencia</label>
+                  <input type="text" id="sri-expiry-input" value="2028" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <a href="#/admin/configuracion" class="text-[11px] font-semibold text-blue-700 hover:underline">Editar RUC y Razón Social →</a>
+                <button type="submit" id="btn-save-sri" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                  Guardar y Probar SRI
+                </button>
+              </div>
+            </form>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <button id="btn-check-sri" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-blue-600 text-white text-xs font-bold transition-colors">
+                  🏛️ Verificar Conexión SRI
+                </button>
+                <a href="#/admin/pedidos" class="text-[11px] font-semibold text-neutral-500 hover:text-neutral-900">Ver RIDE / XML en Pedidos →</a>
+              </div>
+              <div id="sri-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-28 overflow-y-auto hidden"></div>
+            </div>
           </div>
 
           <!-- 4. PASARELA DE PAGOS PAYPHONE -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
-            <div class="flex items-start justify-between">
+            <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center font-black text-lg">
                   💳
                 </div>
                 <div>
-                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
                     PayPhone &amp; Tarjetas
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Activo</span>
+                    <span id="pp-status-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200">
+                      ${store.isBackendMode ? 'Verificando...' : 'Modo Demo'}
+                    </span>
                   </h3>
                   <p class="text-[11px] text-neutral-500">Visa, Mastercard, Diners, Discover (USD)</p>
                 </div>
               </div>
+              <button type="button" id="btn-toggle-pp-cfg" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors shrink-0">
+                ⚙️ Configurar
+              </button>
             </div>
 
             <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
               <div class="flex justify-between text-neutral-500">
+                <span>Estado de API:</span>
+                <span id="pp-api-status" class="text-neutral-700 font-semibold">${store.isBackendMode ? 'Consultando...' : 'Pago simulado local'}</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
                 <span>Modo de Operación:</span>
-                <span class="text-neutral-900 font-medium">Producción (Cobro en línea)</span>
+                <span id="pp-mode-label" class="text-neutral-900 font-medium">Sandbox / Pruebas</span>
               </div>
               <div class="flex justify-between text-neutral-500">
-                <span>Cuenta de Acreditación:</span>
+                <span>Store ID / Token:</span>
+                <span id="pp-store-preview" class="text-neutral-700 font-mono text-[11px]">Sin configurar</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Cuenta Acreditación:</span>
                 <span class="text-neutral-700 font-medium">Banco Pichincha Cta. Cte.</span>
-              </div>
-              <div class="flex justify-between text-neutral-500">
-                <span>Tasa de Comisión:</span>
-                <span class="text-neutral-700 font-mono">3.8% + IVA por transacción</span>
               </div>
             </div>
 
-            <button id="btn-test-payphone" class="px-3.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
-              Comprobar Token PayPhone
-            </button>
+            <!-- Panel configuración PayPhone -->
+            <form id="pp-config-form" class="hidden p-3.5 rounded-xl bg-red-50/60 border border-red-200/80 space-y-2.5">
+              <div class="text-[11px] text-neutral-700 leading-relaxed">
+                Obtén tu <strong>Token</strong> y <strong>Store ID</strong> en <em>developer.payphone.app</em> para cobrar con tarjeta en el Checkout:
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Bearer Token PayPhone</label>
+                  <input type="password" id="pp-token-input" placeholder="eyJhbGciOi..." class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Store ID</label>
+                  <input type="text" id="pp-store-input" placeholder="Ej. 123456" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <select id="pp-mode-input" class="px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs text-neutral-900">
+                  <option value="sandbox">Modo Pruebas (Sandbox)</option>
+                  <option value="production">Modo Producción</option>
+                </select>
+                <button type="submit" id="btn-save-pp" class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors">
+                  Guardar y Probar Token
+                </button>
+              </div>
+            </form>
+
+            <div class="space-y-2">
+              <button id="btn-test-payphone" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-bold transition-colors">
+                💳 Comprobar Token PayPhone
+              </button>
+              <div id="pp-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-28 overflow-y-auto hidden"></div>
+            </div>
           </div>
 
         </div>
@@ -493,7 +590,6 @@ export const adminIntegrationsView = {
           waStatusBadge.textContent = 'Falta Configurar';
           waApiStatus.className = 'text-amber-600 font-semibold';
           waApiStatus.textContent = 'Pendiente credenciales Meta';
-          if (waCfgForm) waCfgForm.classList.remove('hidden');
         } else {
           waStatusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-200';
           waStatusBadge.textContent = 'Error';
@@ -600,27 +696,236 @@ export const adminIntegrationsView = {
       });
     }
 
-    // SRI check
+    // SRI Facturación Electrónica (Real SOAP/WSDL Status & Config)
+    const sriEnvBadge = document.getElementById('sri-env-badge');
+    const sriCompanySub = document.getElementById('sri-company-subtitle');
+    const sriWsStatus = document.getElementById('sri-ws-status');
+    const sriSeriesLabel = document.getElementById('sri-series-label');
+    const sriSigLabel = document.getElementById('sri-signature-label');
+    const sriLastCheck = document.getElementById('sri-last-check');
+    const toggleSriCfgBtn = document.getElementById('btn-toggle-sri-cfg');
+    const sriCfgForm = document.getElementById('sri-config-form');
+    const sriEnvInput = document.getElementById('sri-env-input');
+    const sriEstabInput = document.getElementById('sri-estab-input');
+    const sriPtoInput = document.getElementById('sri-pto-input');
+    const sriAccInput = document.getElementById('sri-acc-input');
+    const sriProviderInput = document.getElementById('sri-provider-input');
+    const sriExpiryInput = document.getElementById('sri-expiry-input');
+    const saveSriBtn = document.getElementById('btn-save-sri');
     const sriBtn = document.getElementById('btn-check-sri');
-    if (sriBtn) {
-      sriBtn.addEventListener('click', () => {
-        toast.show({
-          title: "Servicios SRI Ecuador",
-          message: "Conexión autorizada y certificado digital válido.",
-          type: "success"
-        });
+    const sriLogBox = document.getElementById('sri-log-box');
+
+    const applySriStatus = (st) => {
+      if (!st) return;
+      if (sriEnvBadge) {
+        sriEnvBadge.textContent = st.environmentLabel || 'Ambiente Pruebas';
+        sriEnvBadge.className = st.environment === '2'
+          ? 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200';
+      }
+      if (sriCompanySub && st.company) {
+        sriCompanySub.textContent = `RUC: ${st.company.ruc || '0992345678001'} · ${st.company.legalName || 'OnFire Ecuador'}`;
+      }
+      if (sriWsStatus) {
+        sriWsStatus.className = st.wsConnected ? 'text-emerald-600 font-semibold' : 'text-red-600 font-semibold';
+        sriWsStatus.textContent = st.wsConnected ? `● ${st.wsStatus} (${st.latencyMs}ms)` : (st.error || st.wsStatus || 'Sin respuesta');
+      }
+      if (sriSeriesLabel) {
+        sriSeriesLabel.textContent = `${st.establishment || '001'}-${st.emissionPoint || '001'} · IVA 15%`;
+      }
+      if (sriSigLabel) {
+        sriSigLabel.textContent = `${st.signatureProvider || 'Security Data'} (Válida hasta ${st.signatureExpiry || '2028'})`;
+      }
+      if (sriLastCheck) sriLastCheck.textContent = st.lastCheckAt || '—';
+      if (sriEnvInput && st.environment) sriEnvInput.value = st.environment;
+      if (sriEstabInput && st.establishment) sriEstabInput.value = st.establishment;
+      if (sriPtoInput && st.emissionPoint) sriPtoInput.value = st.emissionPoint;
+      if (sriAccInput && st.accountingRequired) sriAccInput.value = st.accountingRequired;
+      if (sriProviderInput && st.signatureProvider) sriProviderInput.value = st.signatureProvider;
+      if (sriExpiryInput && st.signatureExpiry) sriExpiryInput.value = st.signatureExpiry;
+    };
+
+    if (toggleSriCfgBtn && sriCfgForm) {
+      toggleSriCfgBtn.addEventListener('click', () => sriCfgForm.classList.toggle('hidden'));
+    }
+
+    if (store.isBackendMode) {
+      apiClient.get('sri.php?action=status')
+        .then(applySriStatus)
+        .catch(() => { if (sriWsStatus) sriWsStatus.textContent = 'No disponible'; });
+    }
+
+    if (sriCfgForm && saveSriBtn) {
+      sriCfgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!store.isBackendMode) {
+          toast.show({ title: 'Modo Demo', message: 'Guarda la configuración en servidor PHP/MySQL.', type: 'info' });
+          return;
+        }
+        saveSriBtn.disabled = true;
+        saveSriBtn.textContent = 'Probando SRI...';
+        try {
+          const res = await apiClient.post('sri.php?action=save', {
+            environment: sriEnvInput?.value || '1',
+            establishment: sriEstabInput?.value || '001',
+            emissionPoint: sriPtoInput?.value || '001',
+            accountingRequired: sriAccInput?.value || 'SI',
+            signatureProvider: sriProviderInput?.value || 'Security Data',
+            signatureExpiry: sriExpiryInput?.value || '2028'
+          });
+          applySriStatus(res);
+          sriCfgForm.classList.add('hidden');
+          toast.show({ title: 'Configuración SRI guardada', message: `Estado Web Services: ${res.wsStatus} (${res.latencyMs}ms).`, type: res.wsConnected ? 'success' : 'info' });
+        } catch (err) {
+          toast.show({ title: 'Error SRI', message: err.message || 'No se pudo guardar', type: 'error' });
+        } finally {
+          saveSriBtn.disabled = false;
+          saveSriBtn.textContent = 'Guardar y Probar SRI';
+        }
       });
     }
 
-    // PayPhone check
+    if (sriBtn && sriLogBox) {
+      sriBtn.addEventListener('click', async () => {
+        sriLogBox.classList.remove('hidden');
+        if (!store.isBackendMode) {
+          sriLogBox.innerHTML = `<div class="text-amber-400">&gt; Modo demo local: conecta servidor PHP para probar SOAP SRI real.</div>`;
+          return;
+        }
+        sriBtn.disabled = true;
+        sriBtn.textContent = '⏳ Consultando SRI...';
+        sriLogBox.innerHTML = `<div class="text-neutral-400">&gt; Verificando WSDL oficial del SRI Ecuador...</div>`;
+        try {
+          const res = await apiClient.post('sri.php?action=check', {});
+          applySriStatus(res);
+          sriLogBox.innerHTML = `
+            <div class="${res.wsConnected ? 'text-emerald-400' : 'text-red-400'}">&gt; ${escapeHtml(res.endpoint)}</div>
+            <div class="text-neutral-300">&gt; Estado: ${escapeHtml(res.wsStatus)} · Latencia: ${res.latencyMs}ms · Serie ${escapeHtml(res.establishment)}-${escapeHtml(res.emissionPoint)}</div>
+          `;
+          toast.show({
+            title: 'Servicios SRI Ecuador',
+            message: res.wsConnected ? `Web Services SRI operativos (${res.latencyMs}ms).` : (res.error || 'SRI sin respuesta'),
+            type: res.wsConnected ? 'success' : 'error'
+          });
+        } catch (err) {
+          sriLogBox.innerHTML = `<div class="text-red-400">&gt; Error: ${escapeHtml(err.message)}</div>`;
+        } finally {
+          sriBtn.disabled = false;
+          sriBtn.textContent = '🏛️ Verificar Conexión SRI';
+        }
+      });
+    }
+
+    // PayPhone & Tarjetas (Real Config & Token Verification)
+    const ppStatusBadge = document.getElementById('pp-status-badge');
+    const ppApiStatus = document.getElementById('pp-api-status');
+    const ppModeLabel = document.getElementById('pp-mode-label');
+    const ppStorePreview = document.getElementById('pp-store-preview');
+    const togglePpCfgBtn = document.getElementById('btn-toggle-pp-cfg');
+    const ppCfgForm = document.getElementById('pp-config-form');
+    const ppTokenInput = document.getElementById('pp-token-input');
+    const ppStoreInput = document.getElementById('pp-store-input');
+    const ppModeInput = document.getElementById('pp-mode-input');
+    const savePpBtn = document.getElementById('btn-save-pp');
     const ppBtn = document.getElementById('btn-test-payphone');
-    if (ppBtn) {
-      ppBtn.addEventListener('click', () => {
-        toast.show({
-          title: "PayPhone Gateway",
-          message: "Token activo y listo para procesar pagos con tarjeta.",
-          type: "info"
-        });
+    const ppLogBox = document.getElementById('pp-log-box');
+
+    const applyPayphoneStatus = (st) => {
+      if (!st) return;
+      if (ppModeLabel) ppModeLabel.textContent = st.mode === 'production' ? 'Producción (Cobro real)' : 'Sandbox / Pruebas';
+      if (ppModeInput && st.mode) ppModeInput.value = st.mode;
+      if (ppStoreInput && st.storeId) ppStoreInput.value = st.storeId;
+      if (ppStorePreview) {
+        ppStorePreview.textContent = st.configured ? `${st.storeId} · ${st.tokenPreview}` : 'Sin configurar';
+      }
+      if (ppStatusBadge && ppApiStatus) {
+        if (st.connected) {
+          ppStatusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          ppStatusBadge.textContent = 'Conectado';
+          ppApiStatus.className = 'text-emerald-600 font-semibold';
+          ppApiStatus.textContent = `● ${st.apiStatus} (Latencia ${st.latencyMs}ms)`;
+        } else if (!st.configured) {
+          ppStatusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          ppStatusBadge.textContent = 'Falta Token';
+          ppApiStatus.className = 'text-amber-600 font-semibold';
+          ppApiStatus.textContent = 'Pendiente Token / Store ID';
+        } else {
+          ppStatusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-200';
+          ppStatusBadge.textContent = 'Error';
+          ppApiStatus.className = 'text-red-600 font-semibold';
+          ppApiStatus.textContent = st.error || st.apiStatus || 'Error PayPhone';
+        }
+      }
+    };
+
+    if (togglePpCfgBtn && ppCfgForm) {
+      togglePpCfgBtn.addEventListener('click', () => ppCfgForm.classList.toggle('hidden'));
+    }
+
+    if (store.isBackendMode) {
+      apiClient.get('payphone.php?action=status')
+        .then(applyPayphoneStatus)
+        .catch(() => { if (ppApiStatus) ppApiStatus.textContent = 'No disponible'; });
+    }
+
+    if (ppCfgForm && savePpBtn) {
+      ppCfgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!store.isBackendMode) {
+          toast.show({ title: 'Modo Demo', message: 'La conexión real requiere entorno PHP/MySQL activo.', type: 'info' });
+          return;
+        }
+        savePpBtn.disabled = true;
+        savePpBtn.textContent = 'Validando...';
+        try {
+          const res = await apiClient.post('payphone.php?action=save', {
+            token: ppTokenInput?.value.trim() || '',
+            storeId: ppStoreInput?.value.trim() || '',
+            mode: ppModeInput?.value || 'sandbox',
+            enabled: true
+          });
+          applyPayphoneStatus(res);
+          if (ppTokenInput) ppTokenInput.value = '';
+          ppCfgForm.classList.add('hidden');
+          toast.show({ title: 'PayPhone Conectado', message: `Token verificado (${res.latencyMs}ms).`, type: 'success' });
+        } catch (err) {
+          toast.show({ title: 'Error PayPhone', message: err.message || 'Credenciales inválidas', type: 'error' });
+        } finally {
+          savePpBtn.disabled = false;
+          savePpBtn.textContent = 'Guardar y Probar Token';
+        }
+      });
+    }
+
+    if (ppBtn && ppLogBox) {
+      ppBtn.addEventListener('click', async () => {
+        ppLogBox.classList.remove('hidden');
+        if (!store.isBackendMode) {
+          ppLogBox.innerHTML = `<div class="text-amber-400">&gt; Modo demo local: configura PayPhone en producción.</div>`;
+          return;
+        }
+        ppBtn.disabled = true;
+        ppBtn.textContent = '⏳ Verificando...';
+        ppLogBox.innerHTML = `<div class="text-neutral-400">&gt; Validando token contra pay.payphonetodoesposible.com...</div>`;
+        try {
+          const res = await apiClient.get('payphone.php?action=status');
+          applyPayphoneStatus(res);
+          if (res.connected) {
+            ppLogBox.innerHTML = `
+              <div class="text-emerald-400">&gt; ${escapeHtml(res.apiStatus)} (${res.latencyMs}ms) · Store: ${escapeHtml(res.storeId)}</div>
+              <div class="text-neutral-300">&gt; Checkout listo para pagos con tarjeta (${escapeHtml(res.mode)}).</div>
+            `;
+            toast.show({ title: 'PayPhone Activo', message: `Pasarela operativa (${res.latencyMs}ms).`, type: 'success' });
+          } else {
+            ppLogBox.innerHTML = `<div class="text-amber-400">&gt; ${escapeHtml(res.error || 'Configura Token y Store ID en ⚙️ Configurar')}</div>`;
+            if (ppCfgForm) ppCfgForm.classList.remove('hidden');
+          }
+        } catch (err) {
+          ppLogBox.innerHTML = `<div class="text-red-400">&gt; Error: ${escapeHtml(err.message)}</div>`;
+        } finally {
+          ppBtn.disabled = false;
+          ppBtn.textContent = '💳 Comprobar Token PayPhone';
+        }
       });
     }
   }

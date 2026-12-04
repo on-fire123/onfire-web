@@ -4,6 +4,9 @@
  */
 
 import { cartStore } from '../cart.js';
+import { store } from '../store.js';
+import { apiClient } from '../api.js';
+import { toast } from '../components/toast.js';
 import { ONFIRE_DATA } from '../data.js';
 
 export const confirmationView = {
@@ -130,7 +133,44 @@ export const confirmationView = {
     `;
   },
 
-  mount() {
+  async mount(params = {}) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const searchParams = new URLSearchParams(window.location.search);
+    const ppId = params.id || searchParams.get('id');
+    const clientTxId = params.clientTransactionId || searchParams.get('clientTransactionId');
+
+    if (store.isBackendMode && ppId && clientTxId) {
+      try {
+        const res = await apiClient.post('payphone.php?action=confirm', {
+          id: Number(ppId),
+          clientTransactionId: clientTxId
+        });
+        if (res && res.order) {
+          cartStore.saveOrder(res.order);
+        }
+        if (res && res.approved) {
+          cartStore.clearCart();
+          toast.show({
+            title: 'Pago aprobado por PayPhone',
+            message: `Pedido #${clientTxId} confirmado correctamente.`,
+            type: 'success'
+          });
+        } else {
+          toast.show({
+            title: 'Pago pendiente o cancelado',
+            message: `Estado PayPhone: ${res?.transactionStatus || 'No aprobado'}`,
+            type: 'info'
+          });
+        }
+        await store.hydrateFromBackend();
+      } catch (err) {
+        toast.show({
+          title: 'Error confirmando PayPhone',
+          message: err.message || 'Verifica el estado del pedido.',
+          type: 'error'
+        });
+      }
+    }
   }
 };

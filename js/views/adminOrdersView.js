@@ -4,6 +4,7 @@
  */
 
 import { store } from '../store.js';
+import { apiClient } from '../api.js';
 import { adminLayout } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
@@ -345,14 +346,111 @@ export const adminOrdersView = {
 
     const printBtn = document.getElementById('modal-print-invoice');
     if (printBtn) {
-      printBtn.addEventListener('click', () => {
-        toast.show({
-          title: "Comprobante Electrónico SRI",
-          message: "Factura autorizada generada en ambiente de pruebas SRI.",
-          type: "info"
-        });
+      printBtn.addEventListener('click', async () => {
+        if (!store.isBackendMode) {
+          toast.show({
+            title: "Comprobante Electrónico SRI",
+            message: "Disponible en servidor PHP/MySQL para generar XML y RIDE oficial.",
+            type: "info"
+          });
+          return;
+        }
+        printBtn.disabled = true;
+        printBtn.innerHTML = '<span>⏳ Generando RIDE...</span>';
+        try {
+          const data = await apiClient.get(`sri.php?action=invoice&orderNumber=${encodeURIComponent(o.orderNumber)}`);
+          this.openSriRidePreview(data);
+        } catch (err) {
+          toast.show({ title: "Error SRI", message: err.message || "No se pudo generar el comprobante.", type: "error" });
+        } finally {
+          printBtn.disabled = false;
+          printBtn.innerHTML = '<span>📄 Ver Factura SRI</span>';
+        }
       });
     }
+  },
+
+  openSriRidePreview(data) {
+    const { order, company, sri, xml } = data;
+    const esc = (s) => store.escapeHtml(String(s || ''));
+    const win = window.open('', '_blank', 'width=860,height=920');
+    if (!win) {
+      toast.show({ title: "Ventana bloqueada", message: "Permite ventanas emergentes para ver el RIDE SRI.", type: "info" });
+      return;
+    }
+
+    const itemsRows = (order.items || []).map(i => `
+      <tr>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-family:monospace;">${esc(i.id)}</td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${esc(i.name)}</td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:center;">${Number(i.quantity || 1)}</td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;">$${Number(i.price || 0).toFixed(2)}</td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:bold;">$${(Number(i.price || 0) * Number(i.quantity || 1)).toFixed(2)}</td>
+      </tr>
+    `).join('');
+
+    const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>RIDE SRI ${esc(sri.sequential)}</title>
+      <style>
+        body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:24px;color:#111827;font-size:12px;}
+        .sheet{max-width:780px;margin:0 auto;background:#fff;padding:28px;border:1px solid #d1d5db;border-radius:10px;}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+        .box{border:1px solid #d1d5db;border-radius:8px;padding:14px;}
+        .btn-bar{max-width:780px;margin:0 auto 14px;display:flex;gap:10px;justify-content:flex-end;}
+        .btn{padding:9px 14px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px;}
+        .btn-print{background:#111827;color:#fff;} .btn-xml{background:#2563eb;color:#fff;}
+        @media print{.btn-bar{display:none;}body{background:#fff;padding:0;}.sheet{border:none;}}
+      </style></head><body>
+      <div class="btn-bar">
+        <button class="btn btn-xml" id="dl-xml">⬇️ Descargar XML SRI (v1.1.0)</button>
+        <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+      <div class="sheet">
+        <div class="grid">
+          <div class="box">
+            <h2 style="margin:0 0 6px;font-size:16px;">${esc(company.legalName || company.name || 'OnFire Ecuador')}</h2>
+            <p style="margin:2px 0;"><strong>RUC:</strong> ${esc(company.ruc || '0992345678001')}</p>
+            <p style="margin:2px 0;"><strong>Dir. Matriz:</strong> ${esc(company.address || 'Guayaquil, Ecuador')}</p>
+            <p style="margin:2px 0;"><strong>Obligado a llevar contabilidad:</strong> ${esc(sri.accountingRequired || 'SI')}</p>
+          </div>
+          <div class="box">
+            <div style="font-size:14px;font-weight:bold;margin-bottom:4px;">FACTURA ELECTRÓNICA No. ${esc(sri.sequential)}</div>
+            <p style="margin:2px 0;"><strong>Ambiente:</strong> ${esc(sri.environmentLabel)}</p>
+            <p style="margin:2px 0;"><strong>Emisión:</strong> NORMAL · <strong>Fecha:</strong> ${esc(order.date)}</p>
+            <p style="margin:6px 0 2px;"><strong>CLAVE DE ACCESO (49 dígitos · Mód. 11):</strong></p>
+            <div style="font-family:monospace;font-size:10.5px;background:#f8fafc;padding:6px;border-radius:4px;word-break:break-all;">${esc(sri.accessKey)}</div>
+          </div>
+        </div>
+        <div class="box" style="margin-bottom:18px;">
+          <p style="margin:2px 0;"><strong>Razón Social / Comprador:</strong> ${esc(order.tax?.name || order.customer?.company || 'Consumidor Final')}</p>
+          <p style="margin:2px 0;"><strong>${esc(order.tax?.type || 'Identificación')}:</strong> ${esc(order.tax?.id || '9999999999999')} &nbsp;|&nbsp; <strong>Correo:</strong> ${esc(order.customer?.email || '')}</p>
+          <p style="margin:2px 0;"><strong>Pedido Web:</strong> #${esc(order.orderNumber)} &nbsp;|&nbsp; <strong>Forma de pago:</strong> ${esc(order.paymentMethod)}</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">
+          <thead><tr style="background:#f3f4f6;text-align:left;">
+            <th style="padding:8px;">Código</th><th style="padding:8px;">Descripción</th><th style="padding:8px;text-align:center;">Cant.</th><th style="padding:8px;text-align:right;">P. Unit</th><th style="padding:8px;text-align:right;">Total</th>
+          </tr></thead>
+          <tbody>${itemsRows}</tbody>
+        </table>
+        <div style="max-width:260px;margin-left:auto;border:1px solid #e5e7eb;border-radius:8px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Subtotal 15%:</span><span>$${Number(order.subtotal || 0).toFixed(2)}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Envío (0%):</span><span>$${Number(order.shippingCost || 0).toFixed(2)}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>IVA 15%:</span><span>$${Number(order.taxes || 0).toFixed(2)}</span></div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #d1d5db;padding-top:6px;font-weight:bold;font-size:14px;"><span>IMPORTE TOTAL:</span><span>$${Number(order.total || 0).toFixed(2)} USD</span></div>
+        </div>
+      </div>
+      <script>
+        document.getElementById('dl-xml').addEventListener('click', function() {
+          var blob = new Blob([${JSON.stringify(xml)}], { type: 'application/xml' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'FAC-${esc(sri.sequential)}.xml';
+          a.click();
+        });
+      </script></body></html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
   },
 
   reload() {

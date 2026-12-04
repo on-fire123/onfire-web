@@ -5,6 +5,8 @@
 
 import { cartStore } from '../cart.js';
 import { store } from '../store.js';
+import { apiClient } from '../api.js';
+import { toast } from '../components/toast.js';
 
 export const checkoutView = {
   render() {
@@ -355,39 +357,68 @@ export const checkoutView = {
           }
         }
 
+        const state = cartStore.getState();
+        const baseOrderData = {
+          customer: {
+            firstName: formData.get('firstName'),
+            lastName: formData.get('lastName'),
+            email: formData.get('email'),
+            phone: formData.get('phone'),
+            company: formData.get('company')
+          },
+          shipping: {
+            method: formData.get('deliveryMethod'),
+            province: formData.get('province'),
+            city: formData.get('city'),
+            address: formData.get('address'),
+            reference: formData.get('reference')
+          },
+          tax: {
+            type: formData.get('taxDocType'),
+            id: formData.get('taxId'),
+            name: formData.get('taxName')
+          },
+          paymentMethod: paymentMethod,
+          receiptUrl: receiptUrl,
+          items: state.items,
+          subtotal: state.subtotal,
+          shippingCost: state.shipping,
+          taxes: state.taxes,
+          total: state.total
+        };
+
+        // Si eligió Tarjeta y PayPhone está configurado en Hostinger, redirigir a la pasarela oficial
+        if (store.isBackendMode && paymentMethod.toLowerCase().includes('tarjeta')) {
+          try {
+            const ppStatus = await apiClient.get('payphone.php?action=public_status');
+            if (ppStatus && ppStatus.configured) {
+              const prep = await apiClient.post('payphone.php?action=prepare', baseOrderData);
+              if (prep && prep.payUrl) {
+                if (prep.order) cartStore.saveOrder(prep.order);
+                window.location.href = prep.payUrl;
+                return;
+              }
+            }
+          } catch (err) {
+            toast.show({
+              title: 'Error con PayPhone',
+              message: err.message || 'No se pudo iniciar el pago con tarjeta.',
+              type: 'error'
+            });
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Realizar pago';
+            }
+            return;
+          }
+        }
+
         setTimeout(() => {
           const orderNumber = 'ONF-' + Math.floor(1000 + Math.random() * 9000);
-          const state = cartStore.getState();
-
           const orderData = {
             orderNumber: orderNumber,
             date: new Date().toLocaleDateString('es-EC', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
-            customer: {
-              firstName: formData.get('firstName'),
-              lastName: formData.get('lastName'),
-              email: formData.get('email'),
-              phone: formData.get('phone'),
-              company: formData.get('company')
-            },
-            shipping: {
-              method: formData.get('deliveryMethod'),
-              province: formData.get('province'),
-              city: formData.get('city'),
-              address: formData.get('address'),
-              reference: formData.get('reference')
-            },
-            tax: {
-              type: formData.get('taxDocType'),
-              id: formData.get('taxId'),
-              name: formData.get('taxName')
-            },
-            paymentMethod: paymentMethod,
-            receiptUrl: receiptUrl,
-            items: state.items,
-            subtotal: state.subtotal,
-            shippingCost: state.shipping,
-            taxes: state.taxes,
-            total: state.total
+            ...baseOrderData
           };
 
           cartStore.saveOrder(orderData);
