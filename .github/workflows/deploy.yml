@@ -8,7 +8,7 @@ on:
 
 jobs:
   deploy:
-    name: Build bundle y desplegar vía FTPS
+    name: Build bundle y desplegar vía FTP/FTPS
     runs-on: ubuntu-latest
 
     steps:
@@ -23,30 +23,44 @@ jobs:
       - name: Regenerar js/bundle.js
         run: python build_bundle.py
 
-      - name: Subir archivos a Hostinger (FTPS)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR || 'public_html/' }}
-          protocol: ftps
-          security: loose
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            config/database.php
-            uploads/*/**
-            chrome_temp/**
-            test_results/**
-            build_bundle.py
-            run_e2e_tests.py
-            *.zip
-            README.md
-            DEPLOY_HOSTINGER.md
-            **/__pycache__/**
-            **/*.pyc
-            **/*.log
-            **/.DS_Store
-            **/Thumbs.db
+      - name: Instalar lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Subir archivos a Hostinger (lftp)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          TARGET_DIR="${FTP_SERVER_DIR:-public_html/}"
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
+          set ftp:ssl-allow yes
+          set ftp:ssl-protect-data no
+          set ssl:verify-certificate no
+          set ftp:passive-mode on
+          set net:timeout 30
+          set net:max-retries 5
+          set net:reconnect-interval-base 3
+          mirror --reverse --delete --verbose \
+            --exclude ^\.git \
+            --exclude ^\.github/ \
+            --exclude ^\.well-known/ \
+            --exclude ^cgi-bin/ \
+            --exclude ^config/database\.php$ \
+            --exclude ^uploads/[^/]+/ \
+            --exclude ^chrome_temp/ \
+            --exclude ^test_results/ \
+            --exclude ^build_bundle\.py$ \
+            --exclude ^run_e2e_tests\.py$ \
+            --exclude \.zip$ \
+            --exclude ^README\.md$ \
+            --exclude ^DEPLOY_HOSTINGER\.md$ \
+            --exclude __pycache__/ \
+            --exclude \.pyc$ \
+            --exclude \.log$ \
+            --exclude \.DS_Store$ \
+            --exclude Thumbs\.db$ \
+            ./ "$TARGET_DIR"
+          bye
+          EOF

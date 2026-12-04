@@ -62,8 +62,8 @@ Con este backend activo en `http://` o `https://`, ya funcionan en servidor real
 
 ---
 
-## 5. Despliegue Automático (GitHub → Hostinger vía FTPS)
-El repositorio incluye el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) que, en cada `git push` a `main`, regenera `js/bundle.js` y sincroniza los archivos hacia Hostinger sin sobrescribir `config/database.php` ni `uploads/`.
+## 5. Despliegue Automático (GitHub → Hostinger vía FTP/FTPS)
+El repositorio incluye el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) que, en cada `git push` a `main`, regenera `js/bundle.js` y sincroniza los archivos hacia Hostinger con `lftp` (login TLS cifrado + reintentos automáticos) sin sobrescribir `config/database.php` ni `uploads/`.
 
 ### Configurar secretos en GitHub (una sola vez)
 1. En Hostinger ve a **hPanel → Archivos → Cuentas FTP** y copia:

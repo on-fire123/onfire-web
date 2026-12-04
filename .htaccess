@@ -2,6 +2,7 @@
 # ONFIRE ECUADOR - CONFIGURACIÓN APACHE PARA HOSTINGER (public_html)
 # ==============================================================================
 
+DirectoryIndex index.html index.php
 Options -Indexes
 
 <IfModule mod_rewrite.c>
