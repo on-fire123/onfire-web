@@ -1,3 +1,4 @@
+import hashlib
 import re
 import os
 
@@ -70,4 +71,17 @@ bundle_code = '\n'.join(combined)
 with open('js/bundle.js', 'w', encoding='utf-8') as f:
     f.write(bundle_code)
 
-print('Bundle created successfully! Files bundled:', len(order), 'Size:', len(bundle_code), 'bytes')
+bundle_hash = hashlib.sha256(bundle_code.encode('utf-8')).hexdigest()[:10]
+if os.path.exists('index.html'):
+    with open('index.html', 'r', encoding='utf-8') as f:
+        html = f.read()
+    updated_html = re.sub(
+        r'src="js/bundle\.js(?:\?v=[a-f0-9]+)?"',
+        f'src="js/bundle.js?v={bundle_hash}"',
+        html
+    )
+    if updated_html != html:
+        with open('index.html', 'w', encoding='utf-8') as f:
+            f.write(updated_html)
+
+print('Bundle created successfully! Files bundled:', len(order), 'Size:', len(bundle_code), 'bytes', 'Hash:', bundle_hash)
