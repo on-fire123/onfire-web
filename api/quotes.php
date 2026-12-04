@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -64,6 +65,13 @@ if ($method === 'POST') {
     $fetch->execute([$code]);
     $saved = $fetch->fetch();
 
+    if ($saved) {
+        $formattedQuote = formatQuoteRow($saved);
+        hubspotSafeRun(static function () use ($formattedQuote): void {
+            hubspotSyncQuote($formattedQuote);
+        });
+    }
+
     jsonResponse(['success' => true, 'quote' => $saved ? formatQuoteRow($saved) : null], 201);
 }
 
@@ -100,6 +108,15 @@ if ($method === 'PATCH' || $method === 'PUT') {
     $newStage = trim((string)($data['stage'] ?? $row['stage']));
     $upd = $pdo->prepare('UPDATE quotes SET status = ?, stage = ? WHERE code = ?');
     $upd->execute([$newStatus, $newStage, $code]);
+
+    hubspotSafeRun(static function () use ($pdo, $code): void {
+        $qStmt = $pdo->prepare('SELECT * FROM quotes WHERE code = ? LIMIT 1');
+        $qStmt->execute([$code]);
+        $updated = $qStmt->fetch();
+        if ($updated) {
+            hubspotSyncQuote(formatQuoteRow($updated));
+        }
+    });
 
     logActivity($pdo, "Actualizó cotización #$code a '$newStatus'", $admin['name']);
     jsonResponse(['success' => true]);

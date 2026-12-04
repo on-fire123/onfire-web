@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -132,6 +133,13 @@ if ($method === 'POST') {
     $fetch->execute([$orderNumber]);
     $saved = $fetch->fetch();
 
+    if ($saved) {
+        $formattedOrder = formatOrderRow($saved);
+        hubspotSafeRun(static function () use ($formattedOrder): void {
+            hubspotSyncOrder($formattedOrder);
+        });
+    }
+
     jsonResponse(['success' => true, 'order' => $saved ? formatOrderRow($saved) : null], 201);
 }
 
@@ -155,6 +163,14 @@ if ($method === 'PATCH' || $method === 'PUT') {
     }
 
     logActivity($pdo, "Actualizó estado del pedido #$orderNumber a '$newStatus'", $admin['name']);
+    hubspotSafeRun(static function () use ($pdo, $orderNumber): void {
+        $oStmt = $pdo->prepare('SELECT * FROM orders WHERE order_number = ? LIMIT 1');
+        $oStmt->execute([$orderNumber]);
+        $updated = $oStmt->fetch();
+        if ($updated) {
+            hubspotSyncOrder(formatOrderRow($updated));
+        }
+    });
     jsonResponse(['success' => true]);
 }
 

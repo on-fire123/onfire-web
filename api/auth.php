@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
 $action = $_GET['action'] ?? ($_POST['action'] ?? 'me');
@@ -139,6 +140,16 @@ if ($action === 'register') {
     $_SESSION['onfire_user'] = $sessionUser;
 
     logActivity($pdo, 'Nuevo cliente registrado: ' . $fullName, $fullName);
+    hubspotSafeRun(static function () use ($firstName, $lastName, $email, $phone, $company): void {
+        hubspotUpsertContact([
+            'firstName' => $firstName,
+            'lastName' => $lastName,
+            'email' => $email,
+            'phone' => $phone,
+            'company' => $company,
+            'lifecycle' => 'lead'
+        ]);
+    });
 
     jsonResponse(['success' => true, 'user' => $sessionUser], 201);
 }

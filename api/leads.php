@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -42,6 +43,15 @@ if ($method === 'POST') {
     $ins->execute([$id, $kind, $reason, $name, $company, $email, $phone, $topic, $message, $source]);
 
     logActivity($pdo, "Nuevo mensaje de contacto ($reason): $name", $name);
+    hubspotSafeRun(static function () use ($name, $email, $phone, $company): void {
+        hubspotUpsertContact([
+            'name' => $name,
+            'email' => $email,
+            'phone' => $phone,
+            'company' => $company,
+            'lifecycle' => 'lead'
+        ]);
+    });
     jsonResponse(['success' => true, 'id' => $id], 201);
 }
 

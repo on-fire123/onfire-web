@@ -11559,6 +11559,7 @@ const adminTrainingsView = {
 
 
 
+
 const adminIntegrationsView = {
   render() {
     const quotesCount = store.getQuotes().length;
@@ -11587,39 +11588,70 @@ const adminIntegrationsView = {
           
           <!-- 1. HUBSPOT CRM -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
-            <div class="flex items-start justify-between">
+            <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center font-black text-lg">
                   🔶
                 </div>
                 <div>
-                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
                     HubSpot CRM
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Conectado</span>
+                    <span id="hubspot-status-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200">
+                      ${store.isBackendMode ? 'Verificando...' : 'Modo Demo'}
+                    </span>
                   </h3>
-                  <p class="text-[11px] text-neutral-500">Sincronización de Leads, Deals de Cotización y Contactos</p>
+                  <p class="text-[11px] text-neutral-500">Sincronización real de Contactos, Leads y Negocios (Deals)</p>
                 </div>
               </div>
+              <button type="button" id="btn-toggle-hubspot-cfg" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors shrink-0">
+                ⚙️ Configurar
+              </button>
             </div>
 
             <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
               <div class="flex justify-between text-neutral-500">
                 <span>Estado de API:</span>
-                <span class="text-emerald-600 font-semibold">● 200 OK (Latencia 112ms)</span>
+                <span id="hubspot-api-status" class="text-neutral-700 font-semibold">${store.isBackendMode ? 'Consultando...' : 'Simulado (localStorage)'}</span>
               </div>
               <div class="flex justify-between text-neutral-500">
-                <span>Pipeline Asignado:</span>
-                <span class="text-neutral-900 font-medium">OnFire Ventas Guayaquil</span>
+                <span>Portal HubSpot ID:</span>
+                <span id="hubspot-portal-label" class="text-neutral-900 font-mono font-medium">52411473</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Token Privado:</span>
+                <span id="hubspot-token-preview" class="text-neutral-700 font-mono text-[11px]">No configurado</span>
               </div>
               <div class="flex justify-between text-neutral-500">
                 <span>Última Sincronización:</span>
-                <span id="hubspot-last-sync" class="text-neutral-700 font-mono">Hoy, hace 14 minutos</span>
+                <span id="hubspot-last-sync" class="text-neutral-700 font-mono">—</span>
               </div>
             </div>
 
+            <!-- Panel de configuración Token HubSpot -->
+            <form id="hubspot-config-form" class="hidden p-3.5 rounded-xl bg-orange-50/60 border border-orange-200/80 space-y-3">
+              <div class="text-[11px] text-neutral-700 leading-relaxed">
+                Crea una <strong>Aplicación Privada</strong> en HubSpot (<em>Configuración → Integraciones → Aplicaciones privadas</em>) con permisos de <code>contacts</code> y <code>deals</code> (lectura/escritura) y pega aquí tu Access Token:
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Access Token (App Privada)</label>
+                  <input type="password" id="hubspot-token-input" placeholder="pat-na1-xxxxxxxx-xxxx-..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-orange-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Portal ID</label>
+                  <input type="text" id="hubspot-portal-input" value="52411473" placeholder="52411473" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-orange-500" />
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-2">
+                <button type="submit" id="btn-save-hubspot" class="px-3.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-colors">
+                  Guardar y Probar Conexión
+                </button>
+              </div>
+            </form>
+
             <!-- HubSpot Sync Action & Live Terminal Output -->
             <div class="space-y-2">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
                 <button id="btn-sync-hubspot" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs flex items-center gap-1.5 transition-colors">
                   <span>🔄 Sincronizar Ahora con HubSpot</span>
                 </button>
@@ -11627,11 +11659,7 @@ const adminIntegrationsView = {
               </div>
 
               <!-- Terminal Log (Kept dark console for high contrast) -->
-              <div id="hubspot-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-28 overflow-y-auto hidden">
-                <div class="text-emerald-400">&gt; Conectando a api.hubapi.com/crm/v3/objects/deals...</div>
-                <div class="text-neutral-300">&gt; Push deal: COT-2026-8809 ($8,500.00 USD) -&gt; STAGE: CLOSED_WON</div>
-                <div class="text-neutral-300">&gt; Push contact: andrea.vega@constructora.ec -&gt; LIFECYCLE: SQL</div>
-                <div class="text-emerald-400">&gt; Sync completo: 8 leads sincronizados sin errores.</div>
+              <div id="hubspot-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-36 overflow-y-auto hidden">
               </div>
             </div>
           </div>
@@ -11758,28 +11786,131 @@ const adminIntegrationsView = {
   mount() {
     adminLayout.mount();
 
-    // HubSpot Sync
+    // HubSpot Status, Config & Real Sync
+    const statusBadge = document.getElementById('hubspot-status-badge');
+    const apiStatusEl = document.getElementById('hubspot-api-status');
+    const portalLabelEl = document.getElementById('hubspot-portal-label');
+    const tokenPreviewEl = document.getElementById('hubspot-token-preview');
+    const lastSyncEl = document.getElementById('hubspot-last-sync');
+    const toggleCfgBtn = document.getElementById('btn-toggle-hubspot-cfg');
+    const cfgForm = document.getElementById('hubspot-config-form');
+    const tokenInput = document.getElementById('hubspot-token-input');
+    const portalInput = document.getElementById('hubspot-portal-input');
+    const saveHubspotBtn = document.getElementById('btn-save-hubspot');
     const syncHubspotBtn = document.getElementById('btn-sync-hubspot');
     const logBox = document.getElementById('hubspot-log-box');
-    const lastSync = document.getElementById('hubspot-last-sync');
+
+    const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    const applyHubspotStatus = (st) => {
+      if (!st) return;
+      if (portalLabelEl && st.portalId) portalLabelEl.textContent = st.portalId;
+      if (portalInput && st.portalId) portalInput.value = st.portalId;
+      if (tokenPreviewEl) tokenPreviewEl.textContent = st.configured ? (st.tokenPreview || 'Configurado') : 'Sin configurar';
+      if (lastSyncEl) lastSyncEl.textContent = st.lastSync || 'Nunca';
+
+      if (statusBadge && apiStatusEl) {
+        if (st.connected) {
+          statusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          statusBadge.textContent = 'Conectado';
+          apiStatusEl.className = 'text-emerald-600 font-semibold';
+          apiStatusEl.textContent = `● ${st.apiStatus} (Latencia ${st.latencyMs}ms)`;
+        } else if (!st.configured) {
+          statusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          statusBadge.textContent = 'Falta Token';
+          apiStatusEl.className = 'text-amber-600 font-semibold';
+          apiStatusEl.textContent = 'Pendiente configurar token';
+          if (cfgForm) cfgForm.classList.remove('hidden');
+        } else {
+          statusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-200';
+          statusBadge.textContent = 'Error';
+          apiStatusEl.className = 'text-red-600 font-semibold';
+          apiStatusEl.textContent = st.error || st.apiStatus || 'Error de conexión';
+        }
+      }
+    };
+
+    if (toggleCfgBtn && cfgForm) {
+      toggleCfgBtn.addEventListener('click', () => {
+        cfgForm.classList.toggle('hidden');
+      });
+    }
+
+    if (store.isBackendMode) {
+      apiClient.get('hubspot.php?action=status')
+        .then(applyHubspotStatus)
+        .catch(() => {
+          if (apiStatusEl) apiStatusEl.textContent = 'No disponible';
+        });
+    }
+
+    if (cfgForm && saveHubspotBtn) {
+      cfgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!store.isBackendMode) {
+          toast.show({ title: 'Modo Demo', message: 'La conexión real requiere entorno PHP/MySQL activo.', type: 'info' });
+          return;
+        }
+        const token = tokenInput ? tokenInput.value.trim() : '';
+        const portalId = portalInput ? portalInput.value.trim() : '52411473';
+        saveHubspotBtn.disabled = true;
+        saveHubspotBtn.textContent = 'Validando con HubSpot...';
+        try {
+          const res = await apiClient.post('hubspot.php?action=save', { token, portalId, enabled: true });
+          applyHubspotStatus(res);
+          if (tokenInput) tokenInput.value = '';
+          cfgForm.classList.add('hidden');
+          toast.show({
+            title: 'HubSpot CRM Conectado',
+            message: `Conexión verificada (Portal ${res.portalId}, ${res.latencyMs}ms).`,
+            type: 'success'
+          });
+        } catch (err) {
+          toast.show({ title: 'Error al conectar HubSpot', message: err.message || 'Token inválido', type: 'error' });
+        } finally {
+          saveHubspotBtn.disabled = false;
+          saveHubspotBtn.textContent = 'Guardar y Probar Conexión';
+        }
+      });
+    }
 
     if (syncHubspotBtn && logBox) {
-      syncHubspotBtn.addEventListener('click', () => {
+      syncHubspotBtn.addEventListener('click', async () => {
         syncHubspotBtn.disabled = true;
         syncHubspotBtn.innerHTML = `<span>⏳ Sincronizando con HubSpot...</span>`;
         logBox.classList.remove('hidden');
+        logBox.innerHTML = `<div class="text-neutral-400">&gt; Enviando registros a api.hubapi.com...</div>`;
 
-        setTimeout(() => {
+        if (!store.isBackendMode) {
+          setTimeout(() => {
+            syncHubspotBtn.disabled = false;
+            syncHubspotBtn.innerHTML = `<span>🔄 Sincronizar Ahora con HubSpot</span>`;
+            logBox.innerHTML = `<div class="text-amber-400">&gt; Modo demo local: conecta la BD y el token para sincronizar con HubSpot real.</div>`;
+          }, 600);
+          return;
+        }
+
+        try {
+          const res = await apiClient.post('hubspot.php?action=sync', {});
+          const lines = Array.isArray(res.logs) ? res.logs : [];
+          logBox.innerHTML = lines.map((line, idx) => {
+            const isEdge = idx === 0 || idx === lines.length - 1;
+            return `<div class="${isEdge ? 'text-emerald-400' : 'text-neutral-300'}">${escapeHtml(line)}</div>`;
+          }).join('');
+          if (lastSyncEl && res.lastSync) lastSyncEl.textContent = res.lastSync;
+          toast.show({
+            title: 'HubSpot CRM Sincronizado',
+            message: `${res.syncedContacts || 0} contactos y ${res.syncedDeals || 0} negocios sincronizados.`,
+            type: 'success'
+          });
+        } catch (err) {
+          logBox.innerHTML = `<div class="text-red-400">&gt; Error: ${escapeHtml(err.message)}</div>`;
+          if (cfgForm) cfgForm.classList.remove('hidden');
+          toast.show({ title: 'No se pudo sincronizar', message: err.message || 'Configura el token primero', type: 'error' });
+        } finally {
           syncHubspotBtn.disabled = false;
           syncHubspotBtn.innerHTML = `<span>🔄 Sincronizar Ahora con HubSpot</span>`;
-          if (lastSync) lastSync.textContent = "Hace unos segundos";
-          toast.show({
-            title: "HubSpot CRM Sincronizado",
-            message: "8 leads y cotizaciones enviadas correctamente a tu portal HubSpot.",
-            type: "success"
-          });
-          store.logActivity("Sincronizó oportunidades y cotizaciones con HubSpot CRM");
-        }, 1200);
+        }
       });
     }
 
@@ -11787,11 +11918,15 @@ const adminIntegrationsView = {
     const syncAllBtn = document.getElementById('btn-sync-all-integrations');
     if (syncAllBtn) {
       syncAllBtn.addEventListener('click', () => {
-        toast.show({
-          title: "Sincronización Total Ejecutada",
-          message: "HubSpot, WhatsApp y SRI actualizados correctamente.",
-          type: "success"
-        });
+        if (syncHubspotBtn && store.isBackendMode) {
+          syncHubspotBtn.click();
+        } else {
+          toast.show({
+            title: "Sincronización Total Ejecutada",
+            message: "HubSpot, WhatsApp y SRI actualizados correctamente.",
+            type: "success"
+          });
+        }
       });
     }
 

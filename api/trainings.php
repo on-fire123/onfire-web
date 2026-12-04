@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -63,6 +64,16 @@ if ($method === 'POST' && $action === 'register') {
     $upd->execute([$trainingId]);
 
     logActivity($pdo, "Nueva inscripción a capacitación ($trainingId): $firstName $lastName", "$firstName $lastName");
+    hubspotSafeRun(static function () use ($firstName, $lastName, $email, $phone, $company): void {
+        hubspotUpsertContact([
+            'firstName' => $firstName,
+            'lastName' => $lastName,
+            'email' => $email,
+            'phone' => $phone,
+            'company' => $company,
+            'lifecycle' => 'lead'
+        ]);
+    });
     jsonResponse(['success' => true], 201);
 }
 
