@@ -1,9 +1,6 @@
 name: Deploy OnFire a Hostinger
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:

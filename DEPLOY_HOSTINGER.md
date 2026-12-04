@@ -62,22 +62,12 @@ Con este backend activo en `http://` o `https://`, ya funcionan en servidor real
 
 ---
 
-## 5. Despliegue Automático (GitHub → Hostinger vía FTP/FTPS)
-El repositorio incluye el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) que, en cada `git push` a `main`, regenera `js/bundle.js` y sincroniza los archivos hacia Hostinger con `lftp` (login TLS cifrado + reintentos automáticos) sin sobrescribir `config/database.php` ni `uploads/`.
+## 5. Despliegue Automático (GitHub → Hostinger con Git + Webhook)
+El repositorio está configurado para desplegarse automáticamente en Hostinger mediante **hPanel → Avanzado → Git + Webhook**:
+1. En **Administrador de archivos**, vacía `public_html/` (borra `default.php` inicial de Hostinger) antes del primer despliegue.
+2. En **hPanel → Avanzado → Git**:
+   - Repositorio: URL SSH de tu repo privado (`git@github.com:on-fire123/onfire-web.git`), añadiendo la clave SSH que muestra Hostinger en **GitHub → Settings → Deploy keys**.
+   - Rama: `main` | Directorio de instalación: vacío (para publicar directo en `public_html/`).
+3. Pulsa **Auto-Despliegue**, copia la URL de Webhook de Hostinger y agrégala en **GitHub → Settings → Webhooks → Add webhook** (`application/json`, evento *Just the push event*).
 
-### Configurar secretos en GitHub (una sola vez)
-1. En Hostinger ve a **hPanel → Archivos → Cuentas FTP** y copia:
-   - **Servidor FTP (Host/IP)** (por ejemplo `ftp.tudominio.com` o la IP que muestra hPanel)
-   - **Usuario FTP** (por ejemplo `u123456789` o `u123456789.tudominio.com`)
-   - **Contraseña FTP**
-   - Verifica el **Directorio** asignado a esa cuenta FTP (normalmente `public_html` o `/`).
-2. En tu repositorio de GitHub ve a **Settings → Secrets and variables → Actions → New repository secret** y crea:
-   - `FTP_SERVER`: el servidor FTP o IP de Hostinger.
-   - `FTP_USERNAME`: tu usuario FTP de Hostinger.
-   - `FTP_PASSWORD`: tu contraseña FTP.
-   - *(Opcional)* `FTP_SERVER_DIR`: solo si tu cuenta FTP apunta **directamente** dentro de `public_html` (en ese caso pon `./`). Si no lo creas, usará `public_html/` por defecto.
-
-### Primer despliegue de producción
-1. Sube o edita `config/database.php` **una sola vez** en Hostinger (`public_html/config/database.php`) con los datos reales de MySQL de hPanel. El despliegue automático nunca lo sobrescribirá ni lo borrará porque está excluido en `.gitignore` y en `deploy.yml`.
-2. Haz `git push origin main` y revisa la pestaña **Actions** en GitHub para confirmar que el despliegue finalizó en verde.
-3. Si aún no habías inicializado la base de datos, ejecuta `https://tudominio.com/api/setup.php?token=TU_TOKEN` (sección 3).
+*(Nota: `.htaccess` bloquea el acceso público HTTP a `.git/` y `.github/`, y `.gitignore` protege `config/database.php` y `uploads/*` para que ningún `git pull` los sobrescriba).*

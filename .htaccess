@@ -27,8 +27,10 @@ Options -Indexes
   </IfModule>
 </FilesMatch>
 
-# Bloquear acceso directo HTTP a config/database.php y api/_bootstrap.php
+# Bloquear acceso directo HTTP a config/database.php, api/_bootstrap.php y metadatos Git
 <IfModule mod_rewrite.c>
+  RewriteRule ^\.git - [F,L]
+  RewriteRule ^\.github - [F,L]
   RewriteRule ^config/ - [F,L]
   RewriteRule ^sql/ - [F,L]
   RewriteRule ^api/_bootstrap\.php$ - [F,L]
