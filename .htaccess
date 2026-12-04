@@ -35,6 +35,7 @@ Options -Indexes
   RewriteRule ^sql/ - [F,L]
   RewriteRule ^api/_bootstrap\.php$ - [F,L]
   RewriteRule ^api/_hubspot\.php$ - [F,L]
+  RewriteRule ^api/_whatsapp\.php$ - [F,L]
   RewriteRule ^api/_seed_data\.php$ - [F,L]
   RewriteRule ^api/setup\.php$ - [F,L]
 </IfModule>

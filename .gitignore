@@ -1,6 +1,7 @@
 # Configuración y secretos de producción (usar config/database.example.php como plantilla)
 config/database.php
 config/hubspot.php
+config/whatsapp.php
 .env
 .env.*
 

@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_hubspot.php';
+require_once __DIR__ . '/_whatsapp.php';
 
 $pdo = getPDO();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -69,6 +70,9 @@ if ($method === 'POST') {
         $formattedQuote = formatQuoteRow($saved);
         hubspotSafeRun(static function () use ($formattedQuote): void {
             hubspotSyncQuote($formattedQuote);
+        });
+        whatsappSafeRun(static function () use ($formattedQuote): void {
+            whatsappNotifyQuote($formattedQuote);
         });
     }
 

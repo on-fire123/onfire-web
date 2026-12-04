@@ -114,39 +114,105 @@ export const adminIntegrationsView = {
 
           <!-- 2. WHATSAPP BUSINESS CLOUD API -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
-            <div class="flex items-start justify-between">
+            <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center font-black text-lg">
                   💬
                 </div>
                 <div>
-                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
                     WhatsApp Business API
-                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Operativo</span>
+                    <span id="wa-status-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200">
+                      ${store.isBackendMode ? 'Verificando...' : 'Modo Demo'}
+                    </span>
                   </h3>
-                  <p class="text-[11px] text-neutral-500">Línea Oficial OnFire: +593 98 765 4321</p>
+                  <p id="wa-display-phone" class="text-[11px] text-neutral-500">Línea Oficial: +593 98 765 4321</p>
                 </div>
               </div>
+              <button type="button" id="btn-toggle-wa-cfg" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors shrink-0">
+                ⚙️ Configurar
+              </button>
             </div>
 
             <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
-              <div class="flex justify-between text-neutral-500">
-                <span>Webhook URL:</span>
-                <span class="text-neutral-700 font-mono text-[11px] truncate">https://api.onfire.ec/webhook/wa</span>
+              <div class="flex justify-between items-center gap-2 text-neutral-500">
+                <span class="shrink-0">Estado Meta Cloud:</span>
+                <span id="wa-api-status" class="text-neutral-700 font-semibold truncate">${store.isBackendMode ? 'Consultando...' : 'Solo enlace wa.me'}</span>
+              </div>
+              <div class="flex justify-between items-center gap-2 text-neutral-500">
+                <span class="shrink-0">Webhook URL:</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span id="wa-webhook-url" class="text-neutral-700 font-mono text-[11px] truncate">https://onfireprotect.com/api/whatsapp_webhook.php</span>
+                  <button type="button" id="btn-copy-wa-webhook" class="px-1.5 py-0.5 rounded bg-neutral-200 hover:bg-neutral-300 text-neutral-700 text-[10px] font-bold shrink-0" title="Copiar Webhook URL">📋</button>
+                </div>
               </div>
               <div class="flex justify-between text-neutral-500">
-                <span>Mensajes Automatizados:</span>
-                <span class="text-neutral-900 font-medium">Confirmación de compra &amp; Asesor</span>
+                <span>Verify Token:</span>
+                <span id="wa-verify-preview" class="text-neutral-800 font-mono text-[11px]">onfire-wa-verify-2026</span>
               </div>
               <div class="flex justify-between text-neutral-500">
-                <span>Estado Meta Cloud:</span>
-                <span class="text-emerald-600 font-semibold">Tier 2 Verificado</span>
+                <span>Plantilla / Calidad:</span>
+                <span id="wa-template-quality" class="text-neutral-700 font-mono text-[11px]">hello_world · Pendiente</span>
               </div>
             </div>
 
-            <button id="btn-test-whatsapp" class="px-3.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
-              Probar Mensaje de Bienvenida ↗
-            </button>
+            <!-- Formulario configuración Meta Cloud API -->
+            <form id="wa-config-form" class="hidden p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
+              <div class="text-[11px] text-neutral-700 leading-relaxed">
+                Ingresa las credenciales de tu app en <strong>developers.facebook.com → WhatsApp → Configuración de la API</strong>:
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Phone Number ID</label>
+                  <input type="text" id="wa-phone-id-input" placeholder="123456789012345" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">WABA ID (Opcional)</label>
+                  <input type="text" id="wa-waba-id-input" placeholder="987654321098765" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Access Token (Meta Cloud API)</label>
+                <input type="password" id="wa-token-input" placeholder="EAAG..." class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Verify Token</label>
+                  <input type="text" id="wa-verify-input" value="onfire-wa-verify-2026" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Plantilla</label>
+                  <input type="text" id="wa-template-input" value="hello_world" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Idioma</label>
+                  <input type="text" id="wa-lang-input" value="en_US" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Teléfono Admin para Alertas (Opcional)</label>
+                <input type="text" id="wa-admin-phone-input" placeholder="+593987654321" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div class="flex justify-end pt-1">
+                <button type="submit" id="btn-save-wa" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                  Guardar y Probar Meta API
+                </button>
+              </div>
+            </form>
+
+            <!-- Prueba real de envío Meta API + acceso rápido wa.me -->
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <input type="text" id="wa-test-phone-input" placeholder="Destino ej: +593991234567" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+                <button type="button" id="btn-send-wa-api" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors">
+                  📤 Enviar Prueba API
+                </button>
+                <button type="button" id="btn-test-whatsapp" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white text-xs font-semibold transition-colors" title="Abrir chat wa.me">
+                  wa.me ↗
+                </button>
+              </div>
+              <div id="wa-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-32 overflow-y-auto hidden"></div>
+            </div>
           </div>
 
           <!-- 3. SRI FACTURACIÓN ELECTRÓNICA ECUADOR -->
@@ -378,11 +444,159 @@ export const adminIntegrationsView = {
       });
     }
 
-    // WhatsApp test
+    // WhatsApp Business Cloud API Status, Config & Real Test
+    const waStatusBadge = document.getElementById('wa-status-badge');
+    const waDisplayPhone = document.getElementById('wa-display-phone');
+    const waApiStatus = document.getElementById('wa-api-status');
+    const waWebhookUrlEl = document.getElementById('wa-webhook-url');
+    const waVerifyPreview = document.getElementById('wa-verify-preview');
+    const waTplQuality = document.getElementById('wa-template-quality');
+    const toggleWaCfgBtn = document.getElementById('btn-toggle-wa-cfg');
+    const waCfgForm = document.getElementById('wa-config-form');
+    const waPhoneIdInput = document.getElementById('wa-phone-id-input');
+    const waWabaIdInput = document.getElementById('wa-waba-id-input');
+    const waTokenInput = document.getElementById('wa-token-input');
+    const waVerifyInput = document.getElementById('wa-verify-input');
+    const waTplInput = document.getElementById('wa-template-input');
+    const waLangInput = document.getElementById('wa-lang-input');
+    const waAdminPhoneInput = document.getElementById('wa-admin-phone-input');
+    const saveWaBtn = document.getElementById('btn-save-wa');
+    const copyWaWebhookBtn = document.getElementById('btn-copy-wa-webhook');
+    const waTestPhoneInput = document.getElementById('wa-test-phone-input');
+    const sendWaApiBtn = document.getElementById('btn-send-wa-api');
+    const waLogBox = document.getElementById('wa-log-box');
     const waTest = document.getElementById('btn-test-whatsapp');
+
+    const applyWhatsappStatus = (st) => {
+      if (!st) return;
+      if (waDisplayPhone && st.displayPhone) {
+        waDisplayPhone.textContent = `Línea Oficial: ${st.displayPhone}${st.verifiedName ? ' · ' + st.verifiedName : ''}`;
+      }
+      if (waWebhookUrlEl && st.webhookUrl) waWebhookUrlEl.textContent = st.webhookUrl;
+      if (waVerifyPreview && st.verifyToken) waVerifyPreview.textContent = st.verifyToken;
+      if (waTplQuality) waTplQuality.textContent = `${st.templateName || 'hello_world'} · ${st.qualityRating || 'Pendiente'}`;
+      if (waPhoneIdInput && st.phoneNumberId) waPhoneIdInput.value = st.phoneNumberId;
+      if (waWabaIdInput && st.wabaId) waWabaIdInput.value = st.wabaId;
+      if (waVerifyInput && st.verifyToken) waVerifyInput.value = st.verifyToken;
+      if (waTplInput && st.templateName) waTplInput.value = st.templateName;
+      if (waLangInput && st.templateLang) waLangInput.value = st.templateLang;
+      if (waAdminPhoneInput && st.adminNotifyPhone) waAdminPhoneInput.value = st.adminNotifyPhone;
+
+      if (waStatusBadge && waApiStatus) {
+        if (st.connected) {
+          waStatusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          waStatusBadge.textContent = 'Conectado';
+          waApiStatus.className = 'text-emerald-600 font-semibold';
+          waApiStatus.textContent = `● ${st.apiStatus} (Latencia ${st.latencyMs}ms)`;
+        } else if (!st.configured) {
+          waStatusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          waStatusBadge.textContent = 'Falta Configurar';
+          waApiStatus.className = 'text-amber-600 font-semibold';
+          waApiStatus.textContent = 'Pendiente credenciales Meta';
+          if (waCfgForm) waCfgForm.classList.remove('hidden');
+        } else {
+          waStatusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-200';
+          waStatusBadge.textContent = 'Error';
+          waApiStatus.className = 'text-red-600 font-semibold';
+          waApiStatus.textContent = st.error || st.apiStatus || 'Error Meta API';
+        }
+      }
+    };
+
+    if (toggleWaCfgBtn && waCfgForm) {
+      toggleWaCfgBtn.addEventListener('click', () => waCfgForm.classList.toggle('hidden'));
+    }
+
+    if (copyWaWebhookBtn && waWebhookUrlEl) {
+      copyWaWebhookBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(waWebhookUrlEl.textContent.trim());
+        toast.show({ title: 'Copiado', message: 'URL del Webhook copiada al portapapeles.', type: 'success' });
+      });
+    }
+
+    if (store.isBackendMode) {
+      apiClient.get('whatsapp.php?action=status')
+        .then(applyWhatsappStatus)
+        .catch(() => {
+          if (waApiStatus) waApiStatus.textContent = 'No disponible';
+        });
+    }
+
+    if (waCfgForm && saveWaBtn) {
+      waCfgForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!store.isBackendMode) {
+          toast.show({ title: 'Modo Demo', message: 'La conexión real requiere entorno PHP/MySQL activo.', type: 'info' });
+          return;
+        }
+        saveWaBtn.disabled = true;
+        saveWaBtn.textContent = 'Validando con Meta...';
+        try {
+          const res = await apiClient.post('whatsapp.php?action=save', {
+            phoneNumberId: waPhoneIdInput ? waPhoneIdInput.value.trim() : '',
+            wabaId: waWabaIdInput ? waWabaIdInput.value.trim() : '',
+            token: waTokenInput ? waTokenInput.value.trim() : '',
+            verifyToken: waVerifyInput ? waVerifyInput.value.trim() : 'onfire-wa-verify-2026',
+            templateName: waTplInput ? waTplInput.value.trim() : 'hello_world',
+            templateLang: waLangInput ? waLangInput.value.trim() : 'en_US',
+            adminNotifyPhone: waAdminPhoneInput ? waAdminPhoneInput.value.trim() : '',
+            enabled: true
+          });
+          applyWhatsappStatus(res);
+          if (waTokenInput) waTokenInput.value = '';
+          waCfgForm.classList.add('hidden');
+          toast.show({
+            title: 'WhatsApp Cloud API Conectado',
+            message: `Línea verificada: ${res.displayPhone} (${res.latencyMs}ms).`,
+            type: 'success'
+          });
+        } catch (err) {
+          toast.show({ title: 'Error conectando Meta API', message: err.message || 'Credenciales inválidas', type: 'error' });
+        } finally {
+          saveWaBtn.disabled = false;
+          saveWaBtn.textContent = 'Guardar y Probar Meta API';
+        }
+      });
+    }
+
+    if (sendWaApiBtn && waLogBox) {
+      sendWaApiBtn.addEventListener('click', async () => {
+        const to = waTestPhoneInput ? waTestPhoneInput.value.trim() : '';
+        if (!to) {
+          toast.show({ title: 'Falta teléfono', message: 'Escribe un número destino (ej. +593991234567).', type: 'info' });
+          return;
+        }
+        if (!store.isBackendMode) {
+          waLogBox.classList.remove('hidden');
+          waLogBox.innerHTML = `<div class="text-amber-400">&gt; Modo demo local: configura Meta API en producción.</div>`;
+          return;
+        }
+        sendWaApiBtn.disabled = true;
+        sendWaApiBtn.textContent = '⏳ Enviando...';
+        waLogBox.classList.remove('hidden');
+        waLogBox.innerHTML = `<div class="text-neutral-400">&gt; Enviando plantilla a ${escapeHtml(to)} vía graph.facebook.com...</div>`;
+        try {
+          const res = await apiClient.post('whatsapp.php?action=test', { to, mode: 'template' });
+          waLogBox.innerHTML = `
+            <div class="text-emerald-400">&gt; 200 OK (${res.latencyMs}ms) · Destino: +${escapeHtml(res.to)}</div>
+            <div class="text-neutral-300">&gt; Message ID: ${escapeHtml(res.messageId)}</div>
+          `;
+          toast.show({ title: 'Mensaje enviado', message: `WhatsApp enviado a +${res.to}.`, type: 'success' });
+        } catch (err) {
+          waLogBox.innerHTML = `<div class="text-red-400">&gt; Error: ${escapeHtml(err.message)}</div>`;
+          toast.show({ title: 'Error enviando prueba', message: err.message || 'Verifica token y número de prueba', type: 'error' });
+        } finally {
+          sendWaApiBtn.disabled = false;
+          sendWaApiBtn.textContent = '📤 Enviar Prueba API';
+        }
+      });
+    }
+
     if (waTest) {
       waTest.addEventListener('click', () => {
-        window.open('https://wa.me/593987654321?text=Prueba%20de%20integraci%C3%B3n%20OnFire%20Guayaquil', '_blank');
+        const cfg = store.getSiteConfig();
+        const phone = (cfg?.whatsapp?.phone || '593987654321').replace(/[^0-9]/g, '');
+        window.open(`https://wa.me/${phone}?text=Prueba%20de%20integraci%C3%B3n%20OnFire%20Guayaquil`, '_blank');
       });
     }
 
