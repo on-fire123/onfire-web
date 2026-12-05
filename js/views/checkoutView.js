@@ -298,6 +298,29 @@ export const checkoutView = {
   mount() {
     let paymentMethod = 'Tarjeta de Crédito / Débito';
 
+    const stateOnMount = cartStore.getState();
+    store.trackEvent('begin_checkout', {
+      currency: 'USD',
+      value: Number(stateOnMount.total || 0),
+      items_count: (stateOnMount.items || []).length
+    });
+
+    const addressInput = document.querySelector('#checkout-form input[name="address"]');
+    const cityInput = document.querySelector('#checkout-form input[name="city"]');
+    const provinceSelect = document.querySelector('#checkout-form select[name="province"]');
+    if (addressInput) {
+      store.attachGooglePlacesAutocomplete(addressInput, ({ address, city, province }) => {
+        if (address) addressInput.value = address;
+        if (city && cityInput) cityInput.value = city;
+        if (province && provinceSelect) {
+          const match = Array.from(provinceSelect.options).find(opt =>
+            province.toLowerCase().includes(opt.value.toLowerCase())
+          );
+          if (match) provinceSelect.value = match.value;
+        }
+      });
+    }
+
     const cardTab = document.getElementById('tab-payment-card');
     const bankTab = document.getElementById('tab-payment-bank');
     const cardPanel = document.getElementById('card-payment-panel');
@@ -423,6 +446,11 @@ export const checkoutView = {
 
           cartStore.saveOrder(orderData);
           store.addOrder(orderData);
+          store.trackEvent('purchase', {
+            transaction_id: orderNumber,
+            currency: 'USD',
+            value: Number(orderData.total || 0)
+          });
           cartStore.clearCart();
 
           window.location.hash = '#/confirmacion';

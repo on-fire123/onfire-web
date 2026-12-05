@@ -1370,6 +1370,7 @@ class OnFireStore {
     this.memoryState = {
       user: null,
       authProviders: { googleClientId: '' },
+      googleSuite: { googleClientId: '', ga4MeasurementId: '', googleMapsApiKey: '', geminiEnabled: false },
       config: null,
       products: null,
       orders: [],
@@ -1396,6 +1397,12 @@ class OnFireStore {
         this.memoryState = {
           user: res.user || null,
           authProviders: res.authProviders || { googleClientId: '' },
+          googleSuite: res.googleSuite || {
+            googleClientId: (res.authProviders && res.authProviders.googleClientId) || '',
+            ga4MeasurementId: '',
+            googleMapsApiKey: '',
+            geminiEnabled: false
+          },
           config: res.config || DEFAULT_SITE_CONFIG,
           products: Array.isArray(res.products) && res.products.length ? res.products : ONFIRE_DATA.products,
           orders: Array.isArray(res.orders) ? res.orders : [],
@@ -1409,6 +1416,7 @@ class OnFireStore {
           activity: Array.isArray(res.activity) ? res.activity : []
         };
         this.notify('backend:hydrated', this.memoryState);
+        this.initGoogleAnalytics();
         return true;
       }
     } catch (err) {
@@ -2118,8 +2126,125 @@ class OnFireStore {
     return this.load(KEYS.AUTH, null);
   }
 
+  getGoogleSuite() {
+    return this.memoryState.googleSuite || {
+      googleClientId: this.getGoogleClientId(),
+      ga4MeasurementId: '',
+      googleMapsApiKey: '',
+      geminiEnabled: false
+    };
+  }
+
   getGoogleClientId() {
-    return (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
+    const suite = this.memoryState.googleSuite;
+    return (suite && suite.googleClientId) || (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
+  }
+
+  initGoogleAnalytics() {
+    const suite = this.getGoogleSuite();
+    const id = String(suite.ga4MeasurementId || '').trim();
+    if (!id || !/^G-[A-Z0-9]+$/i.test(id)) return;
+    if (window._onfireGaInitializedId === id) return;
+    window._onfireGaInitializedId = id;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', id, { send_page_view: false });
+
+    if (!document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${id}"]`)) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+      document.head.appendChild(s);
+    }
+  }
+
+  trackPageView(path = '/', title = '') {
+    if (typeof window.gtag === 'function' && window._onfireGaInitializedId) {
+      window.gtag('event', 'page_view', {
+        page_path: path || '/',
+        page_title: title || document.title,
+        page_location: window.location.href
+      });
+    }
+  }
+
+  trackEvent(eventName, params = {}) {
+    if (typeof window.gtag === 'function' && window._onfireGaInitializedId) {
+      window.gtag('event', eventName, params);
+    }
+  }
+
+  loadGoogleMapsScript() {
+    const apiKey = String(this.getGoogleSuite().googleMapsApiKey || '').trim();
+    if (!apiKey) return Promise.resolve(false);
+    if (window.google && window.google.maps && window.google.maps.places) {
+      return Promise.resolve(true);
+    }
+    if (this._googleMapsPromise) return this._googleMapsPromise;
+
+    this._googleMapsPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&language=es`;
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(Boolean(window.google && window.google.maps && window.google.maps.places));
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return this._googleMapsPromise;
+  }
+
+  async attachGooglePlacesAutocomplete(inputEl, onPlace = null) {
+    if (!inputEl || inputEl.dataset.placesBound === '1') return;
+    const ok = await this.loadGoogleMapsScript();
+    if (!ok || !window.google?.maps?.places) return;
+
+    inputEl.dataset.placesBound = '1';
+    const ac = new window.google.maps.places.Autocomplete(inputEl, {
+      componentRestrictions: { country: 'ec' },
+      fields: ['formatted_address', 'address_components', 'name']
+    });
+    ac.addListener('place_changed', () => {
+      const place = ac.getPlace();
+      if (!place) return;
+      const comps = Array.isArray(place.address_components) ? place.address_components : [];
+      const findComp = (type) => (comps.find(c => c.types && c.types.includes(type)) || {}).long_name || '';
+      const city = findComp('locality') || findComp('administrative_area_level_2') || '';
+      const province = findComp('administrative_area_level_1') || '';
+      if (typeof onPlace === 'function') {
+        onPlace({
+          address: place.formatted_address || inputEl.value,
+          city,
+          province
+        });
+      }
+    });
+  }
+
+  async askAiAssistant(message, history = []) {
+    if (this.isBackendMode) {
+      return apiClient.post('ai_assistant.php', { message, history });
+    }
+    const q = String(message || '').toLowerCase();
+    const products = this.getProducts();
+    const matches = products.filter(p =>
+      q.split(/\s+/).some(w => w.length >= 3 && `${p.name} ${p.brand} ${p.category} ${p.shortDesc || ''}`.toLowerCase().includes(w))
+    ).slice(0, 3);
+
+    const lines = ['Orientación técnica OnFire Ecuador (EN 54 / NFPA 72 / DSPA):'];
+    if (matches.length) {
+      lines.push('\nEquipos recomendados del catálogo:');
+      matches.forEach(p => {
+        lines.push(`• ${p.name} (${p.brand}) — ${p.price ? `$${Number(p.price).toFixed(2)} USD` : 'Bajo cotización'}`);
+      });
+    } else {
+      lines.push('\n• Para detección en oficinas o bodegas: centrales y detectores Detnov EN 54.');
+      lines.push('• Para tableros eléctricos o servidores: generadores de aerosol DSPA sin tuberías.');
+    }
+    lines.push('\nIndícanos m² del área y tipo de riesgo para preparar tu cotización técnica.');
+    return { success: true, mode: 'local-catalog', reply: lines.join('\n') };
   }
 
   loadGoogleIdentityScript() {
@@ -2732,6 +2857,19 @@ class WhatsAppWidget {
           </button>
         </div>
 
+        <!-- Mode Switcher: WhatsApp Directo vs Asesor IA (Gemini) -->
+        <div class="grid grid-cols-2 gap-1 p-1.5 bg-neutral-950 border-b border-neutral-800 text-[11px] font-semibold">
+          <button type="button" id="widget-tab-wa" class="py-1.5 px-2.5 rounded-lg bg-neutral-800 text-white transition-colors">
+            WhatsApp Directo
+          </button>
+          <button type="button" id="widget-tab-ai" class="py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors flex items-center justify-center gap-1.5">
+            <span>Asesor Técnico IA</span>
+            <span class="px-1.5 py-0.2 rounded bg-red-600/20 text-red-400 text-[9px] font-bold">Gemini</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: WhatsApp -->
+        <div id="widget-panel-wa">
         <!-- Chat Body -->
         <div class="p-4 bg-neutral-950/70 space-y-3.5 max-h-[380px] overflow-y-auto">
           <!-- Bubble from OnFire -->
@@ -2782,6 +2920,37 @@ class WhatsAppWidget {
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
             Continuar en WhatsApp
           </button>
+        </div>
+        </div>
+
+        <!-- Panel 2: Asesor Técnico IA (Gemini) -->
+        <div id="widget-panel-ai" class="hidden">
+          <div id="ai-chat-thread" class="p-4 bg-neutral-950/70 space-y-3 h-[290px] overflow-y-auto text-xs select-text">
+            <div class="bg-neutral-800 border border-neutral-700/60 p-3 rounded-2xl rounded-tl-sm text-neutral-200 leading-relaxed max-w-[92%]">
+              <p class="font-semibold text-white mb-1">Asesor Técnico OnFire</p>
+              <p class="text-neutral-300">Cuéntame sobre tu proyecto (ej. m², bodega, oficinas, tableros eléctricos o norma NFPA 72 / EN 54) y te recomiendo el equipamiento exacto.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-300 transition-colors" data-prompt="Qué sistema recomiendan para una bodega de 800 m2">Bodega 800 m²</button>
+              <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-300 transition-colors" data-prompt="Cómo proteger tableros eléctricos o servidores sin tuberías">Tableros DSPA</button>
+              <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-300 transition-colors" data-prompt="Qué detectores y central Detnov tienen disponibles">Equipos Detnov</button>
+            </div>
+          </div>
+
+          <div class="p-3 bg-neutral-900/95 border-t border-neutral-800 space-y-2">
+            <form id="ai-chat-form" class="flex items-center gap-2">
+              <input type="text" id="ai-chat-input" placeholder="Escribe tu consulta técnica..." class="flex-1 text-xs px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white placeholder-neutral-500 focus:outline-none focus:border-red-500/60" />
+              <button type="submit" id="ai-send-btn" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors shrink-0">
+                Enviar
+              </button>
+            </form>
+            <div class="flex items-center justify-between text-[11px] pt-0.5">
+              <a href="#/cotizacion" class="text-neutral-400 hover:text-white transition-colors">Ir a cotizar ↗</a>
+              <button type="button" id="ai-handoff-wa-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">
+                Enviar consulta a WhatsApp →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2873,10 +3042,103 @@ class WhatsAppWidget {
       if (extra) {
         text += `\nDetalle adicional: ${extra}`;
       }
+      store.trackEvent('generate_lead', { source: 'whatsapp_widget', topic: this.selectedOption });
       const url = `https://wa.me/${this.phone}?text=${encodeURIComponent(text)}`;
       window.open(url, '_blank');
       toggleOpen(false);
     });
+
+    // Tab switching & AI Assistant (Gemini + Catalog)
+    const tabWa = document.getElementById('widget-tab-wa');
+    const tabAi = document.getElementById('widget-tab-ai');
+    const panelWa = document.getElementById('widget-panel-wa');
+    const panelAi = document.getElementById('widget-panel-ai');
+    const aiThread = document.getElementById('ai-chat-thread');
+    const aiForm = document.getElementById('ai-chat-form');
+    const aiInput = document.getElementById('ai-chat-input');
+    const aiSendBtn = document.getElementById('ai-send-btn');
+    const aiHandoffBtn = document.getElementById('ai-handoff-wa-btn');
+    const aiHistory = [];
+
+    const switchTab = (mode) => {
+      if (!panelWa || !panelAi || !tabWa || !tabAi) return;
+      if (mode === 'ai') {
+        panelWa.classList.add('hidden');
+        panelAi.classList.remove('hidden');
+        tabAi.className = 'py-1.5 px-2.5 rounded-lg bg-neutral-800 text-white transition-colors flex items-center justify-center gap-1.5';
+        tabWa.className = 'py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors';
+        if (aiInput) aiInput.focus();
+      } else {
+        panelAi.classList.add('hidden');
+        panelWa.classList.remove('hidden');
+        tabWa.className = 'py-1.5 px-2.5 rounded-lg bg-neutral-800 text-white transition-colors';
+        tabAi.className = 'py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors flex items-center justify-center gap-1.5';
+      }
+    };
+
+    if (tabWa) tabWa.addEventListener('click', () => switchTab('wa'));
+    if (tabAi) tabAi.addEventListener('click', () => switchTab('ai'));
+
+    const appendBubble = (role, text) => {
+      if (!aiThread) return;
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-auto bg-red-600/20 border border-red-500/30 p-2.5 rounded-2xl rounded-tr-sm text-white max-w-[88%] whitespace-pre-line'
+        : 'bg-neutral-800 border border-neutral-700/60 p-3 rounded-2xl rounded-tl-sm text-neutral-200 leading-relaxed max-w-[92%] whitespace-pre-line';
+      div.textContent = text;
+      aiThread.appendChild(div);
+      aiThread.scrollTop = aiThread.scrollHeight;
+    };
+
+    const sendAiQuestion = async (questionText) => {
+      const q = String(questionText || '').trim();
+      if (!q) return;
+      appendBubble('user', q);
+      if (aiInput) aiInput.value = '';
+      if (aiSendBtn) aiSendBtn.disabled = true;
+
+      const loadingEl = document.createElement('div');
+      loadingEl.className = 'text-[11px] text-neutral-400 italic px-1';
+      loadingEl.textContent = 'Analizando recomendación técnica...';
+      if (aiThread) {
+        aiThread.appendChild(loadingEl);
+        aiThread.scrollTop = aiThread.scrollHeight;
+      }
+
+      try {
+        const res = await store.askAiAssistant(q, aiHistory);
+        loadingEl.remove();
+        const reply = (res && res.reply) || 'Escríbenos por WhatsApp para asesorarte de inmediato.';
+        appendBubble('assistant', reply);
+        aiHistory.push({ role: 'user', text: q }, { role: 'assistant', text: reply });
+      } catch (err) {
+        loadingEl.remove();
+        appendBubble('assistant', 'No pude conectar en este momento. Puedes pasar directo a WhatsApp aquí abajo.');
+      } finally {
+        if (aiSendBtn) aiSendBtn.disabled = false;
+      }
+    };
+
+    if (aiForm) {
+      aiForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendAiQuestion(aiInput ? aiInput.value : '');
+      });
+    }
+
+    document.querySelectorAll('.ai-prompt-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        sendAiQuestion(chip.getAttribute('data-prompt'));
+      });
+    });
+
+    if (aiHandoffBtn) {
+      aiHandoffBtn.addEventListener('click', () => {
+        const lastUserMsg = [...aiHistory].reverse().find(m => m.role === 'user')?.text || 'Asesoría técnica IA';
+        if (customMsgInput) customMsgInput.value = lastUserMsg;
+        switchTab('wa');
+      });
+    }
   }
 
   // Helper method so any button on the site can trigger WhatsApp with preloaded context
@@ -6171,6 +6433,12 @@ const quoteView = {
     const form = document.getElementById('quote-request-form');
     const submitBtn = document.getElementById('submit-quote-btn');
     const container = document.getElementById('quote-flow-container');
+    const quoteCityInput = document.querySelector('#quote-request-form input[name="city"]');
+    if (quoteCityInput) {
+      store.attachGooglePlacesAutocomplete(quoteCityInput, ({ city, address }) => {
+        if (city || address) quoteCityInput.value = city || address;
+      });
+    }
 
     if (form) {
       form.addEventListener('submit', async (e) => {
@@ -6299,6 +6567,10 @@ const quoteView = {
             title: 'Solicitud enviada con éxito',
             message: `Registramos tu solicitud #${quoteCode}. Nos comunicaremos a la brevedad.`,
             type: 'success'
+          });
+          store.trackEvent('generate_lead', {
+            source: 'quote_form',
+            request_type: crmQuoteData.requirement_type || 'Proyecto'
           });
 
           window.scrollTo({ top: 120, behavior: 'smooth' });
@@ -6701,6 +6973,7 @@ const aboutView = {
 
 
 
+
 const contactView = {
   selectedReason: 'Cotizaciones',
 
@@ -6824,6 +7097,28 @@ const contactView = {
                   </div>
                 </div>
               </div>
+
+              <!-- Google Maps Guayaquil Card -->
+              <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-xs font-bold text-neutral-900">Ubicación en Google Maps</h3>
+                    <p class="text-[11px] text-neutral-500">Guayaquil, Guayas · Cobertura nacional Ecuador</p>
+                  </div>
+                  <a href="https://www.google.com/maps/search/?api=1&query=Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-red-600 hover:text-red-700 shrink-0">
+                    Abrir mapa ↗
+                  </a>
+                </div>
+                <div class="w-full h-44 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
+                  <iframe
+                    title="Mapa OnFire Protect Guayaquil Ecuador"
+                    src="https://maps.google.com/maps?q=Guayaquil%2C%20Ecuador&t=&z=12&ie=UTF8&iwloc=&output=embed"
+                    class="w-full h-full border-0"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                  ></iframe>
+                </div>
+              </div>
             </div>
 
           </div>
@@ -6867,6 +7162,7 @@ const contactView = {
 
         try {
           await store.submitContactMessage(contactData);
+          store.trackEvent('generate_lead', { source: 'contact_form', reason: this.selectedReason });
         } catch (err) {
           console.error('Error enviando mensaje:', err);
         }
@@ -7399,6 +7695,29 @@ const checkoutView = {
   mount() {
     let paymentMethod = 'Tarjeta de Crédito / Débito';
 
+    const stateOnMount = cartStore.getState();
+    store.trackEvent('begin_checkout', {
+      currency: 'USD',
+      value: Number(stateOnMount.total || 0),
+      items_count: (stateOnMount.items || []).length
+    });
+
+    const addressInput = document.querySelector('#checkout-form input[name="address"]');
+    const cityInput = document.querySelector('#checkout-form input[name="city"]');
+    const provinceSelect = document.querySelector('#checkout-form select[name="province"]');
+    if (addressInput) {
+      store.attachGooglePlacesAutocomplete(addressInput, ({ address, city, province }) => {
+        if (address) addressInput.value = address;
+        if (city && cityInput) cityInput.value = city;
+        if (province && provinceSelect) {
+          const match = Array.from(provinceSelect.options).find(opt =>
+            province.toLowerCase().includes(opt.value.toLowerCase())
+          );
+          if (match) provinceSelect.value = match.value;
+        }
+      });
+    }
+
     const cardTab = document.getElementById('tab-payment-card');
     const bankTab = document.getElementById('tab-payment-bank');
     const cardPanel = document.getElementById('card-payment-panel');
@@ -7524,6 +7843,11 @@ const checkoutView = {
 
           cartStore.saveOrder(orderData);
           store.addOrder(orderData);
+          store.trackEvent('purchase', {
+            transaction_id: orderNumber,
+            currency: 'USD',
+            value: Number(orderData.total || 0)
+          });
           cartStore.clearCart();
 
           window.location.hash = '#/confirmacion';
@@ -12555,7 +12879,7 @@ const adminIntegrationsView = {
             </div>
           </div>
 
-          <!-- 5. GOOGLE SIGN-IN (OAUTH 2.0) -->
+          <!-- 5. GOOGLE CLOUD SUITE (OAuth + Gemini IA + GA4 + Maps) -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs md:col-span-2">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
@@ -12569,48 +12893,77 @@ const adminIntegrationsView = {
                 </div>
                 <div>
                   <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
-                    Google Sign-In (OAuth 2.0)
+                    Google Cloud Suite · OnFire Protect
                     <span id="google-status-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200">
                       ${store.isBackendMode ? 'Verificando...' : 'Modo Demo'}
                     </span>
                   </h3>
-                  <p class="text-[11px] text-neutral-500">Inicio de sesión y registro con cuenta de Google en /login y /registro</p>
+                  <p class="text-[11px] text-neutral-500">Google Sign-In OAuth, Asesor Técnico Gemini IA, Google Analytics 4 y Maps Places</p>
                 </div>
               </div>
-              <button type="button" id="btn-toggle-google-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
-                ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
-                <span>Configurar</span>
-              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-test-gemini" class="px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-[11px] font-semibold transition-colors inline-flex items-center gap-1">
+                  <span>Probar Gemini IA</span>
+                </button>
+                <button type="button" id="btn-toggle-google-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5">
+                  ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
+                  <span>Configurar</span>
+                </button>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
               <div>
-                <span class="text-neutral-500 block text-[11px]">Estado:</span>
-                <span id="google-api-status" class="text-neutral-900 font-semibold">${store.isBackendMode ? 'Consultando...' : 'Simulado (Modo Local)'}</span>
+                <span class="text-neutral-500 block text-[11px]">Google Sign-In:</span>
+                <span id="google-api-status" class="text-neutral-900 font-semibold">${store.isBackendMode ? 'Consultando...' : 'Demo Local'}</span>
+                <span id="google-clientid-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin configurar</span>
               </div>
               <div>
-                <span class="text-neutral-500 block text-[11px]">OAuth Client ID:</span>
-                <span id="google-clientid-preview" class="text-neutral-700 font-mono text-[11px] break-all">Sin configurar</span>
+                <span class="text-neutral-500 block text-[11px]">Gemini IA (2.5 Flash):</span>
+                <span id="google-gemini-status" class="text-neutral-900 font-semibold">Respaldo Catálogo</span>
+                <span id="google-gemini-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin API Key</span>
               </div>
               <div>
-                <span class="text-neutral-500 block text-[11px]">Origen JS autorizado (Google Cloud):</span>
-                <span id="google-origin-label" class="text-neutral-900 font-mono text-[11px] select-all">https://onfireprotect.com</span>
+                <span class="text-neutral-500 block text-[11px]">Google Analytics 4:</span>
+                <span id="google-ga4-status" class="text-neutral-900 font-semibold">Opcional</span>
+                <span id="google-ga4-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin Measurement ID</span>
+              </div>
+              <div>
+                <span class="text-neutral-500 block text-[11px]">Google Maps Places:</span>
+                <span id="google-maps-status" class="text-neutral-900 font-semibold">Mapa Base Activo</span>
+                <span id="google-maps-preview" class="text-neutral-500 font-mono text-[10px] block truncate" title="Origen OAuth autorizado">Origen: <span id="google-origin-label">https://onfireprotect.com</span></span>
               </div>
             </div>
 
             <form id="google-config-form" class="hidden p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
-              <div class="text-[11px] text-neutral-600 leading-relaxed space-y-1">
-                <p>1. En <strong>Google Cloud Console → APIs y servicios → Credenciales</strong> crea un <strong>ID de cliente de OAuth 2.0 (Aplicación web)</strong>.</p>
-                <p>2. Agrega <code class="px-1 py-0.5 rounded bg-white border border-neutral-200 font-mono text-[10px]" id="google-origin-hint">https://onfireprotect.com</code> en <strong>Orígenes de JavaScript autorizados</strong>.</p>
-                <p>3. Pega aquí tu <strong>Client ID</strong> (termina en <code class="font-mono text-[10px]">.apps.googleusercontent.com</code>):</p>
+              <div class="text-[11px] text-neutral-600 leading-relaxed">
+                Todo pertenece a tu proyecto <strong>OnFire Protect</strong> en Google Cloud Console (Origen autorizado: <code class="px-1 py-0.5 rounded bg-white border border-neutral-200 font-mono text-[10px]" id="google-origin-hint">https://onfireprotect.com</code>). Deja un campo secreto vacío si no deseas sobrescribirlo.
               </div>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input type="text" id="google-clientid-input" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Sign-In OAuth Client ID</label>
+                  <input type="text" id="google-clientid-input" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Analytics 4 (Measurement ID)</label>
+                  <input type="text" id="google-ga4-input" placeholder="G-XXXXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Gemini API Key (Para Asesor Técnico IA)</label>
+                  <input type="password" id="google-gemini-input" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Maps API Key (Autocompletado Places)</label>
+                  <input type="password" id="google-maps-input" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+              </div>
+              <div class="flex justify-end">
                 <button type="submit" id="btn-save-google" class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-xs font-bold transition-colors shrink-0">
-                  Guardar Client ID
+                  Guardar Configuración Google
                 </button>
               </div>
             </form>
+            <div id="google-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-24 overflow-y-auto hidden"></div>
           </div>
 
         </div>
@@ -13156,15 +13509,25 @@ const adminIntegrationsView = {
       });
     }
 
-    // Google Sign-In OAuth Status & Config
+    // Google Cloud Suite Status, Config & Gemini Test
     const googleBadge = document.getElementById('google-status-badge');
     const googleApiStatus = document.getElementById('google-api-status');
     const googlePreview = document.getElementById('google-clientid-preview');
+    const googleGeminiStatus = document.getElementById('google-gemini-status');
+    const googleGeminiPreview = document.getElementById('google-gemini-preview');
+    const googleGa4Status = document.getElementById('google-ga4-status');
+    const googleGa4Preview = document.getElementById('google-ga4-preview');
+    const googleMapsStatus = document.getElementById('google-maps-status');
     const googleOriginLabel = document.getElementById('google-origin-label');
     const googleOriginHint = document.getElementById('google-origin-hint');
     const toggleGoogleBtn = document.getElementById('btn-toggle-google-cfg');
+    const testGeminiBtn = document.getElementById('btn-test-gemini');
+    const googleLogBox = document.getElementById('google-log-box');
     const googleForm = document.getElementById('google-config-form');
     const googleInput = document.getElementById('google-clientid-input');
+    const googleGa4Input = document.getElementById('google-ga4-input');
+    const googleGeminiInput = document.getElementById('google-gemini-input');
+    const googleMapsInput = document.getElementById('google-maps-input');
     const saveGoogleBtn = document.getElementById('btn-save-google');
 
     const currentOrigin = (window.location.origin && window.location.origin !== 'null')
@@ -13177,18 +13540,34 @@ const adminIntegrationsView = {
       if (!st) return;
       if (googlePreview) googlePreview.textContent = st.configured ? (st.clientIdPreview || 'Configurado') : 'Sin configurar';
       if (googleInput && st.clientId) googleInput.value = st.clientId;
+      if (googleGa4Input && st.ga4MeasurementId) googleGa4Input.value = st.ga4MeasurementId;
+
+      if (googleGeminiStatus && googleGeminiPreview) {
+        googleGeminiStatus.textContent = st.geminiConfigured ? '● Gemini 2.5 Activo' : 'Respaldo Catálogo';
+        googleGeminiStatus.className = st.geminiConfigured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
+        googleGeminiPreview.textContent = st.geminiConfigured ? (st.geminiPreview || 'Configurada') : 'Sin API Key';
+      }
+      if (googleGa4Status && googleGa4Preview) {
+        googleGa4Status.textContent = st.ga4Configured ? '● GA4 Midiéndose' : 'Sin configurar';
+        googleGa4Status.className = st.ga4Configured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
+        googleGa4Preview.textContent = st.ga4MeasurementId || 'Sin Measurement ID';
+      }
+      if (googleMapsStatus) {
+        googleMapsStatus.textContent = st.mapsConfigured ? '● Places + Mapa Activo' : 'Mapa Base Activo';
+        googleMapsStatus.className = st.mapsConfigured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
+      }
+
       if (googleBadge && googleApiStatus) {
         if (st.connected) {
           googleBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
           googleBadge.textContent = 'Activo';
           googleApiStatus.className = 'text-emerald-600 font-semibold';
-          googleApiStatus.textContent = '● Google Sign-In habilitado';
+          googleApiStatus.textContent = '● Google Sign-In Activo';
         } else {
           googleBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
           googleBadge.textContent = 'Falta Client ID';
           googleApiStatus.className = 'text-amber-600 font-semibold';
-          googleApiStatus.textContent = 'Pendiente configurar Client ID';
-          if (googleForm) googleForm.classList.remove('hidden');
+          googleApiStatus.textContent = 'Pendiente Client ID';
         }
       }
     };
@@ -13207,31 +13586,60 @@ const adminIntegrationsView = {
         });
     }
 
+    if (testGeminiBtn && googleLogBox) {
+      testGeminiBtn.addEventListener('click', async () => {
+        googleLogBox.classList.remove('hidden');
+        if (!store.isBackendMode) {
+          googleLogBox.innerHTML = `<div class="text-amber-400">&gt; Modo demo local: el Asesor Técnico usa coincidencia de catálogo.</div>`;
+          return;
+        }
+        testGeminiBtn.disabled = true;
+        googleLogBox.innerHTML = `<div class="text-neutral-400">&gt; Consultando Gemini 2.5 Flash en generativelanguage.googleapis.com...</div>`;
+        try {
+          const res = await apiClient.post('google.php?action=test_gemini', {});
+          googleLogBox.innerHTML = `<div class="text-emerald-400">&gt; Gemini ${escapeHtml(res.model)} OK (${res.latencyMs}ms): "${escapeHtml(res.reply)}"</div>`;
+          toast.show({ title: 'Gemini IA Conectado', message: `Modelo respondiente en ${res.latencyMs}ms.`, type: 'success' });
+        } catch (err) {
+          googleLogBox.innerHTML = `<div class="text-amber-400">&gt; ${escapeHtml(err.message)}</div>`;
+          if (googleForm) googleForm.classList.remove('hidden');
+        } finally {
+          testGeminiBtn.disabled = false;
+        }
+      });
+    }
+
     if (googleForm && saveGoogleBtn) {
       googleForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!store.isBackendMode) {
-          toast.show({ title: 'Modo Demo', message: 'El guardado real de OAuth requiere el servidor PHP activo.', type: 'info' });
+          toast.show({ title: 'Modo Demo', message: 'El guardado real de Google Cloud Suite requiere servidor PHP activo.', type: 'info' });
           return;
         }
-        const clientId = googleInput ? googleInput.value.trim() : '';
         saveGoogleBtn.disabled = true;
         saveGoogleBtn.textContent = 'Guardando...';
         try {
-          const res = await apiClient.post('google.php?action=save', { clientId, enabled: true });
+          const res = await apiClient.post('google.php?action=save', {
+            clientId: googleInput ? googleInput.value.trim() : '',
+            ga4MeasurementId: googleGa4Input ? googleGa4Input.value.trim() : '',
+            geminiApiKey: googleGeminiInput ? googleGeminiInput.value.trim() : '',
+            mapsApiKey: googleMapsInput ? googleMapsInput.value.trim() : '',
+            enabled: true
+          });
           applyGoogleStatus(res);
+          if (googleGeminiInput) googleGeminiInput.value = '';
+          if (googleMapsInput) googleMapsInput.value = '';
           await store.hydrateFromBackend();
           googleForm.classList.add('hidden');
           toast.show({
-            title: 'Google Sign-In Activo',
-            message: 'Los clientes y administradores ya pueden iniciar sesión con su cuenta de Google.',
+            title: 'Google Cloud Suite Actualizada',
+            message: 'Credenciales de Google guardadas correctamente en producción.',
             type: 'success'
           });
         } catch (err) {
-          toast.show({ title: 'Error Google OAuth', message: err.message || 'Client ID inválido', type: 'error' });
+          toast.show({ title: 'Error Google Cloud', message: err.message || 'Verifica los valores ingresados', type: 'error' });
         } finally {
           saveGoogleBtn.disabled = false;
-          saveGoogleBtn.textContent = 'Guardar Client ID';
+          saveGoogleBtn.textContent = 'Guardar Configuración Google';
         }
       });
     }
@@ -13812,7 +14220,7 @@ const adminSeoView = {
           <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1">
             <span class="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block mb-1">Vista Previa en Google Ecuador</span>
             <div class="text-[11px] text-neutral-500 flex items-center gap-1.5">
-              <span>${window.location.origin && window.location.origin !== 'null' ? window.location.origin : 'https://onfire.ec'}</span>
+              <span>${window.location.origin && window.location.origin !== 'null' ? window.location.origin : 'https://onfireprotect.com'}</span>
             </div>
             <h4 id="seo-preview-title" class="text-sm font-semibold text-blue-700">
               ${store.escapeHtml(seo.title)}
@@ -13820,6 +14228,22 @@ const adminSeoView = {
             <p id="seo-preview-desc" class="text-xs text-neutral-600 line-clamp-2">
               ${store.escapeHtml(seo.description)}
             </p>
+          </div>
+
+          <!-- Technical SEO & Indexability Status -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px]">
+            <a href="sitemap.xml" target="_blank" class="p-3 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 transition-colors">
+              <span class="font-bold text-neutral-900 block">Sitemap XML Dinámico ↗</span>
+              <span class="text-neutral-500">Rutas y catálogo Live DB</span>
+            </a>
+            <a href="robots.txt" target="_blank" class="p-3 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 transition-colors">
+              <span class="font-bold text-neutral-900 block">Robots.txt ↗</span>
+              <span class="text-neutral-500">Indexación Googlebot</span>
+            </a>
+            <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200">
+              <span class="font-bold text-neutral-900 block">OpenGraph + Schema.org</span>
+              <span class="text-emerald-600 font-semibold">Activo en HTML</span>
+            </div>
           </div>
 
           <div class="pt-2">
@@ -14284,6 +14708,13 @@ class Router {
       if (metaDesc) metaDesc.setAttribute('content', siteCfg.seo.description);
     }
     document.title = pageTitle;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', pageTitle);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc && siteCfg && siteCfg.seo && siteCfg.seo.description) {
+      ogDesc.setAttribute('content', siteCfg.seo.description);
+    }
+    store.trackPageView(path, pageTitle);
     whatsappWidget.syncVisibility(path);
 
     // RENDER LOGIC

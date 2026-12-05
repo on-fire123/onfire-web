@@ -180,6 +180,12 @@ export const quoteView = {
     const form = document.getElementById('quote-request-form');
     const submitBtn = document.getElementById('submit-quote-btn');
     const container = document.getElementById('quote-flow-container');
+    const quoteCityInput = document.querySelector('#quote-request-form input[name="city"]');
+    if (quoteCityInput) {
+      store.attachGooglePlacesAutocomplete(quoteCityInput, ({ city, address }) => {
+        if (city || address) quoteCityInput.value = city || address;
+      });
+    }
 
     if (form) {
       form.addEventListener('submit', async (e) => {
@@ -308,6 +314,10 @@ export const quoteView = {
             title: 'Solicitud enviada con éxito',
             message: `Registramos tu solicitud #${quoteCode}. Nos comunicaremos a la brevedad.`,
             type: 'success'
+          });
+          store.trackEvent('generate_lead', {
+            source: 'quote_form',
+            request_type: crmQuoteData.requirement_type || 'Proyecto'
           });
 
           window.scrollTo({ top: 120, behavior: 'smooth' });

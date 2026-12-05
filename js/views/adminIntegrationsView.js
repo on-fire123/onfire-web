@@ -395,7 +395,7 @@ export const adminIntegrationsView = {
             </div>
           </div>
 
-          <!-- 5. GOOGLE SIGN-IN (OAUTH 2.0) -->
+          <!-- 5. GOOGLE CLOUD SUITE (OAuth + Gemini IA + GA4 + Maps) -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs md:col-span-2">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
@@ -409,48 +409,77 @@ export const adminIntegrationsView = {
                 </div>
                 <div>
                   <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
-                    Google Sign-In (OAuth 2.0)
+                    Google Cloud Suite · OnFire Protect
                     <span id="google-status-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200">
                       ${store.isBackendMode ? 'Verificando...' : 'Modo Demo'}
                     </span>
                   </h3>
-                  <p class="text-[11px] text-neutral-500">Inicio de sesión y registro con cuenta de Google en /login y /registro</p>
+                  <p class="text-[11px] text-neutral-500">Google Sign-In OAuth, Asesor Técnico Gemini IA, Google Analytics 4 y Maps Places</p>
                 </div>
               </div>
-              <button type="button" id="btn-toggle-google-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
-                ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
-                <span>Configurar</span>
-              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-test-gemini" class="px-2.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-[11px] font-semibold transition-colors inline-flex items-center gap-1">
+                  <span>Probar Gemini IA</span>
+                </button>
+                <button type="button" id="btn-toggle-google-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5">
+                  ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
+                  <span>Configurar</span>
+                </button>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
               <div>
-                <span class="text-neutral-500 block text-[11px]">Estado:</span>
-                <span id="google-api-status" class="text-neutral-900 font-semibold">${store.isBackendMode ? 'Consultando...' : 'Simulado (Modo Local)'}</span>
+                <span class="text-neutral-500 block text-[11px]">Google Sign-In:</span>
+                <span id="google-api-status" class="text-neutral-900 font-semibold">${store.isBackendMode ? 'Consultando...' : 'Demo Local'}</span>
+                <span id="google-clientid-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin configurar</span>
               </div>
               <div>
-                <span class="text-neutral-500 block text-[11px]">OAuth Client ID:</span>
-                <span id="google-clientid-preview" class="text-neutral-700 font-mono text-[11px] break-all">Sin configurar</span>
+                <span class="text-neutral-500 block text-[11px]">Gemini IA (2.5 Flash):</span>
+                <span id="google-gemini-status" class="text-neutral-900 font-semibold">Respaldo Catálogo</span>
+                <span id="google-gemini-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin API Key</span>
               </div>
               <div>
-                <span class="text-neutral-500 block text-[11px]">Origen JS autorizado (Google Cloud):</span>
-                <span id="google-origin-label" class="text-neutral-900 font-mono text-[11px] select-all">https://onfireprotect.com</span>
+                <span class="text-neutral-500 block text-[11px]">Google Analytics 4:</span>
+                <span id="google-ga4-status" class="text-neutral-900 font-semibold">Opcional</span>
+                <span id="google-ga4-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin Measurement ID</span>
+              </div>
+              <div>
+                <span class="text-neutral-500 block text-[11px]">Google Maps Places:</span>
+                <span id="google-maps-status" class="text-neutral-900 font-semibold">Mapa Base Activo</span>
+                <span id="google-maps-preview" class="text-neutral-500 font-mono text-[10px] block truncate" title="Origen OAuth autorizado">Origen: <span id="google-origin-label">https://onfireprotect.com</span></span>
               </div>
             </div>
 
             <form id="google-config-form" class="hidden p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
-              <div class="text-[11px] text-neutral-600 leading-relaxed space-y-1">
-                <p>1. En <strong>Google Cloud Console → APIs y servicios → Credenciales</strong> crea un <strong>ID de cliente de OAuth 2.0 (Aplicación web)</strong>.</p>
-                <p>2. Agrega <code class="px-1 py-0.5 rounded bg-white border border-neutral-200 font-mono text-[10px]" id="google-origin-hint">https://onfireprotect.com</code> en <strong>Orígenes de JavaScript autorizados</strong>.</p>
-                <p>3. Pega aquí tu <strong>Client ID</strong> (termina en <code class="font-mono text-[10px]">.apps.googleusercontent.com</code>):</p>
+              <div class="text-[11px] text-neutral-600 leading-relaxed">
+                Todo pertenece a tu proyecto <strong>OnFire Protect</strong> en Google Cloud Console (Origen autorizado: <code class="px-1 py-0.5 rounded bg-white border border-neutral-200 font-mono text-[10px]" id="google-origin-hint">https://onfireprotect.com</code>). Deja un campo secreto vacío si no deseas sobrescribirlo.
               </div>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input type="text" id="google-clientid-input" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Sign-In OAuth Client ID</label>
+                  <input type="text" id="google-clientid-input" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Analytics 4 (Measurement ID)</label>
+                  <input type="text" id="google-ga4-input" placeholder="G-XXXXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Gemini API Key (Para Asesor Técnico IA)</label>
+                  <input type="password" id="google-gemini-input" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Maps API Key (Autocompletado Places)</label>
+                  <input type="password" id="google-maps-input" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                </div>
+              </div>
+              <div class="flex justify-end">
                 <button type="submit" id="btn-save-google" class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-xs font-bold transition-colors shrink-0">
-                  Guardar Client ID
+                  Guardar Configuración Google
                 </button>
               </div>
             </form>
+            <div id="google-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-24 overflow-y-auto hidden"></div>
           </div>
 
         </div>
@@ -996,15 +1025,25 @@ export const adminIntegrationsView = {
       });
     }
 
-    // Google Sign-In OAuth Status & Config
+    // Google Cloud Suite Status, Config & Gemini Test
     const googleBadge = document.getElementById('google-status-badge');
     const googleApiStatus = document.getElementById('google-api-status');
     const googlePreview = document.getElementById('google-clientid-preview');
+    const googleGeminiStatus = document.getElementById('google-gemini-status');
+    const googleGeminiPreview = document.getElementById('google-gemini-preview');
+    const googleGa4Status = document.getElementById('google-ga4-status');
+    const googleGa4Preview = document.getElementById('google-ga4-preview');
+    const googleMapsStatus = document.getElementById('google-maps-status');
     const googleOriginLabel = document.getElementById('google-origin-label');
     const googleOriginHint = document.getElementById('google-origin-hint');
     const toggleGoogleBtn = document.getElementById('btn-toggle-google-cfg');
+    const testGeminiBtn = document.getElementById('btn-test-gemini');
+    const googleLogBox = document.getElementById('google-log-box');
     const googleForm = document.getElementById('google-config-form');
     const googleInput = document.getElementById('google-clientid-input');
+    const googleGa4Input = document.getElementById('google-ga4-input');
+    const googleGeminiInput = document.getElementById('google-gemini-input');
+    const googleMapsInput = document.getElementById('google-maps-input');
     const saveGoogleBtn = document.getElementById('btn-save-google');
 
     const currentOrigin = (window.location.origin && window.location.origin !== 'null')
@@ -1017,18 +1056,34 @@ export const adminIntegrationsView = {
       if (!st) return;
       if (googlePreview) googlePreview.textContent = st.configured ? (st.clientIdPreview || 'Configurado') : 'Sin configurar';
       if (googleInput && st.clientId) googleInput.value = st.clientId;
+      if (googleGa4Input && st.ga4MeasurementId) googleGa4Input.value = st.ga4MeasurementId;
+
+      if (googleGeminiStatus && googleGeminiPreview) {
+        googleGeminiStatus.textContent = st.geminiConfigured ? '● Gemini 2.5 Activo' : 'Respaldo Catálogo';
+        googleGeminiStatus.className = st.geminiConfigured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
+        googleGeminiPreview.textContent = st.geminiConfigured ? (st.geminiPreview || 'Configurada') : 'Sin API Key';
+      }
+      if (googleGa4Status && googleGa4Preview) {
+        googleGa4Status.textContent = st.ga4Configured ? '● GA4 Midiéndose' : 'Sin configurar';
+        googleGa4Status.className = st.ga4Configured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
+        googleGa4Preview.textContent = st.ga4MeasurementId || 'Sin Measurement ID';
+      }
+      if (googleMapsStatus) {
+        googleMapsStatus.textContent = st.mapsConfigured ? '● Places + Mapa Activo' : 'Mapa Base Activo';
+        googleMapsStatus.className = st.mapsConfigured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
+      }
+
       if (googleBadge && googleApiStatus) {
         if (st.connected) {
           googleBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
           googleBadge.textContent = 'Activo';
           googleApiStatus.className = 'text-emerald-600 font-semibold';
-          googleApiStatus.textContent = '● Google Sign-In habilitado';
+          googleApiStatus.textContent = '● Google Sign-In Activo';
         } else {
           googleBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
           googleBadge.textContent = 'Falta Client ID';
           googleApiStatus.className = 'text-amber-600 font-semibold';
-          googleApiStatus.textContent = 'Pendiente configurar Client ID';
-          if (googleForm) googleForm.classList.remove('hidden');
+          googleApiStatus.textContent = 'Pendiente Client ID';
         }
       }
     };
@@ -1047,31 +1102,60 @@ export const adminIntegrationsView = {
         });
     }
 
+    if (testGeminiBtn && googleLogBox) {
+      testGeminiBtn.addEventListener('click', async () => {
+        googleLogBox.classList.remove('hidden');
+        if (!store.isBackendMode) {
+          googleLogBox.innerHTML = `<div class="text-amber-400">&gt; Modo demo local: el Asesor Técnico usa coincidencia de catálogo.</div>`;
+          return;
+        }
+        testGeminiBtn.disabled = true;
+        googleLogBox.innerHTML = `<div class="text-neutral-400">&gt; Consultando Gemini 2.5 Flash en generativelanguage.googleapis.com...</div>`;
+        try {
+          const res = await apiClient.post('google.php?action=test_gemini', {});
+          googleLogBox.innerHTML = `<div class="text-emerald-400">&gt; Gemini ${escapeHtml(res.model)} OK (${res.latencyMs}ms): "${escapeHtml(res.reply)}"</div>`;
+          toast.show({ title: 'Gemini IA Conectado', message: `Modelo respondiente en ${res.latencyMs}ms.`, type: 'success' });
+        } catch (err) {
+          googleLogBox.innerHTML = `<div class="text-amber-400">&gt; ${escapeHtml(err.message)}</div>`;
+          if (googleForm) googleForm.classList.remove('hidden');
+        } finally {
+          testGeminiBtn.disabled = false;
+        }
+      });
+    }
+
     if (googleForm && saveGoogleBtn) {
       googleForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!store.isBackendMode) {
-          toast.show({ title: 'Modo Demo', message: 'El guardado real de OAuth requiere el servidor PHP activo.', type: 'info' });
+          toast.show({ title: 'Modo Demo', message: 'El guardado real de Google Cloud Suite requiere servidor PHP activo.', type: 'info' });
           return;
         }
-        const clientId = googleInput ? googleInput.value.trim() : '';
         saveGoogleBtn.disabled = true;
         saveGoogleBtn.textContent = 'Guardando...';
         try {
-          const res = await apiClient.post('google.php?action=save', { clientId, enabled: true });
+          const res = await apiClient.post('google.php?action=save', {
+            clientId: googleInput ? googleInput.value.trim() : '',
+            ga4MeasurementId: googleGa4Input ? googleGa4Input.value.trim() : '',
+            geminiApiKey: googleGeminiInput ? googleGeminiInput.value.trim() : '',
+            mapsApiKey: googleMapsInput ? googleMapsInput.value.trim() : '',
+            enabled: true
+          });
           applyGoogleStatus(res);
+          if (googleGeminiInput) googleGeminiInput.value = '';
+          if (googleMapsInput) googleMapsInput.value = '';
           await store.hydrateFromBackend();
           googleForm.classList.add('hidden');
           toast.show({
-            title: 'Google Sign-In Activo',
-            message: 'Los clientes y administradores ya pueden iniciar sesión con su cuenta de Google.',
+            title: 'Google Cloud Suite Actualizada',
+            message: 'Credenciales de Google guardadas correctamente en producción.',
             type: 'success'
           });
         } catch (err) {
-          toast.show({ title: 'Error Google OAuth', message: err.message || 'Client ID inválido', type: 'error' });
+          toast.show({ title: 'Error Google Cloud', message: err.message || 'Verifica los valores ingresados', type: 'error' });
         } finally {
           saveGoogleBtn.disabled = false;
-          saveGoogleBtn.textContent = 'Guardar Client ID';
+          saveGoogleBtn.textContent = 'Guardar Configuración Google';
         }
       });
     }

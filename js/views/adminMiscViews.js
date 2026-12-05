@@ -379,7 +379,7 @@ export const adminSeoView = {
           <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1">
             <span class="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block mb-1">Vista Previa en Google Ecuador</span>
             <div class="text-[11px] text-neutral-500 flex items-center gap-1.5">
-              <span>${window.location.origin && window.location.origin !== 'null' ? window.location.origin : 'https://onfire.ec'}</span>
+              <span>${window.location.origin && window.location.origin !== 'null' ? window.location.origin : 'https://onfireprotect.com'}</span>
             </div>
             <h4 id="seo-preview-title" class="text-sm font-semibold text-blue-700">
               ${store.escapeHtml(seo.title)}
@@ -387,6 +387,22 @@ export const adminSeoView = {
             <p id="seo-preview-desc" class="text-xs text-neutral-600 line-clamp-2">
               ${store.escapeHtml(seo.description)}
             </p>
+          </div>
+
+          <!-- Technical SEO & Indexability Status -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px]">
+            <a href="sitemap.xml" target="_blank" class="p-3 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 transition-colors">
+              <span class="font-bold text-neutral-900 block">Sitemap XML Dinámico ↗</span>
+              <span class="text-neutral-500">Rutas y catálogo Live DB</span>
+            </a>
+            <a href="robots.txt" target="_blank" class="p-3 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 transition-colors">
+              <span class="font-bold text-neutral-900 block">Robots.txt ↗</span>
+              <span class="text-neutral-500">Indexación Googlebot</span>
+            </a>
+            <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200">
+              <span class="font-bold text-neutral-900 block">OpenGraph + Schema.org</span>
+              <span class="text-emerald-600 font-semibold">Activo en HTML</span>
+            </div>
           </div>
 
           <div class="pt-2">

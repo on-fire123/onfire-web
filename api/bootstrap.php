@@ -32,6 +32,7 @@ $response = [
     'authProviders' => [
         'googleClientId' => getGooglePublicClientId()
     ],
+    'googleSuite' => getGooglePublicSettings(),
     'config' => $siteConfig,
     'products' => $products,
     'trainings' => $trainings,

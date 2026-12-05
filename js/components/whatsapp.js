@@ -52,6 +52,19 @@ export class WhatsAppWidget {
           </button>
         </div>
 
+        <!-- Mode Switcher: WhatsApp Directo vs Asesor IA (Gemini) -->
+        <div class="grid grid-cols-2 gap-1 p-1.5 bg-neutral-950 border-b border-neutral-800 text-[11px] font-semibold">
+          <button type="button" id="widget-tab-wa" class="py-1.5 px-2.5 rounded-lg bg-neutral-800 text-white transition-colors">
+            WhatsApp Directo
+          </button>
+          <button type="button" id="widget-tab-ai" class="py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors flex items-center justify-center gap-1.5">
+            <span>Asesor Técnico IA</span>
+            <span class="px-1.5 py-0.2 rounded bg-red-600/20 text-red-400 text-[9px] font-bold">Gemini</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: WhatsApp -->
+        <div id="widget-panel-wa">
         <!-- Chat Body -->
         <div class="p-4 bg-neutral-950/70 space-y-3.5 max-h-[380px] overflow-y-auto">
           <!-- Bubble from OnFire -->
@@ -102,6 +115,37 @@ export class WhatsAppWidget {
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
             Continuar en WhatsApp
           </button>
+        </div>
+        </div>
+
+        <!-- Panel 2: Asesor Técnico IA (Gemini) -->
+        <div id="widget-panel-ai" class="hidden">
+          <div id="ai-chat-thread" class="p-4 bg-neutral-950/70 space-y-3 h-[290px] overflow-y-auto text-xs select-text">
+            <div class="bg-neutral-800 border border-neutral-700/60 p-3 rounded-2xl rounded-tl-sm text-neutral-200 leading-relaxed max-w-[92%]">
+              <p class="font-semibold text-white mb-1">Asesor Técnico OnFire</p>
+              <p class="text-neutral-300">Cuéntame sobre tu proyecto (ej. m², bodega, oficinas, tableros eléctricos o norma NFPA 72 / EN 54) y te recomiendo el equipamiento exacto.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-300 transition-colors" data-prompt="Qué sistema recomiendan para una bodega de 800 m2">Bodega 800 m²</button>
+              <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-300 transition-colors" data-prompt="Cómo proteger tableros eléctricos o servidores sin tuberías">Tableros DSPA</button>
+              <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-300 transition-colors" data-prompt="Qué detectores y central Detnov tienen disponibles">Equipos Detnov</button>
+            </div>
+          </div>
+
+          <div class="p-3 bg-neutral-900/95 border-t border-neutral-800 space-y-2">
+            <form id="ai-chat-form" class="flex items-center gap-2">
+              <input type="text" id="ai-chat-input" placeholder="Escribe tu consulta técnica..." class="flex-1 text-xs px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white placeholder-neutral-500 focus:outline-none focus:border-red-500/60" />
+              <button type="submit" id="ai-send-btn" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors shrink-0">
+                Enviar
+              </button>
+            </form>
+            <div class="flex items-center justify-between text-[11px] pt-0.5">
+              <a href="#/cotizacion" class="text-neutral-400 hover:text-white transition-colors">Ir a cotizar ↗</a>
+              <button type="button" id="ai-handoff-wa-btn" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors">
+                Enviar consulta a WhatsApp →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -193,10 +237,103 @@ export class WhatsAppWidget {
       if (extra) {
         text += `\nDetalle adicional: ${extra}`;
       }
+      store.trackEvent('generate_lead', { source: 'whatsapp_widget', topic: this.selectedOption });
       const url = `https://wa.me/${this.phone}?text=${encodeURIComponent(text)}`;
       window.open(url, '_blank');
       toggleOpen(false);
     });
+
+    // Tab switching & AI Assistant (Gemini + Catalog)
+    const tabWa = document.getElementById('widget-tab-wa');
+    const tabAi = document.getElementById('widget-tab-ai');
+    const panelWa = document.getElementById('widget-panel-wa');
+    const panelAi = document.getElementById('widget-panel-ai');
+    const aiThread = document.getElementById('ai-chat-thread');
+    const aiForm = document.getElementById('ai-chat-form');
+    const aiInput = document.getElementById('ai-chat-input');
+    const aiSendBtn = document.getElementById('ai-send-btn');
+    const aiHandoffBtn = document.getElementById('ai-handoff-wa-btn');
+    const aiHistory = [];
+
+    const switchTab = (mode) => {
+      if (!panelWa || !panelAi || !tabWa || !tabAi) return;
+      if (mode === 'ai') {
+        panelWa.classList.add('hidden');
+        panelAi.classList.remove('hidden');
+        tabAi.className = 'py-1.5 px-2.5 rounded-lg bg-neutral-800 text-white transition-colors flex items-center justify-center gap-1.5';
+        tabWa.className = 'py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors';
+        if (aiInput) aiInput.focus();
+      } else {
+        panelAi.classList.add('hidden');
+        panelWa.classList.remove('hidden');
+        tabWa.className = 'py-1.5 px-2.5 rounded-lg bg-neutral-800 text-white transition-colors';
+        tabAi.className = 'py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors flex items-center justify-center gap-1.5';
+      }
+    };
+
+    if (tabWa) tabWa.addEventListener('click', () => switchTab('wa'));
+    if (tabAi) tabAi.addEventListener('click', () => switchTab('ai'));
+
+    const appendBubble = (role, text) => {
+      if (!aiThread) return;
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-auto bg-red-600/20 border border-red-500/30 p-2.5 rounded-2xl rounded-tr-sm text-white max-w-[88%] whitespace-pre-line'
+        : 'bg-neutral-800 border border-neutral-700/60 p-3 rounded-2xl rounded-tl-sm text-neutral-200 leading-relaxed max-w-[92%] whitespace-pre-line';
+      div.textContent = text;
+      aiThread.appendChild(div);
+      aiThread.scrollTop = aiThread.scrollHeight;
+    };
+
+    const sendAiQuestion = async (questionText) => {
+      const q = String(questionText || '').trim();
+      if (!q) return;
+      appendBubble('user', q);
+      if (aiInput) aiInput.value = '';
+      if (aiSendBtn) aiSendBtn.disabled = true;
+
+      const loadingEl = document.createElement('div');
+      loadingEl.className = 'text-[11px] text-neutral-400 italic px-1';
+      loadingEl.textContent = 'Analizando recomendación técnica...';
+      if (aiThread) {
+        aiThread.appendChild(loadingEl);
+        aiThread.scrollTop = aiThread.scrollHeight;
+      }
+
+      try {
+        const res = await store.askAiAssistant(q, aiHistory);
+        loadingEl.remove();
+        const reply = (res && res.reply) || 'Escríbenos por WhatsApp para asesorarte de inmediato.';
+        appendBubble('assistant', reply);
+        aiHistory.push({ role: 'user', text: q }, { role: 'assistant', text: reply });
+      } catch (err) {
+        loadingEl.remove();
+        appendBubble('assistant', 'No pude conectar en este momento. Puedes pasar directo a WhatsApp aquí abajo.');
+      } finally {
+        if (aiSendBtn) aiSendBtn.disabled = false;
+      }
+    };
+
+    if (aiForm) {
+      aiForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendAiQuestion(aiInput ? aiInput.value : '');
+      });
+    }
+
+    document.querySelectorAll('.ai-prompt-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        sendAiQuestion(chip.getAttribute('data-prompt'));
+      });
+    });
+
+    if (aiHandoffBtn) {
+      aiHandoffBtn.addEventListener('click', () => {
+        const lastUserMsg = [...aiHistory].reverse().find(m => m.role === 'user')?.text || 'Asesoría técnica IA';
+        if (customMsgInput) customMsgInput.value = lastUserMsg;
+        switchTab('wa');
+      });
+    }
   }
 
   // Helper method so any button on the site can trigger WhatsApp with preloaded context

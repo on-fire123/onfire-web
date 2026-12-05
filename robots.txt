@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /api/
+Disallow: /config/
+Disallow: /sql/
+
+Sitemap: https://onfireprotect.com/sitemap.xml

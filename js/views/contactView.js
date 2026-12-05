@@ -4,6 +4,7 @@
  */
 
 import { ONFIRE_DATA } from '../data.js';
+import { store } from '../store.js';
 import { toast } from '../components/toast.js';
 
 export const contactView = {
@@ -129,6 +130,28 @@ export const contactView = {
                   </div>
                 </div>
               </div>
+
+              <!-- Google Maps Guayaquil Card -->
+              <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="text-xs font-bold text-neutral-900">Ubicación en Google Maps</h3>
+                    <p class="text-[11px] text-neutral-500">Guayaquil, Guayas · Cobertura nacional Ecuador</p>
+                  </div>
+                  <a href="https://www.google.com/maps/search/?api=1&query=Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-red-600 hover:text-red-700 shrink-0">
+                    Abrir mapa ↗
+                  </a>
+                </div>
+                <div class="w-full h-44 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
+                  <iframe
+                    title="Mapa OnFire Protect Guayaquil Ecuador"
+                    src="https://maps.google.com/maps?q=Guayaquil%2C%20Ecuador&t=&z=12&ie=UTF8&iwloc=&output=embed"
+                    class="w-full h-full border-0"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                  ></iframe>
+                </div>
+              </div>
             </div>
 
           </div>
@@ -172,6 +195,7 @@ export const contactView = {
 
         try {
           await store.submitContactMessage(contactData);
+          store.trackEvent('generate_lead', { source: 'contact_form', reason: this.selectedReason });
         } catch (err) {
           console.error('Error enviando mensaje:', err);
         }

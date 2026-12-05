@@ -8,6 +8,9 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Sitemap XML dinámico
+  RewriteRule ^sitemap\.xml$ api/sitemap.php [L]
+
   # Forzar HTTPS en Hostinger (evita bucle detrás de proxy SSL/Cloudflare)
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
@@ -38,6 +41,7 @@ Options -Indexes
   RewriteRule ^api/_whatsapp\.php$ - [F,L]
   RewriteRule ^api/_payphone\.php$ - [F,L]
   RewriteRule ^api/_sri\.php$ - [F,L]
+  RewriteRule ^api/_google\.php$ - [F,L]
   RewriteRule ^api/_seed_data\.php$ - [F,L]
   RewriteRule ^api/setup\.php$ - [F,L]
 </IfModule>

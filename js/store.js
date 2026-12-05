@@ -423,6 +423,7 @@ class OnFireStore {
     this.memoryState = {
       user: null,
       authProviders: { googleClientId: '' },
+      googleSuite: { googleClientId: '', ga4MeasurementId: '', googleMapsApiKey: '', geminiEnabled: false },
       config: null,
       products: null,
       orders: [],
@@ -449,6 +450,12 @@ class OnFireStore {
         this.memoryState = {
           user: res.user || null,
           authProviders: res.authProviders || { googleClientId: '' },
+          googleSuite: res.googleSuite || {
+            googleClientId: (res.authProviders && res.authProviders.googleClientId) || '',
+            ga4MeasurementId: '',
+            googleMapsApiKey: '',
+            geminiEnabled: false
+          },
           config: res.config || DEFAULT_SITE_CONFIG,
           products: Array.isArray(res.products) && res.products.length ? res.products : ONFIRE_DATA.products,
           orders: Array.isArray(res.orders) ? res.orders : [],
@@ -462,6 +469,7 @@ class OnFireStore {
           activity: Array.isArray(res.activity) ? res.activity : []
         };
         this.notify('backend:hydrated', this.memoryState);
+        this.initGoogleAnalytics();
         return true;
       }
     } catch (err) {
@@ -1171,8 +1179,125 @@ class OnFireStore {
     return this.load(KEYS.AUTH, null);
   }
 
+  getGoogleSuite() {
+    return this.memoryState.googleSuite || {
+      googleClientId: this.getGoogleClientId(),
+      ga4MeasurementId: '',
+      googleMapsApiKey: '',
+      geminiEnabled: false
+    };
+  }
+
   getGoogleClientId() {
-    return (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
+    const suite = this.memoryState.googleSuite;
+    return (suite && suite.googleClientId) || (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
+  }
+
+  initGoogleAnalytics() {
+    const suite = this.getGoogleSuite();
+    const id = String(suite.ga4MeasurementId || '').trim();
+    if (!id || !/^G-[A-Z0-9]+$/i.test(id)) return;
+    if (window._onfireGaInitializedId === id) return;
+    window._onfireGaInitializedId = id;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', id, { send_page_view: false });
+
+    if (!document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${id}"]`)) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+      document.head.appendChild(s);
+    }
+  }
+
+  trackPageView(path = '/', title = '') {
+    if (typeof window.gtag === 'function' && window._onfireGaInitializedId) {
+      window.gtag('event', 'page_view', {
+        page_path: path || '/',
+        page_title: title || document.title,
+        page_location: window.location.href
+      });
+    }
+  }
+
+  trackEvent(eventName, params = {}) {
+    if (typeof window.gtag === 'function' && window._onfireGaInitializedId) {
+      window.gtag('event', eventName, params);
+    }
+  }
+
+  loadGoogleMapsScript() {
+    const apiKey = String(this.getGoogleSuite().googleMapsApiKey || '').trim();
+    if (!apiKey) return Promise.resolve(false);
+    if (window.google && window.google.maps && window.google.maps.places) {
+      return Promise.resolve(true);
+    }
+    if (this._googleMapsPromise) return this._googleMapsPromise;
+
+    this._googleMapsPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&language=es`;
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(Boolean(window.google && window.google.maps && window.google.maps.places));
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return this._googleMapsPromise;
+  }
+
+  async attachGooglePlacesAutocomplete(inputEl, onPlace = null) {
+    if (!inputEl || inputEl.dataset.placesBound === '1') return;
+    const ok = await this.loadGoogleMapsScript();
+    if (!ok || !window.google?.maps?.places) return;
+
+    inputEl.dataset.placesBound = '1';
+    const ac = new window.google.maps.places.Autocomplete(inputEl, {
+      componentRestrictions: { country: 'ec' },
+      fields: ['formatted_address', 'address_components', 'name']
+    });
+    ac.addListener('place_changed', () => {
+      const place = ac.getPlace();
+      if (!place) return;
+      const comps = Array.isArray(place.address_components) ? place.address_components : [];
+      const findComp = (type) => (comps.find(c => c.types && c.types.includes(type)) || {}).long_name || '';
+      const city = findComp('locality') || findComp('administrative_area_level_2') || '';
+      const province = findComp('administrative_area_level_1') || '';
+      if (typeof onPlace === 'function') {
+        onPlace({
+          address: place.formatted_address || inputEl.value,
+          city,
+          province
+        });
+      }
+    });
+  }
+
+  async askAiAssistant(message, history = []) {
+    if (this.isBackendMode) {
+      return apiClient.post('ai_assistant.php', { message, history });
+    }
+    const q = String(message || '').toLowerCase();
+    const products = this.getProducts();
+    const matches = products.filter(p =>
+      q.split(/\s+/).some(w => w.length >= 3 && `${p.name} ${p.brand} ${p.category} ${p.shortDesc || ''}`.toLowerCase().includes(w))
+    ).slice(0, 3);
+
+    const lines = ['Orientación técnica OnFire Ecuador (EN 54 / NFPA 72 / DSPA):'];
+    if (matches.length) {
+      lines.push('\nEquipos recomendados del catálogo:');
+      matches.forEach(p => {
+        lines.push(`• ${p.name} (${p.brand}) — ${p.price ? `$${Number(p.price).toFixed(2)} USD` : 'Bajo cotización'}`);
+      });
+    } else {
+      lines.push('\n• Para detección en oficinas o bodegas: centrales y detectores Detnov EN 54.');
+      lines.push('• Para tableros eléctricos o servidores: generadores de aerosol DSPA sin tuberías.');
+    }
+    lines.push('\nIndícanos m² del área y tipo de riesgo para preparar tu cotización técnica.');
+    return { success: true, mode: 'local-catalog', reply: lines.join('\n') };
   }
 
   loadGoogleIdentityScript() {

@@ -18,6 +18,9 @@ function getGoogleConfig(): array
     $defaults = [
         'enabled' => true,
         'clientId' => (string)(getenv('ONFIRE_GOOGLE_CLIENT_ID') ?: ($ONFIRE_DB_CFG['google_client_id'] ?? '')),
+        'geminiApiKey' => (string)(getenv('ONFIRE_GEMINI_API_KEY') ?: ($ONFIRE_DB_CFG['gemini_api_key'] ?? '')),
+        'ga4MeasurementId' => (string)(getenv('ONFIRE_GA4_ID') ?: ($ONFIRE_DB_CFG['ga4_id'] ?? '')),
+        'mapsApiKey' => (string)(getenv('ONFIRE_GOOGLE_MAPS_KEY') ?: ($ONFIRE_DB_CFG['google_maps_key'] ?? '')),
         'updatedAt' => null
     ];
 
@@ -36,7 +39,7 @@ function saveGoogleConfig(array $cfg): bool
 {
     $current = getGoogleConfig();
     $merged = array_merge($current, $cfg);
-    $content = "<?php\n/**\n * Configuración privada de Google OAuth Client ID (no subir a Git).\n */\n\nreturn " . var_export($merged, true) . ";\n";
+    $content = "<?php\n/**\n * Configuración privada de Google Cloud Suite (no subir a Git).\n */\n\nreturn " . var_export($merged, true) . ";\n";
     return file_put_contents(googleConfigPath(), $content, LOCK_EX) !== false;
 }
 
@@ -47,6 +50,29 @@ function getGooglePublicClientId(): string
         return '';
     }
     return trim((string)($cfg['clientId'] ?? ''));
+}
+
+function getGooglePublicSettings(): array
+{
+    $cfg = getGoogleConfig();
+    return [
+        'googleClientId' => getGooglePublicClientId(),
+        'ga4MeasurementId' => trim((string)($cfg['ga4MeasurementId'] ?? '')),
+        'googleMapsApiKey' => trim((string)($cfg['mapsApiKey'] ?? '')),
+        'geminiEnabled' => trim((string)($cfg['geminiApiKey'] ?? '')) !== ''
+    ];
+}
+
+function maskGoogleSecret(string $val, int $prefixLen = 6, int $suffixLen = 4): string
+{
+    $len = strlen($val);
+    if ($len === 0) {
+        return 'Sin configurar';
+    }
+    if ($len <= ($prefixLen + $suffixLen)) {
+        return str_repeat('*', $len);
+    }
+    return substr($val, 0, $prefixLen) . '...' . substr($val, -$suffixLen);
 }
 
 function maskGoogleClientId(string $clientId): string

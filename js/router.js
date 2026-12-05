@@ -173,6 +173,13 @@ class Router {
       if (metaDesc) metaDesc.setAttribute('content', siteCfg.seo.description);
     }
     document.title = pageTitle;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', pageTitle);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc && siteCfg && siteCfg.seo && siteCfg.seo.description) {
+      ogDesc.setAttribute('content', siteCfg.seo.description);
+    }
+    store.trackPageView(path, pageTitle);
     whatsappWidget.syncVisibility(path);
 
     // RENDER LOGIC
