@@ -213,45 +213,60 @@ function googleCallGeminiGenerate(string $apiKey, array $payload, int $timeoutSe
     $lastLatency = 0;
 
     foreach ($models as $model) {
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
-        $ch = curl_init($url);
-        $start = microtime(true);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'x-goog-api-key: ' . $apiKey
-            ],
-            CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT => $timeoutSeconds
-        ]);
-
-        $raw = curl_exec($ch);
-        $lastLatency = (int)round((microtime(true) - $start) * 1000);
-        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curlErr = curl_error($ch);
-        curl_close($ch);
-
-        $decoded = is_string($raw) ? json_decode($raw, true) : null;
-        if ($status >= 200 && $status < 300 && !empty($decoded['candidates'][0]['content']['parts'])) {
-            $parts = $decoded['candidates'][0]['content']['parts'];
-            $chunks = [];
-            foreach ($parts as $part) {
-                if (isset($part['text']) && is_string($part['text'])) {
-                    $chunks[] = $part['text'];
-                }
-            }
-            $text = trim(implode('', $chunks));
-            if ($text !== '') {
-                return ['ok' => true, 'model' => $model, 'latencyMs' => $lastLatency, 'text' => $text, 'error' => null];
-            }
+        $attemptPayloads = [$payload];
+        if (!isset($payload['generationConfig']['thinkingConfig'])) {
+            $withZeroThinking = $payload;
+            $withZeroThinking['generationConfig'] = array_merge(
+                $payload['generationConfig'] ?? [],
+                ['thinkingConfig' => ['thinkingBudget' => 0]]
+            );
+            $attemptPayloads = [$withZeroThinking, $payload];
         }
 
-        $lastError = $decoded['error']['message'] ?? ($curlErr ?: ('HTTP ' . $status));
-        if ($status === 401 || $status === 403) {
-            break;
+        foreach ($attemptPayloads as $tryPayload) {
+            $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
+            $ch = curl_init($url);
+            $start = microtime(true);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST => true,
+                CURLOPT_HTTPHEADER => [
+                    'Content-Type: application/json',
+                    'x-goog-api-key: ' . $apiKey
+                ],
+                CURLOPT_POSTFIELDS => json_encode($tryPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_TIMEOUT => $timeoutSeconds
+            ]);
+
+            $raw = curl_exec($ch);
+            $lastLatency = (int)round((microtime(true) - $start) * 1000);
+            $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErr = curl_error($ch);
+            curl_close($ch);
+
+            $decoded = is_string($raw) ? json_decode($raw, true) : null;
+            if ($status >= 200 && $status < 300 && !empty($decoded['candidates'][0]['content']['parts'])) {
+                $parts = $decoded['candidates'][0]['content']['parts'];
+                $chunks = [];
+                foreach ($parts as $part) {
+                    if (isset($part['text']) && is_string($part['text'])) {
+                        $chunks[] = $part['text'];
+                    }
+                }
+                $text = trim(implode('', $chunks));
+                if ($text !== '') {
+                    return ['ok' => true, 'model' => $model, 'latencyMs' => $lastLatency, 'text' => $text, 'error' => null];
+                }
+            }
+
+            $lastError = $decoded['error']['message'] ?? ($curlErr ?: ('HTTP ' . $status));
+            if ($status === 401 || $status === 403) {
+                return ['ok' => false, 'model' => $model, 'latencyMs' => $lastLatency, 'text' => '', 'error' => $lastError];
+            }
+            if ($status !== 400) {
+                break;
+            }
         }
     }
 

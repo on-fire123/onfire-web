@@ -16,10 +16,20 @@ $user = currentUser();
 $cfgStmt = $pdo->query('SELECT config_json FROM site_config WHERE id = 1 LIMIT 1');
 $cfgRow = $cfgStmt->fetch();
 $siteConfig = $cfgRow ? json_decode($cfgRow['config_json'], true) : null;
-if (is_array($siteConfig) && isset($siteConfig['whatsapp']['phone']) && preg_replace('/[^0-9]/', '', (string)$siteConfig['whatsapp']['phone']) === '593987654321') {
-    $siteConfig['whatsapp']['phone'] = '593989921290';
-    $updWaCfg = $pdo->prepare('UPDATE site_config SET config_json = ? WHERE id = 1');
-    $updWaCfg->execute([json_encode($siteConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+if (is_array($siteConfig)) {
+    $cfgChanged = false;
+    if (isset($siteConfig['whatsapp']['phone']) && preg_replace('/[^0-9]/', '', (string)$siteConfig['whatsapp']['phone']) === '593987654321') {
+        $siteConfig['whatsapp']['phone'] = '593989921290';
+        $cfgChanged = true;
+    }
+    if (isset($siteConfig['banner']['text']) && strpos((string)$siteConfig['banner']['text'], '🔥') !== false) {
+        $siteConfig['banner']['text'] = trim(str_replace('🔥', '', (string)$siteConfig['banner']['text']));
+        $cfgChanged = true;
+    }
+    if ($cfgChanged) {
+        $updWaCfg = $pdo->prepare('UPDATE site_config SET config_json = ? WHERE id = 1');
+        $updWaCfg->execute([json_encode($siteConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+    }
 }
 
 // 2. Productos públicos

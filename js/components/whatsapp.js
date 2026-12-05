@@ -274,13 +274,27 @@ export class WhatsAppWidget {
     if (tabWa) tabWa.addEventListener('click', () => switchTab('wa'));
     if (tabAi) tabAi.addEventListener('click', () => switchTab('ai'));
 
+    const formatAiReplyHtml = (rawText) => {
+      const escaped = store.escapeHtml(String(rawText || ''));
+      return escaped
+        .replace(/^(\s*)[-*]\s+/gm, '$1• ')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>')
+        .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>')
+        .replace(/#\/cotizacion/g, '<a href="#/cotizacion" class="text-red-400 underline hover:text-red-300 font-semibold">Solicitar cotización</a>')
+        .replace(/#\/productos/g, '<a href="#/productos" class="text-red-400 underline hover:text-red-300 font-semibold">Ver catálogo</a>');
+    };
+
     const appendBubble = (role, text) => {
       if (!aiThread) return;
       const div = document.createElement('div');
       div.className = role === 'user'
         ? 'ml-auto bg-red-600/20 border border-red-500/30 p-2.5 rounded-2xl rounded-tr-sm text-white max-w-[88%] whitespace-pre-line'
         : 'bg-neutral-800 border border-neutral-700/60 p-3 rounded-2xl rounded-tl-sm text-neutral-200 leading-relaxed max-w-[92%] whitespace-pre-line';
-      div.textContent = text;
+      if (role === 'assistant') {
+        div.innerHTML = formatAiReplyHtml(text);
+      } else {
+        div.textContent = text;
+      }
       aiThread.appendChild(div);
       aiThread.scrollTop = aiThread.scrollHeight;
     };
