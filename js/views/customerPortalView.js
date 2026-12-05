@@ -60,11 +60,12 @@ export const customerPortalView = {
         <header class="bg-white border-b border-neutral-200/80 sticky top-0 z-30 shadow-xs">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <a href="#/" class="flex items-center gap-2 group">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-sm">
-                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+              <a href="#/" class="flex items-center gap-2.5 group">
+                <img src="assets/images/logo-emblem.png" alt="OnFire Protect" class="w-9 h-9 object-contain shrink-0" />
+                <div class="flex flex-col">
+                  <span class="text-base font-black text-neutral-900 tracking-tight leading-none">ON <span class="text-red-600">FIRE</span></span>
+                  <span class="text-[8px] uppercase tracking-[0.24em] font-bold text-neutral-500 mt-0.5">PROTECT</span>
                 </div>
-                <span class="text-lg font-black text-neutral-900 tracking-tight">ON<span class="text-red-600">FIRE</span></span>
               </a>
               <span class="hidden sm:inline-block text-xs text-neutral-300">|</span>
               <span class="hidden sm:inline-block text-xs font-bold text-neutral-500">Mi Cuenta</span>

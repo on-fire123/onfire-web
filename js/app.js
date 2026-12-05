@@ -15,7 +15,7 @@ async function startApp() {
   // Initialize router
   router.init('app-root');
 
-  console.log('%c🔥 ONFIRE PROTECT | GUAYAQUIL, ECUADOR', 'color: #ef4444; font-weight: bold; font-size: 14px;');
+  console.log('%cONFIRE PROTECT | GUAYAQUIL, ECUADOR', 'color: #ef4444; font-weight: bold; font-size: 14px;');
   console.log(
     `%cPlataforma ${store.isBackendMode ? 'conectada a MySQL/PHP en producción' : 'inicializada en modo local'}.`,
     'color: #94a3b8; font-size: 11px;'

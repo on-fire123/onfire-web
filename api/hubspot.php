@@ -144,15 +144,37 @@ if ($method === 'POST' && $action === 'sync') {
         }
     }
 
+    // 4. Sincronización bidireccional de clientes (OnFire <-> HubSpot Contacts)
+    $localCusts = $pdo->query('SELECT * FROM customers ORDER BY created_at DESC LIMIT 25')->fetchAll();
+    foreach ($localCusts as $cust) {
+        $cid = hubspotUpsertContact([
+            'name' => (string)$cust['name'],
+            'email' => (string)$cust['email'],
+            'phone' => (string)$cust['phone'],
+            'company' => (string)$cust['company'],
+            'city' => (string)$cust['city'],
+            'lifecycle' => 'customer'
+        ]);
+        if ($cid !== null) {
+            $syncedContacts++;
+        }
+    }
+
+    $pulled = hubspotPullContactsToDb($pdo, 100, 3);
+    if (!empty($pulled['ok'])) {
+        $logs[] = '> HubSpot -> OnFire: ' . (int)$pulled['upserted'] . ' contactos sincronizados al directorio de clientes.';
+    }
+
     $nowStr = date('d/m/Y H:i:s');
     saveHubspotConfig(['lastSync' => $nowStr]);
 
-    $logs[] = "> Sync completo: $syncedContacts contactos y $syncedDeals negocios sincronizados.";
-    logActivity($pdo, "Sincronizó $syncedContacts contactos y $syncedDeals negocios con HubSpot CRM", $admin['name']);
+    $logs[] = "> Sync completo: $syncedContacts contactos enviados, " . (int)($pulled['upserted'] ?? 0) . " importados y $syncedDeals negocios sincronizados.";
+    logActivity($pdo, "Sincronizó bidireccionalmente con HubSpot CRM ($syncedContacts enviados, " . (int)($pulled['upserted'] ?? 0) . " importados)", $admin['name']);
 
     jsonResponse([
         'success' => true,
         'syncedContacts' => $syncedContacts,
+        'pulledContacts' => (int)($pulled['upserted'] ?? 0),
         'syncedDeals' => $syncedDeals,
         'lastSync' => $nowStr,
         'logs' => $logs

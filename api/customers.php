@@ -4,14 +4,23 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_hubspot.php';
 
 $admin = requireAdmin();
 $pdo = getPDO();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET') {
+    $hubspotPull = ['ok' => false, 'fetched' => 0, 'upserted' => 0];
+    hubspotSafeRun(static function () use ($pdo, &$hubspotPull) {
+        $hubspotPull = hubspotPullContactsToDb($pdo);
+    });
     $rows = $pdo->query('SELECT * FROM customers ORDER BY created_at DESC')->fetchAll();
-    jsonResponse(['success' => true, 'customers' => array_map('formatCustomerRow', $rows)]);
+    jsonResponse([
+        'success' => true,
+        'customers' => array_map('formatCustomerRow', $rows),
+        'hubspot' => $hubspotPull
+    ]);
 }
 
 if ($method === 'POST') {
@@ -41,6 +50,17 @@ if ($method === 'POST') {
            customer_type = VALUES(customer_type), notes = VALUES(notes)'
     );
     $stmt->execute([$id, $name, $company, $email, $phone, $city, $address, $status, $type, $notes]);
+
+    hubspotSafeRun(static function () use ($name, $email, $phone, $company, $city, $type) {
+        hubspotUpsertContact([
+            'name' => $name,
+            'email' => $email,
+            'phone' => $phone,
+            'company' => $company,
+            'city' => $city,
+            'lifecycle' => (stripos($type, 'lead') !== false || stripos($type, 'prospect') !== false) ? 'lead' : 'customer'
+        ]);
+    });
 
     logActivity($pdo, "Guardó cliente CRM: $name ($company)", $admin['name']);
     jsonResponse(['success' => true]);

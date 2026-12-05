@@ -28,7 +28,7 @@ const DEFAULT_SITE_CONFIG = {
   version: 3,
   banner: {
     enabled: true,
-    text: "🔥 Nuevas jornadas de certificación técnica en Guayaquil y online",
+    text: "Nuevas jornadas de certificación técnica en Guayaquil y online",
     link: "#/capacitaciones",
     color: "from-red-600 to-orange-600"
   },
@@ -802,12 +802,34 @@ class OnFireStore {
     return this.load(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
   }
 
+  async syncCustomersFromBackend() {
+    if (!this.isBackendMode) return this.getCustomers();
+    try {
+      const res = await apiClient.get('customers.php');
+      if (res && res.success && Array.isArray(res.customers)) {
+        this.memoryState.customers = res.customers;
+        this.notify(KEYS.CUSTOMERS, res.customers);
+        return res.customers;
+      }
+    } catch (err) {
+      console.warn('No se pudo sincronizar clientes en tiempo real:', err.message);
+    }
+    return this.getCustomers();
+  }
+
   saveCustomer(custData) {
     if (this.isBackendMode) {
-      this.memoryState.customers = [custData, ...(this.memoryState.customers || [])];
-      this.notify(KEYS.CUSTOMERS, this.memoryState.customers);
+      const existing = [...(this.memoryState.customers || [])];
+      const idx = existing.findIndex(c => c.email && custData.email && c.email.toLowerCase() === custData.email.toLowerCase());
+      if (idx > -1) {
+        existing[idx] = { ...existing[idx], ...custData };
+      } else {
+        existing.unshift(custData);
+      }
+      this.memoryState.customers = existing;
+      this.notify(KEYS.CUSTOMERS, existing);
       apiClient.post('customers.php', custData)
-        .then(() => this.hydrateFromBackend())
+        .then(() => this.syncCustomersFromBackend())
         .catch(err => console.error('Error guardando cliente:', err));
       return true;
     }

@@ -6,6 +6,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
 $user = currentUser();
@@ -49,6 +50,10 @@ if ($user) {
 
         $quoteRows = $pdo->query('SELECT * FROM quotes ORDER BY id DESC')->fetchAll();
         $response['quotes'] = array_map('formatQuoteRow', $quoteRows);
+
+        hubspotSafeRun(static function () use ($pdo) {
+            hubspotPullContactsToDb($pdo, 100, 1);
+        });
 
         $custRows = $pdo->query('SELECT * FROM customers ORDER BY created_at DESC')->fetchAll();
         $response['customers'] = array_map('formatCustomerRow', $custRows);

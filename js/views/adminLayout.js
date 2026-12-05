@@ -148,11 +148,9 @@ export const adminLayout = {
           <!-- Brand Header + Collapse Toggle -->
           <div class="h-16 px-4 border-b border-white/[0.06] flex items-center ${collapsed ? 'lg:justify-center' : 'justify-between'} gap-2">
             <a href="#/admin" class="flex items-center gap-2.5 min-w-0 ${collapsed ? 'lg:hidden' : ''}">
-              <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-sm shrink-0">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
-              </div>
+              <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-8 h-8 object-contain shrink-0" />
               <div class="sidebar-label min-w-0">
-                <span class="text-base font-extrabold text-white tracking-tight block leading-none">ON<span class="text-red-500">FIRE</span></span>
+                <span class="text-base font-extrabold text-white tracking-tight block leading-none">ON <span class="text-red-500">FIRE</span></span>
                 <span class="text-[10px] font-medium text-neutral-500 block mt-0.5">Consola Admin</span>
               </div>
             </a>

@@ -15,11 +15,12 @@ export const registerView = {
           <!-- Left Column: Form -->
           <div class="lg:col-span-7 p-7 sm:p-11 space-y-6">
             <div class="flex items-center justify-between">
-              <a href="#/" class="inline-flex items-center gap-2 group">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-md shadow-red-600/20 group-hover:scale-105 transition-transform">
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+              <a href="#/" class="inline-flex items-center gap-2.5 group">
+                <img src="assets/images/logo-emblem.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform" />
+                <div class="flex flex-col">
+                  <span class="text-lg font-black text-neutral-900 tracking-tight leading-none">ON <span class="text-red-600">FIRE</span></span>
+                  <span class="text-[8px] uppercase tracking-[0.26em] font-bold text-neutral-500 mt-0.5">PROTECT</span>
                 </div>
-                <span class="text-xl font-black text-neutral-900 tracking-tight">ON<span class="text-red-600">FIRE</span></span>
               </a>
               <a href="#/" class="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition-colors">
                 ← Volver al sitio

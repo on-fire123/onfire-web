@@ -45,18 +45,14 @@ export class HeaderComponent {
             
             <!-- Logo OnFire -->
             <a href="#/" class="group flex items-center gap-2.5 select-none flex-shrink-0">
-              <div class="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 via-red-500 to-orange-500 flex items-center justify-center shadow-lg shadow-red-950/40 group-hover:scale-105 transition-transform duration-300">
-                <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/>
-                </svg>
-              </div>
+              <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform duration-300" />
               <div class="flex flex-col">
                 <div class="flex items-center tracking-tight font-black text-xl text-white">
-                  <span>ON</span>
-                  <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-amber-500">FIRE</span>
+                  <span>ON&nbsp;</span>
+                  <span class="text-red-500">FIRE</span>
                 </div>
-                <span class="text-[9px] uppercase tracking-[0.16em] font-medium text-neutral-400 -mt-1">
-                  Protección &amp; Sistemas
+                <span class="text-[9px] uppercase tracking-[0.26em] font-semibold text-neutral-400 -mt-1">
+                  PROTECT
                 </span>
               </div>
             </a>

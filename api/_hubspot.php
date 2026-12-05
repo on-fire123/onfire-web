@@ -315,6 +315,137 @@ function hubspotSyncOrder(array $order): array
     return ['contactId' => $contactId, 'dealId' => $dealId];
 }
 
+function hubspotMapLifecycleToType(string $lifecycle): string
+{
+    $map = [
+        'customer' => 'Cliente CRM',
+        'opportunity' => 'Oportunidad',
+        'salesqualifiedlead' => 'Prospecto',
+        'marketingqualifiedlead' => 'Prospecto',
+        'evangelist' => 'Aliado',
+        'lead' => 'Lead HubSpot',
+        'subscriber' => 'Suscriptor'
+    ];
+    return $map[strtolower(trim($lifecycle))] ?? 'Contacto HubSpot';
+}
+
+function hubspotPullContactsToDb(PDO $pdo, int $limit = 100, int $maxPages = 3): array
+{
+    $cfg = getHubspotConfig();
+    if (empty($cfg['enabled']) || trim((string)$cfg['token']) === '') {
+        return ['ok' => false, 'fetched' => 0, 'upserted' => 0, 'error' => 'HubSpot deshabilitado o sin token'];
+    }
+
+    $limit = max(1, min(100, $limit));
+    $after = null;
+    $fetched = 0;
+    $upserted = 0;
+
+    $findByEmail = $pdo->prepare('SELECT id, name, company, phone, city, customer_type FROM customers WHERE LOWER(email) = ? LIMIT 1');
+    $updateStmt = $pdo->prepare(
+        'UPDATE customers SET name = ?, company = ?, phone = ?, city = ?, customer_type = ? WHERE id = ?'
+    );
+    $insertStmt = $pdo->prepare(
+        'INSERT INTO customers (id, name, company, email, phone, city, address, status, customer_type, notes)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           name = VALUES(name), company = VALUES(company), phone = VALUES(phone),
+           city = VALUES(city), customer_type = VALUES(customer_type)'
+    );
+
+    for ($page = 0; $page < $maxPages; $page++) {
+        $query = '/crm/v3/objects/contacts?limit=' . $limit
+            . '&properties=firstname,lastname,email,phone,company,city,lifecyclestage';
+        if ($after !== null && $after !== '') {
+            $query .= '&after=' . urlencode($after);
+        }
+
+        $res = hubspotRequest('GET', $query);
+        if (!$res['ok']) {
+            return [
+                'ok' => false,
+                'fetched' => $fetched,
+                'upserted' => $upserted,
+                'error' => $res['error'] ?? 'Error leyendo contactos de HubSpot'
+            ];
+        }
+
+        $results = $res['data']['results'] ?? [];
+        if (!is_array($results) || !$results) {
+            break;
+        }
+
+        foreach ($results as $c) {
+            $fetched++;
+            $props = $c['properties'] ?? [];
+            $email = strtolower(trim((string)($props['email'] ?? '')));
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                continue;
+            }
+
+            $firstName = trim((string)($props['firstname'] ?? ''));
+            $lastName = trim((string)($props['lastname'] ?? ''));
+            $fullName = trim($firstName . ' ' . $lastName);
+            if ($fullName === '') {
+                $localPart = explode('@', $email)[0] ?? 'Cliente';
+                $fullName = ucfirst(str_replace(['.', '_', '-'], ' ', $localPart));
+            }
+            $fullName = mb_substr($fullName, 0, 155);
+
+            $hsCompany = mb_substr(trim((string)($props['company'] ?? '')), 0, 175);
+            $hsPhone = mb_substr(trim((string)($props['phone'] ?? '')), 0, 38);
+            $hsCity = mb_substr(trim((string)($props['city'] ?? '')), 0, 75);
+            $hsLifecycle = trim((string)($props['lifecyclestage'] ?? ''));
+            $hsType = hubspotMapLifecycleToType($hsLifecycle);
+
+            $findByEmail->execute([$email]);
+            $existing = $findByEmail->fetch();
+
+            if ($existing) {
+                $newCompany = $hsCompany !== '' ? $hsCompany : ($existing['company'] ?: 'Particular');
+                $newPhone = $hsPhone !== '' ? $hsPhone : ($existing['phone'] ?? '');
+                $newCity = $hsCity !== '' ? $hsCity : ($existing['city'] ?: 'Guayaquil');
+                $existingType = (string)($existing['customer_type'] ?? '');
+                $newType = ($existingType === 'Cliente Online' || $existingType === 'Cliente Corporativo') && strtolower($hsLifecycle) !== 'customer'
+                    ? $existingType
+                    : ($hsLifecycle !== '' ? $hsType : ($existingType ?: 'Contacto HubSpot'));
+
+                $updateStmt->execute([
+                    $fullName,
+                    $newCompany,
+                    $newPhone,
+                    $newCity,
+                    $newType,
+                    $existing['id']
+                ]);
+            } else {
+                $hsId = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($c['id'] ?? ''));
+                $custId = $hsId !== '' ? ('HS-' . substr($hsId, 0, 44)) : ('CLI-' . bin2hex(random_bytes(4)));
+                $insertStmt->execute([
+                    $custId,
+                    $fullName,
+                    $hsCompany !== '' ? $hsCompany : 'Particular',
+                    $email,
+                    $hsPhone,
+                    $hsCity !== '' ? $hsCity : 'Guayaquil',
+                    '',
+                    'Activo',
+                    $hsType,
+                    'Sincronizado automáticamente desde HubSpot CRM.'
+                ]);
+            }
+            $upserted++;
+        }
+
+        $after = $res['data']['paging']['next']['after'] ?? null;
+        if (!$after) {
+            break;
+        }
+    }
+
+    return ['ok' => true, 'fetched' => $fetched, 'upserted' => $upserted, 'error' => null];
+}
+
 function hubspotSafeRun(callable $fn): void
 {
     try {

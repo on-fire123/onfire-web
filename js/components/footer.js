@@ -18,12 +18,11 @@ export class FooterComponent {
             <!-- Brand & Info Column -->
             <div class="lg:col-span-2 space-y-4">
               <a href="#/" class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-950/40">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/>
-                  </svg>
+                <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0" />
+                <div class="flex flex-col">
+                  <span class="text-xl font-black text-white tracking-tight leading-none">ON <span class="text-red-500">FIRE</span></span>
+                  <span class="text-[9px] uppercase tracking-[0.26em] font-semibold text-neutral-400 mt-1">PROTECT</span>
                 </div>
-                <span class="text-2xl font-black text-white tracking-tight">ON<span class="text-red-500">FIRE</span></span>
               </a>
               <p class="text-neutral-400 text-xs leading-relaxed max-w-sm">
                 Productos, tecnología y soluciones para protección contra incendios. Conectamos equipamiento certificado, ingeniería aplicada y asesoría para empresas y proyectos.

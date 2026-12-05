@@ -975,7 +975,7 @@ const DEFAULT_SITE_CONFIG = {
   version: 3,
   banner: {
     enabled: true,
-    text: "🔥 Nuevas jornadas de certificación técnica en Guayaquil y online",
+    text: "Nuevas jornadas de certificación técnica en Guayaquil y online",
     link: "#/capacitaciones",
     color: "from-red-600 to-orange-600"
   },
@@ -1749,12 +1749,34 @@ class OnFireStore {
     return this.load(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
   }
 
+  async syncCustomersFromBackend() {
+    if (!this.isBackendMode) return this.getCustomers();
+    try {
+      const res = await apiClient.get('customers.php');
+      if (res && res.success && Array.isArray(res.customers)) {
+        this.memoryState.customers = res.customers;
+        this.notify(KEYS.CUSTOMERS, res.customers);
+        return res.customers;
+      }
+    } catch (err) {
+      console.warn('No se pudo sincronizar clientes en tiempo real:', err.message);
+    }
+    return this.getCustomers();
+  }
+
   saveCustomer(custData) {
     if (this.isBackendMode) {
-      this.memoryState.customers = [custData, ...(this.memoryState.customers || [])];
-      this.notify(KEYS.CUSTOMERS, this.memoryState.customers);
+      const existing = [...(this.memoryState.customers || [])];
+      const idx = existing.findIndex(c => c.email && custData.email && c.email.toLowerCase() === custData.email.toLowerCase());
+      if (idx > -1) {
+        existing[idx] = { ...existing[idx], ...custData };
+      } else {
+        existing.unshift(custData);
+      }
+      this.memoryState.customers = existing;
+      this.notify(KEYS.CUSTOMERS, existing);
       apiClient.post('customers.php', custData)
-        .then(() => this.hydrateFromBackend())
+        .then(() => this.syncCustomersFromBackend())
         .catch(err => console.error('Error guardando cliente:', err));
       return true;
     }
@@ -3375,18 +3397,14 @@ class HeaderComponent {
             
             <!-- Logo OnFire -->
             <a href="#/" class="group flex items-center gap-2.5 select-none flex-shrink-0">
-              <div class="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 via-red-500 to-orange-500 flex items-center justify-center shadow-lg shadow-red-950/40 group-hover:scale-105 transition-transform duration-300">
-                <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/>
-                </svg>
-              </div>
+              <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform duration-300" />
               <div class="flex flex-col">
                 <div class="flex items-center tracking-tight font-black text-xl text-white">
-                  <span>ON</span>
-                  <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-500 to-amber-500">FIRE</span>
+                  <span>ON&nbsp;</span>
+                  <span class="text-red-500">FIRE</span>
                 </div>
-                <span class="text-[9px] uppercase tracking-[0.16em] font-medium text-neutral-400 -mt-1">
-                  Protección &amp; Sistemas
+                <span class="text-[9px] uppercase tracking-[0.26em] font-semibold text-neutral-400 -mt-1">
+                  PROTECT
                 </span>
               </div>
             </a>
@@ -3587,12 +3605,11 @@ class FooterComponent {
             <!-- Brand & Info Column -->
             <div class="lg:col-span-2 space-y-4">
               <a href="#/" class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-950/40">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/>
-                  </svg>
+                <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0" />
+                <div class="flex flex-col">
+                  <span class="text-xl font-black text-white tracking-tight leading-none">ON <span class="text-red-500">FIRE</span></span>
+                  <span class="text-[9px] uppercase tracking-[0.26em] font-semibold text-neutral-400 mt-1">PROTECT</span>
                 </div>
-                <span class="text-2xl font-black text-white tracking-tight">ON<span class="text-red-500">FIRE</span></span>
               </a>
               <p class="text-neutral-400 text-xs leading-relaxed max-w-sm">
                 Productos, tecnología y soluciones para protección contra incendios. Conectamos equipamiento certificado, ingeniería aplicada y asesoría para empresas y proyectos.
@@ -3854,11 +3871,9 @@ const adminLayout = {
           <!-- Brand Header + Collapse Toggle -->
           <div class="h-16 px-4 border-b border-white/[0.06] flex items-center ${collapsed ? 'lg:justify-center' : 'justify-between'} gap-2">
             <a href="#/admin" class="flex items-center gap-2.5 min-w-0 ${collapsed ? 'lg:hidden' : ''}">
-              <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-sm shrink-0">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
-              </div>
+              <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-8 h-8 object-contain shrink-0" />
               <div class="sidebar-label min-w-0">
-                <span class="text-base font-extrabold text-white tracking-tight block leading-none">ON<span class="text-red-500">FIRE</span></span>
+                <span class="text-base font-extrabold text-white tracking-tight block leading-none">ON <span class="text-red-500">FIRE</span></span>
                 <span class="text-[10px] font-medium text-neutral-500 block mt-0.5">Consola Admin</span>
               </div>
             </a>
@@ -7583,11 +7598,12 @@ const loginView = {
           <div class="lg:col-span-6 p-7 sm:p-11 flex flex-col justify-between space-y-6">
             <div class="space-y-6">
               <div class="flex items-center justify-between">
-                <a href="#/" class="inline-flex items-center gap-2 group">
-                  <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-md shadow-red-600/20 group-hover:scale-105 transition-transform">
-                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+                <a href="#/" class="inline-flex items-center gap-2.5 group">
+                  <img src="assets/images/logo-emblem.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform" />
+                  <div class="flex flex-col">
+                    <span class="text-lg font-black text-neutral-900 tracking-tight leading-none">ON <span class="text-red-600">FIRE</span></span>
+                    <span class="text-[8px] uppercase tracking-[0.26em] font-bold text-neutral-500 mt-0.5">PROTECT</span>
                   </div>
-                  <span class="text-xl font-black text-neutral-900 tracking-tight">ON<span class="text-red-600">FIRE</span></span>
                 </a>
                 <a href="#/" class="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition-colors">
                   ← Volver al sitio
@@ -7803,11 +7819,12 @@ const registerView = {
           <!-- Left Column: Form -->
           <div class="lg:col-span-7 p-7 sm:p-11 space-y-6">
             <div class="flex items-center justify-between">
-              <a href="#/" class="inline-flex items-center gap-2 group">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-md shadow-red-600/20 group-hover:scale-105 transition-transform">
-                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+              <a href="#/" class="inline-flex items-center gap-2.5 group">
+                <img src="assets/images/logo-emblem.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform" />
+                <div class="flex flex-col">
+                  <span class="text-lg font-black text-neutral-900 tracking-tight leading-none">ON <span class="text-red-600">FIRE</span></span>
+                  <span class="text-[8px] uppercase tracking-[0.26em] font-bold text-neutral-500 mt-0.5">PROTECT</span>
                 </div>
-                <span class="text-xl font-black text-neutral-900 tracking-tight">ON<span class="text-red-600">FIRE</span></span>
               </a>
               <a href="#/" class="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition-colors">
                 ← Volver al sitio
@@ -8035,11 +8052,12 @@ const customerPortalView = {
         <header class="bg-white border-b border-neutral-200/80 sticky top-0 z-30 shadow-xs">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <a href="#/" class="flex items-center gap-2 group">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-sm">
-                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+              <a href="#/" class="flex items-center gap-2.5 group">
+                <img src="assets/images/logo-emblem.png" alt="OnFire Protect" class="w-9 h-9 object-contain shrink-0" />
+                <div class="flex flex-col">
+                  <span class="text-base font-black text-neutral-900 tracking-tight leading-none">ON <span class="text-red-600">FIRE</span></span>
+                  <span class="text-[8px] uppercase tracking-[0.24em] font-bold text-neutral-500 mt-0.5">PROTECT</span>
                 </div>
-                <span class="text-lg font-black text-neutral-900 tracking-tight">ON<span class="text-red-600">FIRE</span></span>
               </a>
               <span class="hidden sm:inline-block text-xs text-neutral-300">|</span>
               <span class="hidden sm:inline-block text-xs font-bold text-neutral-500">Mi Cuenta</span>
@@ -11169,6 +11187,7 @@ const adminOrdersView = {
 
 const adminCustomersView = {
   searchQuery: '',
+  _skipNextSync: false,
 
   render() {
     const customers = store.getCustomers();
@@ -11197,7 +11216,11 @@ const adminCustomersView = {
             <p class="text-xs text-neutral-500">Visión 360° de empresas compradoras, instaladores certificados y clientes finales.</p>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sync-customers-crm" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs" title="Sincronizar contactos en tiempo real con HubSpot CRM">
+              ${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500')}
+              <span>Sincronizar CRM</span>
+            </button>
             <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
               <span>Exportar contactos</span>
@@ -11295,12 +11318,41 @@ const adminCustomersView = {
   mount() {
     adminLayout.mount();
 
+    const shouldAutoSync = store.isBackendMode && !this._skipNextSync;
+    this._skipNextSync = false;
+    if (shouldAutoSync) {
+      store.syncCustomersFromBackend().then(() => {
+        const modalHidden = document.getElementById('customer-modal-backdrop')?.classList.contains('hidden');
+        const searching = document.activeElement && document.activeElement.id === 'customers-search-input';
+        if (window.location.hash.startsWith('#/admin/clientes') && modalHidden && !searching) {
+          this.reload(true);
+        }
+      });
+    }
+
+    // Manual real-time CRM sync
+    const syncBtn = document.getElementById('btn-sync-customers-crm');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', async () => {
+        syncBtn.disabled = true;
+        const origHtml = syncBtn.innerHTML;
+        syncBtn.innerHTML = `${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500 animate-spin')}<span>Sincronizando...</span>`;
+        if (store.isBackendMode) {
+          await store.syncCustomersFromBackend();
+        }
+        toast.show({ title: "CRM actualizado", message: "Contactos sincronizados en tiempo real con HubSpot y MySQL.", type: "success" });
+        this.reload(true);
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = origHtml;
+      });
+    }
+
     // Search
     const search = document.getElementById('customers-search-input');
     if (search) {
       search.addEventListener('input', (e) => {
         this.searchQuery = e.target.value;
-        this.reload();
+        this.reload(true);
       });
     }
 
@@ -11321,12 +11373,16 @@ const adminCustomersView = {
         const name = prompt("Nombre completo del nuevo cliente:", "Ing. Javier Torres");
         if (name) {
           const comp = prompt("Empresa / Institución:", "Ingeniería & Proyectos Cía. Ltda.");
+          const defaultEmail = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + "@empresa.ec";
+          const email = prompt("Correo electrónico (para sincronizar con HubSpot CRM):", defaultEmail);
+          if (!email) return;
+          const phone = prompt("Teléfono / WhatsApp:", "0998765432") || "";
           const newCust = {
             id: "CLI-" + Math.floor(100 + Math.random() * 900),
             name: name,
             company: comp || "Particular",
-            email: name.toLowerCase().split(' ')[0] + "@empresa.ec",
-            phone: "0998765432",
+            email: email.trim().toLowerCase(),
+            phone: phone.trim(),
             city: "Guayaquil",
             address: "Parque Industrial Inmaconsa",
             status: "Activo",
@@ -11334,13 +11390,13 @@ const adminCustomersView = {
             ordersCount: 0,
             totalSpent: 0,
             lastOrder: "-",
-            quotesCount: 1,
+            quotesCount: 0,
             trainingsCount: 0,
-            notes: "Cliente registrado manualmente desde consola administrativa."
+            notes: "Cliente registrado desde consola administrativa."
           };
           store.saveCustomer(newCust);
-          toast.show({ title: "Cliente agregado", message: `Se registró la cuenta para ${name}.`, type: "success" });
-          this.reload();
+          toast.show({ title: "Cliente agregado", message: `Se registró y envió a HubSpot CRM la cuenta de ${name}.`, type: "success" });
+          this.reload(true);
         }
       });
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
@@ -11438,7 +11494,8 @@ const adminCustomersView = {
     if (doneBtn) doneBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
   },
 
-  reload() {
+  reload(skipSync = false) {
+    this._skipNextSync = skipSync;
     const app = document.getElementById('app');
     if (app) {
       app.innerHTML = this.render();
@@ -13952,7 +14009,7 @@ async function startApp() {
   // Initialize router
   router.init('app-root');
 
-  console.log('%c🔥 ONFIRE PROTECT | GUAYAQUIL, ECUADOR', 'color: #ef4444; font-weight: bold; font-size: 14px;');
+  console.log('%cONFIRE PROTECT | GUAYAQUIL, ECUADOR', 'color: #ef4444; font-weight: bold; font-size: 14px;');
   console.log(
     `%cPlataforma ${store.isBackendMode ? 'conectada a MySQL/PHP en producción' : 'inicializada en modo local'}.`,
     'color: #94a3b8; font-size: 11px;'

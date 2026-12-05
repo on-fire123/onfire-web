@@ -9,6 +9,7 @@ import { toast } from '../components/toast.js';
 
 export const adminCustomersView = {
   searchQuery: '',
+  _skipNextSync: false,
 
   render() {
     const customers = store.getCustomers();
@@ -37,7 +38,11 @@ export const adminCustomersView = {
             <p class="text-xs text-neutral-500">Visión 360° de empresas compradoras, instaladores certificados y clientes finales.</p>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sync-customers-crm" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs" title="Sincronizar contactos en tiempo real con HubSpot CRM">
+              ${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500')}
+              <span>Sincronizar CRM</span>
+            </button>
             <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
               <span>Exportar contactos</span>
@@ -135,12 +140,41 @@ export const adminCustomersView = {
   mount() {
     adminLayout.mount();
 
+    const shouldAutoSync = store.isBackendMode && !this._skipNextSync;
+    this._skipNextSync = false;
+    if (shouldAutoSync) {
+      store.syncCustomersFromBackend().then(() => {
+        const modalHidden = document.getElementById('customer-modal-backdrop')?.classList.contains('hidden');
+        const searching = document.activeElement && document.activeElement.id === 'customers-search-input';
+        if (window.location.hash.startsWith('#/admin/clientes') && modalHidden && !searching) {
+          this.reload(true);
+        }
+      });
+    }
+
+    // Manual real-time CRM sync
+    const syncBtn = document.getElementById('btn-sync-customers-crm');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', async () => {
+        syncBtn.disabled = true;
+        const origHtml = syncBtn.innerHTML;
+        syncBtn.innerHTML = `${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500 animate-spin')}<span>Sincronizando...</span>`;
+        if (store.isBackendMode) {
+          await store.syncCustomersFromBackend();
+        }
+        toast.show({ title: "CRM actualizado", message: "Contactos sincronizados en tiempo real con HubSpot y MySQL.", type: "success" });
+        this.reload(true);
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = origHtml;
+      });
+    }
+
     // Search
     const search = document.getElementById('customers-search-input');
     if (search) {
       search.addEventListener('input', (e) => {
         this.searchQuery = e.target.value;
-        this.reload();
+        this.reload(true);
       });
     }
 
@@ -161,12 +195,16 @@ export const adminCustomersView = {
         const name = prompt("Nombre completo del nuevo cliente:", "Ing. Javier Torres");
         if (name) {
           const comp = prompt("Empresa / Institución:", "Ingeniería & Proyectos Cía. Ltda.");
+          const defaultEmail = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + "@empresa.ec";
+          const email = prompt("Correo electrónico (para sincronizar con HubSpot CRM):", defaultEmail);
+          if (!email) return;
+          const phone = prompt("Teléfono / WhatsApp:", "0998765432") || "";
           const newCust = {
             id: "CLI-" + Math.floor(100 + Math.random() * 900),
             name: name,
             company: comp || "Particular",
-            email: name.toLowerCase().split(' ')[0] + "@empresa.ec",
-            phone: "0998765432",
+            email: email.trim().toLowerCase(),
+            phone: phone.trim(),
             city: "Guayaquil",
             address: "Parque Industrial Inmaconsa",
             status: "Activo",
@@ -174,13 +212,13 @@ export const adminCustomersView = {
             ordersCount: 0,
             totalSpent: 0,
             lastOrder: "-",
-            quotesCount: 1,
+            quotesCount: 0,
             trainingsCount: 0,
-            notes: "Cliente registrado manualmente desde consola administrativa."
+            notes: "Cliente registrado desde consola administrativa."
           };
           store.saveCustomer(newCust);
-          toast.show({ title: "Cliente agregado", message: `Se registró la cuenta para ${name}.`, type: "success" });
-          this.reload();
+          toast.show({ title: "Cliente agregado", message: `Se registró y envió a HubSpot CRM la cuenta de ${name}.`, type: "success" });
+          this.reload(true);
         }
       });
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
@@ -278,7 +316,8 @@ export const adminCustomersView = {
     if (doneBtn) doneBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
   },
 
-  reload() {
+  reload(skipSync = false) {
+    this._skipNextSync = skipSync;
     const app = document.getElementById('app');
     if (app) {
       app.innerHTML = this.render();
