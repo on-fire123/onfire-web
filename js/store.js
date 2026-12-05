@@ -422,6 +422,7 @@ class OnFireStore {
     this.isBackendMode = false;
     this.memoryState = {
       user: null,
+      authProviders: { googleClientId: '' },
       config: null,
       products: null,
       orders: [],
@@ -447,6 +448,7 @@ class OnFireStore {
         this.isBackendMode = true;
         this.memoryState = {
           user: res.user || null,
+          authProviders: res.authProviders || { googleClientId: '' },
           config: res.config || DEFAULT_SITE_CONFIG,
           products: Array.isArray(res.products) && res.products.length ? res.products : ONFIRE_DATA.products,
           orders: Array.isArray(res.orders) ? res.orders : [],
@@ -1167,6 +1169,140 @@ class OnFireStore {
       return this.memoryState.user || null;
     }
     return this.load(KEYS.AUTH, null);
+  }
+
+  getGoogleClientId() {
+    return (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
+  }
+
+  loadGoogleIdentityScript() {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+      return Promise.resolve(true);
+    }
+    if (this._googleGsiPromise) {
+      return this._googleGsiPromise;
+    }
+    this._googleGsiPromise = new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+      const waitForGsi = () => {
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries++;
+          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+            clearInterval(timer);
+            resolve(true);
+          } else if (tries >= 50) {
+            clearInterval(timer);
+            this._googleGsiPromise = null;
+            reject(new Error('No se pudo inicializar Google Identity Services.'));
+          }
+        }, 100);
+      };
+
+      if (existing) {
+        waitForGsi();
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = waitForGsi;
+      script.onerror = () => {
+        this._googleGsiPromise = null;
+        reject(new Error('No se pudo cargar Google Sign-In. Revisa tu conexión.'));
+      };
+      document.head.appendChild(script);
+    });
+    return this._googleGsiPromise;
+  }
+
+  async loginWithGooglePopup() {
+    if (!this.isBackendMode) {
+      const demoEmail = 'cliente.google@onfire.ec';
+      const users = this.getUsers();
+      let found = users.find(u => u.email.toLowerCase() === demoEmail);
+      if (!found) {
+        found = {
+          id: 'usr-google-demo',
+          name: 'Usuario Google Demo',
+          role: 'CLIENTE',
+          email: demoEmail,
+          company: 'Particular',
+          phone: '',
+          avatar: 'UG',
+          roleTitle: 'Cliente Google',
+          status: 'Activo',
+          lastLogin: new Date().toLocaleDateString('es-EC')
+        };
+        users.push(found);
+        this.save(KEYS.USERS, users);
+      }
+      const sessionUser = {
+        id: found.id,
+        name: found.name,
+        email: found.email,
+        role: found.role,
+        roleTitle: found.roleTitle || 'Cliente Google',
+        company: found.company || 'Particular',
+        avatar: found.avatar || 'UG',
+        loggedInAt: new Date().toISOString()
+      };
+      this.save(KEYS.AUTH, sessionUser);
+      this.logActivity(`Inicio de sesión demo con Google (${sessionUser.email})`, sessionUser.name);
+      return { success: true, user: sessionUser };
+    }
+
+    const clientId = this.getGoogleClientId();
+    if (!clientId) {
+      return {
+        success: false,
+        code: 'GOOGLE_NOT_CONFIGURED',
+        message: 'Google Sign-In aún no tiene Client ID configurado. Un administrador puede activarlo en Admin → Integraciones.'
+      };
+    }
+
+    try {
+      await this.loadGoogleIdentityScript();
+    } catch (err) {
+      return { success: false, message: err.message };
+    }
+
+    return new Promise((resolve) => {
+      try {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'openid email profile',
+          callback: async (tokenResp) => {
+            if (!tokenResp || !tokenResp.access_token) {
+              resolve({ success: false, message: 'No se recibió autorización de Google.' });
+              return;
+            }
+            try {
+              const res = await apiClient.post('auth.php?action=google_login', {
+                accessToken: tokenResp.access_token
+              });
+              this.memoryState.user = res.user;
+              await this.hydrateFromBackend();
+              resolve({ success: true, user: res.user, isNew: !!res.isNew });
+            } catch (apiErr) {
+              resolve({ success: false, message: apiErr.message || 'No se pudo autenticar con Google.' });
+            }
+          },
+          error_callback: (err) => {
+            if (err && err.type === 'popup_closed') {
+              resolve({ success: false, cancelled: true, message: 'Ventana de Google cerrada antes de completar.' });
+            } else {
+              resolve({ success: false, message: 'Error al abrir la ventana emergente de Google.' });
+            }
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: 'select_account' });
+      } catch (initErr) {
+        resolve({ success: false, message: initErr.message || 'No se pudo iniciar Google Sign-In.' });
+      }
+    });
   }
 
   login(email, password) {

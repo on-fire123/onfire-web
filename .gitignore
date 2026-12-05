@@ -4,6 +4,7 @@ config/hubspot.php
 config/whatsapp.php
 config/payphone.php
 config/sri.php
+config/google.php
 config/*.p12
 config/*.pfx
 .env

@@ -1369,6 +1369,7 @@ class OnFireStore {
     this.isBackendMode = false;
     this.memoryState = {
       user: null,
+      authProviders: { googleClientId: '' },
       config: null,
       products: null,
       orders: [],
@@ -1394,6 +1395,7 @@ class OnFireStore {
         this.isBackendMode = true;
         this.memoryState = {
           user: res.user || null,
+          authProviders: res.authProviders || { googleClientId: '' },
           config: res.config || DEFAULT_SITE_CONFIG,
           products: Array.isArray(res.products) && res.products.length ? res.products : ONFIRE_DATA.products,
           orders: Array.isArray(res.orders) ? res.orders : [],
@@ -2114,6 +2116,140 @@ class OnFireStore {
       return this.memoryState.user || null;
     }
     return this.load(KEYS.AUTH, null);
+  }
+
+  getGoogleClientId() {
+    return (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
+  }
+
+  loadGoogleIdentityScript() {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+      return Promise.resolve(true);
+    }
+    if (this._googleGsiPromise) {
+      return this._googleGsiPromise;
+    }
+    this._googleGsiPromise = new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+      const waitForGsi = () => {
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries++;
+          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+            clearInterval(timer);
+            resolve(true);
+          } else if (tries >= 50) {
+            clearInterval(timer);
+            this._googleGsiPromise = null;
+            reject(new Error('No se pudo inicializar Google Identity Services.'));
+          }
+        }, 100);
+      };
+
+      if (existing) {
+        waitForGsi();
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = waitForGsi;
+      script.onerror = () => {
+        this._googleGsiPromise = null;
+        reject(new Error('No se pudo cargar Google Sign-In. Revisa tu conexión.'));
+      };
+      document.head.appendChild(script);
+    });
+    return this._googleGsiPromise;
+  }
+
+  async loginWithGooglePopup() {
+    if (!this.isBackendMode) {
+      const demoEmail = 'cliente.google@onfire.ec';
+      const users = this.getUsers();
+      let found = users.find(u => u.email.toLowerCase() === demoEmail);
+      if (!found) {
+        found = {
+          id: 'usr-google-demo',
+          name: 'Usuario Google Demo',
+          role: 'CLIENTE',
+          email: demoEmail,
+          company: 'Particular',
+          phone: '',
+          avatar: 'UG',
+          roleTitle: 'Cliente Google',
+          status: 'Activo',
+          lastLogin: new Date().toLocaleDateString('es-EC')
+        };
+        users.push(found);
+        this.save(KEYS.USERS, users);
+      }
+      const sessionUser = {
+        id: found.id,
+        name: found.name,
+        email: found.email,
+        role: found.role,
+        roleTitle: found.roleTitle || 'Cliente Google',
+        company: found.company || 'Particular',
+        avatar: found.avatar || 'UG',
+        loggedInAt: new Date().toISOString()
+      };
+      this.save(KEYS.AUTH, sessionUser);
+      this.logActivity(`Inicio de sesión demo con Google (${sessionUser.email})`, sessionUser.name);
+      return { success: true, user: sessionUser };
+    }
+
+    const clientId = this.getGoogleClientId();
+    if (!clientId) {
+      return {
+        success: false,
+        code: 'GOOGLE_NOT_CONFIGURED',
+        message: 'Google Sign-In aún no tiene Client ID configurado. Un administrador puede activarlo en Admin → Integraciones.'
+      };
+    }
+
+    try {
+      await this.loadGoogleIdentityScript();
+    } catch (err) {
+      return { success: false, message: err.message };
+    }
+
+    return new Promise((resolve) => {
+      try {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'openid email profile',
+          callback: async (tokenResp) => {
+            if (!tokenResp || !tokenResp.access_token) {
+              resolve({ success: false, message: 'No se recibió autorización de Google.' });
+              return;
+            }
+            try {
+              const res = await apiClient.post('auth.php?action=google_login', {
+                accessToken: tokenResp.access_token
+              });
+              this.memoryState.user = res.user;
+              await this.hydrateFromBackend();
+              resolve({ success: true, user: res.user, isNew: !!res.isNew });
+            } catch (apiErr) {
+              resolve({ success: false, message: apiErr.message || 'No se pudo autenticar con Google.' });
+            }
+          },
+          error_callback: (err) => {
+            if (err && err.type === 'popup_closed') {
+              resolve({ success: false, cancelled: true, message: 'Ventana de Google cerrada antes de completar.' });
+            } else {
+              resolve({ success: false, message: 'Error al abrir la ventana emergente de Google.' });
+            }
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: 'select_account' });
+      } catch (initErr) {
+        resolve({ success: false, message: initErr.message || 'No se pudo iniciar Google Sign-In.' });
+      }
+    });
   }
 
   login(email, password) {
@@ -7588,6 +7724,62 @@ const confirmationView = {
 
 
 
+function renderGoogleAuthBlock(buttonId = 'google-auth-btn', buttonText = 'Continuar con Google', dividerText = 'o ingresa con tu correo') {
+  return `
+    <div class="space-y-4">
+      <button type="button" id="${buttonId}" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 hover:border-neutral-300 text-neutral-800 font-semibold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center gap-2.5">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.3 0 6.07-1.09 8.09-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.21 1.16-3.23 0-5.97-2.18-6.95-5.12H1.04v3.14C3.05 21.17 7.21 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.05 14.03c-.25-.73-.39-1.51-.39-2.31s.14-1.58.39-2.31V6.27H1.04A11.97 11.97 0 0 0 0 11.72c0 1.94.46 3.77 1.04 5.45l4.01-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.06 1.19 15.3 0 12 0 7.21 0 3.05 2.83 1.04 6.27l4.01 3.14C6.03 6.93 8.77 4.75 12 4.75Z"/>
+        </svg>
+        <span>${buttonText}</span>
+      </button>
+
+      <div class="relative flex items-center justify-center">
+        <div class="w-full border-t border-neutral-200/90"></div>
+        <span class="px-3 bg-white text-[11px] font-medium text-neutral-400 whitespace-nowrap">${dividerText}</span>
+        <div class="w-full border-t border-neutral-200/90"></div>
+      </div>
+    </div>
+  `;
+}
+
+function mountGoogleAuthButton(buttonId = 'google-auth-btn', onSuccess = null) {
+  const btn = document.getElementById(buttonId);
+  if (!btn) return;
+  const originalHtml = btn.innerHTML;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-neutral-300 border-t-neutral-700 animate-spin"></span><span>Conectando con Google...</span>`;
+    try {
+      const res = await store.loginWithGooglePopup();
+      if (res && res.success && res.user) {
+        if (typeof onSuccess === 'function') {
+          onSuccess(res.user, !!res.isNew);
+        } else {
+          toast.show({
+            title: `¡Bienvenido, ${res.user.name}!`,
+            message: res.user.role === 'ADMIN' ? 'Sesión iniciada con Google en Admin.' : 'Accediendo a Mi Cuenta.',
+            type: 'success'
+          });
+          window.location.hash = res.user.role === 'ADMIN' ? '#/admin' : '#/cuenta';
+        }
+      } else if (res && !res.cancelled) {
+        toast.show({
+          title: 'Acceso con Google',
+          message: res.message || 'No se pudo completar el inicio de sesión con Google.',
+          type: res.code === 'GOOGLE_NOT_CONFIGURED' ? 'warning' : 'error'
+        });
+      }
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  });
+}
+
 const loginView = {
   render(params = {}) {
     return `
@@ -7618,6 +7810,8 @@ const loginView = {
                   Accede a tu cuenta para gestionar pedidos, cotizaciones y capacitaciones.
                 </p>
               </div>
+
+              ${renderGoogleAuthBlock('login-google-btn', 'Continuar con Google', 'o ingresa con tu correo')}
 
               <form id="login-form" class="space-y-4">
                 <div>
@@ -7740,6 +7934,8 @@ const loginView = {
       }
     };
 
+    mountGoogleAuthButton('login-google-btn', (user) => handleSuccess(user));
+
     if (form) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -7810,6 +8006,7 @@ const loginView = {
 
 
 
+
 const registerView = {
   render() {
     return `
@@ -7839,6 +8036,8 @@ const registerView = {
                 Gestiona tus compras directas, cotizaciones de proyecto y capacitaciones en un solo lugar.
               </p>
             </div>
+
+            ${renderGoogleAuthBlock('register-google-btn', 'Registrarse con Google', 'o completa tus datos')}
 
             <form id="register-form" class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -7940,6 +8139,15 @@ const registerView = {
   },
 
   mount() {
+    mountGoogleAuthButton('register-google-btn', (user, isNew) => {
+      toast.show({
+        title: isNew ? '¡Cuenta creada con Google!' : `¡Bienvenido, ${user.name}!`,
+        message: user.role === 'ADMIN' ? 'Sesión iniciada en el Panel Administrativo.' : 'Accediendo a Mi Cuenta.',
+        type: 'success'
+      });
+      window.location.hash = user.role === 'ADMIN' ? '#/admin' : '#/cuenta';
+    });
+
     const form = document.getElementById('register-form');
     if (form) {
       form.addEventListener('submit', async (e) => {
@@ -11972,7 +12180,7 @@ const adminIntegrationsView = {
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Integraciones &amp; Conectividad</h1>
               <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">
-                4 servicios
+                5 servicios
               </span>
             </div>
             <p class="text-xs text-neutral-500">APIs externas, sincronización automática de oportunidades comerciales y facturación tributaria.</p>
@@ -12345,6 +12553,64 @@ const adminIntegrationsView = {
               </button>
               <div id="pp-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-28 overflow-y-auto hidden"></div>
             </div>
+          </div>
+
+          <!-- 5. GOOGLE SIGN-IN (OAUTH 2.0) -->
+          <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs md:col-span-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-neutral-50 border border-neutral-200 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.3 0 6.07-1.09 8.09-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.21 1.16-3.23 0-5.97-2.18-6.95-5.12H1.04v3.14C3.05 21.17 7.21 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.05 14.03c-.25-.73-.39-1.51-.39-2.31s.14-1.58.39-2.31V6.27H1.04A11.97 11.97 0 0 0 0 11.72c0 1.94.46 3.77 1.04 5.45l4.01-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.06 1.19 15.3 0 12 0 7.21 0 3.05 2.83 1.04 6.27l4.01 3.14C6.03 6.93 8.77 4.75 12 4.75Z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
+                    Google Sign-In (OAuth 2.0)
+                    <span id="google-status-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200">
+                      ${store.isBackendMode ? 'Verificando...' : 'Modo Demo'}
+                    </span>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500">Inicio de sesión y registro con cuenta de Google en /login y /registro</p>
+                </div>
+              </div>
+              <button type="button" id="btn-toggle-google-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
+                ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
+                <span>Configurar</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+              <div>
+                <span class="text-neutral-500 block text-[11px]">Estado:</span>
+                <span id="google-api-status" class="text-neutral-900 font-semibold">${store.isBackendMode ? 'Consultando...' : 'Simulado (Modo Local)'}</span>
+              </div>
+              <div>
+                <span class="text-neutral-500 block text-[11px]">OAuth Client ID:</span>
+                <span id="google-clientid-preview" class="text-neutral-700 font-mono text-[11px] break-all">Sin configurar</span>
+              </div>
+              <div>
+                <span class="text-neutral-500 block text-[11px]">Origen JS autorizado (Google Cloud):</span>
+                <span id="google-origin-label" class="text-neutral-900 font-mono text-[11px] select-all">https://onfireprotect.com</span>
+              </div>
+            </div>
+
+            <form id="google-config-form" class="hidden p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
+              <div class="text-[11px] text-neutral-600 leading-relaxed space-y-1">
+                <p>1. En <strong>Google Cloud Console → APIs y servicios → Credenciales</strong> crea un <strong>ID de cliente de OAuth 2.0 (Aplicación web)</strong>.</p>
+                <p>2. Agrega <code class="px-1 py-0.5 rounded bg-white border border-neutral-200 font-mono text-[10px]" id="google-origin-hint">https://onfireprotect.com</code> en <strong>Orígenes de JavaScript autorizados</strong>.</p>
+                <p>3. Pega aquí tu <strong>Client ID</strong> (termina en <code class="font-mono text-[10px]">.apps.googleusercontent.com</code>):</p>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="google-clientid-input" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="flex-1 px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                <button type="submit" id="btn-save-google" class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-xs font-bold transition-colors shrink-0">
+                  Guardar Client ID
+                </button>
+              </div>
+            </form>
           </div>
 
         </div>
@@ -12886,6 +13152,86 @@ const adminIntegrationsView = {
         } finally {
           ppBtn.disabled = false;
           ppBtn.innerHTML = `${adminIcon('credit-card', 'w-3.5 h-3.5')}<span>Comprobar Token PayPhone</span>`;
+        }
+      });
+    }
+
+    // Google Sign-In OAuth Status & Config
+    const googleBadge = document.getElementById('google-status-badge');
+    const googleApiStatus = document.getElementById('google-api-status');
+    const googlePreview = document.getElementById('google-clientid-preview');
+    const googleOriginLabel = document.getElementById('google-origin-label');
+    const googleOriginHint = document.getElementById('google-origin-hint');
+    const toggleGoogleBtn = document.getElementById('btn-toggle-google-cfg');
+    const googleForm = document.getElementById('google-config-form');
+    const googleInput = document.getElementById('google-clientid-input');
+    const saveGoogleBtn = document.getElementById('btn-save-google');
+
+    const currentOrigin = (window.location.origin && window.location.origin !== 'null')
+      ? window.location.origin
+      : 'https://onfireprotect.com';
+    if (googleOriginLabel) googleOriginLabel.textContent = currentOrigin;
+    if (googleOriginHint) googleOriginHint.textContent = currentOrigin;
+
+    const applyGoogleStatus = (st) => {
+      if (!st) return;
+      if (googlePreview) googlePreview.textContent = st.configured ? (st.clientIdPreview || 'Configurado') : 'Sin configurar';
+      if (googleInput && st.clientId) googleInput.value = st.clientId;
+      if (googleBadge && googleApiStatus) {
+        if (st.connected) {
+          googleBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          googleBadge.textContent = 'Activo';
+          googleApiStatus.className = 'text-emerald-600 font-semibold';
+          googleApiStatus.textContent = '● Google Sign-In habilitado';
+        } else {
+          googleBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          googleBadge.textContent = 'Falta Client ID';
+          googleApiStatus.className = 'text-amber-600 font-semibold';
+          googleApiStatus.textContent = 'Pendiente configurar Client ID';
+          if (googleForm) googleForm.classList.remove('hidden');
+        }
+      }
+    };
+
+    if (toggleGoogleBtn && googleForm) {
+      toggleGoogleBtn.addEventListener('click', () => {
+        googleForm.classList.toggle('hidden');
+      });
+    }
+
+    if (store.isBackendMode) {
+      apiClient.get('google.php?action=status')
+        .then(applyGoogleStatus)
+        .catch(() => {
+          if (googleApiStatus) googleApiStatus.textContent = 'No disponible';
+        });
+    }
+
+    if (googleForm && saveGoogleBtn) {
+      googleForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!store.isBackendMode) {
+          toast.show({ title: 'Modo Demo', message: 'El guardado real de OAuth requiere el servidor PHP activo.', type: 'info' });
+          return;
+        }
+        const clientId = googleInput ? googleInput.value.trim() : '';
+        saveGoogleBtn.disabled = true;
+        saveGoogleBtn.textContent = 'Guardando...';
+        try {
+          const res = await apiClient.post('google.php?action=save', { clientId, enabled: true });
+          applyGoogleStatus(res);
+          await store.hydrateFromBackend();
+          googleForm.classList.add('hidden');
+          toast.show({
+            title: 'Google Sign-In Activo',
+            message: 'Los clientes y administradores ya pueden iniciar sesión con su cuenta de Google.',
+            type: 'success'
+          });
+        } catch (err) {
+          toast.show({ title: 'Error Google OAuth', message: err.message || 'Client ID inválido', type: 'error' });
+        } finally {
+          saveGoogleBtn.disabled = false;
+          saveGoogleBtn.textContent = 'Guardar Client ID';
         }
       });
     }

@@ -5,6 +5,7 @@
 
 import { store } from '../store.js';
 import { toast } from '../components/toast.js';
+import { renderGoogleAuthBlock, mountGoogleAuthButton } from './loginView.js';
 
 export const registerView = {
   render() {
@@ -35,6 +36,8 @@ export const registerView = {
                 Gestiona tus compras directas, cotizaciones de proyecto y capacitaciones en un solo lugar.
               </p>
             </div>
+
+            ${renderGoogleAuthBlock('register-google-btn', 'Registrarse con Google', 'o completa tus datos')}
 
             <form id="register-form" class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -136,6 +139,15 @@ export const registerView = {
   },
 
   mount() {
+    mountGoogleAuthButton('register-google-btn', (user, isNew) => {
+      toast.show({
+        title: isNew ? '¡Cuenta creada con Google!' : `¡Bienvenido, ${user.name}!`,
+        message: user.role === 'ADMIN' ? 'Sesión iniciada en el Panel Administrativo.' : 'Accediendo a Mi Cuenta.',
+        type: 'success'
+      });
+      window.location.hash = user.role === 'ADMIN' ? '#/admin' : '#/cuenta';
+    });
+
     const form = document.getElementById('register-form');
     if (form) {
       form.addEventListener('submit', async (e) => {

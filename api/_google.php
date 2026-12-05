@@ -1,0 +1,176 @@
+<?php
+/**
+ * ONFIRE ECUADOR - GOOGLE IDENTITY / OAUTH 2.0 HELPER
+ * Verifica tokens de Google (ID Token / Access Token) en servidor usando APIs oficiales de Google.
+ */
+
+declare(strict_types=1);
+
+function googleConfigPath(): string
+{
+    return __DIR__ . '/../config/google.php';
+}
+
+function getGoogleConfig(): array
+{
+    global $ONFIRE_DB_CFG;
+
+    $defaults = [
+        'enabled' => true,
+        'clientId' => (string)(getenv('ONFIRE_GOOGLE_CLIENT_ID') ?: ($ONFIRE_DB_CFG['google_client_id'] ?? '')),
+        'updatedAt' => null
+    ];
+
+    $path = googleConfigPath();
+    if (file_exists($path)) {
+        $loaded = require $path;
+        if (is_array($loaded)) {
+            return array_merge($defaults, $loaded);
+        }
+    }
+
+    return $defaults;
+}
+
+function saveGoogleConfig(array $cfg): bool
+{
+    $current = getGoogleConfig();
+    $merged = array_merge($current, $cfg);
+    $content = "<?php\n/**\n * Configuración privada de Google OAuth Client ID (no subir a Git).\n */\n\nreturn " . var_export($merged, true) . ";\n";
+    return file_put_contents(googleConfigPath(), $content, LOCK_EX) !== false;
+}
+
+function getGooglePublicClientId(): string
+{
+    $cfg = getGoogleConfig();
+    if (empty($cfg['enabled'])) {
+        return '';
+    }
+    return trim((string)($cfg['clientId'] ?? ''));
+}
+
+function maskGoogleClientId(string $clientId): string
+{
+    $len = strlen($clientId);
+    if ($len <= 14) {
+        return $clientId !== '' ? str_repeat('*', $len) : '';
+    }
+    return substr($clientId, 0, 12) . '...' . substr($clientId, -26);
+}
+
+function googleHttpGetJson(string $url, ?string $bearerToken = null): array
+{
+    if (!function_exists('curl_init')) {
+        return ['ok' => false, 'status' => 0, 'data' => null, 'error' => 'Extensión cURL no disponible en PHP'];
+    }
+
+    $ch = curl_init($url);
+    $headers = ['Accept: application/json'];
+    if ($bearerToken !== null && $bearerToken !== '') {
+        $headers[] = 'Authorization: Bearer ' . $bearerToken;
+    }
+
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_TIMEOUT => 7
+    ]);
+
+    $raw = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr = curl_error($ch);
+    curl_close($ch);
+
+    if ($raw === false) {
+        return ['ok' => false, 'status' => 0, 'data' => null, 'error' => $curlErr ?: 'Error conectando con Google'];
+    }
+
+    $decoded = $raw !== '' ? json_decode($raw, true) : null;
+    $ok = $status >= 200 && $status < 300 && is_array($decoded);
+    return [
+        'ok' => $ok,
+        'status' => $status,
+        'data' => is_array($decoded) ? $decoded : null,
+        'error' => $ok ? null : ($decoded['error_description'] ?? $decoded['error'] ?? ('HTTP ' . $status))
+    ];
+}
+
+function googleVerifyCredential(array $payload, string $expectedClientId): array
+{
+    $expectedClientId = trim($expectedClientId);
+    if ($expectedClientId === '') {
+        return ['ok' => false, 'error' => 'Google Client ID no configurado en el servidor.'];
+    }
+
+    $idToken = trim((string)($payload['idToken'] ?? ($payload['credential'] ?? '')));
+    $accessToken = trim((string)($payload['accessToken'] ?? ''));
+
+    if ($idToken !== '') {
+        $infoRes = googleHttpGetJson('https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($idToken));
+        if (!$infoRes['ok'] || empty($infoRes['data'])) {
+            return ['ok' => false, 'error' => 'Token de Google inválido o expirado.'];
+        }
+        $info = $infoRes['data'];
+        if (trim((string)($info['aud'] ?? '')) !== $expectedClientId) {
+            return ['ok' => false, 'error' => 'El token de Google no pertenece a esta aplicación.'];
+        }
+        $verified = ($info['email_verified'] ?? false) === true || ($info['email_verified'] ?? '') === 'true';
+        $email = strtolower(trim((string)($info['email'] ?? '')));
+        if (!$verified || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['ok' => false, 'error' => 'Tu cuenta de Google debe tener el correo verificado.'];
+        }
+        if ((int)($info['exp'] ?? 0) < time()) {
+            return ['ok' => false, 'error' => 'La sesión de Google expiró, intenta de nuevo.'];
+        }
+
+        return googleFormatVerifiedProfile($email, $info);
+    }
+
+    if ($accessToken !== '') {
+        $tokenInfoRes = googleHttpGetJson('https://oauth2.googleapis.com/tokeninfo?access_token=' . urlencode($accessToken));
+        if (!$tokenInfoRes['ok'] || empty($tokenInfoRes['data'])) {
+            return ['ok' => false, 'error' => 'Token de acceso de Google inválido o expirado.'];
+        }
+        $ti = $tokenInfoRes['data'];
+        $audMatch = trim((string)($ti['aud'] ?? '')) === $expectedClientId || trim((string)($ti['azp'] ?? '')) === $expectedClientId;
+        if (!$audMatch || (int)($ti['expires_in'] ?? 0) <= 0) {
+            return ['ok' => false, 'error' => 'El token de acceso de Google no pertenece a esta aplicación.'];
+        }
+
+        $userInfoRes = googleHttpGetJson('https://www.googleapis.com/oauth2/v3/userinfo', $accessToken);
+        if (!$userInfoRes['ok'] || empty($userInfoRes['data'])) {
+            return ['ok' => false, 'error' => 'No se pudieron leer tus datos de perfil en Google.'];
+        }
+        $ui = $userInfoRes['data'];
+        $verified = ($ui['email_verified'] ?? false) === true || ($ui['email_verified'] ?? '') === 'true';
+        $email = strtolower(trim((string)($ui['email'] ?? '')));
+        if (!$verified || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['ok' => false, 'error' => 'Tu cuenta de Google debe tener el correo verificado.'];
+        }
+
+        return googleFormatVerifiedProfile($email, $ui);
+    }
+
+    return ['ok' => false, 'error' => 'Falta credencial de Google para iniciar sesión.'];
+}
+
+function googleFormatVerifiedProfile(string $email, array $profile): array
+{
+    $first = trim((string)($profile['given_name'] ?? ''));
+    $last = trim((string)($profile['family_name'] ?? ''));
+    $name = trim((string)($profile['name'] ?? ($first . ' ' . $last)));
+    if ($name === '') {
+        $localPart = explode('@', $email)[0] ?? 'Usuario';
+        $name = ucfirst(str_replace(['.', '_', '-'], ' ', $localPart));
+    }
+
+    return [
+        'ok' => true,
+        'email' => $email,
+        'name' => mb_substr($name, 0, 135),
+        'firstName' => $first !== '' ? $first : (explode(' ', $name)[0] ?? 'Usuario'),
+        'lastName' => $last !== '' ? $last : (explode(' ', $name, 2)[1] ?? ''),
+        'picture' => trim((string)($profile['picture'] ?? ''))
+    ];
+}

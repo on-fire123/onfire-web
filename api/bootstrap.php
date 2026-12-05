@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_hubspot.php';
+require_once __DIR__ . '/_google.php';
 
 $pdo = getPDO();
 $user = currentUser();
@@ -28,6 +29,9 @@ $response = [
     'success' => true,
     'backend' => 'hostinger-php-mysql',
     'user' => $user,
+    'authProviders' => [
+        'googleClientId' => getGooglePublicClientId()
+    ],
     'config' => $siteConfig,
     'products' => $products,
     'trainings' => $trainings,

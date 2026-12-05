@@ -6,6 +6,62 @@
 import { store } from '../store.js';
 import { toast } from '../components/toast.js';
 
+export function renderGoogleAuthBlock(buttonId = 'google-auth-btn', buttonText = 'Continuar con Google', dividerText = 'o ingresa con tu correo') {
+  return `
+    <div class="space-y-4">
+      <button type="button" id="${buttonId}" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 hover:border-neutral-300 text-neutral-800 font-semibold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center gap-2.5">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+          <path fill="#34A853" d="M12 24c3.3 0 6.07-1.09 8.09-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.21 1.16-3.23 0-5.97-2.18-6.95-5.12H1.04v3.14C3.05 21.17 7.21 24 12 24Z"/>
+          <path fill="#FBBC05" d="M5.05 14.03c-.25-.73-.39-1.51-.39-2.31s.14-1.58.39-2.31V6.27H1.04A11.97 11.97 0 0 0 0 11.72c0 1.94.46 3.77 1.04 5.45l4.01-3.14Z"/>
+          <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.06 1.19 15.3 0 12 0 7.21 0 3.05 2.83 1.04 6.27l4.01 3.14C6.03 6.93 8.77 4.75 12 4.75Z"/>
+        </svg>
+        <span>${buttonText}</span>
+      </button>
+
+      <div class="relative flex items-center justify-center">
+        <div class="w-full border-t border-neutral-200/90"></div>
+        <span class="px-3 bg-white text-[11px] font-medium text-neutral-400 whitespace-nowrap">${dividerText}</span>
+        <div class="w-full border-t border-neutral-200/90"></div>
+      </div>
+    </div>
+  `;
+}
+
+export function mountGoogleAuthButton(buttonId = 'google-auth-btn', onSuccess = null) {
+  const btn = document.getElementById(buttonId);
+  if (!btn) return;
+  const originalHtml = btn.innerHTML;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-neutral-300 border-t-neutral-700 animate-spin"></span><span>Conectando con Google...</span>`;
+    try {
+      const res = await store.loginWithGooglePopup();
+      if (res && res.success && res.user) {
+        if (typeof onSuccess === 'function') {
+          onSuccess(res.user, !!res.isNew);
+        } else {
+          toast.show({
+            title: `¡Bienvenido, ${res.user.name}!`,
+            message: res.user.role === 'ADMIN' ? 'Sesión iniciada con Google en Admin.' : 'Accediendo a Mi Cuenta.',
+            type: 'success'
+          });
+          window.location.hash = res.user.role === 'ADMIN' ? '#/admin' : '#/cuenta';
+        }
+      } else if (res && !res.cancelled) {
+        toast.show({
+          title: 'Acceso con Google',
+          message: res.message || 'No se pudo completar el inicio de sesión con Google.',
+          type: res.code === 'GOOGLE_NOT_CONFIGURED' ? 'warning' : 'error'
+        });
+      }
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  });
+}
+
 export const loginView = {
   render(params = {}) {
     return `
@@ -36,6 +92,8 @@ export const loginView = {
                   Accede a tu cuenta para gestionar pedidos, cotizaciones y capacitaciones.
                 </p>
               </div>
+
+              ${renderGoogleAuthBlock('login-google-btn', 'Continuar con Google', 'o ingresa con tu correo')}
 
               <form id="login-form" class="space-y-4">
                 <div>
@@ -157,6 +215,8 @@ export const loginView = {
         window.location.hash = '#/cuenta';
       }
     };
+
+    mountGoogleAuthButton('login-google-btn', (user) => handleSuccess(user));
 
     if (form) {
       form.addEventListener('submit', async (e) => {
