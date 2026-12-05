@@ -79,23 +79,23 @@ export const adminQuotesView = {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Pipeline Total Estimado</span>
-            <span class="text-lg font-black text-emerald-600 mt-0.5 block">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Nuevas sin Atender</span>
-            <span class="text-lg font-black text-amber-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${quotes.filter(q => q.stage === 'nueva').length} solicitudes
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">En Negociación</span>
-            <span class="text-lg font-black text-purple-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${quotes.filter(q => q.stage === 'negociacion').length} proyectos
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Tasa de Cierre</span>
-            <span class="text-lg font-black text-neutral-900 mt-0.5 block">${closeRate}%</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">${closeRate}%</span>
           </div>
         </div>
 

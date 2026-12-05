@@ -280,15 +280,15 @@ export const adminCustomersView = {
       <div class="grid grid-cols-3 gap-2 text-center text-xs">
         <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
           <span class="text-neutral-500 text-[10px] block">Pedidos</span>
-          <span class="text-base font-bold text-neutral-900">${c.ordersCount || 0}</span>
+          <span class="text-base font-bold text-neutral-900 tabular-nums">${c.ordersCount || 0}</span>
         </div>
         <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
           <span class="text-neutral-500 text-[10px] block">Cotizaciones</span>
-          <span class="text-base font-bold text-orange-600">${c.quotesCount || 0}</span>
+          <span class="text-base font-bold text-neutral-900 tabular-nums">${c.quotesCount || 0}</span>
         </div>
         <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
           <span class="text-neutral-500 text-[10px] block">Total Invertido</span>
-          <span class="text-base font-bold text-emerald-600">$${(c.totalSpent || 0).toFixed(2)}</span>
+          <span class="text-base font-bold text-neutral-900 tabular-nums">$${(c.totalSpent || 0).toFixed(2)}</span>
         </div>
       </div>
 

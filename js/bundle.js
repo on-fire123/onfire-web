@@ -8573,40 +8573,40 @@ const adminDashboardView = {
           
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Ventas</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
-            <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-0.5">
-              ${orders.length} <span class="font-normal text-neutral-400 text-[10px]">pedidos totales</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
+            <span class="text-[11px] font-medium text-neutral-500 flex items-center gap-1">
+              <span class="font-semibold text-neutral-700">${orders.length}</span> pedidos totales
             </span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Pedidos</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${orders.length}</div>
-            <span class="text-[11px] text-blue-600 font-semibold">${preparingOrders} por despachar</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${orders.length}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">${preparingOrders} por despachar</span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600 block">Cotizaciones</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${pendingQuotes}</div>
-            <span class="text-[11px] text-orange-600 font-semibold">Pipeline activo</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Cotizaciones</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${pendingQuotes}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">Pipeline activo</span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Consultas</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${totalLeadsCount}</div>
-            <span class="text-[11px] text-emerald-600 font-semibold">Leads y mensajes</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${totalLeadsCount}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">Leads y mensajes</span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Clientes</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${customers.length}</div>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${customers.length}</div>
             <span class="text-[11px] text-neutral-500 font-medium">B2B &amp; Online</span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Inscritos Curso</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${totalEnrolled}</div>
-            <span class="text-[11px] text-emerald-600 font-semibold">${trainings.length} programas</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${totalEnrolled}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">${trainings.length} programas</span>
           </div>
 
         </div>
@@ -10288,23 +10288,23 @@ const adminQuotesView = {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Pipeline Total Estimado</span>
-            <span class="text-lg font-black text-emerald-600 mt-0.5 block">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Nuevas sin Atender</span>
-            <span class="text-lg font-black text-amber-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${quotes.filter(q => q.stage === 'nueva').length} solicitudes
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">En Negociación</span>
-            <span class="text-lg font-black text-purple-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${quotes.filter(q => q.stage === 'negociacion').length} proyectos
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Tasa de Cierre</span>
-            <span class="text-lg font-black text-neutral-900 mt-0.5 block">${closeRate}%</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">${closeRate}%</span>
           </div>
         </div>
 
@@ -10762,23 +10762,23 @@ const adminOrdersView = {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Facturación Total</span>
-            <span class="text-lg font-black text-neutral-900 mt-0.5 block">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Por Preparar</span>
-            <span class="text-lg font-black text-amber-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${orders.filter(o => o.status === 'Preparando').length} pedidos
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">En Tránsito / Enviados</span>
-            <span class="text-lg font-black text-blue-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${orders.filter(o => o.status === 'Enviado').length} pedidos
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Completados</span>
-            <span class="text-lg font-black text-emerald-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${orders.filter(o => o.status === 'Entregado').length} entregados
             </span>
           </div>
@@ -11458,15 +11458,15 @@ const adminCustomersView = {
       <div class="grid grid-cols-3 gap-2 text-center text-xs">
         <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
           <span class="text-neutral-500 text-[10px] block">Pedidos</span>
-          <span class="text-base font-bold text-neutral-900">${c.ordersCount || 0}</span>
+          <span class="text-base font-bold text-neutral-900 tabular-nums">${c.ordersCount || 0}</span>
         </div>
         <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
           <span class="text-neutral-500 text-[10px] block">Cotizaciones</span>
-          <span class="text-base font-bold text-orange-600">${c.quotesCount || 0}</span>
+          <span class="text-base font-bold text-neutral-900 tabular-nums">${c.quotesCount || 0}</span>
         </div>
         <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
           <span class="text-neutral-500 text-[10px] block">Total Invertido</span>
-          <span class="text-base font-bold text-emerald-600">$${(c.totalSpent || 0).toFixed(2)}</span>
+          <span class="text-base font-bold text-neutral-900 tabular-nums">$${(c.totalSpent || 0).toFixed(2)}</span>
         </div>
       </div>
 
@@ -11564,19 +11564,19 @@ const adminInventoryView = {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Unidades en Stock</span>
-            <span class="text-lg font-black text-neutral-900 mt-0.5 block">${totalUnits} unidades</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">${totalUnits} unidades</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Valoración de Inventario</span>
-            <span class="text-lg font-black text-emerald-600 mt-0.5 block">$${totalInventoryValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">$${totalInventoryValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Alertas de Stock Bajo</span>
-            <span class="text-lg font-black text-amber-600 mt-0.5 block">${lowStock.length} productos</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">${lowStock.length} productos</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Centros Logísticos</span>
-            <span class="text-lg font-black text-neutral-900 mt-0.5 block">2 Bodegas</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">2 Bodegas</span>
           </div>
         </div>
 
@@ -13567,17 +13567,17 @@ const adminReportsView = {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold block">Ticket Promedio por Pedido</span>
-            <span class="text-2xl font-black text-neutral-900 mt-1 block">$${avgTicket.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
+            <span class="text-2xl font-black text-neutral-900 tabular-nums mt-1 block">$${avgTicket.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
             <span class="text-[10px] text-neutral-500 mt-1 block">Basado en ${validOrders.length} pedidos válidos</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold block">Tasa de Aprobación de Cotizaciones</span>
-            <span class="text-2xl font-black text-emerald-600 mt-1 block">${approvalRate}%</span>
+            <span class="text-2xl font-black text-neutral-900 tabular-nums mt-1 block">${approvalRate}%</span>
             <span class="text-[10px] text-neutral-500 mt-1 block">${wonCount} ganadas de ${quotes.length} solicitudes</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold block">Marca Principal en Catálogo</span>
-            <span class="text-2xl font-black text-red-600 mt-1 block">${store.escapeHtml(topBrandEntry[0])} (${topBrandPct}%)</span>
+            <span class="text-2xl font-black text-neutral-900 tabular-nums mt-1 block">${store.escapeHtml(topBrandEntry[0])} (${topBrandPct}%)</span>
             <span class="text-[10px] text-neutral-500 mt-1 block">${products.length} equipos activos</span>
           </div>
         </div>

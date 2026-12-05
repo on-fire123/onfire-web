@@ -55,19 +55,19 @@ export const adminInventoryView = {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Unidades en Stock</span>
-            <span class="text-lg font-black text-neutral-900 mt-0.5 block">${totalUnits} unidades</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">${totalUnits} unidades</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Valoración de Inventario</span>
-            <span class="text-lg font-black text-emerald-600 mt-0.5 block">$${totalInventoryValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">$${totalInventoryValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Alertas de Stock Bajo</span>
-            <span class="text-lg font-black text-amber-600 mt-0.5 block">${lowStock.length} productos</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">${lowStock.length} productos</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Centros Logísticos</span>
-            <span class="text-lg font-black text-neutral-900 mt-0.5 block">2 Bodegas</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">2 Bodegas</span>
           </div>
         </div>
 

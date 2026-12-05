@@ -480,17 +480,17 @@ export const adminReportsView = {
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold block">Ticket Promedio por Pedido</span>
-            <span class="text-2xl font-black text-neutral-900 mt-1 block">$${avgTicket.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
+            <span class="text-2xl font-black text-neutral-900 tabular-nums mt-1 block">$${avgTicket.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
             <span class="text-[10px] text-neutral-500 mt-1 block">Basado en ${validOrders.length} pedidos válidos</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold block">Tasa de Aprobación de Cotizaciones</span>
-            <span class="text-2xl font-black text-emerald-600 mt-1 block">${approvalRate}%</span>
+            <span class="text-2xl font-black text-neutral-900 tabular-nums mt-1 block">${approvalRate}%</span>
             <span class="text-[10px] text-neutral-500 mt-1 block">${wonCount} ganadas de ${quotes.length} solicitudes</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold block">Marca Principal en Catálogo</span>
-            <span class="text-2xl font-black text-red-600 mt-1 block">${store.escapeHtml(topBrandEntry[0])} (${topBrandPct}%)</span>
+            <span class="text-2xl font-black text-neutral-900 tabular-nums mt-1 block">${store.escapeHtml(topBrandEntry[0])} (${topBrandPct}%)</span>
             <span class="text-[10px] text-neutral-500 mt-1 block">${products.length} equipos activos</span>
           </div>
         </div>

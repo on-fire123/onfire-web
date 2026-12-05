@@ -85,40 +85,40 @@ export const adminDashboardView = {
           
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Ventas</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
-            <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-0.5">
-              ${orders.length} <span class="font-normal text-neutral-400 text-[10px]">pedidos totales</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
+            <span class="text-[11px] font-medium text-neutral-500 flex items-center gap-1">
+              <span class="font-semibold text-neutral-700">${orders.length}</span> pedidos totales
             </span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Pedidos</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${orders.length}</div>
-            <span class="text-[11px] text-blue-600 font-semibold">${preparingOrders} por despachar</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${orders.length}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">${preparingOrders} por despachar</span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600 block">Cotizaciones</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${pendingQuotes}</div>
-            <span class="text-[11px] text-orange-600 font-semibold">Pipeline activo</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Cotizaciones</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${pendingQuotes}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">Pipeline activo</span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Consultas</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${totalLeadsCount}</div>
-            <span class="text-[11px] text-emerald-600 font-semibold">Leads y mensajes</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${totalLeadsCount}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">Leads y mensajes</span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Clientes</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${customers.length}</div>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${customers.length}</div>
             <span class="text-[11px] text-neutral-500 font-medium">B2B &amp; Online</span>
           </div>
 
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Inscritos Curso</span>
-            <div class="text-xl sm:text-2xl font-black text-neutral-900">${totalEnrolled}</div>
-            <span class="text-[11px] text-emerald-600 font-semibold">${trainings.length} programas</span>
+            <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${totalEnrolled}</div>
+            <span class="text-[11px] text-neutral-500 font-medium">${trainings.length} programas</span>
           </div>
 
         </div>

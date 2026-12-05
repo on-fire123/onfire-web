@@ -54,23 +54,23 @@ export const adminOrdersView = {
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Facturación Total</span>
-            <span class="text-lg font-black text-neutral-900 mt-0.5 block">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Por Preparar</span>
-            <span class="text-lg font-black text-amber-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${orders.filter(o => o.status === 'Preparando').length} pedidos
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">En Tránsito / Enviados</span>
-            <span class="text-lg font-black text-blue-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${orders.filter(o => o.status === 'Enviado').length} pedidos
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Completados</span>
-            <span class="text-lg font-black text-emerald-600 mt-0.5 block">
+            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
               ${orders.filter(o => o.status === 'Entregado').length} entregados
             </span>
           </div>
