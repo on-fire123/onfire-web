@@ -19,7 +19,7 @@ function getWhatsappConfig(): array
         'enabled' => true,
         'phoneNumberId' => (string)(getenv('ONFIRE_WA_PHONE_ID') ?: ''),
         'wabaId' => (string)(getenv('ONFIRE_WA_WABA_ID') ?: ''),
-        'displayPhone' => '+593 98 765 4321',
+        'displayPhone' => '+593 98 992 1290',
         'verifiedName' => 'OnFire',
         'qualityRating' => 'Pendiente',
         'token' => (string)(getenv('ONFIRE_WA_TOKEN') ?: ($ONFIRE_DB_CFG['whatsapp_token'] ?? '')),

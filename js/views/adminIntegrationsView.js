@@ -3,6 +3,7 @@
  * Conexión nativa con HubSpot CRM, WhatsApp Cloud API, SRI Facturación Electrónica y PayPhone
  */
 
+import { ONFIRE_DATA } from '../data.js';
 import { store } from '../store.js';
 import { apiClient } from '../api.js';
 import { adminLayout, adminIcon } from './adminLayout.js';
@@ -129,7 +130,7 @@ export const adminIntegrationsView = {
                       ${store.isBackendMode ? 'Verificando...' : 'Modo Demo'}
                     </span>
                   </h3>
-                  <p id="wa-display-phone" class="text-[11px] text-neutral-500">Línea Oficial: +593 98 765 4321</p>
+                  <p id="wa-display-phone" class="text-[11px] text-neutral-500">Línea Oficial: +593 98 992 1290</p>
                 </div>
               </div>
               <button type="button" id="btn-toggle-wa-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
@@ -195,7 +196,7 @@ export const adminIntegrationsView = {
               </div>
               <div>
                 <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Teléfono Admin para Alertas (Opcional)</label>
-                <input type="text" id="wa-admin-phone-input" placeholder="+593987654321" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+                <input type="text" id="wa-admin-phone-input" placeholder="+593989921290" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
               </div>
               <div class="flex justify-end pt-1">
                 <button type="submit" id="btn-save-wa" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
@@ -787,7 +788,7 @@ export const adminIntegrationsView = {
     if (waTest) {
       waTest.addEventListener('click', () => {
         const cfg = store.getSiteConfig();
-        const phone = (cfg?.whatsapp?.phone || '593987654321').replace(/[^0-9]/g, '');
+        const phone = (cfg?.whatsapp?.phone || ONFIRE_DATA.company.phoneClean).replace(/[^0-9]/g, '');
         window.open(`https://wa.me/${phone}?text=Prueba%20de%20integraci%C3%B3n%20OnFire%20Guayaquil`, '_blank');
       });
     }

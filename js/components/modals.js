@@ -133,7 +133,7 @@ export const modals = {
 
           <div class="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 gap-2">
             <span>Suministrado y respaldado por OnFire · Guayaquil, Ecuador</span>
-            <span>Canal comercial: contacto@onfire.ec · (+593) 98 765 4321</span>
+            <span>Canal comercial: ${ONFIRE_DATA.company.email} · ${ONFIRE_DATA.company.phone}</span>
           </div>
         </div>
       </div>

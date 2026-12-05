@@ -37,7 +37,7 @@ export class FooterComponent {
                 <div class="flex items-center gap-2 text-neutral-300">
                   <span class="w-4 h-4 text-emerald-400 flex items-center justify-center">💬</span>
                   <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}" target="_blank" class="hover:text-white transition-colors">
-                    Atención directa WhatsApp: +593 98 765 4321
+                    Atención directa WhatsApp: ${ONFIRE_DATA.company.phone}
                   </a>
                 </div>
                 <div class="flex items-center gap-2 text-neutral-300">

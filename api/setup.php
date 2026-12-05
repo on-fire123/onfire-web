@@ -76,7 +76,7 @@ if ($usrCount === 0) {
         'ADMIN',
         'Administrador General',
         'OnFire',
-        '+593 98 765 4321',
+        '+593 98 992 1290',
         'AO',
         date('d/m/Y H:i')
     ]);

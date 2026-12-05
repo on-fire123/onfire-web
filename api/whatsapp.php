@@ -32,7 +32,7 @@ function buildWhatsappStatusPayload(): array
     $apiStatus = 'Sin configurar';
     $latencyMs = 0;
     $error = null;
-    $displayPhone = (string)($cfg['displayPhone'] ?? '+593 98 765 4321');
+    $displayPhone = (string)($cfg['displayPhone'] ?? '+593 98 992 1290');
     $verifiedName = (string)($cfg['verifiedName'] ?? 'OnFire');
     $qualityRating = (string)($cfg['qualityRating'] ?? 'Pendiente');
 
@@ -135,7 +135,7 @@ if ($method === 'POST' && $action === 'test') {
     $customText = trim((string)($data['message'] ?? 'Hola desde OnFire Protect · Prueba de WhatsApp Business Cloud API.'));
 
     if ($toPhone === '') {
-        jsonResponse(['success' => false, 'error' => 'Ingresa un número de WhatsApp destino (ej. +593987654321).'], 400);
+        jsonResponse(['success' => false, 'error' => 'Ingresa un número de WhatsApp destino (ej. +593989921290).'], 400);
     }
 
     $res = ($mode === 'text')
