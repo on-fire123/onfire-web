@@ -12936,26 +12936,26 @@ const adminIntegrationsView = {
               </div>
             </div>
 
-            <form id="google-config-form" class="hidden p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
+            <form id="google-config-form" autocomplete="off" class="hidden p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
               <div class="text-[11px] text-neutral-600 leading-relaxed">
                 Todo pertenece a tu proyecto <strong>OnFire Protect</strong> en Google Cloud Console (Origen autorizado: <code class="px-1 py-0.5 rounded bg-white border border-neutral-200 font-mono text-[10px]" id="google-origin-hint">https://onfireprotect.com</code>). Deja un campo secreto vacío si no deseas sobrescribirlo.
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Sign-In OAuth Client ID</label>
-                  <input type="text" id="google-clientid-input" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                  <input type="text" id="google-clientid-input" autocomplete="off" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Analytics 4 (Measurement ID)</label>
-                  <input type="text" id="google-ga4-input" placeholder="G-XXXXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                  <input type="text" id="google-ga4-input" autocomplete="off" placeholder="G-XXXXXXXXXX" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Gemini API Key (Para Asesor Técnico IA)</label>
-                  <input type="password" id="google-gemini-input" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                  <input type="password" id="google-gemini-input" autocomplete="new-password" placeholder="AQ.Ab8... / AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Maps API Key (Autocompletado Places)</label>
-                  <input type="password" id="google-maps-input" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                  <input type="password" id="google-maps-input" autocomplete="new-password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
                 </div>
               </div>
               <div class="flex justify-end">
@@ -13576,6 +13576,10 @@ const adminIntegrationsView = {
     if (toggleGoogleBtn && googleForm) {
       toggleGoogleBtn.addEventListener('click', () => {
         googleForm.classList.toggle('hidden');
+        if (!googleForm.classList.contains('hidden')) {
+          if (googleGeminiInput) googleGeminiInput.value = '';
+          if (googleMapsInput) googleMapsInput.value = '';
+        }
       });
     }
 

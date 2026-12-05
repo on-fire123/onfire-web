@@ -52,10 +52,11 @@ if ($method === 'POST' && $action === 'save') {
         : trim((string)($current['clientId'] ?? ''));
 
     // Mantener secretos existentes si el formulario los deja vacíos
-    $geminiKey = trim((string)($data['geminiApiKey'] ?? ''));
-    if ($geminiKey === '') {
-        $geminiKey = trim((string)($current['geminiApiKey'] ?? ''));
+    $rawGemini = trim((string)($data['geminiApiKey'] ?? ''));
+    if ($rawGemini !== '' && stripos($rawGemini, 'pat-') === 0) {
+        jsonResponse(['success' => false, 'error' => 'Ese campo recibió por error un token de HubSpot (pat-...) por autocompletado del navegador. Borra el campo Gemini API Key o pega tu clave real de Google AI Studio.'], 400);
     }
+    $geminiKey = $rawGemini !== '' ? $rawGemini : trim((string)($current['geminiApiKey'] ?? ''));
 
     $mapsKey = trim((string)($data['mapsApiKey'] ?? ''));
     if ($mapsKey === '') {
