@@ -436,24 +436,31 @@ export const homeView = {
   // ==========================================
   renderBrands(config) {
     return `
-      <section class="bg-white text-neutral-900 py-14 border-y border-neutral-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div class="max-w-xs">
+      <section class="bg-white text-neutral-900 py-14 sm:py-16 border-y border-neutral-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
               <span class="text-[11px] font-bold uppercase tracking-widest text-neutral-400 block">Alianzas Certificadas</span>
-              <h3 class="text-base font-extrabold text-neutral-900 mt-1">
+              <h3 class="text-lg sm:text-xl font-extrabold text-neutral-900 mt-1">
                 ${this.escape(config.home.brandsTitle || 'Marcas y tecnologías')}
               </h3>
             </div>
+            <p class="text-xs text-neutral-500 max-w-md">
+              Fabricantes internacionales líderes en detección temprana, alarma y supresión contra incendios.
+            </p>
+          </div>
 
-            <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 items-center">
-              ${ONFIRE_DATA.brands.map(brand => `
-                <div class="text-center sm:text-left">
-                  <div class="text-base font-black text-neutral-900 tracking-wider">${brand.name.toUpperCase()}</div>
-                  <div class="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mt-0.5">${brand.origin}</div>
-                </div>
-              `).join('')}
-            </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
+            ${ONFIRE_DATA.brands.map(brand => `
+              <div class="group rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 px-4 py-4 flex flex-col items-center justify-center text-center transition-all hover:shadow-xs min-h-[96px]">
+                ${brand.logo ? `
+                  <img src="${brand.logo}" alt="${this.escape(brand.name)}" loading="lazy" class="h-9 sm:h-11 max-w-[140px] w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
+                ` : `
+                  <div class="text-base font-black text-neutral-900 tracking-wider">${this.escape(brand.name.toUpperCase())}</div>
+                `}
+                <span class="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mt-2 block">${this.escape(brand.origin)}</span>
+              </div>
+            `).join('')}
           </div>
         </div>
       </section>

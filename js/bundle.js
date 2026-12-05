@@ -14,13 +14,13 @@ const ONFIRE_DATA = {
   company: {
     name: "OnFire",
     tagline: "Tecnología, conocimiento y soluciones para protección contra incendios",
-    location: "Guayaquil, Ecuador",
+    location: "Av. Costanera C.C. San Antonio, Guayaquil, Ecuador",
     phone: "+593 98 992 1290",
     phoneClean: "593989921290",
     email: "contacto@onfire.ec",
     quoteEmail: "cotizaciones@onfire.ec",
     hours: "Lunes a Viernes: 08:30 - 17:30",
-    addressSummary: "Guayaquil, Guayas - Ecuador",
+    addressSummary: "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
     hubspotReady: true
   },
 
@@ -71,34 +71,74 @@ const ONFIRE_DATA = {
 
   brands: [
     {
-      name: "Detnov",
-      origin: "España",
-      tagline: "Sistemas de detección de incendios direccionables y convencionales",
-      specialty: "Centrales, detectores ópticos, pulsadores y módulos certificados EN 54."
-    },
-    {
-      name: "DSPA",
-      origin: "Países Bajos",
-      tagline: "Generadores de aerosol condensado no presurizados",
-      specialty: "Extinción automática para tableros eléctricos, cuartos técnicos y respuesta rápida."
-    },
-    {
       name: "Bosch",
       origin: "Alemania",
+      logo: "assets/images/brands/bosch.png",
       tagline: "Sistemas de alarma inteligente y audioevacuación",
       specialty: "Paneles modulares de alta escalabilidad y periféricos direccionables."
     },
     {
-      name: "Hochiki",
-      origin: "Japón",
-      tagline: "Tecnología en sensores y notificación",
-      specialty: "Detección analógica para ambientes de alta exigencia."
+      name: "Securiton",
+      origin: "Suiza",
+      logo: "assets/images/brands/securiton.png",
+      tagline: "Detección temprana por aspiración de humo ASD",
+      specialty: "Protección de alta sensibilidad para centros de datos, logística y cuartos limpios."
+    },
+    {
+      name: "Chemori",
+      origin: "Internacional",
+      logo: "assets/images/brands/chemori.png",
+      tagline: "Agentes limpios y sistemas especiales de extinción",
+      specialty: "Soluciones certificadas de supresión y protección industrial."
+    },
+    {
+      name: "Jade Bird",
+      origin: "Fire Alarm Systems",
+      logo: "assets/images/brands/jadebird.png",
+      tagline: "Sistemas de detección y alarma contra incendios",
+      specialty: "Centrales, módulos e instrumentación direccionable para obra comercial."
+    },
+    {
+      name: "Reacton",
+      origin: "Reino Unido",
+      logo: "assets/images/brands/reacton.png",
+      tagline: "Supresión localizada en maquinaria y tableros",
+      specialty: "Sistemas automáticos por tubo sensor directo en riesgo específico."
+    },
+    {
+      name: "Apollo",
+      origin: "Reino Unido",
+      logo: "assets/images/brands/apollo.png",
+      tagline: "Detección de incendios de clase mundial",
+      specialty: "Detectores, bases y dispositivos certificados EN 54 / UL."
     },
     {
       name: "Kidde",
       origin: "Estados Unidos",
+      logo: "assets/images/brands/kidde.png",
       tagline: "Sistemas de protección y agentes de supresión",
       specialty: "Soluciones de seguridad y detección con normativas internacionales."
+    },
+    {
+      name: "Hochiki",
+      origin: "Japón",
+      logo: "assets/images/brands/hochiki.png",
+      tagline: "Tecnología en sensores y notificación",
+      specialty: "Detección analógica para ambientes de alta exigencia."
+    },
+    {
+      name: "Fire-Lite Alarms",
+      origin: "by Honeywell",
+      logo: "assets/images/brands/firelite.png",
+      tagline: "Paneles y detección direccionable UL / NFPA",
+      specialty: "Arquitecturas confiables bajo estándar norteamericano NFPA 72."
+    },
+    {
+      name: "Detnov",
+      origin: "España",
+      logo: "assets/images/brands/detnov.png",
+      tagline: "Sistemas de detección de incendios direccionables y convencionales",
+      specialty: "Centrales, detectores ópticos, pulsadores y módulos certificados EN 54."
     }
   ],
 
@@ -809,7 +849,7 @@ La seguridad contra incendios es una inversión continua en tranquilidad para su
     },
     {
       question: "¿Dónde se encuentra OnFire?",
-      answer: "OnFire está ubicada en Guayaquil, Ecuador, brindando atención técnica, comercial y despacho de soluciones para empresas y proyectos a nivel nacional."
+      answer: "OnFire está ubicada en Av. Costanera C.C. San Antonio, Guayaquil, Ecuador, brindando atención técnica, comercial y despacho de soluciones para empresas y proyectos a nivel nacional."
     }
   ],
 
@@ -4121,8 +4161,8 @@ class FooterComponent {
               <!-- Location & Contact Badges -->
               <div class="space-y-2 pt-1 text-xs">
                 <div class="flex items-center gap-2 text-neutral-300">
-                  <span class="w-4 h-4 text-red-500 flex items-center justify-center">📍</span>
-                  <span>Guayaquil, Ecuador</span>
+                  <span class="w-4 h-4 text-red-500 flex items-center justify-center shrink-0">📍</span>
+                  <span>${ONFIRE_DATA.company.location}</span>
                 </div>
                 <div class="flex items-center gap-2 text-neutral-300">
                   <span class="w-4 h-4 text-emerald-400 flex items-center justify-center">💬</span>
@@ -5101,24 +5141,31 @@ const homeView = {
   // ==========================================
   renderBrands(config) {
     return `
-      <section class="bg-white text-neutral-900 py-14 border-y border-neutral-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div class="max-w-xs">
+      <section class="bg-white text-neutral-900 py-14 sm:py-16 border-y border-neutral-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
               <span class="text-[11px] font-bold uppercase tracking-widest text-neutral-400 block">Alianzas Certificadas</span>
-              <h3 class="text-base font-extrabold text-neutral-900 mt-1">
+              <h3 class="text-lg sm:text-xl font-extrabold text-neutral-900 mt-1">
                 ${this.escape(config.home.brandsTitle || 'Marcas y tecnologías')}
               </h3>
             </div>
+            <p class="text-xs text-neutral-500 max-w-md">
+              Fabricantes internacionales líderes en detección temprana, alarma y supresión contra incendios.
+            </p>
+          </div>
 
-            <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 items-center">
-              ${ONFIRE_DATA.brands.map(brand => `
-                <div class="text-center sm:text-left">
-                  <div class="text-base font-black text-neutral-900 tracking-wider">${brand.name.toUpperCase()}</div>
-                  <div class="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mt-0.5">${brand.origin}</div>
-                </div>
-              `).join('')}
-            </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
+            ${ONFIRE_DATA.brands.map(brand => `
+              <div class="group rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 px-4 py-4 flex flex-col items-center justify-center text-center transition-all hover:shadow-xs min-h-[96px]">
+                ${brand.logo ? `
+                  <img src="${brand.logo}" alt="${this.escape(brand.name)}" loading="lazy" class="h-9 sm:h-11 max-w-[140px] w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
+                ` : `
+                  <div class="text-base font-black text-neutral-900 tracking-wider">${this.escape(brand.name.toUpperCase())}</div>
+                `}
+                <span class="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mt-2 block">${this.escape(brand.origin)}</span>
+              </div>
+            `).join('')}
           </div>
         </div>
       </section>
@@ -6924,6 +6971,8 @@ const trainingsView = {
  * Presentación corporativa limpia Obsidian / Blanco / Slate
  */
 
+
+
 const aboutView = {
   render() {
     const values = [
@@ -6962,13 +7011,13 @@ const aboutView = {
           <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-neutral-300">
               <span class="w-2 h-2 rounded-full bg-red-500"></span>
-              <span>Guayaquil, Ecuador · Respaldo Comercial &amp; Técnico</span>
+              <span>${ONFIRE_DATA.company.addressSummary} · Respaldo Comercial &amp; Técnico</span>
             </div>
             <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-4xl">
               Tecnología, conocimiento y soluciones para protección contra incendios
             </h1>
             <p class="text-sm text-neutral-400 leading-relaxed max-w-2xl">
-              OnFire es una empresa ubicada en Guayaquil, Ecuador, enfocada en acercar productos, soluciones y conocimiento relacionado con sistemas de protección contra incendios.
+              OnFire es una empresa ubicada en Av. Costanera C.C. San Antonio, Guayaquil, Ecuador, enfocada en acercar productos, soluciones y conocimiento relacionado con sistemas de protección contra incendios.
             </p>
           </div>
         </section>
@@ -7208,16 +7257,16 @@ const contactView = {
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <h3 class="text-xs font-bold text-neutral-900">Ubicación en Google Maps</h3>
-                    <p class="text-[11px] text-neutral-500">Guayaquil, Guayas · Cobertura nacional Ecuador</p>
+                    <p class="text-[11px] text-neutral-500">Av. Costanera C.C. San Antonio · Guayaquil, Ecuador</p>
                   </div>
-                  <a href="https://www.google.com/maps/search/?api=1&query=Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-red-600 hover:text-red-700 shrink-0">
+                  <a href="https://www.google.com/maps/search/?api=1&query=Av.+Costanera+C.C.+San+Antonio%2C+Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-red-600 hover:text-red-700 shrink-0">
                     Abrir mapa ↗
                   </a>
                 </div>
-                <div class="w-full h-44 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
+                <div class="w-full h-48 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
                   <iframe
-                    title="Mapa OnFire Protect Guayaquil Ecuador"
-                    src="https://maps.google.com/maps?q=Guayaquil%2C%20Ecuador&t=&z=12&ie=UTF8&iwloc=&output=embed"
+                    title="Mapa OnFire Protect Av. Costanera C.C. San Antonio Guayaquil"
+                    src="https://maps.google.com/maps?q=Av.%20Costanera%20C.C.%20San%20Antonio%2C%20Guayaquil%2C%20Ecuador&t=&z=16&ie=UTF8&iwloc=&output=embed"
                     class="w-full h-full border-0"
                     loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"
@@ -7621,7 +7670,7 @@ const checkoutView = {
                       <input type="radio" name="deliveryMethod" value="retiro" class="mt-0.5 text-red-600 focus:ring-0" />
                       <div>
                         <span class="text-xs font-bold text-neutral-900 block">Retiro en Oficina Guayaquil</span>
-                        <span class="text-[11px] text-neutral-500">Coordinación directa de retiro sin costo adicional.</span>
+                        <span class="text-[11px] text-neutral-500">Av. Costanera C.C. San Antonio · retiro sin costo adicional.</span>
                       </div>
                     </label>
                   </div>

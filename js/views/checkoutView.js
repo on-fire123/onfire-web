@@ -119,7 +119,7 @@ export const checkoutView = {
                       <input type="radio" name="deliveryMethod" value="retiro" class="mt-0.5 text-red-600 focus:ring-0" />
                       <div>
                         <span class="text-xs font-bold text-neutral-900 block">Retiro en Oficina Guayaquil</span>
-                        <span class="text-[11px] text-neutral-500">Coordinación directa de retiro sin costo adicional.</span>
+                        <span class="text-[11px] text-neutral-500">Av. Costanera C.C. San Antonio · retiro sin costo adicional.</span>
                       </div>
                     </label>
                   </div>

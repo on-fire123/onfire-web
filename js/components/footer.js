@@ -31,8 +31,8 @@ export class FooterComponent {
               <!-- Location & Contact Badges -->
               <div class="space-y-2 pt-1 text-xs">
                 <div class="flex items-center gap-2 text-neutral-300">
-                  <span class="w-4 h-4 text-red-500 flex items-center justify-center">📍</span>
-                  <span>Guayaquil, Ecuador</span>
+                  <span class="w-4 h-4 text-red-500 flex items-center justify-center shrink-0">📍</span>
+                  <span>${ONFIRE_DATA.company.location}</span>
                 </div>
                 <div class="flex items-center gap-2 text-neutral-300">
                   <span class="w-4 h-4 text-emerald-400 flex items-center justify-center">💬</span>

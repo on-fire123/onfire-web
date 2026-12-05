@@ -136,16 +136,16 @@ export const contactView = {
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <h3 class="text-xs font-bold text-neutral-900">Ubicación en Google Maps</h3>
-                    <p class="text-[11px] text-neutral-500">Guayaquil, Guayas · Cobertura nacional Ecuador</p>
+                    <p class="text-[11px] text-neutral-500">Av. Costanera C.C. San Antonio · Guayaquil, Ecuador</p>
                   </div>
-                  <a href="https://www.google.com/maps/search/?api=1&query=Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-red-600 hover:text-red-700 shrink-0">
+                  <a href="https://www.google.com/maps/search/?api=1&query=Av.+Costanera+C.C.+San+Antonio%2C+Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-red-600 hover:text-red-700 shrink-0">
                     Abrir mapa ↗
                   </a>
                 </div>
-                <div class="w-full h-44 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
+                <div class="w-full h-48 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
                   <iframe
-                    title="Mapa OnFire Protect Guayaquil Ecuador"
-                    src="https://maps.google.com/maps?q=Guayaquil%2C%20Ecuador&t=&z=12&ie=UTF8&iwloc=&output=embed"
+                    title="Mapa OnFire Protect Av. Costanera C.C. San Antonio Guayaquil"
+                    src="https://maps.google.com/maps?q=Av.%20Costanera%20C.C.%20San%20Antonio%2C%20Guayaquil%2C%20Ecuador&t=&z=16&ie=UTF8&iwloc=&output=embed"
                     class="w-full h-full border-0"
                     loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"

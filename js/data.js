@@ -8,13 +8,13 @@ export const ONFIRE_DATA = {
   company: {
     name: "OnFire",
     tagline: "Tecnología, conocimiento y soluciones para protección contra incendios",
-    location: "Guayaquil, Ecuador",
+    location: "Av. Costanera C.C. San Antonio, Guayaquil, Ecuador",
     phone: "+593 98 992 1290",
     phoneClean: "593989921290",
     email: "contacto@onfire.ec",
     quoteEmail: "cotizaciones@onfire.ec",
     hours: "Lunes a Viernes: 08:30 - 17:30",
-    addressSummary: "Guayaquil, Guayas - Ecuador",
+    addressSummary: "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
     hubspotReady: true
   },
 
@@ -65,34 +65,74 @@ export const ONFIRE_DATA = {
 
   brands: [
     {
-      name: "Detnov",
-      origin: "España",
-      tagline: "Sistemas de detección de incendios direccionables y convencionales",
-      specialty: "Centrales, detectores ópticos, pulsadores y módulos certificados EN 54."
-    },
-    {
-      name: "DSPA",
-      origin: "Países Bajos",
-      tagline: "Generadores de aerosol condensado no presurizados",
-      specialty: "Extinción automática para tableros eléctricos, cuartos técnicos y respuesta rápida."
-    },
-    {
       name: "Bosch",
       origin: "Alemania",
+      logo: "assets/images/brands/bosch.png",
       tagline: "Sistemas de alarma inteligente y audioevacuación",
       specialty: "Paneles modulares de alta escalabilidad y periféricos direccionables."
     },
     {
-      name: "Hochiki",
-      origin: "Japón",
-      tagline: "Tecnología en sensores y notificación",
-      specialty: "Detección analógica para ambientes de alta exigencia."
+      name: "Securiton",
+      origin: "Suiza",
+      logo: "assets/images/brands/securiton.png",
+      tagline: "Detección temprana por aspiración de humo ASD",
+      specialty: "Protección de alta sensibilidad para centros de datos, logística y cuartos limpios."
+    },
+    {
+      name: "Chemori",
+      origin: "Internacional",
+      logo: "assets/images/brands/chemori.png",
+      tagline: "Agentes limpios y sistemas especiales de extinción",
+      specialty: "Soluciones certificadas de supresión y protección industrial."
+    },
+    {
+      name: "Jade Bird",
+      origin: "Fire Alarm Systems",
+      logo: "assets/images/brands/jadebird.png",
+      tagline: "Sistemas de detección y alarma contra incendios",
+      specialty: "Centrales, módulos e instrumentación direccionable para obra comercial."
+    },
+    {
+      name: "Reacton",
+      origin: "Reino Unido",
+      logo: "assets/images/brands/reacton.png",
+      tagline: "Supresión localizada en maquinaria y tableros",
+      specialty: "Sistemas automáticos por tubo sensor directo en riesgo específico."
+    },
+    {
+      name: "Apollo",
+      origin: "Reino Unido",
+      logo: "assets/images/brands/apollo.png",
+      tagline: "Detección de incendios de clase mundial",
+      specialty: "Detectores, bases y dispositivos certificados EN 54 / UL."
     },
     {
       name: "Kidde",
       origin: "Estados Unidos",
+      logo: "assets/images/brands/kidde.png",
       tagline: "Sistemas de protección y agentes de supresión",
       specialty: "Soluciones de seguridad y detección con normativas internacionales."
+    },
+    {
+      name: "Hochiki",
+      origin: "Japón",
+      logo: "assets/images/brands/hochiki.png",
+      tagline: "Tecnología en sensores y notificación",
+      specialty: "Detección analógica para ambientes de alta exigencia."
+    },
+    {
+      name: "Fire-Lite Alarms",
+      origin: "by Honeywell",
+      logo: "assets/images/brands/firelite.png",
+      tagline: "Paneles y detección direccionable UL / NFPA",
+      specialty: "Arquitecturas confiables bajo estándar norteamericano NFPA 72."
+    },
+    {
+      name: "Detnov",
+      origin: "España",
+      logo: "assets/images/brands/detnov.png",
+      tagline: "Sistemas de detección de incendios direccionables y convencionales",
+      specialty: "Centrales, detectores ópticos, pulsadores y módulos certificados EN 54."
     }
   ],
 
@@ -803,7 +843,7 @@ La seguridad contra incendios es una inversión continua en tranquilidad para su
     },
     {
       question: "¿Dónde se encuentra OnFire?",
-      answer: "OnFire está ubicada en Guayaquil, Ecuador, brindando atención técnica, comercial y despacho de soluciones para empresas y proyectos a nivel nacional."
+      answer: "OnFire está ubicada en Av. Costanera C.C. San Antonio, Guayaquil, Ecuador, brindando atención técnica, comercial y despacho de soluciones para empresas y proyectos a nivel nacional."
     }
   ],
 

@@ -3,6 +3,8 @@
  * Presentación corporativa limpia Obsidian / Blanco / Slate
  */
 
+import { ONFIRE_DATA } from '../data.js';
+
 export const aboutView = {
   render() {
     const values = [
@@ -41,13 +43,13 @@ export const aboutView = {
           <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-neutral-300">
               <span class="w-2 h-2 rounded-full bg-red-500"></span>
-              <span>Guayaquil, Ecuador · Respaldo Comercial &amp; Técnico</span>
+              <span>${ONFIRE_DATA.company.addressSummary} · Respaldo Comercial &amp; Técnico</span>
             </div>
             <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-4xl">
               Tecnología, conocimiento y soluciones para protección contra incendios
             </h1>
             <p class="text-sm text-neutral-400 leading-relaxed max-w-2xl">
-              OnFire es una empresa ubicada en Guayaquil, Ecuador, enfocada en acercar productos, soluciones y conocimiento relacionado con sistemas de protección contra incendios.
+              OnFire es una empresa ubicada en Av. Costanera C.C. San Antonio, Guayaquil, Ecuador, enfocada en acercar productos, soluciones y conocimiento relacionado con sistemas de protección contra incendios.
             </p>
           </div>
         </section>
