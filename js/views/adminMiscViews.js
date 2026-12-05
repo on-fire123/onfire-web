@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 // ==========================================
@@ -28,8 +28,9 @@ export const adminLeadsView = {
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Leads &amp; Contactos Comerciales</h1>
             <p class="text-xs text-neutral-500">Prospectos captados a través de formularios web y solicitudes de asesoría técnica.</p>
           </div>
-          <button id="btn-export-leads" class="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs">
-            📥 Exportar Leads
+          <button id="btn-export-leads" class="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs inline-flex items-center gap-1.5">
+            ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
+            <span>Exportar Leads</span>
           </button>
         </div>
 
@@ -62,7 +63,8 @@ export const adminLeadsView = {
                     </td>
                     <td class="px-4 py-3 text-right">
                       <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name)},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-xs inline-flex items-center gap-1 transition-colors">
-                        💬 WhatsApp
+                        ${adminIcon('chat', 'w-3.5 h-3.5')}
+                        <span>WhatsApp</span>
                       </a>
                     </td>
                   </tr>
@@ -228,8 +230,9 @@ export const adminMediaView = {
           </div>
           <div>
             <input type="file" id="media-upload-input" class="hidden" accept=".jpg,.jpeg,.png,.webp,.svg,.pdf" />
-            <button id="btn-upload-media" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm transition-all">
-              📤 Subir Archivo Real
+            <button id="btn-upload-media" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs shadow-xs inline-flex items-center gap-1.5 transition-colors">
+              ${adminIcon('upload', 'w-3.5 h-3.5')}
+              <span>Subir Archivo Real</span>
             </button>
           </div>
         </div>
@@ -298,7 +301,7 @@ export const adminMediaView = {
           toast.show({ title: "Error al subir", message: err.message, type: "error" });
         } finally {
           btn.disabled = false;
-          btn.textContent = '📤 Subir Archivo Real';
+          btn.innerHTML = `${adminIcon('upload', 'w-3.5 h-3.5')}<span>Subir Archivo Real</span>`;
         }
       });
     }

@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminInventoryView = {
@@ -44,8 +44,9 @@ export const adminInventoryView = {
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="btn-sync-inventory" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
-              <span>🔄 Sincronizar ERP</span>
+            <button id="btn-sync-inventory" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+              ${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500')}
+              <span>Sincronizar ERP</span>
             </button>
           </div>
         </div>
@@ -71,15 +72,17 @@ export const adminInventoryView = {
         </div>
 
         <!-- Warehouse Tabs -->
-        <div class="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-neutral-200/80 text-xs w-fit shadow-xs">
+        <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-neutral-200/80 text-xs w-fit shadow-xs">
           <button data-wh="all" class="wh-tab px-3.5 py-1.5 rounded-xl font-bold transition-all ${this.currentWarehouse === 'all' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
             Todas las Bodegas (${products.length})
           </button>
-          <button data-wh="gye" class="wh-tab px-3.5 py-1.5 rounded-xl font-bold transition-all ${this.currentWarehouse === 'gye' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-            📍 Bodega Matriz Guayaquil
+          <button data-wh="gye" class="wh-tab px-3.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1.5 transition-all ${this.currentWarehouse === 'gye' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+            ${adminIcon('location', 'w-3.5 h-3.5')}
+            <span>Bodega Matriz Guayaquil</span>
           </button>
-          <button data-wh="daule" class="wh-tab px-3.5 py-1.5 rounded-xl font-bold transition-all ${this.currentWarehouse === 'daule' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-            📍 Bodega Parque Logístico Daule
+          <button data-wh="daule" class="wh-tab px-3.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1.5 transition-all ${this.currentWarehouse === 'daule' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+            ${adminIcon('location', 'w-3.5 h-3.5')}
+            <span>Bodega Parque Logístico Daule</span>
           </button>
         </div>
 

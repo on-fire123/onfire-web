@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 
 export const adminDashboardView = {
   selectedPeriod: '30d',
@@ -72,10 +72,10 @@ export const adminDashboardView = {
 
           <!-- Highlight Action: EDITAR PÁGINA WEB -->
           <div class="flex items-center gap-3">
-            <a href="#/admin/configuracion-web" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white font-black text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center gap-2.5 hover:scale-[1.02]">
-              <span class="text-base">⚡</span>
-              <span>EDITAR PÁGINA WEB (CMS)</span>
-              <span class="text-xs opacity-80">→</span>
+            <a href="#/admin/configuracion-web" class="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs shadow-xs transition-colors inline-flex items-center gap-2">
+              <span class="text-red-400">${adminIcon('blog', 'w-4 h-4')}</span>
+              <span>Editar Página Web</span>
+              <span class="px-1.5 py-0.5 rounded bg-white/10 text-neutral-300 text-[10px]">CMS</span>
             </a>
           </div>
         </div>
@@ -153,7 +153,7 @@ export const adminDashboardView = {
               </div>
             ` : `
               <div class="h-56 flex flex-col items-center justify-center text-center text-xs text-neutral-400 bg-[#f8fafc] rounded-xl border border-dashed border-neutral-200">
-                <span class="text-2xl mb-2">📊</span>
+                <span class="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200/70 text-neutral-500 flex items-center justify-center mb-2.5">${adminIcon('reports', 'w-5 h-5')}</span>
                 <p class="font-semibold text-neutral-600">Aún no hay ventas registradas</p>
                 <p class="text-[11px] text-neutral-400 mt-0.5">El gráfico se actualizará automáticamente con los pedidos reales.</p>
               </div>
@@ -283,34 +283,57 @@ export const adminDashboardView = {
 
         </div>
 
-        <!-- QUICK ACTION SHORTCUTS -->
-        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
-          <span class="text-xs font-bold uppercase tracking-wider text-neutral-400 block">Acciones Frecuentes</span>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <a href="#/admin/configuracion-web" class="p-4 rounded-2xl bg-gradient-to-br from-red-50 to-orange-50 border border-red-200 hover:border-red-400 text-neutral-900 transition-all text-center space-y-1.5 shadow-xs">
-              <span class="text-2xl block">⚡</span>
-              <span class="text-xs font-black block text-red-700">Editar Página Web</span>
-              <span class="text-[10px] text-red-500 block font-medium">CMS Visual</span>
+        <!-- QUICK ACTION SHORTCUTS (Figma Action Tiles) -->
+        <div class="p-5 sm:p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Acciones Frecuentes</span>
+            <span class="text-[11px] text-neutral-400 hidden sm:inline">Acceso rápido operativo</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <a href="#/admin/configuracion-web" class="group p-3.5 rounded-xl bg-white hover:bg-[#f8fafc] border border-neutral-200 hover:border-neutral-300 text-neutral-900 transition-all flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-red-50 border border-red-100 text-red-600 flex items-center justify-center shrink-0">
+                ${adminIcon('web', 'w-4 h-4')}
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-semibold block truncate group-hover:text-red-600 transition-colors">Editar Página Web</span>
+                <span class="text-[11px] text-neutral-500 block truncate">Editor CMS visual</span>
+              </div>
             </a>
-            <a href="#/admin/productos?action=new" class="p-4 rounded-2xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200/80 text-neutral-900 transition-all text-center space-y-1.5">
-              <span class="text-2xl block">📦</span>
-              <span class="text-xs font-bold block">Agregar Producto</span>
-              <span class="text-[10px] text-neutral-500 block">Catálogo tienda</span>
+            <a href="#/admin/productos?action=new" class="group p-3.5 rounded-xl bg-white hover:bg-[#f8fafc] border border-neutral-200 hover:border-neutral-300 text-neutral-900 transition-all flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-neutral-100 border border-neutral-200/70 text-neutral-700 flex items-center justify-center shrink-0">
+                ${adminIcon('products', 'w-4 h-4')}
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-semibold block truncate">Agregar Producto</span>
+                <span class="text-[11px] text-neutral-500 block truncate">Catálogo tienda</span>
+              </div>
             </a>
-            <a href="#/admin/cotizaciones" class="p-4 rounded-2xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200/80 text-neutral-900 transition-all text-center space-y-1.5">
-              <span class="text-2xl block">📋</span>
-              <span class="text-xs font-bold block">Revisar Cotizaciones</span>
-              <span class="text-[10px] text-neutral-500 block">Pipeline de ventas</span>
+            <a href="#/admin/cotizaciones" class="group p-3.5 rounded-xl bg-white hover:bg-[#f8fafc] border border-neutral-200 hover:border-neutral-300 text-neutral-900 transition-all flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-neutral-100 border border-neutral-200/70 text-neutral-700 flex items-center justify-center shrink-0">
+                ${adminIcon('quotes', 'w-4 h-4')}
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-semibold block truncate">Cotizaciones</span>
+                <span class="text-[11px] text-neutral-500 block truncate">Pipeline de ventas</span>
+              </div>
             </a>
-            <a href="#/admin/capacitaciones?action=new" class="p-4 rounded-2xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200/80 text-neutral-900 transition-all text-center space-y-1.5">
-              <span class="text-2xl block">🎓</span>
-              <span class="text-xs font-bold block">Crear Capacitación</span>
-              <span class="text-[10px] text-neutral-500 block">Webinar / Curso</span>
+            <a href="#/admin/capacitaciones?action=new" class="group p-3.5 rounded-xl bg-white hover:bg-[#f8fafc] border border-neutral-200 hover:border-neutral-300 text-neutral-900 transition-all flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-neutral-100 border border-neutral-200/70 text-neutral-700 flex items-center justify-center shrink-0">
+                ${adminIcon('trainings', 'w-4 h-4')}
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-semibold block truncate">Crear Capacitación</span>
+                <span class="text-[11px] text-neutral-500 block truncate">Cursos técnicos</span>
+              </div>
             </a>
-            <a href="#/admin/pedidos" class="p-4 rounded-2xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200/80 text-neutral-900 transition-all text-center space-y-1.5">
-              <span class="text-2xl block">🛒</span>
-              <span class="text-xs font-bold block">Ver Pedidos</span>
-              <span class="text-[10px] text-neutral-500 block">Despacho Guayaquil</span>
+            <a href="#/admin/pedidos" class="group p-3.5 rounded-xl bg-white hover:bg-[#f8fafc] border border-neutral-200 hover:border-neutral-300 text-neutral-900 transition-all flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-neutral-100 border border-neutral-200/70 text-neutral-700 flex items-center justify-center shrink-0">
+                ${adminIcon('orders', 'w-4 h-4')}
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-semibold block truncate">Ver Pedidos</span>
+                <span class="text-[11px] text-neutral-500 block truncate">Despacho y SRI</span>
+              </div>
             </a>
           </div>
         </div>

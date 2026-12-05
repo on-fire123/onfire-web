@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminCustomersView = {
@@ -38,8 +38,9 @@ export const adminCustomersView = {
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors shadow-xs">
-              📥 Exportar contactos
+            <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+              ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
+              <span>Exportar contactos</span>
             </button>
             <button id="btn-new-customer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
               + Nuevo Cliente
@@ -259,8 +260,9 @@ export const adminCustomersView = {
       </div>
 
       <div class="pt-3 border-t border-neutral-100 flex items-center justify-between">
-        <a href="https://wa.me/${c.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(c.name)},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5">
-          <span>💬 Abrir WhatsApp</span>
+        <a href="https://wa.me/${c.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(c.name)},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5">
+          ${adminIcon('chat', 'w-3.5 h-3.5')}
+          <span>Abrir WhatsApp</span>
         </a>
         <button id="modal-cust-done" class="px-4 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-800 text-xs font-semibold">
           Cerrar

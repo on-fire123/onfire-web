@@ -1,191 +1,268 @@
 /**
  * ONFIRE - LAYOUT PRINCIPAL DEL DASHBOARD ADMINISTRATIVO
- * Sidebar colapsable, Topbar con buscador, notificaciones, botón 'Ver sitio' y menú '+ Nuevo'
+ * Diseño SaaS estilo Figma: Sidebar oscuro colapsable (expandido / rail de íconos),
+ * submenú acordeón con línea guía para Sitio Web/CMS, drawer móvil y Topbar limpia.
  */
 
 import { store } from '../store.js';
 import { toast } from '../components/toast.js';
 
+const SVG_PATHS = {
+  dashboard: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>',
+  orders: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>',
+  products: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
+  inventory: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>',
+  quotes: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
+  customers: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>',
+  leads: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>',
+  messages: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
+  trainings: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>',
+  blog: '<path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>',
+  media: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>',
+  web: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>',
+  seo: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>',
+  reports: '<path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>',
+  users: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>',
+  integrations: '<path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>',
+  activity: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+  settings: '<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
+  globe: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/>',
+  plus: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>',
+  download: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>',
+  upload: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>',
+  edit: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>',
+  trash: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>',
+  eye: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>',
+  chat: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>',
+  refresh: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>',
+  check: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>',
+  alert: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>',
+  shield: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+  'credit-card': '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>',
+  building: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>',
+  document: '<path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>',
+  paperclip: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>',
+  printer: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>',
+  bell: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>',
+  copy: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>',
+  send: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>',
+  location: '<path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>',
+  monitor: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
+  tablet: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>',
+  smartphone: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>',
+  megaphone: '<path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>',
+  'chevron-right': '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>',
+  'chevron-down': '<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>',
+  menu: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>',
+  logout: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>'
+};
+
+export function adminIcon(name, className = 'w-4 h-4') {
+  const path = SVG_PATHS[name] || SVG_PATHS.dashboard;
+  return `<svg class="${className} shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">${path}</svg>`;
+}
+
+const SIDEBAR_COLLAPSE_KEY = 'onfire_admin_sidebar_collapsed';
+
 export const adminLayout = {
+  isCollapsed() {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  },
+
   render(contentHtml, activeSection = 'dashboard') {
     const user = store.getCurrentUser();
-    const config = store.getSiteConfig();
     const ordersCount = store.getOrders().length;
     const quotesCount = store.getQuotes().length;
     const recentNotifs = store.getActivity().slice(0, 3);
+    const collapsed = this.isCollapsed();
 
-    const menuGroups = [
-      {
-        title: "Principal",
-        items: [
-          { id: "dashboard", label: "Dashboard", icon: "📊", path: "/admin" }
-        ]
-      },
-      {
-        title: "Comercio",
-        items: [
-          { id: "pedidos", label: "Pedidos", icon: "🛒", path: "/admin/pedidos", badge: ordersCount > 0 ? String(ordersCount) : null },
-          { id: "productos", label: "Productos", icon: "📦", path: "/admin/productos" },
-          { id: "inventario", label: "Inventario", icon: "📈", path: "/admin/inventario" },
-          { id: "cotizaciones", label: "Cotizaciones", icon: "📋", path: "/admin/cotizaciones", badge: quotesCount > 0 ? String(quotesCount) : null, badgeColor: "bg-orange-500/20 text-orange-400" }
-        ]
-      },
-      {
-        title: "Clientes & Leads",
-        items: [
-          { id: "clientes", label: "Clientes", icon: "👥", path: "/admin/clientes" },
-          { id: "leads", label: "Contactos / Leads", icon: "🎯", path: "/admin/leads" },
-          { id: "mensajes", label: "Mensajes", icon: "✉️", path: "/admin/mensajes" }
-        ]
-      },
-      {
-        title: "Contenido",
-        items: [
-          { id: "capacitaciones", label: "Capacitaciones", icon: "🎓", path: "/admin/capacitaciones" },
-          { id: "contenido", label: "Blog / Técnico", icon: "📝", path: "/admin/contenido" },
-          { id: "medios", label: "Archivos & Medios", icon: "🖼️", path: "/admin/medios" }
-        ]
-      },
-      {
-        title: "Sitio Web",
-        items: [
-          { id: "configuracion-web", label: "Configuración Web", icon: "⚡", path: "/admin/configuracion-web", highlight: true },
-          { id: "seo", label: "SEO & Metadatos", icon: "🔍", path: "/admin/seo" }
-        ]
-      },
-      {
-        title: "Administración",
-        items: [
-          { id: "reportes", label: "Reportes", icon: "📉", path: "/admin/reportes" },
-          { id: "usuarios", label: "Usuarios", icon: "👤", path: "/admin/usuarios" },
-          { id: "integraciones", label: "Integraciones", icon: "🔌", path: "/admin/integraciones" },
-          { id: "actividad", label: "Registro Actividad", icon: "📜", path: "/admin/actividad" },
-          { id: "configuracion", label: "Configuración", icon: "⚙️", path: "/admin/configuracion" }
-        ]
-      }
+    const webSubItems = [
+      { id: 'configuracion-web', label: 'Configuración Web (CMS)', path: '/admin/configuracion-web' },
+      { id: 'seo', label: 'SEO & Metadatos', path: '/admin/seo' },
+      { id: 'contenido', label: 'Blog / Técnico', path: '/admin/contenido' },
+      { id: 'medios', label: 'Archivos & Medios', path: '/admin/medios' }
+    ];
+    const isWebGroupActive = webSubItems.some(s => s.id === activeSection);
+
+    const primaryItems = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', path: '/admin' },
+      { id: 'pedidos', label: 'Pedidos', icon: 'orders', path: '/admin/pedidos', badge: ordersCount > 0 ? String(ordersCount) : null },
+      { id: 'productos', label: 'Productos', icon: 'products', path: '/admin/productos' },
+      { id: 'inventario', label: 'Inventario', icon: 'inventory', path: '/admin/inventario' },
+      { id: 'cotizaciones', label: 'Cotizaciones', icon: 'quotes', path: '/admin/cotizaciones', badge: quotesCount > 0 ? String(quotesCount) : null, badgeAccent: true }
     ];
 
+    const crmItems = [
+      { id: 'clientes', label: 'Clientes', icon: 'customers', path: '/admin/clientes' },
+      { id: 'leads', label: 'Contactos / Leads', icon: 'leads', path: '/admin/leads' },
+      { id: 'mensajes', label: 'Mensajes', icon: 'messages', path: '/admin/mensajes' },
+      { id: 'capacitaciones', label: 'Capacitaciones', icon: 'trainings', path: '/admin/capacitaciones' }
+    ];
+
+    const systemItems = [
+      { id: 'integraciones', label: 'Integraciones', icon: 'integrations', path: '/admin/integraciones' },
+      { id: 'reportes', label: 'Reportes', icon: 'reports', path: '/admin/reportes' },
+      { id: 'usuarios', label: 'Usuarios', icon: 'users', path: '/admin/usuarios' },
+      { id: 'actividad', label: 'Actividad', icon: 'activity', path: '/admin/actividad' },
+      { id: 'configuracion', label: 'Configuración', icon: 'settings', path: '/admin/configuracion' }
+    ];
+
+    const renderNavLink = (item) => {
+      const isActive = activeSection === item.id;
+      return `
+        <a href="#${item.path}" title="${item.label}" class="admin-nav-item relative flex items-center ${collapsed ? 'lg:justify-center' : 'justify-between'} px-3 py-2.5 rounded-xl font-medium transition-all ${
+          isActive
+            ? 'bg-red-600 text-white font-semibold shadow-sm'
+            : 'text-neutral-300 hover:bg-white/[0.06] hover:text-white'
+        }">
+          <div class="flex items-center gap-3 min-w-0">
+            ${adminIcon(item.icon, 'w-4 h-4')}
+            <span class="sidebar-label truncate ${collapsed ? 'lg:hidden' : ''}">${item.label}</span>
+          </div>
+          ${item.badge ? `
+            <span class="nav-badge ${collapsed ? 'lg:absolute lg:top-1 lg:right-1 lg:px-1 lg:text-[9px]' : ''} px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+              isActive
+                ? 'bg-white/20 text-white'
+                : item.badgeAccent
+                ? 'bg-amber-500/20 text-amber-300'
+                : 'bg-white/[0.09] text-neutral-300'
+            }">${item.badge}</span>
+          ` : (isActive ? `<span class="sidebar-label ${collapsed ? 'lg:hidden' : ''}">${adminIcon('chevron-right', 'w-3.5 h-3.5 opacity-80')}</span>` : '')}
+        </a>
+      `;
+    };
+
     return `
-      <div class="min-h-screen bg-[#eef1f6] text-neutral-900 flex flex-col lg:flex-row antialiased selection:bg-red-500 selection:text-white">
-        
-        <!-- SIDEBAR IZQUIERDO -->
-        <aside id="admin-sidebar" class="w-full lg:w-64 bg-neutral-950 border-r border-neutral-800/80 flex flex-col flex-shrink-0 z-30 lg:h-screen lg:sticky lg:top-0">
-          
-          <!-- Sidebar Brand Header -->
-          <div class="p-4 sm:p-5 border-b border-neutral-800/80 flex items-center justify-between">
-            <a href="#/admin" class="flex items-center gap-2.5 group">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-950/50 group-hover:scale-105 transition-transform">
-                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
+      <div class="min-h-screen bg-[#f4f6f9] text-neutral-900 flex flex-col lg:flex-row antialiased selection:bg-red-500 selection:text-white">
+
+        <!-- Mobile Drawer Backdrop -->
+        <div id="admin-mobile-backdrop" class="hidden fixed inset-0 bg-black/55 backdrop-blur-[1px] z-30 lg:hidden"></div>
+
+        <!-- SIDEBAR IZQUIERDO (Figma Fazil-inspired: dark, collapsible icon rail, mobile slide-out drawer) -->
+        <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 ${collapsed ? 'lg:w-[74px]' : 'lg:w-64'} bg-[#14161a] text-neutral-300 border-r border-white/[0.07] flex flex-col flex-shrink-0 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-all duration-200">
+
+          <!-- Brand Header + Collapse Toggle -->
+          <div class="h-16 px-4 border-b border-white/[0.06] flex items-center ${collapsed ? 'lg:justify-center' : 'justify-between'} gap-2">
+            <a href="#/admin" class="flex items-center gap-2.5 min-w-0 ${collapsed ? 'lg:hidden' : ''}">
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-sm shrink-0">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C8.5 6 6 8.5 6 12.5a6 6 0 0012 0C18 8.5 15.5 6 12 2zm0 16a3.5 3.5 0 01-3.5-3.5c0-1.8 1.4-3.3 3.5-5.5 2.1 2.2 3.5 3.7 3.5 5.5A3.5 3.5 0 0112 18z"/></svg>
               </div>
-              <div class="flex flex-col">
-                <span class="text-lg font-black text-white tracking-tight">ON<span class="text-red-500">FIRE</span></span>
-                <span class="text-[9px] uppercase font-bold tracking-widest text-neutral-500 -mt-1">ADMIN CONSOLE</span>
+              <div class="sidebar-label min-w-0">
+                <span class="text-base font-extrabold text-white tracking-tight block leading-none">ON<span class="text-red-500">FIRE</span></span>
+                <span class="text-[10px] font-medium text-neutral-500 block mt-0.5">Consola Admin</span>
               </div>
             </a>
-            <button id="admin-mobile-toggle" class="lg:hidden p-1.5 rounded-lg text-neutral-400 hover:text-white">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+
+            <button id="admin-sidebar-collapse-btn" type="button" class="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] flex items-center justify-center text-neutral-300 hover:text-white transition-colors shrink-0" title="Colapsar / Expandir menú">
+              ${adminIcon('menu', 'w-4 h-4')}
             </button>
           </div>
 
-          <!-- Quick Website CMS Trigger Banner -->
-          <div class="p-3">
-            <a href="#/admin/configuracion-web" class="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-red-950/60 via-red-900/30 to-orange-950/40 border border-red-500/50 hover:border-red-400 text-white transition-all shadow-md group">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-sm shadow">⚡</span>
-                <div>
-                  <span class="text-xs font-bold block leading-tight text-white group-hover:text-red-300 transition-colors">Configuración Web</span>
-                  <span class="text-[10px] text-neutral-400">CMS Visual en Vivo</span>
-                </div>
-              </div>
-              <span class="text-xs text-red-400 group-hover:translate-x-1 transition-transform">→</span>
-            </a>
-          </div>
+          <!-- Navigation Links -->
+          <nav id="admin-nav-links" class="flex-1 overflow-y-auto px-3 py-3.5 space-y-4 text-xs">
+            <div class="space-y-0.5">
+              ${primaryItems.map(renderNavLink).join('')}
+            </div>
 
-          <!-- Navigation Links Area (Scrollable) -->
-          <nav id="admin-nav-links" class="flex-1 overflow-y-auto px-3 py-2 space-y-4 text-xs">
-            ${menuGroups.map(group => `
-              <div class="space-y-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 px-3 block mb-1">
-                  ${group.title}
+            <div class="space-y-0.5">
+              <span class="sidebar-label ${collapsed ? 'lg:hidden' : ''} text-[10px] font-semibold uppercase tracking-wider text-neutral-500 px-3 block pb-1">Clientes &amp; Formación</span>
+              ${crmItems.map(renderNavLink).join('')}
+            </div>
+
+            <!-- Accordion Group: Sitio Web & CMS (Vertical Tree Connector) -->
+            <div class="space-y-0.5">
+              <span class="sidebar-label ${collapsed ? 'lg:hidden' : ''} text-[10px] font-semibold uppercase tracking-wider text-neutral-500 px-3 block pb-1">Sitio Web</span>
+              <button type="button" id="admin-web-group-btn" title="Sitio Web &amp; CMS" class="admin-nav-item w-full flex items-center ${collapsed ? 'lg:justify-center' : 'justify-between'} px-3 py-2.5 rounded-xl font-medium transition-all ${
+                isWebGroupActive
+                  ? 'bg-white/[0.08] text-white font-semibold'
+                  : 'text-neutral-300 hover:bg-white/[0.06] hover:text-white'
+              }">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="${isWebGroupActive ? 'text-red-400' : 'text-neutral-400'}">${adminIcon('web', 'w-4 h-4')}</span>
+                  <span class="sidebar-label truncate ${collapsed ? 'lg:hidden' : ''}">Sitio Web (CMS)</span>
+                </div>
+                <span id="admin-web-chevron" class="sidebar-label ${collapsed ? 'lg:hidden' : ''} text-neutral-400 transition-transform duration-200 ${isWebGroupActive ? 'rotate-180' : ''}">
+                  ${adminIcon('chevron-down', 'w-3.5 h-3.5')}
                 </span>
-                ${group.items.map(item => {
-                  const isActive = activeSection === item.id;
+              </button>
+
+              <div id="admin-web-submenu" class="sidebar-label ${collapsed ? 'lg:hidden' : ''} ${isWebGroupActive ? '' : 'hidden'} ml-5 mt-1 pl-4 border-l border-white/15 space-y-1">
+                ${webSubItems.map(sub => {
+                  const subActive = activeSection === sub.id;
                   return `
-                    <a href="#${item.path}" class="flex items-center justify-between px-3 py-2 rounded-xl font-medium transition-all ${
-                      item.highlight && !isActive
-                        ? 'text-red-300 hover:text-white hover:bg-red-950/30 border border-red-500/20'
-                        : isActive
-                        ? 'bg-neutral-800 text-white font-bold border border-neutral-700 shadow-sm'
-                        : 'text-neutral-400 hover:text-white hover:bg-neutral-900/70'
-                    }">
-                      <div class="flex items-center gap-2.5 truncate">
-                        <span class="text-sm">${item.icon}</span>
-                        <span class="truncate">${item.label}</span>
-                      </div>
-                      ${item.badge ? `
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${item.badgeColor || 'bg-neutral-800 text-neutral-300'}">
-                          ${item.badge}
-                        </span>
-                      ` : ''}
+                    <a href="#${sub.path}" class="relative flex items-center py-1.5 text-xs transition-colors ${subActive ? 'font-semibold text-white' : 'text-neutral-400 hover:text-white'}">
+                      <span class="rounded-full ring-4 ring-[#14161a] absolute ${subActive ? 'w-2 h-2 bg-red-500 -left-[21px]' : 'w-1.5 h-1.5 bg-neutral-600 -left-[20px]'}"></span>
+                      <span class="truncate">${sub.label}</span>
                     </a>
                   `;
                 }).join('')}
               </div>
-            `).join('')}
+            </div>
+
+            <div class="space-y-0.5">
+              <span class="sidebar-label ${collapsed ? 'lg:hidden' : ''} text-[10px] font-semibold uppercase tracking-wider text-neutral-500 px-3 block pb-1">Sistema</span>
+              ${systemItems.map(renderNavLink).join('')}
+            </div>
           </nav>
 
-          <!-- Sidebar Footer: Admin Profile & Logout -->
-          <div class="p-3 border-t border-neutral-800/80 bg-neutral-950/80">
-            <div class="flex items-center justify-between p-2 rounded-xl bg-neutral-900/80 border border-neutral-800">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-red-600/30 text-red-400 border border-red-500/40 flex items-center justify-center font-bold text-xs">
+          <!-- Sidebar Footer: User Profile & Logout -->
+          <div class="p-3 border-t border-white/[0.06]">
+            <div class="flex items-center ${collapsed ? 'lg:justify-center' : 'justify-between'} p-2 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+              <div class="flex items-center gap-2.5 min-w-0 ${collapsed ? 'lg:hidden' : ''}">
+                <div class="w-8 h-8 rounded-lg bg-red-600/20 text-red-400 border border-red-500/30 flex items-center justify-center font-bold text-xs shrink-0">
                   ${user ? user.avatar : 'AD'}
                 </div>
-                <div class="min-w-0">
-                  <span class="text-xs font-bold text-white block truncate">${user ? user.name : 'Administrador'}</span>
+                <div class="sidebar-label min-w-0">
+                  <span class="text-xs font-semibold text-white block truncate">${user ? user.name : 'Administrador'}</span>
                   <span class="text-[10px] text-neutral-500 block truncate">${user ? user.roleTitle : 'Admin'}</span>
                 </div>
               </div>
-              <button id="admin-sidebar-logout" class="p-1.5 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-neutral-800 transition-colors" title="Cerrar sesión">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+              <button id="admin-sidebar-logout" class="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-white/[0.06] transition-colors shrink-0" title="Cerrar sesión">
+                ${adminIcon('logout', 'w-4 h-4')}
               </button>
             </div>
           </div>
         </aside>
 
         <!-- MAIN AREA -->
-        <div class="flex-1 flex flex-col min-w-0 bg-[#eef1f6]">
-          
-          <!-- TOPBAR ADMIN (White) -->
-          <header class="h-16 bg-white border-b border-neutral-200/80 px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-20 shadow-xs">
-            
-            <!-- Global Search Bar -->
-            <div class="flex-1 max-w-md relative hidden sm:block">
-              <input type="text" id="admin-global-search" placeholder="Buscar pedidos, cotizaciones, clientes, SKU..." class="w-full text-xs pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
-              <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <div class="flex-1 flex flex-col min-w-0 bg-[#f4f6f9]">
+
+          <!-- TOPBAR ADMIN (Responsive) -->
+          <header class="h-16 bg-white border-b border-neutral-200/80 px-4 sm:px-8 flex items-center justify-between gap-3 sticky top-0 z-20">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <button id="admin-mobile-open-btn" type="button" class="lg:hidden p-2 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-700 shrink-0" aria-label="Abrir menú">
+                ${adminIcon('menu', 'w-4 h-4')}
+              </button>
+
+              <!-- Global Search Bar -->
+              <div class="flex-1 max-w-md relative hidden sm:block">
+                <input type="text" id="admin-global-search" placeholder="Buscar pedidos, cotizaciones, clientes, SKU..." class="w-full text-xs pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
+                <span class="text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2">${adminIcon('seo', 'w-4 h-4')}</span>
+              </div>
             </div>
 
-            <!-- Right Controls: View Site, Notifications, + Nuevo -->
-            <div class="flex items-center gap-2.5 sm:gap-3.5 ml-auto">
-              
-              <!-- Ver Sitio Público Button -->
-              <a href="#/" target="_blank" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-700 hover:text-neutral-900 font-semibold text-xs flex items-center gap-1.5 transition-colors">
-                <span>🌐 Ver sitio</span>
-                <span class="text-[10px] text-neutral-400">↗</span>
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+              <a href="#/" target="_blank" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#f4f5f7] border border-neutral-200 text-neutral-700 hover:text-neutral-900 font-semibold text-xs inline-flex items-center gap-1.5 transition-colors">
+                ${adminIcon('globe', 'w-3.5 h-3.5 text-neutral-500')}
+                <span class="hidden sm:inline">Ver sitio</span>
               </a>
 
               <!-- Notifications Bell -->
               <div class="relative">
                 <button id="admin-notif-btn" class="p-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-600 hover:text-neutral-900 relative transition-colors" title="Notificaciones">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                  <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                  ${adminIcon('bell', 'w-4 h-4')}
+                  <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500"></span>
                 </button>
 
-                <!-- Notifications Dropdown -->
                 <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-neutral-200 shadow-xl p-3 z-50 space-y-2">
                   <div class="flex items-center justify-between pb-2 border-b border-neutral-100 text-xs">
                     <span class="font-bold text-neutral-900">Notificaciones</span>
-                    <button class="text-[10px] text-neutral-400 hover:text-neutral-900">Marcar leídas</button>
+                    <button class="text-[10px] text-neutral-400 hover:text-neutral-900">Recientes</button>
                   </div>
                   <div class="space-y-1.5 text-xs">
                     ${recentNotifs.length > 0 ? recentNotifs.map(n => `
@@ -204,35 +281,34 @@ export const adminLayout = {
 
               <!-- Action: + Nuevo Dropdown -->
               <div class="relative">
-                <button id="admin-quick-add-btn" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
-                  <span>+ Nuevo</span>
-                  <span class="text-[10px]">▼</span>
+                <button id="admin-quick-add-btn" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs shadow-xs inline-flex items-center gap-1.5 transition-colors">
+                  ${adminIcon('plus', 'w-3.5 h-3.5')}
+                  <span>Nuevo</span>
                 </button>
 
-                <div id="admin-quick-add-menu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-neutral-200 shadow-xl p-2 z-50 space-y-1 text-xs">
-                  <a href="#/admin/productos?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
-                    <span>📦</span><span>Nuevo producto</span>
+                <div id="admin-quick-add-menu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-neutral-200 shadow-xl p-1.5 z-50 space-y-0.5 text-xs">
+                  <a href="#/admin/productos?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('products', 'w-4 h-4')}</span><span>Nuevo producto</span>
                   </a>
-                  <a href="#/admin/cotizaciones?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
-                    <span>📋</span><span>Nueva cotización</span>
+                  <a href="#/admin/cotizaciones?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('quotes', 'w-4 h-4')}</span><span>Nueva cotización</span>
                   </a>
-                  <a href="#/admin/capacitaciones?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
-                    <span>🎓</span><span>Nueva capacitación</span>
+                  <a href="#/admin/capacitaciones?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('trainings', 'w-4 h-4')}</span><span>Nueva capacitación</span>
                   </a>
-                  <a href="#/admin/clientes?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
-                    <span>👤</span><span>Nuevo cliente</span>
+                  <a href="#/admin/clientes?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('users', 'w-4 h-4')}</span><span>Nuevo cliente</span>
                   </a>
-                  <a href="#/admin/contenido?action=new" class="flex items-center gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
-                    <span>📝</span><span>Nuevo artículo</span>
+                  <a href="#/admin/contenido?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('blog', 'w-4 h-4')}</span><span>Nuevo artículo</span>
                   </a>
                 </div>
               </div>
-
             </div>
           </header>
 
           <!-- MAIN CONTENT WRAPPER -->
-          <main class="flex-1 p-4 sm:p-8 overflow-y-auto text-neutral-900">
+          <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto text-neutral-900">
             ${contentHtml}
           </main>
 
@@ -242,12 +318,70 @@ export const adminLayout = {
   },
 
   mount() {
-    // Mobile sidebar toggle
-    const toggle = document.getElementById('admin-mobile-toggle');
-    const nav = document.getElementById('admin-nav-links');
-    if (toggle && nav) {
-      toggle.addEventListener('click', () => {
-        nav.classList.toggle('hidden');
+    const sidebar = document.getElementById('admin-sidebar');
+    const backdrop = document.getElementById('admin-mobile-backdrop');
+    const openMobileBtn = document.getElementById('admin-mobile-open-btn');
+    const collapseBtn = document.getElementById('admin-sidebar-collapse-btn');
+
+    const closeMobileDrawer = () => {
+      if (!sidebar || !backdrop) return;
+      sidebar.classList.add('-translate-x-full');
+      sidebar.classList.remove('translate-x-0');
+      backdrop.classList.add('hidden');
+    };
+
+    const openMobileDrawer = () => {
+      if (!sidebar || !backdrop) return;
+      sidebar.classList.remove('-translate-x-full');
+      sidebar.classList.add('translate-x-0');
+      backdrop.classList.remove('hidden');
+    };
+
+    if (openMobileBtn) openMobileBtn.addEventListener('click', openMobileDrawer);
+    if (backdrop) backdrop.addEventListener('click', closeMobileDrawer);
+
+    if (collapseBtn && sidebar) {
+      collapseBtn.addEventListener('click', () => {
+        if (window.innerWidth < 1024) {
+          closeMobileDrawer();
+          return;
+        }
+        const nextCollapsed = !this.isCollapsed();
+        try { localStorage.setItem(SIDEBAR_COLLAPSE_KEY, nextCollapsed ? '1' : '0'); } catch {}
+        sidebar.classList.toggle('lg:w-[74px]', nextCollapsed);
+        sidebar.classList.toggle('lg:w-64', !nextCollapsed);
+        sidebar.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('lg:hidden', nextCollapsed));
+        sidebar.querySelectorAll('.admin-nav-item').forEach(el => {
+          el.classList.toggle('lg:justify-center', nextCollapsed);
+          el.classList.toggle('justify-between', !nextCollapsed);
+        });
+        sidebar.querySelectorAll('.nav-badge').forEach(el => {
+          ['lg:absolute', 'lg:top-1', 'lg:right-1', 'lg:px-1', 'lg:text-[9px]'].forEach(c => el.classList.toggle(c, nextCollapsed));
+        });
+      });
+    }
+
+    // Accordion Sitio Web
+    const webBtn = document.getElementById('admin-web-group-btn');
+    const webSub = document.getElementById('admin-web-submenu');
+    const webChev = document.getElementById('admin-web-chevron');
+    if (webBtn && webSub) {
+      webBtn.addEventListener('click', () => {
+        if (window.innerWidth >= 1024 && this.isCollapsed()) {
+          window.location.hash = '#/admin/configuracion-web';
+          return;
+        }
+        webSub.classList.toggle('hidden');
+        if (webChev) webChev.classList.toggle('rotate-180');
+      });
+    }
+
+    // Close mobile drawer when navigating
+    if (sidebar) {
+      sidebar.querySelectorAll('a[href^="#/admin"]').forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth < 1024) closeMobileDrawer();
+        });
       });
     }
 
@@ -279,9 +413,9 @@ export const adminLayout = {
       logoutBtn.addEventListener('click', () => {
         store.logout();
         toast.show({
-          title: "Sesión cerrada",
-          message: "Has salido del panel administrativo.",
-          type: "info"
+          title: 'Sesión cerrada',
+          message: 'Has salido del panel administrativo.',
+          type: 'info'
         });
         window.location.hash = '#/login';
       });

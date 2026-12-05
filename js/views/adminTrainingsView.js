@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminTrainingsView = {
@@ -66,8 +66,8 @@ export const adminTrainingsView = {
                     <button data-view-attendees="${store.escapeHtml(t.id)}" class="flex-1 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
                       Ver Inscritos (${enrolledCount})
                     </button>
-                    <button data-edit-training="${store.escapeHtml(t.id)}" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-xs" title="Editar">
-                      ✏️
+                    <button data-edit-training="${store.escapeHtml(t.id)}" class="p-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700" title="Editar">
+                      ${adminIcon('edit', 'w-3.5 h-3.5')}
                     </button>
                   </div>
                 </div>
@@ -189,8 +189,9 @@ export const adminTrainingsView = {
       </div>
 
       <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs">
-        <button id="btn-export-attendees" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">
-          📥 Exportar Asistencia (CSV)
+        <button id="btn-export-attendees" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold inline-flex items-center gap-1.5">
+          ${adminIcon('download', 'w-3.5 h-3.5')}
+          <span>Exportar Asistencia (CSV)</span>
         </button>
         <button id="modal-train-done" class="px-4 py-1.5 rounded-xl bg-red-600 text-white font-bold">
           Cerrar

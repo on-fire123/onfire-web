@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminSettingsView = {
@@ -28,8 +28,8 @@ export const adminSettingsView = {
 
         <!-- 1. Fiscal and Commercial Parameters -->
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
-          <div class="flex items-center gap-2 pb-3 border-b border-neutral-100">
-            <span class="text-lg">🏛️</span>
+          <div class="flex items-center gap-2.5 pb-3 border-b border-neutral-100">
+            <span class="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center">${adminIcon('building', 'w-4 h-4')}</span>
             <h2 class="text-sm font-bold text-neutral-900">Parámetros Comerciales &amp; SRI</h2>
           </div>
 
@@ -63,8 +63,8 @@ export const adminSettingsView = {
 
         <!-- 2. Notifications & Alerts -->
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
-          <div class="flex items-center gap-2 pb-3 border-b border-neutral-100">
-            <span class="text-lg">🔔</span>
+          <div class="flex items-center gap-2.5 pb-3 border-b border-neutral-100">
+            <span class="w-7 h-7 rounded-lg bg-neutral-100 border border-neutral-200/70 text-neutral-700 flex items-center justify-center">${adminIcon('bell', 'w-4 h-4')}</span>
             <h2 class="text-sm font-bold text-neutral-900">Notificaciones y Alertas Automáticas</h2>
           </div>
 
@@ -101,14 +101,15 @@ export const adminSettingsView = {
             <p class="text-xs text-neutral-500">
               Los cambios se guardan directamente en tu base de datos MySQL. Si modificaste registros directamente en phpMyAdmin, puedes recargar el caché de la sesión aquí.
             </p>
-            <button id="btn-sync-mysql" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs transition-colors">
-              🔄 Recargar datos desde MySQL
+            <button id="btn-sync-mysql" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs transition-colors inline-flex items-center gap-2">
+              ${adminIcon('refresh', 'w-3.5 h-3.5')}
+              <span>Recargar datos desde MySQL</span>
             </button>
           </div>
         ` : `
           <div class="p-6 rounded-2xl bg-red-50/70 border border-red-200 space-y-4 shadow-xs">
-            <div class="flex items-center gap-2 pb-3 border-b border-red-200/70">
-              <span class="text-lg">⚠️</span>
+            <div class="flex items-center gap-2.5 pb-3 border-b border-red-200/70">
+              <span class="w-7 h-7 rounded-lg bg-red-100 border border-red-200 text-red-700 flex items-center justify-center">${adminIcon('alert', 'w-4 h-4')}</span>
               <div>
                 <h2 class="text-sm font-bold text-red-900">Zona de Restauración de la Demostración</h2>
                 <span class="text-[10px] text-red-700">Permite dejar la plataforma local limpia como el primer día</span>

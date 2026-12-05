@@ -5,7 +5,7 @@
 
 import { store } from '../store.js';
 import { apiClient } from '../api.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminIntegrationsView = {
@@ -26,8 +26,9 @@ export const adminIntegrationsView = {
             <p class="text-xs text-neutral-500">APIs externas, sincronización automática de oportunidades comerciales y facturación tributaria.</p>
           </div>
 
-          <button id="btn-sync-all-integrations" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm flex items-center gap-2">
-            <span>⚡ Sincronizar Todo</span>
+          <button id="btn-sync-all-integrations" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs shadow-xs inline-flex items-center gap-2 transition-colors">
+            ${adminIcon('refresh', 'w-3.5 h-3.5')}
+            <span>Sincronizar Todo</span>
           </button>
         </div>
 
@@ -38,8 +39,8 @@ export const adminIntegrationsView = {
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center font-black text-lg">
-                  🔶
+                <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 border border-orange-100 flex items-center justify-center shrink-0">
+                  ${adminIcon('integrations', 'w-5 h-5')}
                 </div>
                 <div>
                   <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
@@ -51,8 +52,9 @@ export const adminIntegrationsView = {
                   <p class="text-[11px] text-neutral-500">Sincronización real de Contactos, Leads y Negocios (Deals)</p>
                 </div>
               </div>
-              <button type="button" id="btn-toggle-hubspot-cfg" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors shrink-0">
-                ⚙️ Configurar
+              <button type="button" id="btn-toggle-hubspot-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
+                ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
+                <span>Configurar</span>
               </button>
             </div>
 
@@ -100,8 +102,9 @@ export const adminIntegrationsView = {
             <!-- HubSpot Sync Action & Live Terminal Output -->
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <button id="btn-sync-hubspot" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs flex items-center gap-1.5 transition-colors">
-                  <span>🔄 Sincronizar Ahora con HubSpot</span>
+                <button id="btn-sync-hubspot" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors">
+                  ${adminIcon('refresh', 'w-3.5 h-3.5')}
+                  <span>Sincronizar Ahora con HubSpot</span>
                 </button>
                 <span class="text-[10px] text-neutral-500">${quotesCount} cotizaciones registradas</span>
               </div>
@@ -116,8 +119,8 @@ export const adminIntegrationsView = {
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center font-black text-lg">
-                  💬
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                  ${adminIcon('chat', 'w-5 h-5')}
                 </div>
                 <div>
                   <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
@@ -129,8 +132,9 @@ export const adminIntegrationsView = {
                   <p id="wa-display-phone" class="text-[11px] text-neutral-500">Línea Oficial: +593 98 765 4321</p>
                 </div>
               </div>
-              <button type="button" id="btn-toggle-wa-cfg" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors shrink-0">
-                ⚙️ Configurar
+              <button type="button" id="btn-toggle-wa-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
+                ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
+                <span>Configurar</span>
               </button>
             </div>
 
@@ -143,7 +147,7 @@ export const adminIntegrationsView = {
                 <span class="shrink-0">Webhook URL:</span>
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span id="wa-webhook-url" class="text-neutral-700 font-mono text-[11px] truncate">https://onfireprotect.com/api/whatsapp_webhook.php</span>
-                  <button type="button" id="btn-copy-wa-webhook" class="px-1.5 py-0.5 rounded bg-neutral-200 hover:bg-neutral-300 text-neutral-700 text-[10px] font-bold shrink-0" title="Copiar Webhook URL">📋</button>
+                  <button type="button" id="btn-copy-wa-webhook" class="p-1 rounded bg-neutral-200 hover:bg-neutral-300 text-neutral-700 shrink-0" title="Copiar Webhook URL">${adminIcon('copy', 'w-3 h-3')}</button>
                 </div>
               </div>
               <div class="flex justify-between text-neutral-500">
@@ -204,8 +208,9 @@ export const adminIntegrationsView = {
             <div class="space-y-2">
               <div class="flex items-center gap-2 flex-wrap">
                 <input type="text" id="wa-test-phone-input" placeholder="Destino ej: +593991234567" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
-                <button type="button" id="btn-send-wa-api" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors">
-                  📤 Enviar Prueba API
+                <button type="button" id="btn-send-wa-api" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors">
+                  ${adminIcon('send', 'w-3.5 h-3.5')}
+                  <span>Enviar Prueba API</span>
                 </button>
                 <button type="button" id="btn-test-whatsapp" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white text-xs font-semibold transition-colors" title="Abrir chat wa.me">
                   wa.me ↗
@@ -219,8 +224,8 @@ export const adminIntegrationsView = {
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center font-black text-lg">
-                  🏛️
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                  ${adminIcon('building', 'w-5 h-5')}
                 </div>
                 <div>
                   <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
@@ -232,8 +237,9 @@ export const adminIntegrationsView = {
                   <p id="sri-company-subtitle" class="text-[11px] text-neutral-500">RUC: 0992345678001 · Guayaquil, Ecuador</p>
                 </div>
               </div>
-              <button type="button" id="btn-toggle-sri-cfg" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors shrink-0">
-                ⚙️ Configurar
+              <button type="button" id="btn-toggle-sri-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
+                ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
+                <span>Configurar</span>
               </button>
             </div>
 
@@ -302,8 +308,9 @@ export const adminIntegrationsView = {
 
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <button id="btn-check-sri" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-blue-600 text-white text-xs font-bold transition-colors">
-                  🏛️ Verificar Conexión SRI
+                <button id="btn-check-sri" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+                  ${adminIcon('building', 'w-3.5 h-3.5')}
+                  <span>Verificar Conexión SRI</span>
                 </button>
                 <a href="#/admin/pedidos" class="text-[11px] font-semibold text-neutral-500 hover:text-neutral-900">Ver RIDE / XML en Pedidos →</a>
               </div>
@@ -315,8 +322,8 @@ export const adminIntegrationsView = {
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center font-black text-lg">
-                  💳
+                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 border border-red-100 flex items-center justify-center shrink-0">
+                  ${adminIcon('credit-card', 'w-5 h-5')}
                 </div>
                 <div>
                   <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
@@ -328,8 +335,9 @@ export const adminIntegrationsView = {
                   <p class="text-[11px] text-neutral-500">Visa, Mastercard, Diners, Discover (USD)</p>
                 </div>
               </div>
-              <button type="button" id="btn-toggle-pp-cfg" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors shrink-0">
-                ⚙️ Configurar
+              <button type="button" id="btn-toggle-pp-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
+                ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
+                <span>Configurar</span>
               </button>
             </div>
 
@@ -379,8 +387,9 @@ export const adminIntegrationsView = {
             </form>
 
             <div class="space-y-2">
-              <button id="btn-test-payphone" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-bold transition-colors">
-                💳 Comprobar Token PayPhone
+              <button id="btn-test-payphone" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+                ${adminIcon('credit-card', 'w-3.5 h-3.5')}
+                <span>Comprobar Token PayPhone</span>
               </button>
               <div id="pp-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-28 overflow-y-auto hidden"></div>
             </div>
@@ -495,7 +504,7 @@ export const adminIntegrationsView = {
         if (!store.isBackendMode) {
           setTimeout(() => {
             syncHubspotBtn.disabled = false;
-            syncHubspotBtn.innerHTML = `<span>🔄 Sincronizar Ahora con HubSpot</span>`;
+            syncHubspotBtn.innerHTML = `${adminIcon('refresh', 'w-3.5 h-3.5')}<span>Sincronizar Ahora con HubSpot</span>`;
             logBox.innerHTML = `<div class="text-amber-400">&gt; Modo demo local: conecta la BD y el token para sincronizar con HubSpot real.</div>`;
           }, 600);
           return;
@@ -520,7 +529,7 @@ export const adminIntegrationsView = {
           toast.show({ title: 'No se pudo sincronizar', message: err.message || 'Configura el token primero', type: 'error' });
         } finally {
           syncHubspotBtn.disabled = false;
-          syncHubspotBtn.innerHTML = `<span>🔄 Sincronizar Ahora con HubSpot</span>`;
+          syncHubspotBtn.innerHTML = `${adminIcon('refresh', 'w-3.5 h-3.5')}<span>Sincronizar Ahora con HubSpot</span>`;
         }
       });
     }
@@ -683,7 +692,7 @@ export const adminIntegrationsView = {
           toast.show({ title: 'Error enviando prueba', message: err.message || 'Verifica token y número de prueba', type: 'error' });
         } finally {
           sendWaApiBtn.disabled = false;
-          sendWaApiBtn.textContent = '📤 Enviar Prueba API';
+          sendWaApiBtn.innerHTML = `${adminIcon('send', 'w-3.5 h-3.5')}<span>Enviar Prueba API</span>`;
         }
       });
     }
@@ -811,7 +820,7 @@ export const adminIntegrationsView = {
           sriLogBox.innerHTML = `<div class="text-red-400">&gt; Error: ${escapeHtml(err.message)}</div>`;
         } finally {
           sriBtn.disabled = false;
-          sriBtn.textContent = '🏛️ Verificar Conexión SRI';
+          sriBtn.innerHTML = `${adminIcon('building', 'w-3.5 h-3.5')}<span>Verificar Conexión SRI</span>`;
         }
       });
     }
@@ -917,14 +926,14 @@ export const adminIntegrationsView = {
             `;
             toast.show({ title: 'PayPhone Activo', message: `Pasarela operativa (${res.latencyMs}ms).`, type: 'success' });
           } else {
-            ppLogBox.innerHTML = `<div class="text-amber-400">&gt; ${escapeHtml(res.error || 'Configura Token y Store ID en ⚙️ Configurar')}</div>`;
+            ppLogBox.innerHTML = `<div class="text-amber-400">&gt; ${escapeHtml(res.error || 'Configura Token y Store ID en Configurar')}</div>`;
             if (ppCfgForm) ppCfgForm.classList.remove('hidden');
           }
         } catch (err) {
           ppLogBox.innerHTML = `<div class="text-red-400">&gt; Error: ${escapeHtml(err.message)}</div>`;
         } finally {
           ppBtn.disabled = false;
-          ppBtn.textContent = '💳 Comprobar Token PayPhone';
+          ppBtn.innerHTML = `${adminIcon('credit-card', 'w-3.5 h-3.5')}<span>Comprobar Token PayPhone</span>`;
         }
       });
     }

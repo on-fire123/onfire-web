@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminWebConfigView = {
@@ -18,13 +18,13 @@ export const adminWebConfigView = {
     const config = this.draftConfig;
 
     const sectionsList = [
-      { id: 'hero', name: 'Hero Principal', icon: '🏠', desc: 'Título, subtítulo, CTAs e imagen' },
-      { id: 'sections', name: 'Orden y Visibilidad', icon: '↕️', desc: 'Reordenar y activar/desactivar' },
-      { id: 'banner', name: 'Banner Superior', icon: '📢', desc: 'Aviso promocional o evento' },
-      { id: 'whatsapp', name: 'Widget WhatsApp', icon: '💬', desc: 'Número, saludo y estado' },
-      { id: 'benefits', name: 'Beneficios (3 Pilares)', icon: '🛡️', desc: 'Tecnología, soporte y stock' },
-      { id: 'content', name: 'Títulos de Secciones', icon: '✏️', desc: 'Catálogo, Soluciones, FAQ, etc.' },
-      { id: 'company', name: 'Identidad y Contacto', icon: '🏢', desc: 'Razón social, RUC, teléfonos' }
+      { id: 'hero', name: 'Hero Principal', icon: 'web', desc: 'Título, subtítulo, CTAs e imagen' },
+      { id: 'sections', name: 'Orden y Visibilidad', icon: 'inventory', desc: 'Reordenar y activar/desactivar' },
+      { id: 'banner', name: 'Banner Superior', icon: 'megaphone', desc: 'Aviso promocional o evento' },
+      { id: 'whatsapp', name: 'Widget WhatsApp', icon: 'chat', desc: 'Número, saludo y estado' },
+      { id: 'benefits', name: 'Beneficios (3 Pilares)', icon: 'shield', desc: 'Tecnología, soporte y stock' },
+      { id: 'content', name: 'Títulos de Secciones', icon: 'edit', desc: 'Catálogo, Soluciones, FAQ, etc.' },
+      { id: 'company', name: 'Identidad y Contacto', icon: 'building', desc: 'Razón social, RUC, teléfonos' }
     ];
 
     const contentHtml = `
@@ -33,8 +33,8 @@ export const adminWebConfigView = {
         <!-- Top Toolbar Header -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white border border-neutral-200/80 p-4 sm:p-5 rounded-2xl shadow-xs">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-sm text-lg">
-              ⚡
+            <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-red-600 shrink-0">
+              ${adminIcon('web', 'w-5 h-5')}
             </div>
             <div>
               <div class="flex items-center gap-2">
@@ -46,18 +46,22 @@ export const adminWebConfigView = {
           </div>
 
           <!-- Action Buttons -->
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-            <button id="cms-reset-btn" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors flex items-center gap-1.5" title="Restablecer valores originales">
-              <span>↺ Restaurar</span>
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <button id="cms-reset-btn" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors inline-flex items-center gap-1.5" title="Restablecer valores originales">
+              ${adminIcon('refresh', 'w-3.5 h-3.5')}
+              <span>Restaurar</span>
             </button>
-            <button id="cms-save-draft-btn" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-900 text-xs font-bold border border-neutral-200 transition-colors flex items-center gap-1.5">
-              <span>💾 Guardar borrador</span>
+            <button id="cms-save-draft-btn" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors inline-flex items-center gap-1.5">
+              ${adminIcon('document', 'w-3.5 h-3.5')}
+              <span>Guardar borrador</span>
             </button>
-            <button id="cms-publish-btn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white text-xs font-black shadow-sm transition-all flex items-center gap-2">
-              <span>🚀 Publicar cambios</span>
+            <button id="cms-publish-btn" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-semibold shadow-xs transition-colors inline-flex items-center gap-2">
+              ${adminIcon('check', 'w-3.5 h-3.5')}
+              <span>Publicar cambios</span>
             </button>
-            <a href="#/" target="_blank" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors flex items-center gap-1">
-              <span>Ver sitio ↗</span>
+            <a href="#/" target="_blank" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors inline-flex items-center gap-1.5">
+              ${adminIcon('globe', 'w-3.5 h-3.5 text-neutral-500')}
+              <span>Ver sitio</span>
             </a>
           </div>
         </div>
@@ -81,13 +85,13 @@ export const adminWebConfigView = {
                       : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f8fafc]'
                   }">
                     <div class="flex items-center gap-2.5 truncate">
-                      <span class="text-base">${sec.icon}</span>
+                      <span class="w-7 h-7 rounded-lg ${this.activeTab === sec.id ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-[#f4f5f7] text-neutral-600'} flex items-center justify-center shrink-0">${adminIcon(sec.icon, 'w-3.5 h-3.5')}</span>
                       <div class="truncate">
                         <span class="text-xs block text-neutral-900 group-hover:text-red-600 transition-colors">${sec.name}</span>
                         <span class="text-[10px] text-neutral-500 truncate block">${sec.desc}</span>
                       </div>
                     </div>
-                    <span class="text-neutral-400 text-xs group-hover:text-neutral-900">→</span>
+                    <span class="text-neutral-400 group-hover:text-neutral-900">${adminIcon('chevron-right', 'w-3.5 h-3.5')}</span>
                   </button>
                 `).join('')}
               </div>
@@ -96,8 +100,8 @@ export const adminWebConfigView = {
             <!-- Quick Tip Box -->
             <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 text-neutral-600 text-xs space-y-2 shadow-xs">
               <div class="flex items-center gap-2 text-neutral-900 font-bold">
-                <span class="text-amber-500">💡</span>
-                <span>Modo Demostración</span>
+                <span class="text-red-600">${adminIcon('shield', 'w-4 h-4')}</span>
+                <span>Guía rápida CMS</span>
               </div>
               <p class="text-[11px] text-neutral-500 leading-relaxed">
                 Cambia el título del Hero o desactiva una sección. Al hacer clic en <strong class="text-neutral-900">Publicar</strong>, abre la página de inicio para ver cómo se transforma en tiempo real.
@@ -119,15 +123,15 @@ export const adminWebConfigView = {
                 </div>
 
                 <!-- Device Switcher -->
-                <div class="flex items-center bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200 text-neutral-500">
-                  <button id="prev-device-desktop" class="device-switch px-2.5 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'desktop' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Escritorio">
-                    🖥️
+                <div class="flex items-center bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200 text-neutral-500 gap-0.5">
+                  <button id="prev-device-desktop" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'desktop' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Escritorio">
+                    ${adminIcon('monitor', 'w-4 h-4')}
                   </button>
-                  <button id="prev-device-tablet" class="device-switch px-2.5 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'tablet' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Tablet">
-                    📱
+                  <button id="prev-device-tablet" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'tablet' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Tablet">
+                    ${adminIcon('tablet', 'w-4 h-4')}
                   </button>
-                  <button id="prev-device-mobile" class="device-switch px-2.5 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'mobile' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Móvil">
-                    📲
+                  <button id="prev-device-mobile" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'mobile' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Móvil">
+                    ${adminIcon('smartphone', 'w-4 h-4')}
                   </button>
                 </div>
               </div>
@@ -159,7 +163,7 @@ export const adminWebConfigView = {
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
               <div class="flex items-center justify-between pb-3 border-b border-neutral-100 mb-4">
                 <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
-                  <span>⚙️</span>
+                  <span class="text-neutral-500">${adminIcon('settings', 'w-4 h-4')}</span>
                   <span>Editor de Propiedades</span>
                 </h3>
                 <span class="text-[10px] font-mono text-neutral-600 px-2 py-0.5 rounded bg-[#f4f5f7] border border-neutral-200">
@@ -479,7 +483,7 @@ export const adminWebConfigView = {
         <!-- Mini Mock Header -->
         <div class="flex items-center justify-between px-4 py-2.5 bg-[#07090e] text-xs text-white">
           <div class="flex items-center gap-1.5">
-            <div class="w-5 h-5 rounded bg-red-600 flex items-center justify-center text-white text-[9px] font-black">🔥</div>
+            <div class="w-5 h-5 rounded bg-red-600 flex items-center justify-center text-white text-[9px] font-black">OF</div>
             <span class="font-black text-white text-[11px]">ON<span class="text-red-500">FIRE</span></span>
           </div>
           <div class="flex items-center gap-2 text-[9px] text-neutral-300">
@@ -549,7 +553,7 @@ export const adminWebConfigView = {
         ${config.whatsapp.enabled ? `
           <div class="mx-3 mb-3 p-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-[10px] text-emerald-800">
             <div class="flex items-center gap-1.5">
-              <span>💬</span>
+              ${adminIcon('chat', 'w-3.5 h-3.5 text-emerald-700')}
               <span>Widget Activo: <strong>+${config.whatsapp.phone}</strong></span>
             </div>
             <span class="text-[9px] bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-700 font-bold">En línea</span>
@@ -608,7 +612,7 @@ export const adminWebConfigView = {
         this.syncInputsToDraft();
         store.saveSiteConfig(this.draftConfig);
         toast.show({
-          title: "🚀 Cambios publicados",
+          title: "Cambios publicados",
           message: "El sitio web público se ha actualizado inmediatamente con los nuevos contenidos.",
           type: "success"
         });

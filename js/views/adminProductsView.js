@@ -5,7 +5,7 @@
 
 import { ONFIRE_DATA } from '../data.js';
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminProductsView = {
@@ -45,8 +45,9 @@ export const adminProductsView = {
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="btn-export-products" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
-              <span>📥 Exportar CSV</span>
+            <button id="btn-export-products" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+              ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
+              <span>Exportar CSV</span>
             </button>
             <button id="btn-new-product" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
               <span>+ Nuevo Producto</span>
@@ -142,10 +143,10 @@ export const adminProductsView = {
                       <td class="px-4 py-3 text-right">
                         <div class="flex items-center justify-end gap-1.5">
                           <button data-edit-prod="${p.id}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 transition-colors" title="Editar producto">
-                            ✏️
+                            ${adminIcon('edit', 'w-3.5 h-3.5')}
                           </button>
                           <button data-delete-prod="${p.id}" data-name="${p.name}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-red-50 text-neutral-700 hover:text-red-600 transition-colors" title="Eliminar producto">
-                            🗑️
+                            ${adminIcon('trash', 'w-3.5 h-3.5')}
                           </button>
                         </div>
                       </td>

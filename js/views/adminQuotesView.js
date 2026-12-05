@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminQuotesView = {
@@ -59,11 +59,13 @@ export const adminQuotesView = {
 
           <div class="flex items-center gap-2">
             <div class="flex items-center bg-white border border-neutral-200 p-1 rounded-xl text-xs shadow-xs">
-              <button id="btn-view-kanban" class="px-3 py-1.5 rounded-lg font-bold transition-all ${this.viewMode === 'kanban' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-                📊 Kanban
+              <button id="btn-view-kanban" class="px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 transition-all ${this.viewMode === 'kanban' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                ${adminIcon('dashboard', 'w-3.5 h-3.5')}
+                <span>Kanban</span>
               </button>
-              <button id="btn-view-table" class="px-3 py-1.5 rounded-lg font-bold transition-all ${this.viewMode === 'table' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-                📑 Tabla
+              <button id="btn-view-table" class="px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 transition-all ${this.viewMode === 'table' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                ${adminIcon('quotes', 'w-3.5 h-3.5')}
+                <span>Tabla</span>
               </button>
             </div>
 
@@ -173,11 +175,11 @@ export const adminQuotesView = {
                     <div class="flex items-center justify-between pt-2 border-t border-neutral-100 text-[11px]">
                       <span class="font-bold text-neutral-900 font-mono">$${(q.estimatedValue || 0).toLocaleString('en-US')}</span>
                       <div class="flex items-center gap-1">
-                        <a href="https://wa.me/${phoneClean}?text=Hola%20${encodeURIComponent(clientName)},%20te%20saludamos%20de%20OnFire%20Guayaquil%20respecto%20a%20tu%20cotización%20${q.code}" target="_blank" onclick="event.stopPropagation();" class="p-1 rounded bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-colors" title="Contactar por WhatsApp">
-                          💬
+                        <a href="https://wa.me/${phoneClean}?text=Hola%20${encodeURIComponent(clientName)},%20te%20saludamos%20de%20OnFire%20Guayaquil%20respecto%20a%20tu%20cotización%20${q.code}" target="_blank" onclick="event.stopPropagation();" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-colors" title="Contactar por WhatsApp">
+                          ${adminIcon('chat', 'w-3.5 h-3.5')}
                         </a>
-                        <button data-advance-quote="${q.code}" class="p-1 rounded bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-600 hover:text-white text-[10px] transition-colors" title="Avanzar etapa">
-                          ➔
+                        <button data-advance-quote="${q.code}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-600 hover:text-white transition-colors" title="Avanzar etapa">
+                          ${adminIcon('chevron-right', 'w-3.5 h-3.5')}
                         </button>
                       </div>
                     </div>
@@ -240,10 +242,10 @@ export const adminQuotesView = {
                   <td class="px-4 py-3 text-right">
                     <div class="flex items-center justify-end gap-1.5">
                       <button data-quote-card="${q.code}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700" title="Ver detalles">
-                        👁️
+                        ${adminIcon('eye', 'w-3.5 h-3.5')}
                       </button>
                       <a href="https://wa.me/${(q.phone || '0987654321').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.client || q.contact || 'Cliente')},%20te%20saludamos%20de%20OnFire" target="_blank" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white" title="WhatsApp">
-                        💬
+                        ${adminIcon('chat', 'w-3.5 h-3.5')}
                       </a>
                     </div>
                   </td>
@@ -388,7 +390,7 @@ export const adminQuotesView = {
           </div>
           ${q.attachmentName ? `
             <div class="mt-2 flex items-center justify-between p-2.5 rounded-xl bg-white border border-neutral-200">
-              <span class="text-[11px] text-neutral-700 font-medium truncate">📎 ${store.escapeHtml(q.attachmentName)}</span>
+              <span class="text-[11px] text-neutral-700 font-medium truncate inline-flex items-center gap-1.5">${adminIcon('paperclip', 'w-3.5 h-3.5 text-neutral-500')} ${store.escapeHtml(q.attachmentName)}</span>
               ${q.attachmentUrl ? `<a href="${store.safeUrl(q.attachmentUrl, '#')}" target="_blank" class="text-[11px] font-bold text-red-600 hover:underline flex-shrink-0 ml-2">Descargar archivo ↗</a>` : '<span class="text-[10px] text-neutral-400">Adjunto local</span>'}
             </div>
           ` : ''}
@@ -430,8 +432,9 @@ export const adminQuotesView = {
       </div>
 
       <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
-        <a href="https://wa.me/${q.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.contact || q.client || 'Cliente')},%20te%20escribimos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5">
-          <span>💬 Conversar por WhatsApp</span>
+        <a href="https://wa.me/${q.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.contact || q.client || 'Cliente')},%20te%20escribimos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5">
+          ${adminIcon('chat', 'w-3.5 h-3.5')}
+          <span>Conversar por WhatsApp</span>
         </a>
         <button id="modal-save-quote-btn" class="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
           Guardar Cambios

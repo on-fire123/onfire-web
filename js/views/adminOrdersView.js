@@ -5,7 +5,7 @@
 
 import { store } from '../store.js';
 import { apiClient } from '../api.js';
-import { adminLayout } from './adminLayout.js';
+import { adminLayout, adminIcon } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminOrdersView = {
@@ -43,8 +43,9 @@ export const adminOrdersView = {
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="btn-export-orders" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-xs">
-              <span>📥 Exportar reporte</span>
+            <button id="btn-export-orders" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+              ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
+              <span>Exportar reporte</span>
             </button>
           </div>
         </div>
@@ -309,12 +310,14 @@ export const adminOrdersView = {
 
       <div class="pt-4 border-t border-neutral-100 flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2">
-          <button id="modal-print-invoice" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold flex items-center gap-1.5">
-            <span>📄 Ver Factura SRI</span>
+          <button id="modal-print-invoice" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold inline-flex items-center gap-1.5">
+            ${adminIcon('document', 'w-3.5 h-3.5 text-neutral-600')}
+            <span>Ver Factura SRI</span>
           </button>
           ${o.receiptUrl ? `
-            <a href="${store.safeUrl(o.receiptUrl, '#')}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-              <span>📎 Ver Comprobante</span>
+            <a href="${store.safeUrl(o.receiptUrl, '#')}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+              ${adminIcon('paperclip', 'w-3.5 h-3.5')}
+              <span>Ver Comprobante</span>
             </a>
           ` : ''}
         </div>
@@ -356,7 +359,7 @@ export const adminOrdersView = {
           return;
         }
         printBtn.disabled = true;
-        printBtn.innerHTML = '<span>⏳ Generando RIDE...</span>';
+        printBtn.innerHTML = '<span>Generando RIDE...</span>';
         try {
           const data = await apiClient.get(`sri.php?action=invoice&orderNumber=${encodeURIComponent(o.orderNumber)}`);
           this.openSriRidePreview(data);
@@ -364,7 +367,7 @@ export const adminOrdersView = {
           toast.show({ title: "Error SRI", message: err.message || "No se pudo generar el comprobante.", type: "error" });
         } finally {
           printBtn.disabled = false;
-          printBtn.innerHTML = '<span>📄 Ver Factura SRI</span>';
+          printBtn.innerHTML = `${adminIcon('document', 'w-3.5 h-3.5 text-neutral-600')}<span>Ver Factura SRI</span>`;
         }
       });
     }
