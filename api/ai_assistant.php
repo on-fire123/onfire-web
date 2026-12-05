@@ -106,18 +106,22 @@ SYS;
     }
     $contents[] = ['role' => 'user', 'parts' => [['text' => $userMessage]]];
 
-    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . urlencode($geminiKey);
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'x-goog-api-key: ' . $geminiKey
+        ],
         CURLOPT_POSTFIELDS => json_encode([
             'systemInstruction' => ['parts' => [['text' => $systemInstruction]]],
             'contents' => $contents,
             'generationConfig' => [
                 'temperature' => 0.4,
-                'maxOutputTokens' => 450
+                'maxOutputTokens' => 450,
+                'thinkingConfig' => ['thinkingBudget' => 0]
             ]
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         CURLOPT_CONNECTTIMEOUT => 5,

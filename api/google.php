@@ -96,16 +96,23 @@ if ($method === 'POST' && $action === 'test_gemini') {
         jsonResponse(['success' => false, 'error' => 'Configura primero tu Gemini API Key en Google Cloud Suite.'], 400);
     }
 
-    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . urlencode($key);
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
     $ch = curl_init($url);
     $start = microtime(true);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'x-goog-api-key: ' . $key
+        ],
         CURLOPT_POSTFIELDS => json_encode([
             'contents' => [['parts' => [['text' => 'Responde exactamente: OK OnFire Gemini']]]],
-            'generationConfig' => ['maxOutputTokens' => 24, 'temperature' => 0]
+            'generationConfig' => [
+                'maxOutputTokens' => 32,
+                'temperature' => 0,
+                'thinkingConfig' => ['thinkingBudget' => 0]
+            ]
         ]),
         CURLOPT_CONNECTTIMEOUT => 5,
         CURLOPT_TIMEOUT => 10
