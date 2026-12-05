@@ -13639,6 +13639,11 @@ const adminIntegrationsView = {
         googleGeminiStatus.className = st.geminiConfigured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
         googleGeminiPreview.textContent = st.geminiConfigured ? (st.geminiPreview || 'Configurada') : 'Sin API Key';
       }
+      if (googleGeminiInput) {
+        googleGeminiInput.placeholder = st.geminiConfigured
+          ? `Guardada (${st.geminiPreview || 'configurada'}) — déjalo vacío para mantenerla`
+          : 'AQ.Ab8... / AIzaSy...';
+      }
       if (googleGa4Status && googleGa4Preview) {
         googleGa4Status.textContent = st.ga4Configured ? '● GA4 Midiéndose' : 'Sin configurar';
         googleGa4Status.className = st.ga4Configured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
