@@ -36,7 +36,7 @@ export const adminInventoryView = {
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Inventario y Bodegas</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">
                 Guayaquil &amp; Daule
               </span>
             </div>

@@ -39,7 +39,7 @@ export const adminWebConfigView = {
             <div>
               <div class="flex items-center gap-2">
                 <h1 class="text-lg sm:text-xl font-black text-neutral-900">Configuración Web</h1>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-200">CMS en Vivo</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">CMS en Vivo</span>
               </div>
               <p class="text-xs text-neutral-500">Edita el contenido visible de la página pública sin tocar código. Los cambios son instantáneos.</p>
             </div>

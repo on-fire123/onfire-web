@@ -19,7 +19,7 @@ export const adminTrainingsView = {
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Capacitaciones y Certificaciones</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">
                 Academia OnFire
               </span>
             </div>

@@ -8875,7 +8875,7 @@ const adminWebConfigView = {
             <div>
               <div class="flex items-center gap-2">
                 <h1 class="text-lg sm:text-xl font-black text-neutral-900">Configuración Web</h1>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-200">CMS en Vivo</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">CMS en Vivo</span>
               </div>
               <p class="text-xs text-neutral-500">Edita el contenido visible de la página pública sin tocar código. Los cambios son instantáneos.</p>
             </div>
@@ -10241,7 +10241,7 @@ const adminQuotesView = {
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Pipeline de Cotizaciones</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80 tabular-nums">
                 ${quotes.length} activas
               </span>
             </div>
@@ -10725,7 +10725,7 @@ const adminOrdersView = {
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Pedidos y Despacho</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80 tabular-nums">
                 ${orders.length} órdenes
               </span>
             </div>
@@ -11190,7 +11190,7 @@ const adminCustomersView = {
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Directorio de Clientes</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80 tabular-nums">
                 ${customers.length} cuentas
               </span>
             </div>
@@ -11488,7 +11488,7 @@ const adminInventoryView = {
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Inventario y Bodegas</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">
                 Guayaquil &amp; Daule
               </span>
             </div>
@@ -11683,7 +11683,7 @@ const adminTrainingsView = {
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Capacitaciones y Certificaciones</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">
                 Academia OnFire
               </span>
             </div>
@@ -11914,8 +11914,8 @@ const adminIntegrationsView = {
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Integraciones &amp; Conectividad</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                4 Conexiones Activas
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">
+                4 servicios
               </span>
             </div>
             <p class="text-xs text-neutral-500">APIs externas, sincronización automática de oportunidades comerciales y facturación tributaria.</p>
