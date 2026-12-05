@@ -446,8 +446,8 @@ export const adminIntegrationsView = {
                 <span id="google-ga4-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin Measurement ID</span>
               </div>
               <div>
-                <span class="text-neutral-500 block text-[11px]">Google Maps Places:</span>
-                <span id="google-maps-status" class="text-neutral-900 font-semibold">Mapa Base Activo</span>
+                <span class="text-neutral-500 block text-[11px]">Mapa + Direcciones EC:</span>
+                <span id="google-maps-status" class="text-emerald-600 font-semibold">● Activo (Gratuito)</span>
                 <span id="google-maps-preview" class="text-neutral-500 font-mono text-[10px] block truncate" title="Origen OAuth autorizado">Origen: <span id="google-origin-label">https://onfireprotect.com</span></span>
               </div>
             </div>
@@ -470,8 +470,8 @@ export const adminIntegrationsView = {
                   <input type="password" id="google-gemini-input" autocomplete="new-password" placeholder="AQ.Ab8... / AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Maps API Key (Autocompletado Places)</label>
-                  <input type="password" id="google-maps-input" autocomplete="new-password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Google Maps Key (Opcional · Ya usa EC gratuito)</label>
+                  <input type="password" id="google-maps-input" autocomplete="new-password" placeholder="Opcional (ya tiene autocompletado gratis)" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-red-500" />
                 </div>
               </div>
               <div class="flex justify-end">
@@ -1070,8 +1070,8 @@ export const adminIntegrationsView = {
         googleGa4Preview.textContent = st.ga4MeasurementId || 'Sin Measurement ID';
       }
       if (googleMapsStatus) {
-        googleMapsStatus.textContent = st.mapsConfigured ? '● Places + Mapa Activo' : 'Mapa Base Activo';
-        googleMapsStatus.className = st.mapsConfigured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
+        googleMapsStatus.textContent = st.mapsConfigured ? '● Places Google Activo' : '● Activo (Gratuito)';
+        googleMapsStatus.className = 'text-emerald-600 font-semibold';
       }
 
       if (googleBadge && googleApiStatus) {

@@ -1251,29 +1251,120 @@ class OnFireStore {
 
   async attachGooglePlacesAutocomplete(inputEl, onPlace = null) {
     if (!inputEl || inputEl.dataset.placesBound === '1') return;
-    const ok = await this.loadGoogleMapsScript();
-    if (!ok || !window.google?.maps?.places) return;
-
-    inputEl.dataset.placesBound = '1';
-    const ac = new window.google.maps.places.Autocomplete(inputEl, {
-      componentRestrictions: { country: 'ec' },
-      fields: ['formatted_address', 'address_components', 'name']
-    });
-    ac.addListener('place_changed', () => {
-      const place = ac.getPlace();
-      if (!place) return;
-      const comps = Array.isArray(place.address_components) ? place.address_components : [];
-      const findComp = (type) => (comps.find(c => c.types && c.types.includes(type)) || {}).long_name || '';
-      const city = findComp('locality') || findComp('administrative_area_level_2') || '';
-      const province = findComp('administrative_area_level_1') || '';
-      if (typeof onPlace === 'function') {
-        onPlace({
-          address: place.formatted_address || inputEl.value,
-          city,
-          province
+    const hasGoogleKey = String(this.getGoogleSuite().googleMapsApiKey || '').trim() !== '';
+    if (hasGoogleKey) {
+      const ok = await this.loadGoogleMapsScript();
+      if (ok && window.google?.maps?.places) {
+        inputEl.dataset.placesBound = '1';
+        const ac = new window.google.maps.places.Autocomplete(inputEl, {
+          componentRestrictions: { country: 'ec' },
+          fields: ['formatted_address', 'address_components', 'name']
         });
+        ac.addListener('place_changed', () => {
+          const place = ac.getPlace();
+          if (!place) return;
+          const comps = Array.isArray(place.address_components) ? place.address_components : [];
+          const findComp = (type) => (comps.find(c => c.types && c.types.includes(type)) || {}).long_name || '';
+          const city = findComp('locality') || findComp('administrative_area_level_2') || '';
+          const province = findComp('administrative_area_level_1') || '';
+          if (typeof onPlace === 'function') {
+            onPlace({
+              address: place.formatted_address || inputEl.value,
+              city,
+              province
+            });
+          }
+        });
+        return;
       }
+    }
+
+    this.attachFreeEcuadorAutocomplete(inputEl, onPlace);
+  }
+
+  attachFreeEcuadorAutocomplete(inputEl, onPlace = null) {
+    if (!inputEl || inputEl.dataset.placesBound === '1') return;
+    inputEl.dataset.placesBound = '1';
+
+    const parent = inputEl.parentElement;
+    if (parent && getComputedStyle(parent).position === 'static') {
+      parent.style.position = 'relative';
+    }
+
+    const dropdown = document.createElement('div');
+    dropdown.className = 'hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-white border border-neutral-200 shadow-lg max-h-56 overflow-y-auto divide-y divide-neutral-100';
+    parent.appendChild(dropdown);
+
+    const localFallbacks = [
+      { label: 'Av. Juan Tanca Marengo · Guayaquil · Guayas', address: 'Av. Juan Tanca Marengo', city: 'Guayaquil', province: 'Guayas' },
+      { label: 'Parque Industrial Inmaconsa · Guayaquil · Guayas', address: 'Parque Industrial Inmaconsa', city: 'Guayaquil', province: 'Guayas' },
+      { label: 'Vía a Daule Km 8.5 · Guayaquil · Guayas', address: 'Vía a Daule Km 8.5', city: 'Guayaquil', province: 'Guayas' },
+      { label: 'Vía a Samborondón · Samborondón · Guayas', address: 'Vía a Samborondón', city: 'Samborondón', province: 'Guayas' },
+      { label: 'Av. Francisco de Orellana · Guayaquil · Guayas', address: 'Av. Francisco de Orellana', city: 'Guayaquil', province: 'Guayas' },
+      { label: 'Durán Parque Industrial · Durán · Guayas', address: 'Zona Industrial Durán', city: 'Durán', province: 'Guayas' },
+      { label: 'Av. Amazonas y Naciones Unidas · Quito · Pichincha', address: 'Av. Amazonas y Naciones Unidas', city: 'Quito', province: 'Pichincha' },
+      { label: 'Cuenca Centro / Parque Industrial · Cuenca · Azuay', address: 'Parque Industrial Cuenca', city: 'Cuenca', province: 'Azuay' },
+      { label: 'Manta Puerto / Zona Franca · Manta · Manabí', address: 'Av. Malecón / Zona Industrial', city: 'Manta', province: 'Manabí' }
+    ];
+
+    let debounceTimer = null;
+    const hide = () => dropdown.classList.add('hidden');
+
+    const renderList = (items) => {
+      if (!items || !items.length) {
+        hide();
+        return;
+      }
+      dropdown.innerHTML = '';
+      items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-3.5 py-2.5 text-xs hover:bg-neutral-50 transition-colors flex flex-col gap-0.5';
+        const main = document.createElement('span');
+        main.className = 'font-semibold text-neutral-900 truncate';
+        main.textContent = item.address || item.label;
+        const sub = document.createElement('span');
+        sub.className = 'text-[10px] text-neutral-500 truncate';
+        sub.textContent = [item.city, item.province, 'Ecuador'].filter(Boolean).join(', ');
+        btn.appendChild(main);
+        btn.appendChild(sub);
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          inputEl.value = item.address || item.city || '';
+          hide();
+          if (typeof onPlace === 'function') onPlace(item);
+        });
+        dropdown.appendChild(btn);
+      });
+      dropdown.classList.remove('hidden');
+    };
+
+    inputEl.addEventListener('input', () => {
+      const val = inputEl.value.trim();
+      clearTimeout(debounceTimer);
+      if (val.length < 2) {
+        hide();
+        return;
+      }
+      debounceTimer = setTimeout(async () => {
+        const needle = val.toLowerCase();
+        if (this.isBackendMode) {
+          try {
+            const res = await apiClient.get('places.php?q=' + encodeURIComponent(val));
+            if (res && Array.isArray(res.suggestions) && res.suggestions.length) {
+              renderList(res.suggestions);
+              return;
+            }
+          } catch (_) {
+            // Usar respaldo local si red temporal falla
+          }
+        }
+        const localMatches = localFallbacks.filter(i => i.label.toLowerCase().includes(needle)).slice(0, 5);
+        renderList(localMatches);
+      }, 260);
     });
+
+    inputEl.addEventListener('blur', () => setTimeout(hide, 180));
   }
 
   async askAiAssistant(message, history = []) {
