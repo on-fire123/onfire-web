@@ -12920,7 +12920,7 @@ const adminIntegrationsView = {
                 <span id="google-clientid-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin configurar</span>
               </div>
               <div>
-                <span class="text-neutral-500 block text-[11px]">Gemini IA (2.5 Flash):</span>
+                <span class="text-neutral-500 block text-[11px]">Gemini IA (3.5 Flash Lite):</span>
                 <span id="google-gemini-status" class="text-neutral-900 font-semibold">Respaldo Catálogo</span>
                 <span id="google-gemini-preview" class="text-neutral-500 font-mono text-[10px] block truncate">Sin API Key</span>
               </div>
@@ -13544,7 +13544,7 @@ const adminIntegrationsView = {
       if (googleGa4Input && st.ga4MeasurementId) googleGa4Input.value = st.ga4MeasurementId;
 
       if (googleGeminiStatus && googleGeminiPreview) {
-        googleGeminiStatus.textContent = st.geminiConfigured ? '● Gemini 2.5 Activo' : 'Respaldo Catálogo';
+        googleGeminiStatus.textContent = st.geminiConfigured ? '● Gemini IA Activo' : 'Respaldo Catálogo';
         googleGeminiStatus.className = st.geminiConfigured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
         googleGeminiPreview.textContent = st.geminiConfigured ? (st.geminiPreview || 'Configurada') : 'Sin API Key';
       }
@@ -13595,7 +13595,7 @@ const adminIntegrationsView = {
           return;
         }
         testGeminiBtn.disabled = true;
-        googleLogBox.innerHTML = `<div class="text-neutral-400">&gt; Consultando Gemini 2.5 Flash en generativelanguage.googleapis.com...</div>`;
+        googleLogBox.innerHTML = `<div class="text-neutral-400">&gt; Consultando Gemini 3.5 Flash Lite en generativelanguage.googleapis.com...</div>`;
         try {
           const res = await apiClient.post('google.php?action=test_gemini', {});
           googleLogBox.innerHTML = `<div class="text-emerald-400">&gt; Gemini ${escapeHtml(res.model)} OK (${res.latencyMs}ms): "${escapeHtml(res.reply)}"</div>`;

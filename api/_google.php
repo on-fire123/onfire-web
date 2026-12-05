@@ -200,3 +200,60 @@ function googleFormatVerifiedProfile(string $email, array $profile): array
         'picture' => trim((string)($profile['picture'] ?? ''))
     ];
 }
+
+function googleCallGeminiGenerate(string $apiKey, array $payload, int $timeoutSeconds = 12): array
+{
+    $apiKey = trim($apiKey);
+    if ($apiKey === '' || !function_exists('curl_init')) {
+        return ['ok' => false, 'model' => null, 'latencyMs' => 0, 'text' => '', 'error' => 'API Key o cURL no disponible'];
+    }
+
+    $models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+    $lastError = 'No se pudo obtener respuesta de Gemini';
+    $lastLatency = 0;
+
+    foreach ($models as $model) {
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
+        $ch = curl_init($url);
+        $start = microtime(true);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                'x-goog-api-key: ' . $apiKey
+            ],
+            CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => $timeoutSeconds
+        ]);
+
+        $raw = curl_exec($ch);
+        $lastLatency = (int)round((microtime(true) - $start) * 1000);
+        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlErr = curl_error($ch);
+        curl_close($ch);
+
+        $decoded = is_string($raw) ? json_decode($raw, true) : null;
+        if ($status >= 200 && $status < 300 && !empty($decoded['candidates'][0]['content']['parts'])) {
+            $parts = $decoded['candidates'][0]['content']['parts'];
+            $chunks = [];
+            foreach ($parts as $part) {
+                if (isset($part['text']) && is_string($part['text'])) {
+                    $chunks[] = $part['text'];
+                }
+            }
+            $text = trim(implode('', $chunks));
+            if ($text !== '') {
+                return ['ok' => true, 'model' => $model, 'latencyMs' => $lastLatency, 'text' => $text, 'error' => null];
+            }
+        }
+
+        $lastError = $decoded['error']['message'] ?? ($curlErr ?: ('HTTP ' . $status));
+        if ($status === 401 || $status === 403) {
+            break;
+        }
+    }
+
+    return ['ok' => false, 'model' => $models[0], 'latencyMs' => $lastLatency, 'text' => '', 'error' => $lastError];
+}

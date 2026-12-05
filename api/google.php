@@ -96,45 +96,21 @@ if ($method === 'POST' && $action === 'test_gemini') {
         jsonResponse(['success' => false, 'error' => 'Configura primero tu Gemini API Key en Google Cloud Suite.'], 400);
     }
 
-    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-    $ch = curl_init($url);
-    $start = microtime(true);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'x-goog-api-key: ' . $key
-        ],
-        CURLOPT_POSTFIELDS => json_encode([
-            'contents' => [['parts' => [['text' => 'Responde exactamente: OK OnFire Gemini']]]],
-            'generationConfig' => [
-                'maxOutputTokens' => 32,
-                'temperature' => 0,
-                'thinkingConfig' => ['thinkingBudget' => 0]
-            ]
-        ]),
-        CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 10
-    ]);
-    $raw = curl_exec($ch);
-    $latencyMs = (int)round((microtime(true) - $start) * 1000);
-    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $err = curl_error($ch);
-    curl_close($ch);
+    $res = googleCallGeminiGenerate($key, [
+        'contents' => [['parts' => [['text' => 'Responde exactamente: OK OnFire Gemini']]]],
+        'generationConfig' => ['maxOutputTokens' => 32, 'temperature' => 0]
+    ], 10);
 
-    $decoded = is_string($raw) ? json_decode($raw, true) : null;
-    if ($status >= 200 && $status < 300 && !empty($decoded['candidates'][0]['content']['parts'][0]['text'])) {
+    if (!empty($res['ok'])) {
         jsonResponse([
             'success' => true,
-            'model' => 'gemini-2.5-flash',
-            'latencyMs' => $latencyMs,
-            'reply' => trim((string)$decoded['candidates'][0]['content']['parts'][0]['text'])
+            'model' => $res['model'],
+            'latencyMs' => $res['latencyMs'],
+            'reply' => $res['text']
         ]);
     }
 
-    $errMsg = $decoded['error']['message'] ?? ($err ?: ('HTTP ' . $status));
-    jsonResponse(['success' => false, 'error' => 'Gemini API error: ' . $errMsg], 400);
+    jsonResponse(['success' => false, 'error' => 'Gemini API error: ' . ($res['error'] ?? 'Error desconocido')], 400);
 }
 
 jsonResponse(['success' => false, 'error' => 'Acción no válida.'], 400);

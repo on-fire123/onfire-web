@@ -106,41 +106,21 @@ SYS;
     }
     $contents[] = ['role' => 'user', 'parts' => [['text' => $userMessage]]];
 
-    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/json',
-            'x-goog-api-key: ' . $geminiKey
-        ],
-        CURLOPT_POSTFIELDS => json_encode([
-            'systemInstruction' => ['parts' => [['text' => $systemInstruction]]],
-            'contents' => $contents,
-            'generationConfig' => [
-                'temperature' => 0.4,
-                'maxOutputTokens' => 450,
-                'thinkingConfig' => ['thinkingBudget' => 0]
-            ]
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 12
-    ]);
+    $gem = googleCallGeminiGenerate($geminiKey, [
+        'systemInstruction' => ['parts' => [['text' => $systemInstruction]]],
+        'contents' => $contents,
+        'generationConfig' => [
+            'temperature' => 0.4,
+            'maxOutputTokens' => 450
+        ]
+    ], 12);
 
-    $raw = curl_exec($ch);
-    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    $decoded = is_string($raw) ? json_decode($raw, true) : null;
-    $replyText = trim((string)($decoded['candidates'][0]['content']['parts'][0]['text'] ?? ''));
-
-    if ($status >= 200 && $status < 300 && $replyText !== '') {
+    if (!empty($gem['ok'])) {
         jsonResponse([
             'success' => true,
             'mode' => 'gemini',
-            'model' => 'gemini-2.5-flash',
-            'reply' => $replyText
+            'model' => $gem['model'],
+            'reply' => $gem['text']
         ]);
     }
 }
