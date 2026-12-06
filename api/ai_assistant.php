@@ -19,6 +19,41 @@ if ($userMessage === '' || mb_strlen($userMessage) > 1500) {
     jsonResponse(['success' => false, 'error' => 'Escribe una consulta técnica (máximo 1500 caracteres).'], 400);
 }
 
+function aiCheckRateLimit(int $maxCalls = 20, int $windowSeconds = 600): bool
+{
+    $now = time();
+    $cutoff = $now - $windowSeconds;
+
+    $sessionHits = array_values(array_filter(
+        is_array($_SESSION['onfire_ai_hits'] ?? null) ? $_SESSION['onfire_ai_hits'] : [],
+        static fn($ts) => (int)$ts >= $cutoff
+    ));
+    if (count($sessionHits) >= $maxCalls) {
+        $_SESSION['onfire_ai_hits'] = $sessionHits;
+        return false;
+    }
+
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    $rateFile = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'onfire_ai_' . sha1($ip) . '.json';
+    $ipHits = [];
+    if (is_file($rateFile)) {
+        $raw = @file_get_contents($rateFile);
+        $decoded = is_string($raw) ? json_decode($raw, true) : null;
+        if (is_array($decoded)) {
+            $ipHits = array_values(array_filter($decoded, static fn($ts) => (int)$ts >= $cutoff));
+        }
+    }
+    if (count($ipHits) >= $maxCalls) {
+        return false;
+    }
+
+    $sessionHits[] = $now;
+    $ipHits[] = $now;
+    $_SESSION['onfire_ai_hits'] = $sessionHits;
+    @file_put_contents($rateFile, json_encode($ipHits), LOCK_EX);
+    return true;
+}
+
 $pdo = getPDO();
 $prodRows = $pdo->query(
     'SELECT id, sku, name, brand, category, type, price, short_desc FROM products ORDER BY featured DESC, created_at DESC LIMIT 30'
@@ -27,9 +62,18 @@ $prodRows = $pdo->query(
 $catalogLines = [];
 foreach ($prodRows as $p) {
     $priceLabel = $p['price'] !== null ? ('$' . number_format((float)$p['price'], 2) . ' USD') : 'Bajo cotización técnica';
-    $catalogLines[] = "- [{$p['id']}] {$p['name']} | Marca: {$p['brand']} | Categoría: {$p['category']} | {$priceLabel} — " . mb_substr((string)$p['short_desc'], 0, 120);
+    $catalogLines[] = "- [#/producto/{$p['id']}] {$p['name']} | Marca: {$p['brand']} | Categoría: {$p['category']} | {$priceLabel} — " . mb_substr((string)$p['short_desc'], 0, 120);
 }
 $catalogContext = implode("\n", $catalogLines);
+
+$trRows = $pdo->query(
+    'SELECT id, title, date_label, modality, status FROM trainings ORDER BY created_at DESC LIMIT 6'
+)->fetchAll();
+$trainingLines = [];
+foreach ($trRows as $t) {
+    $trainingLines[] = "- {$t['title']} ({$t['date_label']} · {$t['modality']} · {$t['status']})";
+}
+$trainingsContext = $trainingLines ? implode("\n", $trainingLines) : '- Consultar calendario vigente en #/capacitaciones';
 
 function aiLocalCatalogFallback(string $query, array $products): string
 {
@@ -68,7 +112,7 @@ function aiLocalCatalogFallback(string $query, array $products): string
         foreach ($top as $item) {
             $p = $item['product'];
             $price = $p['price'] !== null ? ('$' . number_format((float)$p['price'], 2) . ' USD') : 'Bajo cotización';
-            $lines[] = "• {$p['name']} ({$p['brand']}) — {$price}";
+            $lines[] = "• **{$p['name']}** ({$p['brand']}) — {$price} (#/producto/{$p['id']})";
         }
     } else {
         $lines[] = "\n• Para detección convencional o direccionable: línea Detnov EN 54 (centrales, detectores ópticos/térmicos y pulsadores).";
@@ -82,17 +126,29 @@ function aiLocalCatalogFallback(string $query, array $products): string
 $cfg = getGoogleConfig();
 $geminiKey = trim((string)($cfg['geminiApiKey'] ?? ''));
 
+if (!aiCheckRateLimit(20, 600)) {
+    jsonResponse([
+        'success' => true,
+        'mode' => 'rate-limited-fallback',
+        'reply' => aiLocalCatalogFallback($userMessage, $prodRows) . "\n\n(Por control de tráfico temporal respondo desde el catálogo rápido; también puedes escribir directo a #/cotizacion o WhatsApp +593 98 992 1290)."
+    ]);
+}
+
 if ($geminiKey !== '' && function_exists('curl_init')) {
     $systemInstruction = <<<SYS
-Eres el Asistente Técnico de Ingeniería Contra Incendios de OnFire Protect en Guayaquil, Ecuador.
+Eres el Asistente Técnico de Ingeniería Contra Incendios de OnFire Protect en Guayaquil, Ecuador (Av. Costanera C.C. San Antonio).
 Responde en español, de forma directa, completa y estructurada (ideal 80-160 palabras).
 Base normativa: NFPA 72, EN 54 y reglamentos del Cuerpo de Bomberos de Ecuador.
-Catálogo oficial vigente de OnFire (usa estos nombres y precios reales):
+Catálogo oficial vigente de OnFire (cada línea incluye entre corchetes su enlace directo #/producto/...):
 {$catalogContext}
+
+Capacitaciones técnicas vigentes (#/capacitaciones):
+{$trainingsContext}
 
 Reglas:
 - Entrega SIEMPRE una respuesta completa con los equipos y precios concretos en la misma respuesta; nunca cortes una frase diciendo "disponemos de los siguientes..." sin listarlos.
-- Formatea con viñetas claras (máximo 4-5 equipos clave con su precio o "Bajo cotización").
+- Formatea con viñetas claras (máximo 4-5 equipos clave con su precio y enlace directo exacto #/producto/... cuando menciones un producto).
+- Si preguntan por cursos o certificaciones, menciona las capacitaciones disponibles arriba e incluye #/capacitaciones.
 - Si preguntan por dimensionamiento (bodega, oficinas, tableros), da un criterio técnico breve y sugiere confirmar por cotización en #/cotizacion, correo soporte@onfireprotect.com o WhatsApp (+593 98 992 1290).
 - No inventes certificaciones ni precios que no estén en el catálogo.
 SYS;

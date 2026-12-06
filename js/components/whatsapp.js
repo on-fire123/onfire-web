@@ -280,8 +280,11 @@ export class WhatsAppWidget {
         .replace(/^(\s*)[-*]\s+/gm, '$1• ')
         .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>')
         .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>')
+        .replace(/#\/producto\/([a-zA-Z0-9_-]+)/g, '<a href="#/producto/$1" class="text-red-400 underline hover:text-red-300 font-semibold">Ver ficha ↗</a>')
+        .replace(/#\/capacitaciones/g, '<a href="#/capacitaciones" class="text-red-400 underline hover:text-red-300 font-semibold">Ver capacitaciones ↗</a>')
         .replace(/#\/cotizacion/g, '<a href="#/cotizacion" class="text-red-400 underline hover:text-red-300 font-semibold">Solicitar cotización</a>')
-        .replace(/#\/productos/g, '<a href="#/productos" class="text-red-400 underline hover:text-red-300 font-semibold">Ver catálogo</a>');
+        .replace(/#\/productos/g, '<a href="#/productos" class="text-red-400 underline hover:text-red-300 font-semibold">Ver catálogo</a>')
+        .replace(/#\/contacto/g, '<a href="#/contacto" class="text-red-400 underline hover:text-red-300 font-semibold">Contacto</a>');
     };
 
     const appendBubble = (role, text) => {

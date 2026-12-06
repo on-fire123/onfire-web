@@ -11,6 +11,10 @@ Options -Indexes
   # Sitemap XML dinámico
   RewriteRule ^sitemap\.xml$ api/sitemap.php [L]
 
+  # Unificar www.onfireprotect.com -> onfireprotect.com (OAuth, sesiones PHP y Analytics)
+  RewriteCond %{HTTP_HOST} ^www\.onfireprotect\.com$ [NC]
+  RewriteRule ^(.*)$ https://onfireprotect.com/$1 [L,R=301]
+
   # Forzar HTTPS en Hostinger (evita bucle detrás de proxy SSL/Cloudflare)
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
