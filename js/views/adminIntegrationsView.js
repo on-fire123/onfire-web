@@ -357,7 +357,7 @@ export const adminIntegrationsView = {
               </div>
               <div class="flex justify-between text-neutral-500">
                 <span>Cuenta Acreditación:</span>
-                <span class="text-neutral-700 font-medium">Banco Pichincha Cta. Cte.</span>
+                <span class="text-neutral-700 font-medium">Configurada en PayPhone</span>
               </div>
             </div>
 

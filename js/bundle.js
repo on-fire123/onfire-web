@@ -7731,7 +7731,7 @@ const checkoutView = {
                     </div>
                     <div class="sm:col-span-2">
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Número de Identificación (RUC/CI) *</label>
-                      <input type="text" name="taxId" required placeholder="0992345678001" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="taxId" required placeholder="Ej. 099XXXXXXXX001" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
                     </div>
                   </div>
 
@@ -7779,11 +7779,12 @@ const checkoutView = {
                   </div>
 
                   <div id="bank-payment-panel" class="hidden space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
-                    <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1">
-                      <span class="text-neutral-900 font-bold block">Banco Pichincha · Cuenta Corriente</span>
-                      <p class="text-neutral-600">Titular: OnFire Ecuador Cía. Ltda.</p>
-                      <p class="text-neutral-600">Cuenta: 2100876543 · RUC: 0992837465001</p>
-                      <p class="text-emerald-600 text-[11px] pt-1 font-medium">Adjunta tu comprobante abajo o envíalo a ${ONFIRE_DATA.company.email}.</p>
+                    <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1.5">
+                      <span class="text-neutral-900 font-bold block">Transferencia Bancaria Directa</span>
+                      <p class="text-neutral-600 leading-relaxed">
+                        Al registrar tu pedido te enviaremos los datos bancarios verificados de OnFire Protect por WhatsApp (${ONFIRE_DATA.company.phone}) o por correo desde ${ONFIRE_DATA.company.email}.
+                      </p>
+                      <p class="text-emerald-600 text-[11px] pt-0.5 font-medium">Si ya realizaste el depósito, adjunta tu comprobante abajo o envíalo a ${ONFIRE_DATA.company.email}.</p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>
@@ -7891,7 +7892,7 @@ const checkoutView = {
       });
 
       bankTab.addEventListener('click', () => {
-        paymentMethod = 'Transferencia Bancaria (Banco Pichincha)';
+        paymentMethod = 'Transferencia Bancaria Directa';
         bankTab.className = 'payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all';
         cardTab.className = 'payment-method-btn p-3 rounded-xl border border-neutral-200 bg-[#f8fafc] text-neutral-600 hover:text-neutral-900 font-semibold text-xs flex items-center justify-center gap-2 transition-all';
         bankPanel.classList.remove('hidden');
@@ -12999,7 +13000,7 @@ const adminIntegrationsView = {
               </div>
               <div class="flex justify-between text-neutral-500">
                 <span>Cuenta Acreditación:</span>
-                <span class="text-neutral-700 font-medium">Banco Pichincha Cta. Cte.</span>
+                <span class="text-neutral-700 font-medium">Configurada en PayPhone</span>
               </div>
             </div>
 
