@@ -15141,13 +15141,6 @@ class Router {
                 <span class="text-[8px] uppercase tracking-[0.26em] font-bold text-neutral-500 mt-0.5">PROTECT</span>
               </div>
             </div>
-
-            <div class="flex items-center gap-5 text-xs text-neutral-500">
-              <span class="hidden sm:inline text-neutral-500">Guayaquil, Ecuador</span>
-              <a href="tel:+${waPhone}" class="font-semibold text-neutral-900 hover:text-red-600 transition-colors">
-                ${store.escapeHtml(ONFIRE_DATA.company.phone)}
-              </a>
-            </div>
           </div>
         </header>
 
