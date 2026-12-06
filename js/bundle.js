@@ -17,8 +17,8 @@ const ONFIRE_DATA = {
     location: "Av. Costanera C.C. San Antonio, Guayaquil, Ecuador",
     phone: "+593 98 992 1290",
     phoneClean: "593989921290",
-    email: "contacto@onfire.ec",
-    quoteEmail: "cotizaciones@onfire.ec",
+    email: "soporte@onfireprotect.com",
+    quoteEmail: "soporte@onfireprotect.com",
     hours: "Lunes a Viernes: 08:30 - 17:30",
     addressSummary: "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
     hubspotReady: true
@@ -4171,8 +4171,8 @@ class FooterComponent {
                   </a>
                 </div>
                 <div class="flex items-center gap-2 text-neutral-300">
-                  <span class="w-4 h-4 text-blue-400 flex items-center justify-center">✉️</span>
-                  <span>contacto@onfire.ec</span>
+                  <span class="w-4 h-4 text-blue-400 flex items-center justify-center shrink-0">✉️</span>
+                  <a href="mailto:${ONFIRE_DATA.company.email}" class="hover:text-white transition-colors">${ONFIRE_DATA.company.email}</a>
                 </div>
               </div>
 
@@ -7559,6 +7559,7 @@ const cartView = {
 
 
 
+
 const checkoutView = {
   render() {
     const state = cartStore.getState();
@@ -7779,7 +7780,7 @@ const checkoutView = {
                       <span class="text-neutral-900 font-bold block">Banco Pichincha · Cuenta Corriente</span>
                       <p class="text-neutral-600">Titular: OnFire Ecuador Cía. Ltda.</p>
                       <p class="text-neutral-600">Cuenta: 2100876543 · RUC: 0992837465001</p>
-                      <p class="text-emerald-600 text-[11px] pt-1 font-medium">Adjunta tu comprobante abajo o envíalo a pagos@onfire.ec.</p>
+                      <p class="text-emerald-600 text-[11px] pt-1 font-medium">Adjunta tu comprobante abajo o envíalo a ${ONFIRE_DATA.company.email}.</p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>

@@ -3,6 +3,7 @@
  * Flujo por pasos con arquitectura limpia Obsidian / Blanco / Slate
  */
 
+import { ONFIRE_DATA } from '../data.js';
 import { cartStore } from '../cart.js';
 import { store } from '../store.js';
 import { apiClient } from '../api.js';
@@ -228,7 +229,7 @@ export const checkoutView = {
                       <span class="text-neutral-900 font-bold block">Banco Pichincha · Cuenta Corriente</span>
                       <p class="text-neutral-600">Titular: OnFire Ecuador Cía. Ltda.</p>
                       <p class="text-neutral-600">Cuenta: 2100876543 · RUC: 0992837465001</p>
-                      <p class="text-emerald-600 text-[11px] pt-1 font-medium">Adjunta tu comprobante abajo o envíalo a pagos@onfire.ec.</p>
+                      <p class="text-emerald-600 text-[11px] pt-1 font-medium">Adjunta tu comprobante abajo o envíalo a ${ONFIRE_DATA.company.email}.</p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>

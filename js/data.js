@@ -11,8 +11,8 @@ export const ONFIRE_DATA = {
     location: "Av. Costanera C.C. San Antonio, Guayaquil, Ecuador",
     phone: "+593 98 992 1290",
     phoneClean: "593989921290",
-    email: "contacto@onfire.ec",
-    quoteEmail: "cotizaciones@onfire.ec",
+    email: "soporte@onfireprotect.com",
+    quoteEmail: "soporte@onfireprotect.com",
     hours: "Lunes a Viernes: 08:30 - 17:30",
     addressSummary: "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
     hubspotReady: true

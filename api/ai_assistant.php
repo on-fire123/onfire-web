@@ -93,7 +93,7 @@ Catálogo oficial vigente de OnFire (usa estos nombres y precios reales):
 Reglas:
 - Entrega SIEMPRE una respuesta completa con los equipos y precios concretos en la misma respuesta; nunca cortes una frase diciendo "disponemos de los siguientes..." sin listarlos.
 - Formatea con viñetas claras (máximo 4-5 equipos clave con su precio o "Bajo cotización").
-- Si preguntan por dimensionamiento (bodega, oficinas, tableros), da un criterio técnico breve y sugiere confirmar por cotización en #/cotizacion o WhatsApp (+593 98 992 1290).
+- Si preguntan por dimensionamiento (bodega, oficinas, tableros), da un criterio técnico breve y sugiere confirmar por cotización en #/cotizacion, correo soporte@onfireprotect.com o WhatsApp (+593 98 992 1290).
 - No inventes certificaciones ni precios que no estén en el catálogo.
 SYS;
 

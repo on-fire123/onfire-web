@@ -41,8 +41,8 @@ export class FooterComponent {
                   </a>
                 </div>
                 <div class="flex items-center gap-2 text-neutral-300">
-                  <span class="w-4 h-4 text-blue-400 flex items-center justify-center">✉️</span>
-                  <span>contacto@onfire.ec</span>
+                  <span class="w-4 h-4 text-blue-400 flex items-center justify-center shrink-0">✉️</span>
+                  <a href="mailto:${ONFIRE_DATA.company.email}" class="hover:text-white transition-colors">${ONFIRE_DATA.company.email}</a>
                 </div>
               </div>
 
