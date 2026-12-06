@@ -15216,12 +15216,8 @@ class Router {
 
         <!-- Minimal Corporate Footer -->
         <footer class="w-full border-t border-neutral-200/90 bg-white">
-          <div class="max-w-5xl mx-auto px-6 sm:px-10 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-500">
+          <div class="max-w-5xl mx-auto px-6 sm:px-10 py-4 flex items-center justify-between text-xs text-neutral-500">
             <span>© ${new Date().getFullYear()} OnFire Protect Ecuador. Todos los derechos reservados.</span>
-            <a href="#/login" class="inline-flex items-center gap-1.5 text-neutral-500 hover:text-neutral-950 font-medium transition-colors">
-              <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 11h14v10H5V11z"/></svg>
-              <span>Acceso administrativo</span>
-            </a>
           </div>
         </footer>
 
