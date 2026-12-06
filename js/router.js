@@ -279,136 +279,114 @@ class Router {
     const message = store.escapeHtml(m.message || 'Estamos realizando mejoras técnicas en nuestra plataforma para ofrecerte una mejor experiencia. Muy pronto estaremos completamente en línea.');
     const eta = store.escapeHtml(m.etaText || 'Atención comercial y cotizaciones disponibles por nuestros canales directos.');
     const waPhone = ((siteCfg && siteCfg.whatsapp && siteCfg.whatsapp.phone) || ONFIRE_DATA.company.phoneClean).replace(/[^0-9]/g, '');
-    const trustLogos = ONFIRE_DATA.brands.filter(b => b.logo).slice(0, 6);
+    const priorityBrands = ['Bosch', 'Securiton', 'Detnov', 'Apollo', 'Hochiki', 'Kidde'];
+    const trustLogos = priorityBrands
+      .map(name => ONFIRE_DATA.brands.find(b => b.name === name))
+      .filter(Boolean);
 
     return `
-      <div class="min-h-screen bg-white text-neutral-900 grid grid-cols-1 lg:grid-cols-12">
+      <div class="min-h-screen bg-[#fcfcfd] text-neutral-900 flex flex-col justify-between border-t-[3px] border-red-600">
 
-        <!-- Left Column: Crisp Editorial Content & Trust Signals (7 cols) -->
-        <div class="lg:col-span-7 flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16 lg:py-12">
-          <!-- Top Brand Bar -->
-          <div class="flex items-center justify-between gap-4">
-            <div class="inline-flex items-center gap-2.5">
-              <img src="assets/images/logo-emblem.png" alt="OnFire Protect" class="w-9 h-9 object-contain shrink-0" />
+        <!-- Architectural Top Bar -->
+        <header class="w-full border-b border-neutral-200/90 bg-white">
+          <div class="max-w-5xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
+            <div class="inline-flex items-center gap-3">
+              <img src="assets/images/logo-emblem.png" alt="OnFire Protect" class="w-8 h-8 object-contain shrink-0" />
               <div class="flex flex-col">
-                <span class="text-base font-black text-neutral-900 tracking-tight leading-none">ON <span class="text-red-600">FIRE</span></span>
+                <span class="text-[15px] font-black text-neutral-950 tracking-tight leading-none">ON <span class="text-red-600">FIRE</span></span>
                 <span class="text-[8px] uppercase tracking-[0.26em] font-bold text-neutral-500 mt-0.5">PROTECT</span>
               </div>
             </div>
-            <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-neutral-100 border border-neutral-200/80 text-[11px] font-medium text-neutral-700">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-              Mantenimiento programado
-            </span>
-          </div>
 
-          <!-- Main Copy & Actions -->
-          <div class="my-10 lg:my-12 max-w-xl space-y-6">
-            <div class="space-y-3">
-              <p class="text-xs font-semibold uppercase tracking-widest text-neutral-400">
-                Ingeniería y Sistemas Contra Incendios · Ecuador
-              </p>
-              <h1 class="text-3xl sm:text-[40px] font-extrabold text-neutral-900 tracking-tight leading-[1.12]">
-                ${title}
-              </h1>
-              <p class="text-sm sm:text-[15px] text-neutral-600 leading-relaxed">
-                ${message}
-              </p>
-            </div>
-
-            <!-- Structured Metadata Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-neutral-200/80 text-xs">
-              <div>
-                <span class="text-neutral-400 font-medium block mb-0.5">Oficina Central Guayaquil</span>
-                <span class="text-neutral-900 font-semibold block">${store.escapeHtml(ONFIRE_DATA.company.location)}</span>
-                <span class="text-neutral-500 text-[11px]">${store.escapeHtml(ONFIRE_DATA.company.hours)}</span>
-              </div>
-              <div>
-                <span class="text-neutral-400 font-medium block mb-0.5">Estado de Atención</span>
-                <span class="text-neutral-900 font-semibold block">Canales directos operativos</span>
-                <span class="text-neutral-500 text-[11px]">${eta}</span>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <a href="https://wa.me/${waPhone}?text=${encodeURIComponent('Hola OnFire Protect, me comunico desde su sitio web en mantenimiento.')}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-neutral-900 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors inline-flex items-center justify-center gap-2">
-                <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
-                <span>WhatsApp ${store.escapeHtml(ONFIRE_DATA.company.phone)}</span>
+            <div class="flex items-center gap-5 text-xs text-neutral-500">
+              <span class="hidden sm:inline text-neutral-500">Guayaquil, Ecuador</span>
+              <a href="tel:+${waPhone}" class="font-semibold text-neutral-900 hover:text-red-600 transition-colors">
+                ${store.escapeHtml(ONFIRE_DATA.company.phone)}
               </a>
-              <a href="mailto:${store.escapeHtml(ONFIRE_DATA.company.email)}" class="px-5 py-3 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 hover:border-neutral-300 text-neutral-800 font-semibold text-xs transition-colors inline-flex items-center justify-center gap-2">
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Swiss Editorial Body -->
+        <main class="w-full max-w-5xl mx-auto px-6 sm:px-10 py-6 sm:py-8 space-y-7">
+
+          <!-- Hero Notice -->
+          <section class="max-w-3xl">
+            <div class="inline-flex items-center gap-2.5 text-xs font-medium text-neutral-500 mb-3">
+              <span class="w-2 h-2 bg-red-600 inline-block shrink-0"></span>
+              <span>Aviso de actualización técnica</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-[42px] font-extrabold text-neutral-950 tracking-[-0.03em] leading-[1.06]">
+              ${title}
+            </h1>
+
+            <p class="mt-3 text-sm sm:text-base text-neutral-600 leading-[1.6] max-w-2xl font-normal">
+              ${message}
+            </p>
+
+            <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <a href="https://wa.me/${waPhone}?text=${encodeURIComponent('Hola OnFire Protect, me comunico desde su sitio web en mantenimiento.')}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-md bg-neutral-950 hover:bg-neutral-800 text-white font-semibold text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-2.5">
+                <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 00-8.44 15.08L2.05 22l5.06-1.33A9.91 9.91 0 1012.04 2zm0 18.08a8.18 8.18 0 01-4.17-1.14l-.3-.18-3.09.81.82-3.01-.19-.31a8.18 8.18 0 1115.11-4.35 8.19 8.19 0 01-8.18 8.18zm4.48-6.13c-.24-.12-1.45-.72-1.67-.8-.23-.08-.39-.12-.55.12-.17.24-.64.8-.78.96-.14.17-.29.19-.53.07-.25-.12-1.03-.38-1.97-1.22-.73-.65-1.22-1.45-1.36-1.7-.14-.24-.01-.37.11-.5.11-.11.24-.28.37-.43.12-.14.16-.24.24-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.22.24-.86.84-.86 2.04 0 1.21.88 2.38 1 2.54.13.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.45-.59 1.66-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.29z"/></svg>
+                <span>Escribir por WhatsApp</span>
+              </a>
+              <a href="mailto:${store.escapeHtml(ONFIRE_DATA.company.email)}" class="px-5 py-3 rounded-md bg-white hover:bg-neutral-50 border border-neutral-300 hover:border-neutral-400 text-neutral-900 font-medium text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-2.5">
                 <svg class="w-4 h-4 text-neutral-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                 <span>${store.escapeHtml(ONFIRE_DATA.company.email)}</span>
               </a>
             </div>
-          </div>
+          </section>
 
-          <!-- Partner Credibility Logos Strip -->
-          <div class="pt-6 border-t border-neutral-100 space-y-3">
-            <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-400 block">
-              Marcas &amp; Tecnologías Certificadas EN 54 / NFPA 72
-            </span>
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 items-center">
+          <!-- 3-Column Architectural Hairline Ledger -->
+          <section class="border-y border-neutral-200 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200">
+            <div class="py-5 md:pr-8">
+              <p class="text-xs font-medium text-neutral-400 mb-1">Oficina matriz</p>
+              <p class="text-sm font-semibold text-neutral-900 leading-snug">Av. Costanera C.C. San Antonio</p>
+              <p class="text-xs text-neutral-500 mt-0.5">Guayaquil, Guayas, Ecuador</p>
+              <a href="https://www.google.com/maps/search/?api=1&query=Av.+Costanera+C.C.+San+Antonio%2C+Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700 underline underline-offset-4 decoration-red-600/30 hover:decoration-red-600 transition-colors">
+                <span>Abrir en Google Maps</span>
+              </a>
+            </div>
+
+            <div class="py-5 md:px-8">
+              <p class="text-xs font-medium text-neutral-400 mb-1">Horario de atención</p>
+              <p class="text-sm font-semibold text-neutral-900 leading-snug">${store.escapeHtml(ONFIRE_DATA.company.hours)}</p>
+              <p class="text-xs text-neutral-500 mt-0.5">Asesoría en proyectos y suministro</p>
+            </div>
+
+            <div class="py-5 md:pl-8">
+              <p class="text-xs font-medium text-neutral-400 mb-1">Canales operativos</p>
+              <p class="text-sm font-semibold text-neutral-900 leading-snug">Cotizaciones y soporte técnico</p>
+              <p class="text-xs text-neutral-500 mt-0.5 leading-relaxed">${eta}</p>
+            </div>
+          </section>
+
+          <!-- Unboxed Certified Partner Logos -->
+          <section class="space-y-3.5">
+            <p class="text-xs font-medium text-neutral-500">
+              Respaldo en sistemas certificados EN 54 y NFPA 72
+            </p>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-x-8 gap-y-4 items-center">
               ${trustLogos.map(b => `
-                <div class="h-9 px-2 rounded-lg bg-[#f8fafc] border border-neutral-200/70 flex items-center justify-center">
-                  <img src="${b.logo}" alt="${store.escapeHtml(b.name)}" class="max-h-5 max-w-full w-auto object-contain grayscale opacity-80" />
+                <div class="flex items-center justify-start sm:justify-center h-9">
+                  <img src="${b.logo}" alt="${store.escapeHtml(b.name)}" class="max-h-6 sm:max-h-7 w-auto max-w-full object-contain grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition-all duration-200" />
                 </div>
               `).join('')}
             </div>
-          </div>
-        </div>
+          </section>
 
-        <!-- Right Column: Architectural Status & Hardware Anchor (5 cols) -->
-        <div class="lg:col-span-5 bg-[#0b0e14] text-white border-t lg:border-t-0 lg:border-l border-neutral-800/80 flex flex-col justify-between px-6 py-8 sm:px-10 lg:px-12 lg:py-12">
-          <div class="flex items-center justify-between text-[11px] text-neutral-400">
-            <span class="font-mono uppercase tracking-wider">OnFire · Guayaquil</span>
-            <a href="https://www.google.com/maps/search/?api=1&query=Av.+Costanera+C.C.+San+Antonio%2C+Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
-              Ver ubicación ↗
+        </main>
+
+        <!-- Minimal Corporate Footer -->
+        <footer class="w-full border-t border-neutral-200/90 bg-white">
+          <div class="max-w-5xl mx-auto px-6 sm:px-10 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-500">
+            <span>© ${new Date().getFullYear()} OnFire Protect Ecuador. Todos los derechos reservados.</span>
+            <a href="#/login" class="inline-flex items-center gap-1.5 text-neutral-500 hover:text-neutral-950 font-medium transition-colors">
+              <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 11h14v10H5V11z"/></svg>
+              <span>Acceso administrativo</span>
             </a>
           </div>
-
-          <!-- Clean Hardware + Operational Card -->
-          <div class="my-8 space-y-4">
-            <div class="rounded-2xl bg-[#131722] border border-white/10 p-6 space-y-5">
-              <div class="flex items-center justify-between gap-4 pb-4 border-b border-white/10">
-                <div>
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 block">Equipamiento Certificado</span>
-                  <span class="text-sm font-bold text-white">Detección, Alarma y Supresión</span>
-                </div>
-                <img src="assets/images/logo-emblem-dark.png" alt="OnFire" class="w-8 h-8 object-contain shrink-0" />
-              </div>
-
-              <div class="rounded-xl bg-white p-5 flex items-center justify-center">
-                <img src="assets/images/prod-cad-150-mini.svg" alt="Central de Detección Detnov EN 54" class="h-32 w-auto object-contain" />
-              </div>
-
-              <div class="space-y-2.5 text-xs pt-1">
-                <div class="flex items-center justify-between py-1.5 border-b border-white/5">
-                  <span class="text-neutral-400">Cotizaciones de proyecto</span>
-                  <span class="text-emerald-400 font-semibold flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    Atención activa
-                  </span>
-                </div>
-                <div class="flex items-center justify-between py-1.5 border-b border-white/5">
-                  <span class="text-neutral-400">Asesoría técnica EN 54 / NFPA</span>
-                  <span class="text-neutral-200 font-medium">Guayaquil y nacional</span>
-                </div>
-                <div class="flex items-center justify-between py-1.5">
-                  <span class="text-neutral-400">Despacho y soporte</span>
-                  <span class="text-neutral-200 font-medium">${store.escapeHtml(ONFIRE_DATA.company.email)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Discreet Admin Access Footer -->
-          <div class="pt-5 border-t border-white/10 flex items-center justify-between text-[11px] text-neutral-500">
-            <span>© ${new Date().getFullYear()} OnFire Protect Ecuador</span>
-            <a href="#/login" class="text-neutral-400 hover:text-white font-medium transition-colors">
-              Acceso Administrador →
-            </a>
-          </div>
-        </div>
+        </footer>
 
       </div>
     `;
