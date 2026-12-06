@@ -99,6 +99,13 @@ const DEFAULT_SITE_CONFIG = {
     phone: ONFIRE_DATA.company.phoneClean,
     greeting: "Hola 👋 ¿Cómo podemos ayudarte hoy?",
     enabled: true
+  },
+  maintenance: {
+    enabled: false,
+    title: "Sitio en Mantenimiento y Actualización",
+    message: "Estamos realizando mejoras técnicas en nuestra plataforma para ofrecerte una mejor experiencia. Muy pronto estaremos completamente en línea.",
+    etaText: "Atención comercial y cotizaciones disponibles por nuestros canales directos.",
+    previewKey: "onfire-preview"
   }
 };
 
@@ -1191,6 +1198,43 @@ class OnFireStore {
   getGoogleClientId() {
     const suite = this.memoryState.googleSuite;
     return (suite && suite.googleClientId) || (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
+  }
+
+  isMaintenanceActive() {
+    const cfg = this.getSiteConfig();
+    return Boolean(cfg && cfg.maintenance && cfg.maintenance.enabled);
+  }
+
+  hasMaintenanceBypass(queryParams = {}) {
+    const user = this.getCurrentUser();
+    if (user && user.role === 'ADMIN') {
+      return true;
+    }
+
+    const cfg = this.getSiteConfig();
+    const expectedKey = String((cfg && cfg.maintenance && cfg.maintenance.previewKey) || 'onfire-preview').trim();
+    if (!expectedKey) return false;
+
+    const searchPreview = typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search || '').get('preview')
+      : null;
+    const candidate = (queryParams && queryParams.preview) || searchPreview || '';
+
+    try {
+      if (candidate && candidate === expectedKey) {
+        sessionStorage.setItem('onfire_preview_bypass', expectedKey);
+        return true;
+      }
+      return sessionStorage.getItem('onfire_preview_bypass') === expectedKey;
+    } catch (_) {
+      return candidate === expectedKey;
+    }
+  }
+
+  clearMaintenanceBypass() {
+    try {
+      sessionStorage.removeItem('onfire_preview_bypass');
+    } catch (_) {}
   }
 
   initGoogleAnalytics() {

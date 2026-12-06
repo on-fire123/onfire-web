@@ -26,6 +26,16 @@ if (is_array($siteConfig)) {
         $siteConfig['banner']['text'] = trim(str_replace('🔥', '', (string)$siteConfig['banner']['text']));
         $cfgChanged = true;
     }
+    if (!isset($siteConfig['maintenance']) || !is_array($siteConfig['maintenance'])) {
+        $siteConfig['maintenance'] = [
+            'enabled' => true,
+            'title' => 'Sitio en Mantenimiento y Actualización',
+            'message' => 'Estamos realizando mejoras técnicas en nuestra plataforma para ofrecerte una mejor experiencia. Muy pronto estaremos completamente en línea.',
+            'etaText' => 'Atención comercial y cotizaciones disponibles por nuestros canales directos.',
+            'previewKey' => 'onfire-preview'
+        ];
+        $cfgChanged = true;
+    }
     if ($cfgChanged) {
         $updWaCfg = $pdo->prepare('UPDATE site_config SET config_json = ? WHERE id = 1');
         $updWaCfg->execute([json_encode($siteConfig, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);

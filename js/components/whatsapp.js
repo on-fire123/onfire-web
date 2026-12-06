@@ -181,9 +181,10 @@ export class WhatsAppWidget {
 
     const isAdminRoute = path.startsWith('/admin');
     const isAuthScreen = path === '/login' || path === '/registro';
+    const isMaintenanceScreen = store.isMaintenanceActive() && !store.hasMaintenanceBypass() && !isAdminRoute && path !== '/login';
     const isEnabled = config?.whatsapp?.enabled !== false;
 
-    if (isAdminRoute || isAuthScreen || !isEnabled) {
+    if (isAdminRoute || isAuthScreen || isMaintenanceScreen || !isEnabled) {
       wrapper.classList.add('hidden');
       this.isOpen = false;
       const chatBox = document.getElementById('wa-chat-box');

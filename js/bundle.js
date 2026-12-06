@@ -1086,6 +1086,13 @@ const DEFAULT_SITE_CONFIG = {
     phone: ONFIRE_DATA.company.phoneClean,
     greeting: "Hola 👋 ¿Cómo podemos ayudarte hoy?",
     enabled: true
+  },
+  maintenance: {
+    enabled: false,
+    title: "Sitio en Mantenimiento y Actualización",
+    message: "Estamos realizando mejoras técnicas en nuestra plataforma para ofrecerte una mejor experiencia. Muy pronto estaremos completamente en línea.",
+    etaText: "Atención comercial y cotizaciones disponibles por nuestros canales directos.",
+    previewKey: "onfire-preview"
   }
 };
 
@@ -2180,6 +2187,43 @@ class OnFireStore {
     return (suite && suite.googleClientId) || (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
   }
 
+  isMaintenanceActive() {
+    const cfg = this.getSiteConfig();
+    return Boolean(cfg && cfg.maintenance && cfg.maintenance.enabled);
+  }
+
+  hasMaintenanceBypass(queryParams = {}) {
+    const user = this.getCurrentUser();
+    if (user && user.role === 'ADMIN') {
+      return true;
+    }
+
+    const cfg = this.getSiteConfig();
+    const expectedKey = String((cfg && cfg.maintenance && cfg.maintenance.previewKey) || 'onfire-preview').trim();
+    if (!expectedKey) return false;
+
+    const searchPreview = typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search || '').get('preview')
+      : null;
+    const candidate = (queryParams && queryParams.preview) || searchPreview || '';
+
+    try {
+      if (candidate && candidate === expectedKey) {
+        sessionStorage.setItem('onfire_preview_bypass', expectedKey);
+        return true;
+      }
+      return sessionStorage.getItem('onfire_preview_bypass') === expectedKey;
+    } catch (_) {
+      return candidate === expectedKey;
+    }
+  }
+
+  clearMaintenanceBypass() {
+    try {
+      sessionStorage.removeItem('onfire_preview_bypass');
+    } catch (_) {}
+  }
+
   initGoogleAnalytics() {
     const suite = this.getGoogleSuite();
     const id = String(suite.ga4MeasurementId || '').trim();
@@ -3117,9 +3161,10 @@ class WhatsAppWidget {
 
     const isAdminRoute = path.startsWith('/admin');
     const isAuthScreen = path === '/login' || path === '/registro';
+    const isMaintenanceScreen = store.isMaintenanceActive() && !store.hasMaintenanceBypass() && !isAdminRoute && path !== '/login';
     const isEnabled = config?.whatsapp?.enabled !== false;
 
-    if (isAdminRoute || isAuthScreen || !isEnabled) {
+    if (isAdminRoute || isAuthScreen || isMaintenanceScreen || !isEnabled) {
       wrapper.classList.add('hidden');
       this.isOpen = false;
       const chatBox = document.getElementById('wa-chat-box');
@@ -13831,6 +13876,15 @@ const adminSettingsView = {
   render() {
     const config = store.getSiteConfig();
     const notifications = config.notifications || { newOrder: true, newQuote: true, lowStock: true };
+    const maintenance = config.maintenance || {
+      enabled: false,
+      title: 'Sitio en Mantenimiento y Actualización',
+      message: 'Estamos realizando mejoras técnicas en nuestra plataforma para ofrecerte una mejor experiencia. Muy pronto estaremos completamente en línea.',
+      etaText: 'Atención comercial y cotizaciones disponibles por nuestros canales directos.',
+      previewKey: 'onfire-preview'
+    };
+    const originBase = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://onfireprotect.com';
+    const previewUrl = `${originBase}/?preview=${encodeURIComponent(maintenance.previewKey || 'onfire-preview')}`;
 
     const contentHtml = `
       <div class="space-y-6 max-w-4xl">
@@ -13839,11 +13893,61 @@ const adminSettingsView = {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Configuración del Sistema</h1>
-            <p class="text-xs text-neutral-500">Ajustes generales de la empresa, parámetros fiscales de Ecuador y alertas operativas.</p>
+            <p class="text-xs text-neutral-500">Ajustes generales de la empresa, modo mantenimiento, parámetros SRI y alertas.</p>
           </div>
           <button id="btn-save-settings" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm">
             Guardar Configuración
           </button>
+        </div>
+
+        <!-- 0. Maintenance Mode & Admin Preview -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-neutral-100 border border-neutral-200/70 text-neutral-700 flex items-center justify-center">${adminIcon('shield', 'w-4 h-4')}</span>
+              <div>
+                <h2 class="text-sm font-bold text-neutral-900">Modo Mantenimiento (Sitio en Desarrollo)</h2>
+                <p class="text-[11px] text-neutral-500">Muestra pantalla en actualización a visitantes mientras tú ves el sitio completo.</p>
+              </div>
+            </div>
+            <span id="maint-status-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${maintenance.enabled ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+              ${maintenance.enabled ? 'Mantenimiento Activo' : 'Sitio Público'}
+            </span>
+          </div>
+
+          <label class="flex items-center justify-between p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 cursor-pointer">
+            <div>
+              <span class="font-bold text-neutral-900 text-xs block">Activar pantalla de mantenimiento para visitantes públicos</span>
+              <span class="text-[11px] text-neutral-500">Con tu sesión de Administrador o el enlace de vista previa seguirás viendo toda la web normal.</span>
+            </div>
+            <input type="checkbox" id="set-maint-enabled" ${maintenance.enabled ? 'checked' : ''} class="w-4 h-4 rounded border-neutral-300 text-red-600 focus:ring-0" />
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título en Pantalla de Mantenimiento</label>
+              <input type="text" id="set-maint-title" value="${store.escapeHtml(maintenance.title || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Llave Secreta de Vista Previa (?preview=...)</label>
+              <input type="text" id="set-maint-key" value="${store.escapeHtml(maintenance.previewKey || 'onfire-preview')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 font-mono text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-neutral-700 mb-1">Mensaje para Visitantes</label>
+              <textarea id="set-maint-message" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500">${store.escapeHtml(maintenance.message || '')}</textarea>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase text-neutral-400 block">Enlace privado para probar sin iniciar sesión Admin (ej. móvil / incógnito):</span>
+              <code id="maint-preview-url" class="text-[11px] font-mono text-neutral-800 break-all">${store.escapeHtml(previewUrl)}</code>
+            </div>
+            <button type="button" id="btn-copy-preview-url" class="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-[11px] font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5">
+              ${adminIcon('copy', 'w-3.5 h-3.5')}
+              <span>Copiar enlace</span>
+            </button>
+          </div>
         </div>
 
         <!-- 1. Fiscal and Commercial Parameters -->
@@ -13955,10 +14059,41 @@ const adminSettingsView = {
   mount() {
     adminLayout.mount();
 
+    const maintKeyInput = document.getElementById('set-maint-key');
+    const maintUrlEl = document.getElementById('maint-preview-url');
+    const copyPrevBtn = document.getElementById('btn-copy-preview-url');
+    const originBase = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://onfireprotect.com';
+
+    if (maintKeyInput && maintUrlEl) {
+      maintKeyInput.addEventListener('input', () => {
+        const keyVal = maintKeyInput.value.trim() || 'onfire-preview';
+        maintUrlEl.textContent = `${originBase}/?preview=${encodeURIComponent(keyVal)}`;
+      });
+    }
+    if (copyPrevBtn && maintUrlEl) {
+      copyPrevBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(maintUrlEl.textContent || '');
+          toast.show({ title: 'Enlace copiado', message: 'Compártelo o ábrelo en incógnito para ver el sitio en desarrollo.', type: 'success' });
+        } catch (_) {
+          toast.show({ title: 'Enlace de vista previa', message: maintUrlEl.textContent || '', type: 'info' });
+        }
+      });
+    }
+
     const saveBtn = document.getElementById('btn-save-settings');
     if (saveBtn) {
       saveBtn.addEventListener('click', () => {
         const cfg = JSON.parse(JSON.stringify(store.getSiteConfig()));
+        const maintEnabled = !!document.getElementById('set-maint-enabled')?.checked;
+        const maintKey = (document.getElementById('set-maint-key')?.value || 'onfire-preview').trim() || 'onfire-preview';
+        cfg.maintenance = {
+          ...(cfg.maintenance || {}),
+          enabled: maintEnabled,
+          title: (document.getElementById('set-maint-title')?.value || '').trim() || 'Sitio en Mantenimiento y Actualización',
+          message: (document.getElementById('set-maint-message')?.value || '').trim() || 'Estamos realizando mejoras técnicas en nuestra plataforma.',
+          previewKey: maintKey
+        };
         cfg.company.legalName = document.getElementById('set-legal-name')?.value || cfg.company.legalName;
         cfg.company.ruc = document.getElementById('set-ruc')?.value || cfg.company.ruc;
         cfg.company.address = document.getElementById('set-address')?.value || cfg.company.address;
@@ -13968,9 +14103,14 @@ const adminSettingsView = {
           lowStock: !!document.getElementById('set-alert-stock')?.checked
         };
         store.saveSiteConfig(cfg);
+        const pill = document.getElementById('maint-status-pill');
+        if (pill) {
+          pill.className = `px-2.5 py-1 rounded-full text-[10px] font-bold border ${maintEnabled ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`;
+          pill.textContent = maintEnabled ? 'Mantenimiento Activo' : 'Sitio Público';
+        }
         toast.show({
           title: "Configuración guardada",
-          message: "Parámetros comerciales y alertas actualizados correctamente.",
+          message: maintEnabled ? "Modo mantenimiento activado para visitantes públicos." : "Parámetros guardados y sitio visible para todo el público.",
           type: "success"
         });
       });
@@ -14721,6 +14861,7 @@ const adminActivityView = {
 
 
 
+
 // Vistas públicas
 
 
@@ -14886,6 +15027,18 @@ class Router {
     store.trackPageView(path, pageTitle);
     whatsappWidget.syncVisibility(path);
 
+    const isMaintenanceOn = store.isMaintenanceActive();
+    const hasBypass = store.hasMaintenanceBypass(mergedParams);
+    const isExemptRoute = path.startsWith('/admin') || path === '/login';
+
+    if (isMaintenanceOn && !hasBypass && !isExemptRoute) {
+      document.title = `${(siteCfg.maintenance && siteCfg.maintenance.title) || 'En Mantenimiento'} | OnFire Protect`;
+      whatsappWidget.syncVisibility(path);
+      this.appContainer.innerHTML = this.renderMaintenanceScreen(siteCfg);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
     // RENDER LOGIC
     if (matchedRoute.adminOnly) {
       // Vista Admin: Layout completo administrado por adminLayout
@@ -14914,6 +15067,7 @@ class Router {
       const headerHtml = headerComponent.render(path);
       const viewHtml = matchedRoute.view.render(mergedParams);
       const footerHtml = footerComponent.render();
+      const previewBadgeHtml = (isMaintenanceOn && hasBypass) ? this.renderAdminPreviewPill(user) : '';
 
       this.appContainer.innerHTML = `
         ${headerHtml}
@@ -14921,15 +15075,113 @@ class Router {
           ${viewHtml}
         </main>
         ${footerHtml}
+        ${previewBadgeHtml}
       `;
 
       headerComponent.mount();
       if (matchedRoute.view.mount) {
         matchedRoute.view.mount(mergedParams);
       }
+      const exitPreviewBtn = document.getElementById('btn-exit-maint-preview');
+      if (exitPreviewBtn) {
+        exitPreviewBtn.addEventListener('click', () => {
+          store.clearMaintenanceBypass();
+          window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+          this.handleRoute();
+        });
+      }
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  renderAdminPreviewPill(user) {
+    const isAdmin = user && user.role === 'ADMIN';
+    return `
+      <div class="fixed bottom-5 left-5 z-40 max-w-xs sm:max-w-sm rounded-2xl bg-neutral-950/95 border border-neutral-800 shadow-2xl px-3.5 py-2.5 flex items-center gap-3 text-[11px] text-neutral-200 backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <div class="leading-tight">
+          <span class="font-bold text-white block">Modo Mantenimiento activo</span>
+          <span class="text-neutral-400 text-[10px]">${isAdmin ? 'Solo visible para Admin/Vista previa' : 'Navegando con enlace de vista previa'}</span>
+        </div>
+        ${isAdmin ? `
+          <a href="#/admin/configuracion" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold shrink-0 transition-colors">
+            Configurar
+          </a>
+        ` : `
+          <button type="button" id="btn-exit-maint-preview" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-red-600 text-white font-semibold shrink-0 transition-colors">
+            Salir
+          </button>
+        `}
+      </div>
+    `;
+  }
+
+  renderMaintenanceScreen(siteCfg) {
+    const m = (siteCfg && siteCfg.maintenance) || {};
+    const title = store.escapeHtml(m.title || 'Sitio en Mantenimiento y Actualización');
+    const message = store.escapeHtml(m.message || 'Estamos realizando mejoras técnicas en nuestra plataforma. Muy pronto estaremos completamente en línea.');
+    const eta = store.escapeHtml(m.etaText || 'Atención comercial y cotizaciones disponibles por nuestros canales directos.');
+    const waPhone = ((siteCfg && siteCfg.whatsapp && siteCfg.whatsapp.phone) || ONFIRE_DATA.company.phoneClean).replace(/[^0-9]/g, '');
+
+    return `
+      <div class="min-h-screen bg-[#07090e] text-white flex flex-col justify-between px-4 py-8 sm:px-6 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(239,68,68,0.14),transparent)] pointer-events-none"></div>
+
+        <header class="relative max-w-4xl w-full mx-auto flex items-center justify-between">
+          <div class="inline-flex items-center gap-2.5">
+            <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0" />
+            <div class="flex flex-col">
+              <span class="text-lg font-black text-white tracking-tight leading-none">ON <span class="text-red-500">FIRE</span></span>
+              <span class="text-[8px] uppercase tracking-[0.26em] font-bold text-neutral-400 mt-0.5">PROTECT</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-medium text-neutral-300">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            En actualización
+          </span>
+        </header>
+
+        <main class="relative max-w-xl w-full mx-auto my-12 text-center space-y-6">
+          <div class="mx-auto w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center">
+            <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-9 h-9 object-contain" />
+          </div>
+
+          <div class="space-y-3">
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              ${title}
+            </h1>
+            <p class="text-sm sm:text-base text-neutral-300 leading-relaxed">
+              ${message}
+            </p>
+          </div>
+
+          <!-- Subtle Animated Loading Indicator -->
+          <div class="max-w-xs mx-auto space-y-2 pt-1">
+            <div class="h-1.5 w-full rounded-full bg-neutral-800 overflow-hidden">
+              <div class="h-full w-2/3 rounded-full bg-gradient-to-r from-red-600 to-orange-500 animate-pulse"></div>
+            </div>
+            <p class="text-[11px] text-neutral-400">${eta}</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <a href="https://wa.me/${waPhone}?text=${encodeURIComponent('Hola OnFire Protect, necesito información comercial.')}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors inline-flex items-center justify-center gap-2">
+              <span>WhatsApp ${store.escapeHtml(ONFIRE_DATA.company.phone)}</span>
+            </a>
+            <a href="mailto:${store.escapeHtml(ONFIRE_DATA.company.email)}" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white font-semibold text-xs transition-colors inline-flex items-center justify-center gap-2">
+              <span>${store.escapeHtml(ONFIRE_DATA.company.email)}</span>
+            </a>
+          </div>
+        </main>
+
+        <footer class="relative max-w-4xl w-full mx-auto pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-neutral-500">
+          <span>${store.escapeHtml(ONFIRE_DATA.company.location)}</span>
+          <a href="#/login" class="text-neutral-400 hover:text-white font-medium transition-colors">
+            Acceso Administrador →
+          </a>
+        </footer>
+      </div>
+    `;
   }
 }
 

@@ -11,6 +11,15 @@ export const adminSettingsView = {
   render() {
     const config = store.getSiteConfig();
     const notifications = config.notifications || { newOrder: true, newQuote: true, lowStock: true };
+    const maintenance = config.maintenance || {
+      enabled: false,
+      title: 'Sitio en Mantenimiento y Actualización',
+      message: 'Estamos realizando mejoras técnicas en nuestra plataforma para ofrecerte una mejor experiencia. Muy pronto estaremos completamente en línea.',
+      etaText: 'Atención comercial y cotizaciones disponibles por nuestros canales directos.',
+      previewKey: 'onfire-preview'
+    };
+    const originBase = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://onfireprotect.com';
+    const previewUrl = `${originBase}/?preview=${encodeURIComponent(maintenance.previewKey || 'onfire-preview')}`;
 
     const contentHtml = `
       <div class="space-y-6 max-w-4xl">
@@ -19,11 +28,61 @@ export const adminSettingsView = {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Configuración del Sistema</h1>
-            <p class="text-xs text-neutral-500">Ajustes generales de la empresa, parámetros fiscales de Ecuador y alertas operativas.</p>
+            <p class="text-xs text-neutral-500">Ajustes generales de la empresa, modo mantenimiento, parámetros SRI y alertas.</p>
           </div>
           <button id="btn-save-settings" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm">
             Guardar Configuración
           </button>
+        </div>
+
+        <!-- 0. Maintenance Mode & Admin Preview -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-neutral-100 border border-neutral-200/70 text-neutral-700 flex items-center justify-center">${adminIcon('shield', 'w-4 h-4')}</span>
+              <div>
+                <h2 class="text-sm font-bold text-neutral-900">Modo Mantenimiento (Sitio en Desarrollo)</h2>
+                <p class="text-[11px] text-neutral-500">Muestra pantalla en actualización a visitantes mientras tú ves el sitio completo.</p>
+              </div>
+            </div>
+            <span id="maint-status-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${maintenance.enabled ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+              ${maintenance.enabled ? 'Mantenimiento Activo' : 'Sitio Público'}
+            </span>
+          </div>
+
+          <label class="flex items-center justify-between p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 cursor-pointer">
+            <div>
+              <span class="font-bold text-neutral-900 text-xs block">Activar pantalla de mantenimiento para visitantes públicos</span>
+              <span class="text-[11px] text-neutral-500">Con tu sesión de Administrador o el enlace de vista previa seguirás viendo toda la web normal.</span>
+            </div>
+            <input type="checkbox" id="set-maint-enabled" ${maintenance.enabled ? 'checked' : ''} class="w-4 h-4 rounded border-neutral-300 text-red-600 focus:ring-0" />
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título en Pantalla de Mantenimiento</label>
+              <input type="text" id="set-maint-title" value="${store.escapeHtml(maintenance.title || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Llave Secreta de Vista Previa (?preview=...)</label>
+              <input type="text" id="set-maint-key" value="${store.escapeHtml(maintenance.previewKey || 'onfire-preview')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 font-mono text-xs focus:bg-white focus:outline-none focus:border-red-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-neutral-700 mb-1">Mensaje para Visitantes</label>
+              <textarea id="set-maint-message" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500">${store.escapeHtml(maintenance.message || '')}</textarea>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase text-neutral-400 block">Enlace privado para probar sin iniciar sesión Admin (ej. móvil / incógnito):</span>
+              <code id="maint-preview-url" class="text-[11px] font-mono text-neutral-800 break-all">${store.escapeHtml(previewUrl)}</code>
+            </div>
+            <button type="button" id="btn-copy-preview-url" class="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-[11px] font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5">
+              ${adminIcon('copy', 'w-3.5 h-3.5')}
+              <span>Copiar enlace</span>
+            </button>
+          </div>
         </div>
 
         <!-- 1. Fiscal and Commercial Parameters -->
@@ -135,10 +194,41 @@ export const adminSettingsView = {
   mount() {
     adminLayout.mount();
 
+    const maintKeyInput = document.getElementById('set-maint-key');
+    const maintUrlEl = document.getElementById('maint-preview-url');
+    const copyPrevBtn = document.getElementById('btn-copy-preview-url');
+    const originBase = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://onfireprotect.com';
+
+    if (maintKeyInput && maintUrlEl) {
+      maintKeyInput.addEventListener('input', () => {
+        const keyVal = maintKeyInput.value.trim() || 'onfire-preview';
+        maintUrlEl.textContent = `${originBase}/?preview=${encodeURIComponent(keyVal)}`;
+      });
+    }
+    if (copyPrevBtn && maintUrlEl) {
+      copyPrevBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(maintUrlEl.textContent || '');
+          toast.show({ title: 'Enlace copiado', message: 'Compártelo o ábrelo en incógnito para ver el sitio en desarrollo.', type: 'success' });
+        } catch (_) {
+          toast.show({ title: 'Enlace de vista previa', message: maintUrlEl.textContent || '', type: 'info' });
+        }
+      });
+    }
+
     const saveBtn = document.getElementById('btn-save-settings');
     if (saveBtn) {
       saveBtn.addEventListener('click', () => {
         const cfg = JSON.parse(JSON.stringify(store.getSiteConfig()));
+        const maintEnabled = !!document.getElementById('set-maint-enabled')?.checked;
+        const maintKey = (document.getElementById('set-maint-key')?.value || 'onfire-preview').trim() || 'onfire-preview';
+        cfg.maintenance = {
+          ...(cfg.maintenance || {}),
+          enabled: maintEnabled,
+          title: (document.getElementById('set-maint-title')?.value || '').trim() || 'Sitio en Mantenimiento y Actualización',
+          message: (document.getElementById('set-maint-message')?.value || '').trim() || 'Estamos realizando mejoras técnicas en nuestra plataforma.',
+          previewKey: maintKey
+        };
         cfg.company.legalName = document.getElementById('set-legal-name')?.value || cfg.company.legalName;
         cfg.company.ruc = document.getElementById('set-ruc')?.value || cfg.company.ruc;
         cfg.company.address = document.getElementById('set-address')?.value || cfg.company.address;
@@ -148,9 +238,14 @@ export const adminSettingsView = {
           lowStock: !!document.getElementById('set-alert-stock')?.checked
         };
         store.saveSiteConfig(cfg);
+        const pill = document.getElementById('maint-status-pill');
+        if (pill) {
+          pill.className = `px-2.5 py-1 rounded-full text-[10px] font-bold border ${maintEnabled ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`;
+          pill.textContent = maintEnabled ? 'Mantenimiento Activo' : 'Sitio Público';
+        }
         toast.show({
           title: "Configuración guardada",
-          message: "Parámetros comerciales y alertas actualizados correctamente.",
+          message: maintEnabled ? "Modo mantenimiento activado para visitantes públicos." : "Parámetros guardados y sitio visible para todo el público.",
           type: "success"
         });
       });
