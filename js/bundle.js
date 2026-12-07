@@ -3385,8 +3385,108 @@ const whatsappWidget = new WhatsAppWidget();
 
 
 const modals = {
-  // Generador PDF 1.4 nativo para fichas técnicas (sin dependencias externas, formato A4 real)
-  buildTechSheetPdfBlob(product) {
+  // Convierte logo o imagen del producto a JPEG RGB incrustable en PDF (/DCTDecode)
+  rasterizeImageForPdf(src, boxW = 320, boxH = 260, bgColor = '#f4f5f7', fallbackType = 'none') {
+    return new Promise((resolve) => {
+      const drawFallbackLogo = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 160;
+          c.height = 160;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, 160, 160);
+          // Escudo/circulo exterior estilo emblema OnFire
+          ctx.lineWidth = 10;
+          ctx.strokeStyle = '#111827';
+          ctx.beginPath();
+          ctx.arc(80, 82, 56, Math.PI * 0.72, Math.PI * 1.72);
+          ctx.stroke();
+          // Llama principal roja/naranja
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(46, 86);
+          ctx.quadraticCurveTo(64, 48, 114, 22);
+          ctx.quadraticCurveTo(106, 56, 82, 74);
+          ctx.quadraticCurveTo(104, 74, 114, 62);
+          ctx.quadraticCurveTo(110, 96, 84, 108);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.moveTo(84, 108);
+          ctx.quadraticCurveTo(116, 104, 128, 70);
+          ctx.quadraticCurveTo(130, 118, 92, 134);
+          ctx.quadraticCurveTo(62, 140, 64, 116);
+          ctx.closePath();
+          ctx.fill();
+          const dataUrl = c.toDataURL('image/jpeg', 0.92);
+          const bin = atob(dataUrl.split(',')[1]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          resolve({ bytes, width: c.width, height: c.height });
+        } catch (e) {
+          resolve(null);
+        }
+      };
+
+      if (!src) {
+        if (fallbackType === 'logo') return drawFallbackLogo();
+        return resolve(null);
+      }
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      const timer = setTimeout(() => {
+        if (fallbackType === 'logo') drawFallbackLogo();
+        else resolve(null);
+      }, 2500);
+
+      img.onload = () => {
+        clearTimeout(timer);
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = boxW;
+          canvas.height = boxH;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(0, 0, boxW, boxH);
+
+          const natW = img.naturalWidth || img.width || boxW;
+          const natH = img.naturalHeight || img.height || boxH;
+          const pad = fallbackType === 'logo' ? 4 : 20;
+          const availW = boxW - pad * 2;
+          const availH = boxH - pad * 2;
+          const scale = Math.min(availW / natW, availH / natH);
+          const drawW = natW * scale;
+          const drawH = natH * scale;
+          const dx = (boxW - drawW) / 2;
+          const dy = (boxH - drawH) / 2;
+
+          ctx.drawImage(img, dx, dy, drawW, drawH);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          const bin = atob(dataUrl.split(',')[1]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          resolve({ bytes, width: boxW, height: boxH });
+        } catch (err) {
+          if (fallbackType === 'logo') drawFallbackLogo();
+          else resolve(null);
+        }
+      };
+
+      img.onerror = () => {
+        clearTimeout(timer);
+        if (fallbackType === 'logo') drawFallbackLogo();
+        else resolve(null);
+      };
+
+      img.src = src;
+    });
+  },
+
+  // Generador PDF 1.4 estilo hoja técnica industrial (Bosch / Detnov / Siemens) con logo y foto
+  async buildTechSheetPdfBlob(product) {
     const cleanText = (val) => String(val || '')
       .replace(/[“”]/g, '"')
       .replace(/[‘’]/g, "'")
@@ -3400,15 +3500,15 @@ const modals = {
       const out = [];
       for (let i = 0; i < s.length; i++) {
         const code = s.charCodeAt(i);
-        if (code === 0x2022) { out.push(0x95); continue; } // bullet
-        if (code === 0x20AC) { out.push(0x80); continue; } // euro
+        if (code === 0x2022) { out.push(0x95); continue; }
+        if (code === 0x20AC) { out.push(0x80); continue; }
         if (code >= 0x20 && code <= 0x7E) {
           if (code === 0x28 || code === 0x29 || code === 0x5C) out.push(0x5C);
           out.push(code);
         } else if (code >= 0xA0 && code <= 0xFF) {
           out.push(code);
         } else {
-          out.push(0x2D); // fallback '-'
+          out.push(0x2D);
         }
       }
       return out;
@@ -3449,6 +3549,12 @@ const modals = {
       return lines.length ? lines : [''];
     };
 
+    // Rasterizar logo OnFire e imagen del equipo en paralelo
+    const [logoImg, prodImg] = await Promise.all([
+      this.rasterizeImageForPdf('assets/images/logo-emblem.png', 160, 160, '#ffffff', 'logo'),
+      this.rasterizeImageForPdf(product.thumbnail || 'assets/images/prod-dod-220.svg', 340, 260, '#f4f5f7', 'none')
+    ]);
+
     const pagesCmds = [];
     let cmds = [];
     let y = 785;
@@ -3466,134 +3572,196 @@ const modals = {
 
     const pushAsciiCmd = (s) => cmds.push(strToAsciiBytes(s));
 
+    const skuCode = (product.id || 'ONFIRE').toUpperCase();
+
     const startPage = (isFirst = false) => {
       cmds = [];
-      // Top red accent bar
-      pushAsciiCmd('0.86 0.15 0.15 rg 42 812 511 3 re f\n');
-      pushPdfText(42, 792, 'ONFIRE PROTECT', 'F2', 13, [0.06, 0.08, 0.11]);
-      pushPdfText(162, 792, 'FICHA T\u00c9CNICA OFICIAL', 'F1', 9, [0.45, 0.48, 0.54]);
-      pushPdfText(420, 792, (product.id || '').toUpperCase(), 'F2', 9, [0.86, 0.15, 0.15]);
-      pushAsciiCmd('0.88 0.90 0.92 RG 0.8 w 42 782 m 553 782 l S\n');
-      y = isFirst ? 758 : 756;
+      // Barra superior corporativa roja Bosch/OnFire
+      pushAsciiCmd('0.86 0.15 0.15 rg 36 814 523 3.5 re f\n');
+
+      // Logo gráfico a la izquierda + Nombre de empresa
+      if (logoImg) {
+        pushAsciiCmd(`q 30 0 0 30 36 774 cm /ImLogo Do Q\n`);
+      }
+      const brandTextX = logoImg ? 73 : 36;
+      pushPdfText(brandTextX, 791, 'ON', 'F2', 13, [0.05, 0.07, 0.10]);
+      pushPdfText(brandTextX + 21, 791, 'FIRE', 'F2', 13, [0.86, 0.15, 0.15]);
+      pushPdfText(brandTextX, 779, 'PROTECT  |  SISTEMAS CONTRA INCENDIOS', 'F1', 7.2, [0.42, 0.46, 0.52]);
+
+      // Bloque derecho estructurado estilo hoja técnica europea (Bosch/Detnov)
+      pushAsciiCmd('0.96 0.97 0.98 rg 370 773 189 33 re f\n');
+      pushAsciiCmd('0.86 0.88 0.91 RG 0.6 w 370 773 189 33 re S\n');
+      pushPdfText(378, 794, 'FICHA T\u00c9CNICA OFICIAL', 'F2', 8, [0.06, 0.08, 0.11]);
+      pushPdfText(378, 781, `REF: ${skuCode}`, 'F2', 8.5, [0.86, 0.15, 0.15]);
+      pushPdfText(506, 781, 'REV. 2026', 'F1', 7.5, [0.45, 0.49, 0.55]);
+
+      // Línea base del encabezado
+      pushAsciiCmd('0.84 0.87 0.90 RG 0.8 w 36 765 m 559 765 l S\n');
+      y = isFirst ? 746 : 744;
     };
 
     const ensureSpace = (needed) => {
-      if (y - needed < 68) {
+      if (y - needed < 66) {
         pagesCmds.push(cmds);
         startPage(false);
       }
     };
 
+    const drawSectionHeader = (label) => {
+      ensureSpace(32);
+      pushAsciiCmd(`0.86 0.15 0.15 rg 36 ${(y - 1).toFixed(1)} 3 10 re f\n`);
+      pushPdfText(44, y, label, 'F2', 9.5, [0.05, 0.07, 0.10]);
+      y -= 7;
+      pushAsciiCmd(`0.85 0.88 0.91 RG 0.7 w 36 ${y.toFixed(1)} m 559 ${y.toFixed(1)} l S\n`);
+      y -= 14;
+    };
+
     startPage(true);
 
-    // Brand + Category
-    pushPdfText(42, y, `${product.brand || 'OnFire'}  |  ${product.categoryName || product.category || ''}`, 'F2', 9, [0.86, 0.15, 0.15]);
-    y -= 20;
+    // ZONA OVERVIEW: Imagen del equipo a la izquierda + Título/Descripción a la derecha
+    const imgBoxW = 148;
+    const imgBoxH = 116;
+    const heroTopY = y + 8;
 
-    // Product Title
-    const titleLines = wrapText(product.name || '', 56);
-    for (const tl of titleLines) {
-      ensureSpace(22);
-      pushPdfText(42, y, tl, 'F2', 16, [0.05, 0.07, 0.10]);
-      y -= 20;
+    if (prodImg) {
+      pushAsciiCmd(`0.96 0.965 0.975 rg 36 ${(heroTopY - imgBoxH).toFixed(1)} ${imgBoxW} ${imgBoxH} re f\n`);
+      pushAsciiCmd(`0.86 0.88 0.91 RG 0.6 w 36 ${(heroTopY - imgBoxH).toFixed(1)} ${imgBoxW} ${imgBoxH} re S\n`);
+      pushAsciiCmd(`q ${(imgBoxW - 12)} 0 0 ${(imgBoxH - 12)} 42 ${(heroTopY - imgBoxH + 6).toFixed(1)} cm /ImProd Do Q\n`);
     }
-    y -= 4;
 
-    // Price / Availability strip
-    const commercialLine = (product.type === 'direct_sale' && product.price != null)
-      ? `Precio unitario referencial: $${Number(product.price).toFixed(2)} USD + IVA 15%   |   Disponibilidad: ${product.availability || 'Disponible'}`
-      : `Modalidad: Venta bajo cotizacion tecnica de proyecto   |   Disponibilidad: ${product.availability || 'Bajo pedido'}`;
-    pushAsciiCmd('0.96 0.97 0.98 rg 42 ' + (y - 8).toFixed(1) + ' 511 22 re f\n');
-    pushPdfText(50, y, commercialLine, 'F2', 8.5, [0.20, 0.25, 0.32]);
-    y -= 26;
+    const infoX = prodImg ? 200 : 36;
+    const titleMaxChars = prodImg ? 42 : 60;
+    const descMaxChars = prodImg ? 64 : 94;
 
-    // Description
+    let rightY = y;
+    pushPdfText(infoX, rightY, `${(product.brand || 'OnFire').toUpperCase()}  |  ${product.categoryName || product.category || ''}`, 'F2', 8.5, [0.86, 0.15, 0.15]);
+    rightY -= 18;
+
+    const titleLines = wrapText(product.name || '', titleMaxChars);
+    for (const tl of titleLines) {
+      pushPdfText(infoX, rightY, tl, 'F2', 14.5, [0.05, 0.07, 0.10]);
+      rightY -= 18;
+    }
+    rightY -= 2;
+
     const desc = product.description || product.shortDescription || '';
     if (desc) {
-      const descLines = wrapText(desc, 92);
+      const descLines = wrapText(desc, descMaxChars);
       for (const dl of descLines) {
-        ensureSpace(14);
-        pushPdfText(42, y, dl, 'F1', 9.5, [0.28, 0.32, 0.38]);
-        y -= 13.5;
+        pushPdfText(infoX, rightY, dl, 'F1', 8.8, [0.28, 0.32, 0.38]);
+        rightY -= 12.2;
+      }
+    }
+
+    // Franja de estado comercial debajo del texto derecho
+    rightY -= 4;
+    const availStr = product.availability || (product.type === 'direct_sale' ? 'Disponible' : 'Bajo cotizaci\u00f3n');
+    const commercialSummary = (product.type === 'direct_sale' && product.price != null)
+      ? `Precio referencial: $${Number(product.price).toFixed(2)} USD + IVA 15%   |   Stock: ${availStr}`
+      : `Modalidad: Venta por proyecto / cotizaci\u00f3n   |   Estado: ${availStr}`;
+    const boxW = prodImg ? (559 - infoX) : 523;
+    pushAsciiCmd(`0.95 0.96 0.98 rg ${infoX} ${(rightY - 6).toFixed(1)} ${boxW} 18 re f\n`);
+    pushPdfText(infoX + 8, rightY, commercialSummary, 'F2', 8, [0.15, 0.20, 0.28]);
+    rightY -= 16;
+
+    y = Math.min(heroTopY - imgBoxH - 18, rightY - 12);
+
+    // ZONA 2: CARACTERÍSTICAS PRINCIPALES (Grid modular de 2 columnas estilo Bosch/Siemens)
+    const features = product.features || [];
+    if (features.length > 0) {
+      drawSectionHeader('CARACTER\u00cdSTICAS PRINCIPALES');
+      for (let i = 0; i < features.length; i += 2) {
+        const leftLines = wrapText(features[i], 43);
+        const rightLines = features[i + 1] ? wrapText(features[i + 1], 43) : [];
+        const blockLines = Math.max(leftLines.length, rightLines.length);
+        const blockH = blockLines * 11.5 + 5;
+        ensureSpace(blockH);
+
+        // Cuadrito rojo indicador en columna izquierda
+        pushAsciiCmd(`0.86 0.15 0.15 rg 38 ${(y + 1.5).toFixed(1)} 3.5 3.5 re f\n`);
+        let ly = y;
+        for (const ll of leftLines) {
+          pushPdfText(47, ly, ll, 'F1', 8.5, [0.20, 0.24, 0.30]);
+          ly -= 11.5;
+        }
+
+        if (rightLines.length > 0) {
+          pushAsciiCmd(`0.86 0.15 0.15 rg 304 ${(y + 1.5).toFixed(1)} 3.5 3.5 re f\n`);
+          let ry = y;
+          for (const rl of rightLines) {
+            pushPdfText(313, ry, rl, 'F1', 8.5, [0.20, 0.24, 0.30]);
+            ry -= 11.5;
+          }
+        }
+        y -= blockH;
       }
       y -= 10;
     }
 
-    // Features
-    const features = product.features || [];
-    if (features.length > 0) {
-      ensureSpace(28);
-      pushPdfText(42, y, 'CARACTER\u00cdSTICAS PRINCIPALES', 'F2', 9.5, [0.06, 0.08, 0.11]);
-      y -= 6;
-      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
-      y -= 14;
-      for (const f of features) {
-        const fLines = wrapText(f, 88);
-        ensureSpace(fLines.length * 13 + 4);
-        fLines.forEach((fl, idx) => {
-          pushPdfText(idx === 0 ? 48 : 58, y, idx === 0 ? `\u2022  ${fl}` : fl, 'F1', 9, [0.22, 0.26, 0.32]);
-          y -= 13;
-        });
-      }
-      y -= 8;
-    }
-
-    // Specifications table
+    // ZONA 3: ESPECIFICACIONES TÉCNICAS CERTIFICADAS (Tabla de alta legibilidad con cabecera oscura)
     const specifications = product.specifications || [];
     if (specifications.length > 0) {
+      drawSectionHeader('ESPECIFICACIONES T\u00c9CNICAS CERTIFICADAS');
+
+      // Cabecera de tabla
       ensureSpace(36);
-      pushPdfText(42, y, 'ESPECIFICACIONES T\u00c9CNICAS CERTIFICADAS', 'F2', 9.5, [0.06, 0.08, 0.11]);
-      y -= 6;
-      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
-      y -= 14;
+      pushAsciiCmd(`0.07 0.09 0.13 rg 36 ${(y - 6).toFixed(1)} 523 18 re f\n`);
+      pushPdfText(44, y, 'PAR\u00c1METRO', 'F2', 8, [1, 1, 1]);
+      pushPdfText(224, y, 'ESPECIFICACI\u00d3N', 'F2', 8, [1, 1, 1]);
+      y -= 20;
 
       specifications.forEach((spec, idx) => {
         const labelLines = wrapText(spec.label || '', 30);
-        const valLines = wrapText(spec.value || '', 56);
+        const valLines = wrapText(spec.value || '', 58);
         const rowLines = Math.max(labelLines.length, valLines.length);
-        const rowH = rowLines * 13 + 8;
+        const rowH = rowLines * 12 + 7;
         ensureSpace(rowH + 4);
 
         if (idx % 2 === 0) {
-          pushAsciiCmd(`0.96 0.97 0.98 rg 42 ${(y - rowH + 10).toFixed(1)} 511 ${rowH.toFixed(1)} re f\n`);
+          pushAsciiCmd(`0.965 0.97 0.98 rg 36 ${(y - rowH + 9).toFixed(1)} 523 ${rowH.toFixed(1)} re f\n`);
         }
         let rowY = y;
         for (let r = 0; r < rowLines; r++) {
-          if (labelLines[r]) pushPdfText(48, rowY, labelLines[r], 'F2', 8.5, [0.35, 0.40, 0.48]);
-          if (valLines[r]) pushPdfText(225, rowY, valLines[r], 'F1', 8.8, [0.08, 0.10, 0.14]);
-          rowY -= 13;
+          if (labelLines[r]) pushPdfText(44, rowY, labelLines[r], 'F2', 8.3, [0.32, 0.37, 0.44]);
+          if (valLines[r]) pushPdfText(224, rowY, valLines[r], 'F1', 8.5, [0.06, 0.08, 0.12]);
+          rowY -= 12;
         }
         y -= rowH;
-        pushAsciiCmd(`0.90 0.92 0.94 RG 0.4 w 42 ${(y + 10).toFixed(1)} m 553 ${(y + 10).toFixed(1)} l S\n`);
+        pushAsciiCmd(`0.89 0.91 0.94 RG 0.4 w 36 ${(y + 9).toFixed(1)} m 559 ${(y + 9).toFixed(1)} l S\n`);
       });
-      y -= 8;
+      y -= 10;
     }
 
-    // Applications
+    // ZONA 4: APLICACIONES Y RESPALDO EN ECUADOR
     const applications = product.applications || [];
     if (applications.length > 0) {
-      ensureSpace(28);
-      pushPdfText(42, y, 'APLICACIONES RECOMENDADAS', 'F2', 9.5, [0.06, 0.08, 0.11]);
-      y -= 6;
-      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
-      y -= 14;
+      drawSectionHeader('APLICACIONES Y SUMINISTRO EN ECUADOR');
       for (const app of applications) {
         const aLines = wrapText(app, 88);
-        ensureSpace(aLines.length * 13 + 4);
-        aLines.forEach((al, idx) => {
-          pushPdfText(idx === 0 ? 48 : 58, y, idx === 0 ? `\u2022  ${al}` : al, 'F1', 9, [0.22, 0.26, 0.32]);
-          y -= 13;
-        });
+        ensureSpace(aLines.length * 12 + 4);
+        pushAsciiCmd(`0.07 0.09 0.13 rg 38 ${(y + 1.5).toFixed(1)} 3 3 re f\n`);
+        for (const al of aLines) {
+          pushPdfText(47, y, al, 'F1', 8.5, [0.20, 0.24, 0.30]);
+          y -= 12;
+        }
       }
+      y -= 6;
     }
+
+    // Bloque final de garantía/facturación SRI
+    ensureSpace(34);
+    pushAsciiCmd(`0.96 0.97 0.98 rg 36 ${(y - 20).toFixed(1)} 523 26 re f\n`);
+    pushAsciiCmd(`0.86 0.88 0.91 RG 0.5 w 36 ${(y - 20).toFixed(1)} 523 26 re S\n`);
+    pushPdfText(44, y - 4, 'Respaldo OnFire Protect Ecuador: Facturaci\u00f3n electr\u00f3nica SRI (IVA 15%), despacho en Guayaquil 24-48h y env\u00edos a todo el Ecuador.', 'F2', 7.8, [0.18, 0.22, 0.28]);
+    pushPdfText(44, y - 15, `Asesor\u00eda de ingenier\u00eda y cotizaciones: ${ONFIRE_DATA.company.email}  |  WhatsApp: ${ONFIRE_DATA.company.phone}  |  ${ONFIRE_DATA.company.location}`, 'F1', 7.4, [0.40, 0.44, 0.50]);
 
     pagesCmds.push(cmds);
 
-    // Add consistent footer with page numbers to every page
+    // Pie de página corporativo en todas las hojas
     const totalPages = pagesCmds.length;
     const finalizedStreams = pagesCmds.map((pageArr, pIdx) => {
       const fCmds = [...pageArr];
-      fCmds.push(strToAsciiBytes('0.88 0.90 0.92 RG 0.6 w 42 52 m 553 52 l S\n'));
+      fCmds.push(strToAsciiBytes('0.86 0.88 0.91 RG 0.6 w 36 48 m 559 48 l S\n'));
       const leftFooter = `OnFire Protect Ecuador  |  ${ONFIRE_DATA.company.location}  |  ${ONFIRE_DATA.company.email}  |  ${ONFIRE_DATA.company.phone}`;
       const rightFooter = `P\u00e1g. ${pIdx + 1} de ${totalPages}`;
       const buildFooterText = (x, py, txt, f, sz) => {
@@ -3606,31 +3774,57 @@ const modals = {
         for (let i = 0; i < suf.length; i++) b[pre.length + tb.length + i] = suf.charCodeAt(i);
         return b;
       };
-      fCmds.push(buildFooterText(42, 38, leftFooter, 'F1', 7.5));
-      fCmds.push(buildFooterText(512, 38, rightFooter, 'F1', 7.5));
+      fCmds.push(buildFooterText(36, 35, leftFooter, 'F1', 7.3));
+      fCmds.push(buildFooterText(522, 35, rightFooter, 'F1', 7.3));
       return concatBytes(fCmds);
     });
 
-    // Assemble PDF objects
-    // 1: Catalog, 2: Pages, 3: Helvetica Regular, 4: Helvetica Bold, 5..: Page + Content pairs
+    // Ensamblado de objetos PDF 1.4
+    // 1 Catalog, 2 Pages, 3 Helvetica, 4 Helvetica-Bold, optional 5 ImLogo, optional 6 ImProd, then Pages+Contents
     const objects = [];
-    const pageObjNums = [];
+    objects.push(strToAsciiBytes(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`));
+
     let nextObj = 5;
+    let logoObjNum = null;
+    let prodObjNum = null;
+    if (logoImg) { logoObjNum = nextObj++; }
+    if (prodImg) { prodObjNum = nextObj++; }
+
+    const pageObjNums = [];
     for (let i = 0; i < finalizedStreams.length; i++) {
       pageObjNums.push(nextObj);
       nextObj += 2;
     }
 
-    objects.push(strToAsciiBytes(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`));
     objects.push(strToAsciiBytes(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj\n`));
     objects.push(strToAsciiBytes(`3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n`));
     objects.push(strToAsciiBytes(`4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n`));
+
+    if (logoImg) {
+      objects.push(concatBytes([
+        strToAsciiBytes(`${logoObjNum} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${logoImg.width} /Height ${logoImg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoImg.bytes.length} >>\nstream\n`),
+        logoImg.bytes,
+        strToAsciiBytes(`\nendstream\nendobj\n`)
+      ]));
+    }
+    if (prodImg) {
+      objects.push(concatBytes([
+        strToAsciiBytes(`${prodObjNum} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${prodImg.width} /Height ${prodImg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${prodImg.bytes.length} >>\nstream\n`),
+        prodImg.bytes,
+        strToAsciiBytes(`\nendstream\nendobj\n`)
+      ]));
+    }
+
+    const xObjectEntries = [];
+    if (logoObjNum) xObjectEntries.push(`/ImLogo ${logoObjNum} 0 R`);
+    if (prodObjNum) xObjectEntries.push(`/ImProd ${prodObjNum} 0 R`);
+    const xObjectDict = xObjectEntries.length ? `/XObject << ${xObjectEntries.join(' ')} >>` : '';
 
     for (let i = 0; i < finalizedStreams.length; i++) {
       const pNum = pageObjNums[i];
       const cNum = pNum + 1;
       const streamBytes = finalizedStreams[i];
-      objects.push(strToAsciiBytes(`${pNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cNum} 0 R >>\nendobj\n`));
+      objects.push(strToAsciiBytes(`${pNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> ${xObjectDict} >> /Contents ${cNum} 0 R >>\nendobj\n`));
       objects.push(concatBytes([
         strToAsciiBytes(`${cNum} 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`),
         streamBytes,
@@ -3660,7 +3854,7 @@ const modals = {
     return new Blob(chunks, { type: 'application/pdf' });
   },
 
-  downloadTechSheetPdf(product) {
+  async downloadTechSheetPdf(product) {
     if (!product) return;
     if (product.datasheetUrl && (product.datasheetUrl.startsWith('uploads/') || product.datasheetUrl.startsWith('http'))) {
       const a = document.createElement('a');
@@ -3674,7 +3868,7 @@ const modals = {
       return;
     }
 
-    const blob = this.buildTechSheetPdfBlob(product);
+    const blob = await this.buildTechSheetPdfBlob(product);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -3736,18 +3930,21 @@ const modals = {
         </div>
 
         <!-- Sheet Content Body -->
-        <div id="printable-tech-sheet" class="p-6 sm:p-8 overflow-y-auto space-y-6 text-neutral-700 text-xs sm:text-sm bg-[#f8fafc]">
-          <div class="flex items-start justify-between pb-5 border-b border-neutral-200">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-xl font-black text-neutral-900 tracking-wider">ON<span class="text-red-600">FIRE</span></span>
-                <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-white text-neutral-600 border border-neutral-200">Canal Técnico Oficial</span>
+        <div id="printable-tech-sheet" class="p-6 sm:p-8 overflow-y-auto space-y-5 text-neutral-700 text-xs sm:text-sm bg-white border-t-[3px] border-red-600">
+          <div class="flex items-start justify-between pb-4 border-b border-neutral-200 gap-4">
+            <div class="flex items-center gap-3">
+              <img src="assets/images/logo-emblem.png" alt="OnFire Protect" class="w-9 h-9 object-contain shrink-0" />
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-lg font-black text-neutral-950 tracking-tight">ON <span class="text-red-600">FIRE</span></span>
+                  <span class="text-[9px] uppercase font-bold tracking-[0.2em] text-neutral-500">PROTECT</span>
+                </div>
+                <p class="text-[11px] text-neutral-500">Sistemas Contra Incendios · Guayaquil, Ecuador</p>
               </div>
-              <p class="text-xs text-neutral-500">Protección y Soluciones Contra Incendios · Guayaquil, Ecuador</p>
             </div>
-            <div class="text-right">
+            <div class="px-3 py-2 rounded-lg bg-[#f8fafc] border border-neutral-200 text-right shrink-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">Ficha Técnica Oficial</span>
               <span class="text-xs font-mono font-bold text-red-600 block">${store.escapeHtml((product.id || '').toUpperCase())}</span>
-              <span class="text-[11px] text-neutral-400">Revisión Técnica 2026</span>
             </div>
           </div>
 
