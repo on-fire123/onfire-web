@@ -1,35 +1,115 @@
 /**
  * ONFIRE - CONFIGURACIÓN WEB (CMS VISUAL EN VIVO)
- * Módulo estrella para personalizar y editar secciones, textos, botones, banners y orden sin tocar código.
+ * Permite editar secciones, textos, botones, banner superior, orden, beneficios e identidad
+ * con vista previa real a escala y pantalla completa antes de publicar en producción.
  */
 
+import { ONFIRE_DATA } from '../data.js';
 import { store } from '../store.js';
 import { adminLayout, adminIcon } from './adminLayout.js';
+import { headerComponent } from '../components/header.js';
+import { footerComponent } from '../components/footer.js';
+import { homeView } from './homeView.js';
 import { toast } from '../components/toast.js';
+
+const CMS_DRAFT_KEY = 'onfire_cms_draft_v1';
 
 export const adminWebConfigView = {
   activeTab: 'hero', // 'hero', 'sections', 'banner', 'whatsapp', 'company', 'benefits', 'content'
   previewDevice: 'desktop', // 'desktop', 'tablet', 'mobile'
   draftConfig: null,
 
+  cloneConfig(cfg) {
+    return JSON.parse(JSON.stringify(cfg || {}));
+  },
+
+  normalizeDraft(rawCfg) {
+    const base = store.getDefaultSiteConfig();
+    const cfg = this.cloneConfig(rawCfg || base);
+    cfg.banner = { ...base.banner, ...(cfg.banner || {}) };
+    cfg.whatsapp = { ...base.whatsapp, ...(cfg.whatsapp || {}) };
+    cfg.company = { ...ONFIRE_DATA.company, ...(base.company || {}), ...(cfg.company || {}) };
+    cfg.home = { ...base.home, ...(cfg.home || {}) };
+    cfg.home.hero = { ...base.home.hero, ...(cfg.home.hero || {}) };
+    cfg.home.sectionsOrder = Array.isArray(cfg.home.sectionsOrder) && cfg.home.sectionsOrder.length
+      ? cfg.home.sectionsOrder
+      : [...base.home.sectionsOrder];
+    cfg.home.sectionsVisibility = { ...base.home.sectionsVisibility, ...(cfg.home.sectionsVisibility || {}) };
+    cfg.home.benefits = Array.isArray(cfg.home.benefits) && cfg.home.benefits.length
+      ? cfg.home.benefits
+      : this.cloneConfig(base.home.benefits);
+    return cfg;
+  },
+
+  loadInitialDraft(forceLive = false) {
+    if (!forceLive) {
+      try {
+        const savedDraft = localStorage.getItem(CMS_DRAFT_KEY);
+        if (savedDraft) {
+          return this.normalizeDraft(JSON.parse(savedDraft));
+        }
+      } catch (e) {
+        // Ignorar borrador corrupto
+      }
+    }
+    return this.normalizeDraft(store.getSiteConfig());
+  },
+
+  persistDraft() {
+    if (!this.draftConfig) return;
+    try {
+      localStorage.setItem(CMS_DRAFT_KEY, JSON.stringify(this.draftConfig));
+    } catch (e) {}
+  },
+
+  clearSavedDraft() {
+    try {
+      localStorage.removeItem(CMS_DRAFT_KEY);
+    } catch (e) {}
+  },
+
+  hasPendingDraftChanges() {
+    if (!this.draftConfig) return false;
+    try {
+      const liveNorm = this.normalizeDraft(store.getSiteConfig());
+      const draftNorm = this.normalizeDraft(this.draftConfig);
+      return JSON.stringify(liveNorm) !== JSON.stringify(draftNorm);
+    } catch (e) {
+      return false;
+    }
+  },
+
   render() {
-    // Cargar borrador actual desde el store
-    this.draftConfig = JSON.parse(JSON.stringify(store.getSiteConfig()));
+    if (!this.draftConfig) {
+      this.draftConfig = this.loadInitialDraft(false);
+    } else {
+      this.draftConfig = this.normalizeDraft(this.draftConfig);
+    }
+
     const config = this.draftConfig;
+    const hasUnsaved = this.hasPendingDraftChanges();
+    const benefitsCount = (config.home.benefits || []).length;
 
     const sectionsList = [
       { id: 'hero', name: 'Hero Principal', icon: 'web', desc: 'Título, subtítulo, CTAs e imagen' },
       { id: 'sections', name: 'Orden y Visibilidad', icon: 'inventory', desc: 'Reordenar y activar/desactivar' },
       { id: 'banner', name: 'Banner Superior', icon: 'megaphone', desc: 'Aviso promocional o evento' },
       { id: 'whatsapp', name: 'Widget WhatsApp', icon: 'chat', desc: 'Número, saludo y estado' },
-      { id: 'benefits', name: 'Beneficios (3 Pilares)', icon: 'shield', desc: 'Tecnología, soporte y stock' },
-      { id: 'content', name: 'Títulos de Secciones', icon: 'edit', desc: 'Catálogo, Soluciones, FAQ, etc.' },
-      { id: 'company', name: 'Identidad y Contacto', icon: 'building', desc: 'Razón social, RUC, teléfonos' }
+      { id: 'benefits', name: `Beneficios (${benefitsCount} Pilares)`, icon: 'shield', desc: 'Tecnología, soporte y stock' },
+      { id: 'content', name: 'Títulos de Secciones', icon: 'edit', desc: 'Catálogo, Soluciones, CTAs' },
+      { id: 'company', name: 'Identidad y Contacto', icon: 'building', desc: 'Dirección, teléfonos y horario' }
     ];
+
+    const previewWidthMap = {
+      desktop: { w: 1280, zoom: 0.31, label: 'ESCRITORIO (1280px)' },
+      tablet: { w: 768, zoom: 0.50, label: 'TABLET (768px)' },
+      mobile: { w: 375, zoom: 0.90, label: 'MÓVIL (375px)' }
+    };
+    const devSpec = previewWidthMap[this.previewDevice] || previewWidthMap.desktop;
 
     const contentHtml = `
       <div class="space-y-6">
-        
+
         <!-- Top Toolbar Header -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white border border-neutral-200/80 p-4 sm:p-5 rounded-2xl shadow-xs">
           <div class="flex items-center gap-3">
@@ -37,25 +117,29 @@ export const adminWebConfigView = {
               ${adminIcon('web', 'w-5 h-5')}
             </div>
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <h1 class="text-lg sm:text-xl font-black text-neutral-900">Configuración Web</h1>
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">CMS en Vivo</span>
+                <span id="cms-dirty-badge" class="${hasUnsaved ? 'inline-flex' : 'hidden'} items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Borrador sin publicar
+                </span>
               </div>
-              <p class="text-xs text-neutral-500">Edita el contenido visible de la página pública sin tocar código. Los cambios son instantáneos.</p>
+              <p class="text-xs text-neutral-500">Previsualiza los cambios en la web real antes de publicarlos.</p>
             </div>
           </div>
 
           <!-- Action Buttons -->
           <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <button id="cms-reset-btn" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors inline-flex items-center gap-1.5" title="Restablecer valores originales">
+            <button id="cms-reset-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors inline-flex items-center gap-1.5" title="Restablecer textos y orden originales">
               ${adminIcon('refresh', 'w-3.5 h-3.5')}
               <span>Restaurar</span>
             </button>
-            <button id="cms-save-draft-btn" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors inline-flex items-center gap-1.5">
+            <button id="cms-save-draft-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors inline-flex items-center gap-1.5">
               ${adminIcon('document', 'w-3.5 h-3.5')}
               <span>Guardar borrador</span>
             </button>
-            <button id="cms-publish-btn" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-semibold shadow-xs transition-colors inline-flex items-center gap-2">
+            <button id="cms-publish-btn" type="button" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-semibold shadow-xs transition-colors inline-flex items-center gap-2">
               ${adminIcon('check', 'w-3.5 h-3.5')}
               <span>Publicar cambios</span>
             </button>
@@ -68,10 +152,8 @@ export const adminWebConfigView = {
 
         <!-- 3-Column CMS Workspace -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          
-          <!-- ============================================== -->
-          <!-- COL 1: SECTIONS TREE & SELECTOR (3 cols)        -->
-          <!-- ============================================== -->
+
+          <!-- COL 1: SECTIONS TREE & SELECTOR (3 cols) -->
           <div class="lg:col-span-3 space-y-4">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-xs">
               <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-3 px-1">
@@ -79,7 +161,7 @@ export const adminWebConfigView = {
               </span>
               <div class="space-y-1.5">
                 ${sectionsList.map(sec => `
-                  <button data-tab="${sec.id}" class="cms-tab-btn w-full p-2.5 rounded-xl text-left transition-all flex items-center justify-between group ${
+                  <button type="button" data-tab="${sec.id}" class="cms-tab-btn w-full p-2.5 rounded-xl text-left transition-all flex items-center justify-between group ${
                     this.activeTab === sec.id
                       ? 'bg-[#eef1f6] text-neutral-900 border border-neutral-300 font-bold shadow-xs'
                       : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f8fafc]'
@@ -97,68 +179,67 @@ export const adminWebConfigView = {
               </div>
             </div>
 
-            <!-- Quick Tip Box -->
             <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 text-neutral-600 text-xs space-y-2 shadow-xs">
               <div class="flex items-center gap-2 text-neutral-900 font-bold">
                 <span class="text-red-600">${adminIcon('shield', 'w-4 h-4')}</span>
-                <span>Guía rápida CMS</span>
+                <span>Flujo de trabajo</span>
               </div>
               <p class="text-[11px] text-neutral-500 leading-relaxed">
-                Cambia el título del Hero o desactiva una sección. Al hacer clic en <strong class="text-neutral-900">Publicar</strong>, abre la página de inicio para ver cómo se transforma en tiempo real.
+                Cada cambio se refleja al instante en la vista previa central y en <strong class="text-neutral-900">Pantalla completa</strong> sin afectar la web pública hasta que pulses <strong class="text-neutral-900">Publicar cambios</strong>.
               </p>
             </div>
           </div>
 
-          <!-- ============================================== -->
-          <!-- COL 2: LIVE RESPONSIVE PREVIEW (5 cols)        -->
-          <!-- ============================================== -->
+          <!-- COL 2: LIVE RESPONSIVE REAL PREVIEW (5 cols) -->
           <div class="lg:col-span-5 space-y-3">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-3 shadow-xs flex flex-col">
-              
+
               <!-- Preview Toolbar -->
-              <div class="flex items-center justify-between pb-3 border-b border-neutral-100 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100 text-xs">
                 <div class="flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                  <span class="font-bold text-neutral-900">Vista Previa Dinámica</span>
+                  <span class="font-bold text-neutral-900">Vista Previa Real</span>
                 </div>
 
-                <!-- Device Switcher -->
-                <div class="flex items-center bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200 text-neutral-500 gap-0.5">
-                  <button id="prev-device-desktop" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'desktop' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Escritorio">
-                    ${adminIcon('monitor', 'w-4 h-4')}
+                <div class="flex items-center gap-2">
+                  <button type="button" id="cms-fullscreen-preview-btn" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white border border-neutral-200 text-[11px] font-semibold transition-colors">
+                    Pantalla completa
                   </button>
-                  <button id="prev-device-tablet" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'tablet' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Tablet">
-                    ${adminIcon('tablet', 'w-4 h-4')}
-                  </button>
-                  <button id="prev-device-mobile" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'mobile' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Móvil">
-                    ${adminIcon('smartphone', 'w-4 h-4')}
-                  </button>
+                  <div class="flex items-center bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200 text-neutral-500 gap-0.5">
+                    <button type="button" id="prev-device-desktop" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'desktop' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Escritorio (1280px)">
+                      ${adminIcon('monitor', 'w-4 h-4')}
+                    </button>
+                    <button type="button" id="prev-device-tablet" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'tablet' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Tablet (768px)">
+                      ${adminIcon('tablet', 'w-4 h-4')}
+                    </button>
+                    <button type="button" id="prev-device-mobile" class="device-switch px-2 py-1 rounded-lg text-xs transition-colors ${this.previewDevice === 'mobile' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'hover:text-neutral-900'}" title="Móvil (375px)">
+                      ${adminIcon('smartphone', 'w-4 h-4')}
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <!-- Preview Frame Container -->
-              <div class="py-4 flex justify-center bg-[#f4f5f7] rounded-xl mt-3 min-h-[460px] overflow-x-hidden overflow-y-auto max-h-[580px]">
-                <div id="cms-preview-frame" class="transition-all duration-300 w-full ${
+              <!-- Real Scaled Viewport Frame -->
+              <div id="cms-preview-scroll" class="py-3 px-2 flex justify-center bg-[#e9edf3] rounded-xl mt-3 h-[540px] overflow-x-auto overflow-y-auto">
+                <div id="cms-preview-frame" class="transition-all duration-200 bg-white shadow-md overflow-hidden self-start ${
                   this.previewDevice === 'mobile'
-                    ? 'max-w-[360px] border-x-4 border-t-8 border-b-8 border-neutral-800 rounded-3xl p-3 bg-white shadow-lg'
+                    ? 'border-[6px] border-neutral-900 rounded-3xl'
                     : this.previewDevice === 'tablet'
-                    ? 'max-w-[620px] border-x-4 border-neutral-300 rounded-2xl p-4 bg-white shadow-md'
-                    : 'w-full p-4'
-                }">
+                    ? 'border-2 border-neutral-300 rounded-xl'
+                    : 'rounded-lg border border-neutral-300'
+                }" style="width:${devSpec.w}px; zoom:${devSpec.zoom};">
                   ${this.renderLivePreviewContent(config)}
                 </div>
               </div>
 
               <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
-                <span>Modo: <strong class="text-neutral-800">${this.previewDevice.toUpperCase()}</strong></span>
-                <span class="text-emerald-600 font-mono font-semibold">Render Reactivo OK</span>
+                <span>Modo: <strong class="text-neutral-800">${devSpec.label}</strong></span>
+                <span class="text-emerald-600 font-mono font-semibold">Vista previa del borrador</span>
               </div>
             </div>
           </div>
 
-          <!-- ============================================== -->
-          <!-- COL 3: PROPERTY INSPECTOR & FORM (4 cols)      -->
-          <!-- ============================================== -->
+          <!-- COL 3: PROPERTY INSPECTOR & FORM (4 cols) -->
           <div class="lg:col-span-4 space-y-4">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
               <div class="flex items-center justify-between pb-3 border-b border-neutral-100 mb-4">
@@ -171,8 +252,7 @@ export const adminWebConfigView = {
                 </span>
               </div>
 
-              <!-- Inspector Form Container -->
-              <form id="cms-inspector-form" class="space-y-4 text-xs">
+              <form id="cms-inspector-form" class="space-y-4 text-xs" onsubmit="return false;">
                 ${this.renderInspectorFields(this.activeTab, config)}
               </form>
             </div>
@@ -187,6 +267,10 @@ export const adminWebConfigView = {
   },
 
   renderInspectorFields(tab, config) {
+    const heroImg = (config.home.hero && config.home.hero.image) || 'assets/images/prod-dod-220.svg';
+    const companyLoc = config.company.location || config.company.address || ONFIRE_DATA.company.location;
+    const companyHours = config.company.hours || config.company.schedule || ONFIRE_DATA.company.hours;
+
     switch (tab) {
       case 'hero':
         return `
@@ -224,11 +308,6 @@ export const adminWebConfigView = {
             </div>
 
             <div>
-              <label class="block font-semibold text-neutral-700 mb-1">Enlace Asesor Rápido</label>
-              <input type="text" id="field-hero-advisor" value="${this.escapeHtml(config.home.hero.ctaAdvisorText)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
-            </div>
-
-            <div>
               <label class="block font-semibold text-neutral-700 mb-1">Estado de Monitor (Pedestal Derecho)</label>
               <input type="text" id="field-hero-status" value="${this.escapeHtml(config.home.hero.systemStatus)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
@@ -236,11 +315,11 @@ export const adminWebConfigView = {
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto Hero</label>
               <select id="field-hero-image" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
-                <option value="assets/images/prod-dod-220.svg" ${config.home.hero.image.includes('dod-220') ? 'selected' : ''}>Detector Óptico Detnov DOD-220</option>
-                <option value="assets/images/prod-cad-150-mini.svg" ${config.home.hero.image.includes('cad-150') ? 'selected' : ''}>Central Analógica Detnov CAD-150</option>
-                <option value="assets/images/prod-dspa-5-1.svg" ${config.home.hero.image.includes('dspa') ? 'selected' : ''}>Generador de Aerosol DSPA 5-1</option>
-                <option value="assets/images/prod-sgd-010.svg" ${config.home.hero.image.includes('sgd-010') ? 'selected' : ''}>Sirena Direccionable Detnov SGD-010</option>
-                ${config.home.hero.image && config.home.hero.image.startsWith('uploads/') ? `<option value="${this.escapeHtml(config.home.hero.image)}" selected>Imagen personalizada (${this.escapeHtml(config.home.hero.image.split('/').pop())})</option>` : ''}
+                <option value="assets/images/prod-dod-220.svg" ${heroImg.includes('dod-220') ? 'selected' : ''}>Detector Óptico Detnov DOD-220</option>
+                <option value="assets/images/prod-cad-150-mini.svg" ${heroImg.includes('cad-150') ? 'selected' : ''}>Central Analógica Detnov CAD-150</option>
+                <option value="assets/images/prod-dspa-5-1.svg" ${heroImg.includes('dspa') ? 'selected' : ''}>Generador de Aerosol DSPA 5-1</option>
+                <option value="assets/images/prod-sgd-010.svg" ${heroImg.includes('sgd-010') ? 'selected' : ''}>Sirena Direccionable Detnov SGD-010</option>
+                ${heroImg && heroImg.startsWith('uploads/') ? `<option value="${this.escapeHtml(heroImg)}" selected>Imagen personalizada (${this.escapeHtml(heroImg.split('/').pop())})</option>` : ''}
               </select>
               <div class="mt-2">
                 <label class="block text-[11px] font-medium text-neutral-500 mb-1">O subir imagen propia (JPG, PNG, WEBP, SVG):</label>
@@ -271,7 +350,7 @@ export const adminWebConfigView = {
             <p class="text-neutral-500 text-[11px] leading-relaxed">
               Activa o desactiva secciones visibles en la portada y reorganiza su orden de aparición:
             </p>
-            <div class="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+            <div class="space-y-2 max-h-[430px] overflow-y-auto pr-1">
               ${config.home.sectionsOrder.map((secKey, idx) => {
                 const isVisible = config.home.sectionsVisibility[secKey] !== false;
                 const name = namesMap[secKey] || secKey;
@@ -279,14 +358,14 @@ export const adminWebConfigView = {
                   <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
                     <div class="flex items-center gap-2 truncate">
                       <span class="text-neutral-400 font-mono text-[10px] w-4">${idx + 1}.</span>
-                      <span class="font-medium text-neutral-900 truncate">${name}</span>
+                      <span class="font-medium text-neutral-900 truncate ${!isVisible ? 'line-through text-neutral-400' : ''}">${name}</span>
                     </div>
 
                     <div class="flex items-center gap-1.5 flex-shrink-0">
-                      <button type="button" data-move-up="${secKey}" class="p-1 rounded bg-white border border-neutral-200 hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900" title="Subir" ${idx === 0 ? 'disabled opacity-30' : ''}>
+                      <button type="button" data-move-up="${secKey}" class="px-1.5 py-1 rounded bg-white border border-neutral-200 hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 disabled:opacity-30" title="Subir" ${idx === 0 ? 'disabled' : ''}>
                         ▲
                       </button>
-                      <button type="button" data-move-down="${secKey}" class="p-1 rounded bg-white border border-neutral-200 hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900" title="Bajar" ${idx === config.home.sectionsOrder.length - 1 ? 'disabled opacity-30' : ''}>
+                      <button type="button" data-move-down="${secKey}" class="px-1.5 py-1 rounded bg-white border border-neutral-200 hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 disabled:opacity-30" title="Bajar" ${idx === config.home.sectionsOrder.length - 1 ? 'disabled' : ''}>
                         ▼
                       </button>
                       <label class="relative inline-flex items-center cursor-pointer ml-1">
@@ -328,10 +407,10 @@ export const adminWebConfigView = {
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Estilo de Color</label>
               <select id="field-banner-color" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
-                <option value="from-red-600 to-orange-600" ${config.banner.color.includes('red-600') ? 'selected' : ''}>Rojo a Naranja (OnFire Original)</option>
-                <option value="from-amber-600 to-red-600" ${config.banner.color.includes('amber-600') ? 'selected' : ''}>Ámbar a Rojo (Alerta Suave)</option>
-                <option value="from-blue-600 to-indigo-600" ${config.banner.color.includes('blue-600') ? 'selected' : ''}>Azul Institucional</option>
-                <option value="from-emerald-600 to-teal-600" ${config.banner.color.includes('emerald-600') ? 'selected' : ''}>Esmeralda Seguridad</option>
+                <option value="from-red-600 to-orange-600" ${String(config.banner.color).includes('red-600') ? 'selected' : ''}>Rojo a Naranja (OnFire Original)</option>
+                <option value="from-amber-600 to-red-600" ${String(config.banner.color).includes('amber-600') ? 'selected' : ''}>Ámbar a Rojo (Alerta Suave)</option>
+                <option value="from-blue-600 to-indigo-600" ${String(config.banner.color).includes('blue-600') ? 'selected' : ''}>Azul Institucional</option>
+                <option value="from-emerald-600 to-teal-600" ${String(config.banner.color).includes('emerald-600') ? 'selected' : ''}>Esmeralda Seguridad</option>
               </select>
             </div>
           </div>
@@ -366,8 +445,8 @@ export const adminWebConfigView = {
 
       case 'benefits':
         return `
-          <div class="space-y-4">
-            <p class="text-neutral-500 text-[11px]">Personaliza los pilares de confianza que aparecen bajo el Hero:</p>
+          <div class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1">
+            <p class="text-neutral-500 text-[11px]">Personaliza los pilares de confianza que aparecen debajo del Hero:</p>
             ${(config.home.benefits || []).map((b, i) => `
               <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2">
                 <span class="font-bold text-red-600 text-[11px] block">Pilar #${i + 1}</span>
@@ -388,7 +467,7 @@ export const adminWebConfigView = {
         return `
           <div class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1">
             <div>
-              <label class="block font-semibold text-neutral-700 mb-1">Título Sección Catálogo</label>
+              <label class="block font-semibold text-neutral-700 mb-1">Título Sección Categorías</label>
               <input type="text" id="field-cat-title" value="${this.escapeHtml(config.home.categoriesTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
 
@@ -405,6 +484,11 @@ export const adminWebConfigView = {
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Título ¿Por qué OnFire?</label>
               <input type="text" id="field-why-title" value="${this.escapeHtml(config.home.whyUsTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-neutral-700 mb-1">Título Marcas y Tecnologías</label>
+              <input type="text" id="field-brands-title" value="${this.escapeHtml(config.home.brandsTitle || 'Marcas y tecnologías')}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
 
             <div>
@@ -433,33 +517,33 @@ export const adminWebConfigView = {
         return `
           <div class="space-y-3.5">
             <div>
-              <label class="block font-semibold text-neutral-700 mb-1">Razón Social</label>
-              <input type="text" id="field-comp-legal" value="${this.escapeHtml(config.company.legalName)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              <label class="block font-semibold text-neutral-700 mb-1">Nombre / Razón Social</label>
+              <input type="text" id="field-comp-legal" value="${this.escapeHtml(config.company.legalName || config.company.name || 'OnFire Protect Ecuador')}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
 
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">RUC (Ecuador)</label>
-              <input type="text" id="field-comp-ruc" value="${this.escapeHtml(config.company.ruc)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              <input type="text" id="field-comp-ruc" value="${this.escapeHtml(config.company.ruc || '')}" placeholder="Ej. 0990000000001" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
 
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Dirección Matriz</label>
-              <input type="text" id="field-comp-addr" value="${this.escapeHtml(config.company.address)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              <input type="text" id="field-comp-addr" value="${this.escapeHtml(companyLoc)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
 
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Teléfono Principal</label>
-              <input type="text" id="field-comp-phone" value="${this.escapeHtml(config.company.phone)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              <input type="text" id="field-comp-phone" value="${this.escapeHtml(config.company.phone || ONFIRE_DATA.company.phone)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
 
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico</label>
-              <input type="text" id="field-comp-email" value="${this.escapeHtml(config.company.email)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              <input type="text" id="field-comp-email" value="${this.escapeHtml(config.company.email || ONFIRE_DATA.company.email)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
 
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Horario de Atención</label>
-              <input type="text" id="field-comp-sched" value="${this.escapeHtml(config.company.schedule)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
+              <input type="text" id="field-comp-sched" value="${this.escapeHtml(companyHours)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
           </div>
         `;
@@ -470,108 +554,124 @@ export const adminWebConfigView = {
   },
 
   renderLivePreviewContent(config) {
+    // Render real header (without fixed positioning escaping container) + real Home + real Footer
+    const rawHeader = headerComponent.render('/', config)
+      .replace(/class="fixed top-0 left-0 right-0 z-50 /g, 'class="relative z-10 ')
+      .replace(/id="main-header" class="fixed [^"]+"/g, 'id="preview-main-header" class="relative z-10 py-3.5 bg-[#07090e] border-b border-white/[0.06]"');
+
+    const rawHome = homeView.render(config)
+      .replace(/pt-32 pb-16 sm:pt-36 sm:pb-20/g, 'pt-14 pb-16 sm:pt-16 sm:pb-20');
+
+    const rawFooter = footerComponent.render(config);
+
     return `
-      <div class="space-y-4 text-neutral-900 font-sans select-none bg-white rounded-xl overflow-hidden border border-neutral-200/80 shadow-xs">
-        
-        <!-- Live Banner Preview (if enabled) -->
-        ${config.banner.enabled ? `
-          <div class="p-1.5 text-center text-[10px] font-bold text-white bg-gradient-to-r ${config.banner.color}">
-            ${this.escapeHtml(config.banner.text)}
+      <div class="pointer-events-none select-none bg-[#07090e] relative">
+        ${rawHeader}
+        <div id="preview-home-canvas">${rawHome}</div>
+        ${rawFooter}
+        ${config.whatsapp && config.whatsapp.enabled ? `
+          <div class="sticky bottom-4 float-right mr-4 mb-2 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-neutral-900 text-white border border-white/15 shadow-lg text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>WhatsApp · +${this.escapeHtml(String(config.whatsapp.phone || '').replace(/[^0-9]/g, ''))}</span>
           </div>
         ` : ''}
-
-        <!-- Mini Mock Header -->
-        <div class="flex items-center justify-between px-4 py-2.5 bg-[#07090e] text-xs text-white">
-          <div class="flex items-center gap-1.5">
-            <div class="w-5 h-5 rounded bg-red-600 flex items-center justify-center text-white text-[9px] font-black">OF</div>
-            <span class="font-black text-white text-[11px]">ON<span class="text-red-500">FIRE</span></span>
-          </div>
-          <div class="flex items-center gap-2 text-[9px] text-neutral-300">
-            <span>Productos</span>
-            <span>Soluciones</span>
-            <span class="px-2 py-0.5 rounded-full bg-red-600 text-white font-bold">Cotizar</span>
-          </div>
-        </div>
-
-        <!-- Live Light Hero Mockup -->
-        <div class="mx-3 p-4 rounded-xl bg-[#eef1f6] border border-neutral-200/80 space-y-2.5">
-          <h2 class="text-base font-extrabold text-neutral-900 leading-tight">
-            ${this.escapeHtml(config.home.hero.title)}
-          </h2>
-
-          <p class="text-[11px] text-neutral-600 line-clamp-2 leading-relaxed">
-            ${this.escapeHtml(config.home.hero.subtitle)}
-          </p>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <span class="px-3 py-1 rounded-full bg-red-600 text-white font-bold text-[10px]">
-              ${this.escapeHtml(config.home.hero.ctaPrimaryText)}
-            </span>
-            <span class="px-3 py-1 rounded-full bg-white text-neutral-800 font-semibold text-[10px] border border-neutral-200">
-              ${this.escapeHtml(config.home.hero.ctaSecondaryText)}
-            </span>
-          </div>
-
-          <div class="mt-3 p-3 rounded-xl bg-white border border-neutral-200 flex items-center justify-between">
-            <div class="space-y-0.5">
-              <span class="text-[9px] uppercase font-bold text-emerald-600 flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                ${this.escapeHtml(config.home.hero.systemStatus)}
-              </span>
-              <span class="text-[11px] font-bold text-neutral-900 block">Equipamiento Activo</span>
-              <span class="text-[9px] text-neutral-500">Detnov / Securiton / DSPA</span>
-            </div>
-            <img src="${config.home.hero.image}" class="w-12 h-12 object-contain" alt="Hero product preview" />
-          </div>
-        </div>
-
-        <!-- Live Benefits Mockup -->
-        <div class="px-3 grid grid-cols-3 gap-2 text-center text-[9px]">
-          ${(config.home.benefits || []).slice(0, 3).map(b => `
-            <div class="p-2 rounded-lg bg-[#f8fafc] border border-neutral-200/80">
-              <span class="font-bold text-neutral-900 block truncate">${this.escapeHtml(b.title)}</span>
-            </div>
-          `).join('')}
-        </div>
-
-        <!-- Section Status List Preview -->
-        <div class="mx-3 mb-3 p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/80 space-y-1.5 text-[10px]">
-          <span class="text-neutral-500 font-bold block uppercase tracking-wider text-[9px]">Estructura de Secciones Activa</span>
-          <div class="flex flex-wrap gap-1">
-            ${config.home.sectionsOrder.map(s => {
-              const active = config.home.sectionsVisibility[s] !== false;
-              return `
-                <span class="px-2 py-0.5 rounded text-[9px] ${active ? 'bg-white text-neutral-700 border border-neutral-200 font-medium' : 'bg-red-50 text-red-500 line-through border border-red-200'}">
-                  ${s}
-                </span>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <!-- Live WhatsApp Widget Mockup -->
-        ${config.whatsapp.enabled ? `
-          <div class="mx-3 mb-3 p-2 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-[10px] text-emerald-800">
-            <div class="flex items-center gap-1.5">
-              ${adminIcon('chat', 'w-3.5 h-3.5 text-emerald-700')}
-              <span>Widget Activo: <strong>+${config.whatsapp.phone}</strong></span>
-            </div>
-            <span class="text-[9px] bg-emerald-100 px-1.5 py-0.5 rounded text-emerald-700 font-bold">En línea</span>
-          </div>
-        ` : ''}
-
       </div>
     `;
+  },
+
+  openFullscreenPreviewModal() {
+    this.syncInputsToDraft();
+    const cfg = this.draftConfig;
+
+    let modal = document.getElementById('cms-fullscreen-preview-modal');
+    if (modal) modal.remove();
+
+    modal = document.createElement('div');
+    modal.id = 'cms-fullscreen-preview-modal';
+    modal.className = 'fixed inset-0 z-[100] bg-white overflow-y-auto';
+
+    modal.innerHTML = `
+      <div class="sticky top-0 z-[110] bg-neutral-950 text-white border-b border-white/15 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-3 text-xs">
+          <span class="px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold">
+            Vista Previa de Borrador (sin publicar)
+          </span>
+          <span class="hidden md:inline text-neutral-400">Así se verá la página pública completa al guardar tus cambios.</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" id="cms-fs-close-btn" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors">
+            ← Volver al editor
+          </button>
+          <button type="button" id="cms-fs-publish-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors">
+            Publicar cambios ahora
+          </button>
+        </div>
+      </div>
+      <div class="relative">
+        ${this.renderLivePreviewContent(cfg)}
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeBtn = document.getElementById('cms-fs-close-btn');
+    if (closeBtn) closeBtn.addEventListener('click', () => modal.remove());
+
+    const fsPublishBtn = document.getElementById('cms-fs-publish-btn');
+    if (fsPublishBtn) {
+      fsPublishBtn.addEventListener('click', async () => {
+        fsPublishBtn.disabled = true;
+        await this.publishDraftChanges();
+        modal.remove();
+      });
+    }
+  },
+
+  async publishDraftChanges() {
+    this.syncInputsToDraft();
+    const publishBtn = document.getElementById('cms-publish-btn');
+    if (publishBtn) publishBtn.disabled = true;
+
+    try {
+      await store.saveSiteConfig(this.cloneConfig(this.draftConfig));
+      this.clearSavedDraft();
+      this.updateDirtyBadge();
+      store.logActivity("Publicó cambios visuales mediante el CMS de Configuración Web");
+      toast.show({
+        title: "Cambios publicados",
+        message: "El sitio web público se ha actualizado inmediatamente con los nuevos contenidos.",
+        type: "success"
+      });
+    } catch (err) {
+      toast.show({
+        title: "Error al publicar cambios",
+        message: err.message || "No se pudo guardar la configuración en el servidor.",
+        type: "error"
+      });
+    } finally {
+      if (publishBtn) publishBtn.disabled = false;
+    }
+  },
+
+  updateDirtyBadge() {
+    const badge = document.getElementById('cms-dirty-badge');
+    if (!badge) return;
+    if (this.hasPendingDraftChanges()) {
+      badge.classList.remove('hidden');
+      badge.classList.add('inline-flex');
+    } else {
+      badge.classList.add('hidden');
+      badge.classList.remove('inline-flex');
+    }
   },
 
   mount() {
     adminLayout.mount();
 
-    const config = this.draftConfig;
-
     // Tabs navigation
     document.querySelectorAll('.cms-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        this.syncInputsToDraft();
         this.activeTab = btn.getAttribute('data-tab');
         this.refreshInspectorAndPreview();
       });
@@ -582,9 +682,15 @@ export const adminWebConfigView = {
     const devTablet = document.getElementById('prev-device-tablet');
     const devMobile = document.getElementById('prev-device-mobile');
 
-    if (devDesktop) devDesktop.addEventListener('click', () => { this.previewDevice = 'desktop'; this.refreshInspectorAndPreview(); });
-    if (devTablet) devTablet.addEventListener('click', () => { this.previewDevice = 'tablet'; this.refreshInspectorAndPreview(); });
-    if (devMobile) devMobile.addEventListener('click', () => { this.previewDevice = 'mobile'; this.refreshInspectorAndPreview(); });
+    if (devDesktop) devDesktop.addEventListener('click', () => { this.syncInputsToDraft(); this.previewDevice = 'desktop'; this.refreshInspectorAndPreview(); });
+    if (devTablet) devTablet.addEventListener('click', () => { this.syncInputsToDraft(); this.previewDevice = 'tablet'; this.refreshInspectorAndPreview(); });
+    if (devMobile) devMobile.addEventListener('click', () => { this.syncInputsToDraft(); this.previewDevice = 'mobile'; this.refreshInspectorAndPreview(); });
+
+    // Fullscreen Preview button
+    const fsBtn = document.getElementById('cms-fullscreen-preview-btn');
+    if (fsBtn) {
+      fsBtn.addEventListener('click', () => this.openFullscreenPreviewModal());
+    }
 
     // Live preview update on typing
     this.bindLiveFormInputs();
@@ -597,9 +703,11 @@ export const adminWebConfigView = {
     if (saveDraftBtn) {
       saveDraftBtn.addEventListener('click', () => {
         this.syncInputsToDraft();
+        this.persistDraft();
+        this.updateDirtyBadge();
         toast.show({
           title: "Borrador guardado",
-          message: "Los cambios se guardaron localmente en tu sesión de trabajo.",
+          message: "Tus cambios quedaron guardados como borrador local sin publicar todavía.",
           type: "info"
         });
       });
@@ -608,29 +716,25 @@ export const adminWebConfigView = {
     // Action: Publish changes
     const publishBtn = document.getElementById('cms-publish-btn');
     if (publishBtn) {
-      publishBtn.addEventListener('click', () => {
-        this.syncInputsToDraft();
-        store.saveSiteConfig(this.draftConfig);
-        toast.show({
-          title: "Cambios publicados",
-          message: "El sitio web público se ha actualizado inmediatamente con los nuevos contenidos.",
-          type: "success"
-        });
-        store.logActivity("Publicó cambios visuales mediante el CMS de Configuración Web");
-      });
+      publishBtn.addEventListener('click', () => this.publishDraftChanges());
     }
 
-    // Action: Reset to defaults
+    // Action: Reset to defaults (preserves maintenance and googleSuite settings)
     const resetBtn = document.getElementById('cms-reset-btn');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
-        if (confirm("¿Estás seguro de que deseas restaurar la configuración web a los valores predeterminados?")) {
-          store.resetToDefaults();
-          this.draftConfig = JSON.parse(JSON.stringify(store.getSiteConfig()));
+        if (confirm("¿Deseas restaurar los textos, beneficios, banner y orden de secciones de Inicio a los valores predeterminados?")) {
+          const currentLive = store.getSiteConfig() || {};
+          const defaults = store.getDefaultSiteConfig();
+          this.draftConfig = {
+            ...defaults,
+            maintenance: currentLive.maintenance || defaults.maintenance
+          };
+          this.persistDraft();
           this.refreshInspectorAndPreview();
           toast.show({
-            title: "Configuración restaurada",
-            message: "Se han restablecido los textos y secciones originales.",
+            title: "Borrador restablecido",
+            message: "Se cargaron los textos originales en el editor. Pulsa 'Publicar cambios' cuando estés listo.",
             type: "info"
           });
         }
@@ -662,10 +766,11 @@ export const adminWebConfigView = {
           const res = await store.uploadFile(file, 'products');
           if (res && res.url) {
             this.draftConfig.home.hero.image = res.url;
+            this.persistDraft();
             this.refreshInspectorAndPreview();
             toast.show({
               title: "Imagen subida al servidor",
-              message: "Recuerda hacer clic en 'Publicar cambios' para aplicarla en Inicio.",
+              message: "Ya puedes verla en la vista previa. Pulsa 'Publicar cambios' para aplicarla en Inicio.",
               type: "success"
             });
           }
@@ -698,9 +803,6 @@ export const adminWebConfigView = {
 
     const cta2Url = document.getElementById('field-hero-cta2-url');
     if (cta2Url) config.home.hero.ctaSecondaryUrl = cta2Url.value;
-
-    const advisor = document.getElementById('field-hero-advisor');
-    if (advisor) config.home.hero.ctaAdvisorText = advisor.value;
 
     const status = document.getElementById('field-hero-status');
     if (status) config.home.hero.systemStatus = status.value;
@@ -754,6 +856,9 @@ export const adminWebConfigView = {
     const whyTitle = document.getElementById('field-why-title');
     if (whyTitle) config.home.whyUsTitle = whyTitle.value;
 
+    const brandsTitle = document.getElementById('field-brands-title');
+    if (brandsTitle) config.home.brandsTitle = brandsTitle.value;
+
     const quoteTitle = document.getElementById('field-quotecta-title');
     if (quoteTitle) config.home.quoteCtaTitle = quoteTitle.value;
 
@@ -766,15 +871,21 @@ export const adminWebConfigView = {
     const finalText = document.getElementById('field-finalcta-text');
     if (finalText) config.home.finalCtaText = finalText.value;
 
-    // Company
+    // Company (sincroniza location/hours usados en sitio y footer)
     const compLegal = document.getElementById('field-comp-legal');
-    if (compLegal) config.company.legalName = compLegal.value;
+    if (compLegal) {
+      config.company.legalName = compLegal.value;
+      config.company.name = compLegal.value || config.company.name;
+    }
 
     const compRuc = document.getElementById('field-comp-ruc');
     if (compRuc) config.company.ruc = compRuc.value;
 
     const compAddr = document.getElementById('field-comp-addr');
-    if (compAddr) config.company.address = compAddr.value;
+    if (compAddr) {
+      config.company.location = compAddr.value;
+      config.company.address = compAddr.value;
+    }
 
     const compPhone = document.getElementById('field-comp-phone');
     if (compPhone) config.company.phone = compPhone.value;
@@ -783,14 +894,18 @@ export const adminWebConfigView = {
     if (compEmail) config.company.email = compEmail.value;
 
     const compSched = document.getElementById('field-comp-sched');
-    if (compSched) config.company.schedule = compSched.value;
+    if (compSched) {
+      config.company.hours = compSched.value;
+      config.company.schedule = compSched.value;
+    }
+
+    this.persistDraft();
   },
 
   bindSectionsControls() {
     const config = this.draftConfig;
     if (!config) return;
 
-    // Move Up
     document.querySelectorAll('[data-move-up]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-move-up');
@@ -799,12 +914,12 @@ export const adminWebConfigView = {
           const temp = config.home.sectionsOrder[idx - 1];
           config.home.sectionsOrder[idx - 1] = key;
           config.home.sectionsOrder[idx] = temp;
+          this.persistDraft();
           this.refreshInspectorAndPreview();
         }
       });
     });
 
-    // Move Down
     document.querySelectorAll('[data-move-down]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-move-down');
@@ -813,17 +928,19 @@ export const adminWebConfigView = {
           const temp = config.home.sectionsOrder[idx + 1];
           config.home.sectionsOrder[idx + 1] = key;
           config.home.sectionsOrder[idx] = temp;
+          this.persistDraft();
           this.refreshInspectorAndPreview();
         }
       });
     });
 
-    // Visibility Checkbox
     document.querySelectorAll('[data-sec-vis]').forEach(chk => {
       chk.addEventListener('change', () => {
         const key = chk.getAttribute('data-sec-vis');
         config.home.sectionsVisibility[key] = chk.checked;
+        this.persistDraft();
         this.updatePreviewOnly();
+        this.refreshInspectorAndPreview();
       });
     });
   },
@@ -833,13 +950,13 @@ export const adminWebConfigView = {
     if (frame) {
       frame.innerHTML = this.renderLivePreviewContent(this.draftConfig);
     }
+    this.updateDirtyBadge();
   },
 
   refreshInspectorAndPreview() {
-    // Re-render whole view into app container or just the workspace
-    const app = document.getElementById('app');
-    if (app) {
-      app.innerHTML = this.render();
+    const appRoot = document.getElementById('app-root');
+    if (appRoot) {
+      appRoot.innerHTML = this.render();
       this.mount();
     }
   },

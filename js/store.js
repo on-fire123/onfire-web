@@ -570,14 +570,19 @@ class OnFireStore {
     if (this.isBackendMode) {
       this.memoryState.config = newConfig;
       this.notify(KEYS.CONFIG, newConfig);
-      apiClient.post('config.php', { config: newConfig })
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error guardando CMS en backend:', err));
-      return true;
+      return apiClient.post('config.php', { config: newConfig })
+        .then(async (res) => {
+          await this.hydrateFromBackend();
+          return res;
+        });
     }
     this.save(KEYS.CONFIG, newConfig);
     this.logActivity("Actualizó la configuración web del sitio");
-    return true;
+    return Promise.resolve(true);
+  }
+
+  getDefaultSiteConfig() {
+    return JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
   }
 
   // ==========================================

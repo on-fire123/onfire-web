@@ -14,8 +14,8 @@ import { modals } from '../components/modals.js';
 export const homeView = {
   productSlideIndex: 0,
 
-  render() {
-    const config = store.getSiteConfig();
+  render(overrideConfig = null) {
+    const config = (overrideConfig && overrideConfig.home) ? overrideConfig : store.getSiteConfig();
     const allProducts = store.getProducts();
     const featured = allProducts.filter(p => p.featured);
     const featuredProducts = featured.length >= 4

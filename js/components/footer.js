@@ -4,9 +4,19 @@
  */
 
 import { ONFIRE_DATA } from '../data.js';
+import { store } from '../store.js';
 
 export class FooterComponent {
-  render() {
+  render(overrideConfig = null) {
+    const cfg = (overrideConfig && overrideConfig.company) ? overrideConfig : (store.getSiteConfig() || {});
+    const company = { ...ONFIRE_DATA.company, ...(cfg.company || {}) };
+    const waPhone = String(
+      (cfg.whatsapp && cfg.whatsapp.phone) || company.phoneClean || ONFIRE_DATA.company.phoneClean
+    ).replace(/[^0-9]/g, '') || ONFIRE_DATA.company.phoneClean;
+    const companyLocation = company.location || company.address || ONFIRE_DATA.company.location;
+    const companyPhone = company.phone || ONFIRE_DATA.company.phone;
+    const companyEmail = company.email || ONFIRE_DATA.company.email;
+
     return `
       <footer class="bg-neutral-950 border-t border-neutral-900 text-neutral-400 text-xs sm:text-sm relative overflow-hidden">
         <!-- Subtle Top Glow Gradient -->
@@ -32,17 +42,17 @@ export class FooterComponent {
               <div class="space-y-2 pt-1 text-xs">
                 <div class="flex items-center gap-2 text-neutral-300">
                   <span class="w-4 h-4 text-red-500 flex items-center justify-center shrink-0">📍</span>
-                  <span>${ONFIRE_DATA.company.location}</span>
+                  <span>${store.escapeHtml(companyLocation)}</span>
                 </div>
                 <div class="flex items-center gap-2 text-neutral-300">
                   <span class="w-4 h-4 text-emerald-400 flex items-center justify-center">💬</span>
-                  <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}" target="_blank" class="hover:text-white transition-colors">
-                    Atención directa WhatsApp: ${ONFIRE_DATA.company.phone}
+                  <a href="https://wa.me/${waPhone}" target="_blank" class="hover:text-white transition-colors">
+                    Atención directa WhatsApp: ${store.escapeHtml(companyPhone)}
                   </a>
                 </div>
                 <div class="flex items-center gap-2 text-neutral-300">
                   <span class="w-4 h-4 text-blue-400 flex items-center justify-center shrink-0">✉️</span>
-                  <a href="mailto:${ONFIRE_DATA.company.email}" class="hover:text-white transition-colors">${ONFIRE_DATA.company.email}</a>
+                  <a href="mailto:${store.escapeHtml(companyEmail)}" class="hover:text-white transition-colors">${store.escapeHtml(companyEmail)}</a>
                 </div>
               </div>
 

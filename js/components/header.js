@@ -14,7 +14,7 @@ export class HeaderComponent {
     this.mobileOpen = false;
   }
 
-  render(activeRoute = '/') {
+  render(activeRoute = '/', overrideConfig = null) {
     const navItems = [
       { path: '/', label: 'Inicio' },
       { path: '/productos', label: 'Productos' },
@@ -26,7 +26,7 @@ export class HeaderComponent {
     ];
 
     const cartCount = cartStore.getCount();
-    const config = store.getSiteConfig();
+    const config = (overrideConfig && overrideConfig.banner) ? overrideConfig : store.getSiteConfig();
     const user = store.getCurrentUser();
 
     return `
