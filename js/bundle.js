@@ -3044,9 +3044,8 @@ class WhatsAppWidget {
           <button type="button" id="widget-tab-wa" class="py-1.5 px-2.5 rounded-lg bg-neutral-800 text-white transition-colors">
             WhatsApp Directo
           </button>
-          <button type="button" id="widget-tab-ai" class="py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors flex items-center justify-center gap-1.5">
+          <button type="button" id="widget-tab-ai" class="py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors flex items-center justify-center">
             <span>Asesor Técnico IA</span>
-            <span class="px-1.5 py-0.2 rounded bg-red-600/20 text-red-400 text-[9px] font-bold">Gemini</span>
           </button>
         </div>
 
