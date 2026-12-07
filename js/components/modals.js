@@ -213,11 +213,10 @@ export const modals = {
       pushPdfText(brandTextX, 779, 'PROTECT  |  SISTEMAS CONTRA INCENDIOS', 'F1', 7.2, [0.42, 0.46, 0.52]);
 
       // Bloque derecho estructurado estilo hoja técnica europea (Bosch/Detnov)
-      pushAsciiCmd('0.96 0.97 0.98 rg 370 773 189 33 re f\n');
-      pushAsciiCmd('0.86 0.88 0.91 RG 0.6 w 370 773 189 33 re S\n');
-      pushPdfText(378, 794, 'FICHA T\u00c9CNICA OFICIAL', 'F2', 8, [0.06, 0.08, 0.11]);
-      pushPdfText(378, 781, `REF: ${skuCode}`, 'F2', 8.5, [0.86, 0.15, 0.15]);
-      pushPdfText(506, 781, 'REV. 2026', 'F1', 7.5, [0.45, 0.49, 0.55]);
+      pushAsciiCmd('0.96 0.97 0.98 rg 388 773 171 33 re f\n');
+      pushAsciiCmd('0.86 0.88 0.91 RG 0.6 w 388 773 171 33 re S\n');
+      pushPdfText(396, 794, 'FICHA T\u00c9CNICA OFICIAL', 'F2', 8, [0.06, 0.08, 0.11]);
+      pushPdfText(396, 781, `REF: ${skuCode}`, 'F2', 8.5, [0.86, 0.15, 0.15]);
 
       // Línea base del encabezado
       pushAsciiCmd('0.84 0.87 0.90 RG 0.8 w 36 765 m 559 765 l S\n');
@@ -277,18 +276,24 @@ export const modals = {
       }
     }
 
-    // Franja de estado comercial debajo del texto derecho
-    rightY -= 4;
-    const availStr = product.availability || (product.type === 'direct_sale' ? 'Disponible' : 'Bajo cotizaci\u00f3n');
-    const commercialSummary = (product.type === 'direct_sale' && product.price != null)
-      ? `Precio referencial: $${Number(product.price).toFixed(2)} USD + IVA 15%   |   Stock: ${availStr}`
-      : `Modalidad: Venta por proyecto / cotizaci\u00f3n   |   Estado: ${availStr}`;
+    // Franja exclusivamente técnica (fabricante + normativa/aprobaciones)
+    rightY -= 6;
+    const certSpec = (product.specifications || []).find(s => /norma|aprobaci|certific/i.test(s.label || ''));
+    const techSummary = certSpec
+      ? `Fabricante: ${product.brand || 'OnFire'}   |   ${certSpec.label}: ${certSpec.value}`
+      : `Fabricante: ${product.brand || 'OnFire'}   |   L\u00ednea: ${product.categoryName || product.category || ''}`;
     const boxW = prodImg ? (559 - infoX) : 523;
-    pushAsciiCmd(`0.95 0.96 0.98 rg ${infoX} ${(rightY - 6).toFixed(1)} ${boxW} 18 re f\n`);
-    pushPdfText(infoX + 8, rightY, commercialSummary, 'F2', 8, [0.15, 0.20, 0.28]);
-    rightY -= 16;
+    const summaryLines = wrapText(techSummary, 66);
+    const boxH = summaryLines.length * 11 + 8;
+    pushAsciiCmd(`0.95 0.96 0.98 rg ${infoX} ${(rightY - boxH + 12).toFixed(1)} ${boxW} ${boxH.toFixed(1)} re f\n`);
+    pushAsciiCmd(`0.86 0.88 0.91 RG 0.5 w ${infoX} ${(rightY - boxH + 12).toFixed(1)} ${boxW} ${boxH.toFixed(1)} re S\n`);
+    for (const sl of summaryLines) {
+      pushPdfText(infoX + 8, rightY, sl, 'F2', 7.8, [0.15, 0.20, 0.28]);
+      rightY -= 11;
+    }
+    rightY -= 6;
 
-    y = Math.min(heroTopY - imgBoxH - 18, rightY - 12);
+    y = Math.min(heroTopY - imgBoxH - 22, rightY - 10);
 
     // ZONA 2: CARACTERÍSTICAS PRINCIPALES (Grid modular de 2 columnas estilo Bosch/Siemens)
     const features = product.features || [];
@@ -356,10 +361,10 @@ export const modals = {
       y -= 10;
     }
 
-    // ZONA 4: APLICACIONES Y RESPALDO EN ECUADOR
+    // ZONA 4: APLICACIONES RECOMENDADAS
     const applications = product.applications || [];
     if (applications.length > 0) {
-      drawSectionHeader('APLICACIONES Y SUMINISTRO EN ECUADOR');
+      drawSectionHeader('APLICACIONES RECOMENDADAS');
       for (const app of applications) {
         const aLines = wrapText(app, 88);
         ensureSpace(aLines.length * 12 + 4);
@@ -369,15 +374,7 @@ export const modals = {
           y -= 12;
         }
       }
-      y -= 6;
     }
-
-    // Bloque final de garantía/facturación SRI
-    ensureSpace(34);
-    pushAsciiCmd(`0.96 0.97 0.98 rg 36 ${(y - 20).toFixed(1)} 523 26 re f\n`);
-    pushAsciiCmd(`0.86 0.88 0.91 RG 0.5 w 36 ${(y - 20).toFixed(1)} 523 26 re S\n`);
-    pushPdfText(44, y - 4, 'Respaldo OnFire Protect Ecuador: Facturaci\u00f3n electr\u00f3nica SRI (IVA 15%), despacho en Guayaquil 24-48h y env\u00edos a todo el Ecuador.', 'F2', 7.8, [0.18, 0.22, 0.28]);
-    pushPdfText(44, y - 15, `Asesor\u00eda de ingenier\u00eda y cotizaciones: ${ONFIRE_DATA.company.email}  |  WhatsApp: ${ONFIRE_DATA.company.phone}  |  ${ONFIRE_DATA.company.location}`, 'F1', 7.4, [0.40, 0.44, 0.50]);
 
     pagesCmds.push(cmds);
 
@@ -573,29 +570,30 @@ export const modals = {
           </div>
 
           <div class="print-hero-row grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-            <div class="md:col-span-1 flex justify-center bg-white p-6 rounded-2xl border border-neutral-200">
-              <img src="${store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(product.name)}" class="max-h-44 w-auto object-contain" />
+            <div class="md:col-span-1 flex justify-center bg-[#f4f5f7] p-6 rounded-xl border border-neutral-200">
+              <img src="${store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(product.name)}" class="max-h-40 w-auto object-contain" />
             </div>
-            <div class="md:col-span-2 space-y-3">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">${store.escapeHtml(product.brand)}</span>
-                <span class="text-xs text-neutral-500">${store.escapeHtml(product.categoryName || product.category)}</span>
+            <div class="md:col-span-2 space-y-2.5">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold text-red-600 uppercase">${store.escapeHtml(product.brand)}</span>
+                <span class="text-neutral-300">|</span>
+                <span class="text-neutral-500 font-medium">${store.escapeHtml(product.categoryName || product.category)}</span>
               </div>
-              <h2 class="text-lg sm:text-xl font-black text-neutral-900 leading-tight">${store.escapeHtml(product.name)}</h2>
+              <h2 class="text-lg sm:text-xl font-black text-neutral-950 leading-tight">${store.escapeHtml(product.name)}</h2>
               <p class="text-neutral-600 text-xs sm:text-sm leading-relaxed">${store.escapeHtml(product.description)}</p>
             </div>
           </div>
 
           ${features.length > 0 ? `
             <div>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-900 pb-1.5 mb-3 border-b border-neutral-200 flex items-center gap-2">
+                <span class="w-1 h-3.5 bg-red-600 inline-block"></span>
                 Características Principales
               </h4>
-              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
                 ${features.map(f => `
-                  <li class="flex items-start gap-2 bg-white p-2.5 rounded-xl border border-neutral-200">
-                    <span class="text-emerald-600 font-bold">✓</span>
+                  <li class="flex items-start gap-2.5 py-0.5">
+                    <span class="w-1.5 h-1.5 bg-red-600 mt-1.5 shrink-0 inline-block"></span>
                     <span class="text-neutral-700 leading-snug">${store.escapeHtml(f)}</span>
                   </li>
                 `).join('')}
@@ -605,16 +603,22 @@ export const modals = {
 
           ${specifications.length > 0 ? `
             <div>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-3 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-900 pb-1.5 mb-3 border-b border-neutral-200 flex items-center gap-2">
+                <span class="w-1 h-3.5 bg-red-600 inline-block"></span>
                 Especificaciones Técnicas Certificadas
               </h4>
-              <div class="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+              <div class="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
                 <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="bg-neutral-950 text-white">
+                      <th class="py-2 px-4 font-semibold uppercase tracking-wider text-[11px] w-1/3">Parámetro</th>
+                      <th class="py-2 px-4 font-semibold uppercase tracking-wider text-[11px]">Especificación</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     ${specifications.map((spec, i) => `
                       <tr class="${i % 2 === 0 ? 'bg-[#f8fafc]' : 'bg-white'} border-b border-neutral-100 last:border-0">
-                        <td class="py-2.5 px-4 font-semibold text-neutral-500 w-1/3">${store.escapeHtml(spec.label)}</td>
+                        <td class="py-2.5 px-4 font-semibold text-neutral-500">${store.escapeHtml(spec.label)}</td>
                         <td class="py-2.5 px-4 text-neutral-900 font-medium">${store.escapeHtml(spec.value)}</td>
                       </tr>
                     `).join('')}
@@ -626,21 +630,24 @@ export const modals = {
 
           ${applications.length > 0 ? `
             <div>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-900 pb-1.5 mb-2.5 border-b border-neutral-200 flex items-center gap-2">
+                <span class="w-1 h-3.5 bg-neutral-900 inline-block"></span>
                 Aplicaciones Recomendadas
               </h4>
-              <div class="flex flex-wrap gap-2">
+              <ul class="space-y-1.5 text-xs text-neutral-700">
                 ${applications.map(app => `
-                  <span class="text-xs px-3 py-1.5 rounded-lg bg-white text-neutral-700 border border-neutral-200">${store.escapeHtml(app)}</span>
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 bg-neutral-800 mt-1.5 shrink-0 inline-block"></span>
+                    <span>${store.escapeHtml(app)}</span>
+                  </li>
                 `).join('')}
-              </div>
+              </ul>
             </div>
           ` : ''}
 
-          <div class="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 gap-2">
-            <span>Suministrado y respaldado por OnFire · Guayaquil, Ecuador</span>
-            <span>Canal comercial: ${ONFIRE_DATA.company.email} · ${ONFIRE_DATA.company.phone}</span>
+          <div class="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] text-neutral-500 gap-2">
+            <span>OnFire Protect Ecuador · ${store.escapeHtml(ONFIRE_DATA.company.location)}</span>
+            <span>${store.escapeHtml(ONFIRE_DATA.company.email)} · ${store.escapeHtml(ONFIRE_DATA.company.phone)}</span>
           </div>
         </div>
       </div>
