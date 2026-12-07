@@ -16,11 +16,14 @@ export const solutionsView = {
         <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 sm:pb-20 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
           <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-500 block">
+              Diseño de Soluciones Integrales · Extinción con Agente Limpio
+            </span>
             <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-3xl">
               Soluciones de protección contra incendios para diferentes necesidades
             </h1>
             <p class="text-sm text-neutral-400 leading-relaxed max-w-2xl">
-              Cada edificación, cuarto técnico o proceso productivo presenta cargas térmicas y riesgos particulares. Diseñamos e integramos soluciones tecnológicas adaptadas a requerimientos normativos NFPA y EN 54.
+              Cada edificación, cuarto técnico o proceso productivo presenta cargas térmicas y riesgos particulares. Diseñamos e integramos soluciones tecnológicas adaptadas a requerimientos normativos NFPA 72, 2001 y 101 y EN 54.
             </p>
             <div class="pt-2 flex flex-wrap items-center gap-3">
               <a href="#/cotizacion" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-red-950/40 transition-all">

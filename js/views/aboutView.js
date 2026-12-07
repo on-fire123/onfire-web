@@ -135,7 +135,7 @@ export const aboutView = {
                   <span class="text-xs font-bold uppercase tracking-widest text-red-600 block">Identidad Corporativa</span>
                   <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">Quiénes somos</h2>
                   <p class="text-sm sm:text-[15px] text-neutral-600 leading-relaxed">
-                    En OnFire Protect contamos con más de una década integrando equipamiento contra incendios, seguridad electrónica y asesoría normativa en Ecuador. Como centro de capacitación autorizado Bosch y vendedor oficial Jade Bird, conectamos a integradores, contratistas y empresas con tecnología certificada y soporte directo.
+                    En OnFire Protect contamos con más de una década integrando equipamiento contra incendios, seguridad electrónica y asesoría normativa en Ecuador. Como centro de capacitación autorizado Bosch y vendedor oficial Jade Bird —liderado en formación técnica por el Ing. Paúl Chávez—, conectamos a integradores, contratistas y empresas con tecnología certificada y soporte directo.
                   </p>
                 </div>
 
@@ -146,6 +146,17 @@ export const aboutView = {
                     Cada instalación exige criterio técnico bajo estándares NFPA 72, 2001 y 101 y EN 54. Por ello combinamos suministro multimarcas, programación de centrales AVENAR y direccionables, sistemas de extinción limpia (FM-200, FK 5-1-12, CO₂, DSPA), puertas cortafuego e integración con CCTV, accesos y BMS.
                   </p>
                 </div>
+
+                ${Array.isArray(ONFIRE_DATA.testimonials) && ONFIRE_DATA.testimonials[0] ? `
+                  <blockquote class="p-5 sm:p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-2">
+                    <p class="text-xs text-neutral-600 italic leading-relaxed">
+                      "${store.escapeHtml(ONFIRE_DATA.testimonials[0].quote)}"
+                    </p>
+                    <footer class="text-[11px] text-neutral-500">
+                      <strong class="text-neutral-900">${store.escapeHtml(ONFIRE_DATA.testimonials[0].author)}</strong> · ${store.escapeHtml(ONFIRE_DATA.testimonials[0].role)} (${store.escapeHtml(ONFIRE_DATA.testimonials[0].context)})
+                    </footer>
+                  </blockquote>
+                ` : ''}
               </div>
 
             </div>

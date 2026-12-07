@@ -682,7 +682,7 @@ export const modals = {
 
     container.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-950/60 backdrop-blur-sm transition-opacity duration-300';
     container.innerHTML = `
-      <div class="relative w-full max-w-lg bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
+      <div class="relative w-full max-w-lg max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
         <!-- Header -->
         <div class="p-5 bg-white border-b border-neutral-200 flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -709,8 +709,16 @@ export const modals = {
               <span>📅 ${store.escapeHtml(training.date)}</span>
               <span>⏰ ${store.escapeHtml(training.time)}</span>
               <span>📍 ${store.escapeHtml(training.modality)}</span>
+              ${(training.instructor || training.speaker) ? `<span>👨‍🏫 ${store.escapeHtml(training.instructor || training.speaker)}</span>` : ''}
             </div>
           </div>
+
+          ${training.formUrl ? `
+            <a href="${store.safeUrl(training.formUrl, '#')}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-red-50/70 hover:bg-red-50 border border-red-200/80 text-xs text-red-700 font-semibold transition-colors">
+              <span>También puedes registrarte en el formulario oficial de Google Forms</span>
+              <span>↗</span>
+            </a>
+          ` : ''}
 
           <form id="training-reg-form" class="space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -746,6 +754,15 @@ export const modals = {
               </div>
             </div>
 
+            <div>
+              <label class="block text-xs font-semibold text-neutral-700 mb-1">¿Tiene experiencia previa con sistemas de detección y alarma contra incendios? *</label>
+              <select name="experience" required class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500">
+                <option value="Sí">Sí, trabajo con sistemas contra incendios</option>
+                <option value="Poca">Poca experiencia / estoy iniciando</option>
+                <option value="No">No tengo experiencia previa</option>
+              </select>
+            </div>
+
             <div class="pt-2">
               <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 flex items-center justify-center gap-2 transition-all">
                 <span>Registrar inscripción</span>
@@ -772,6 +789,10 @@ export const modals = {
       const formData = new FormData(form);
       const regCode = 'INS-2026-' + Math.floor(1000 + Math.random() * 9000);
 
+      const exp = String(formData.get('experience') || '').trim();
+      const baseRole = String(formData.get('role') || '').trim();
+      const combinedRole = exp ? `${baseRole} (Exp: ${exp})`.slice(0, 120) : baseRole.slice(0, 120);
+
       const leadData = {
         code: regCode,
         trainingId: training.id,
@@ -779,7 +800,8 @@ export const modals = {
         firstName: formData.get('firstName'),
         lastName: formData.get('lastName'),
         company: formData.get('company'),
-        role: formData.get('role'),
+        role: combinedRole,
+        experience: exp,
         email: formData.get('email'),
         phone: formData.get('phone'),
         dateSubmitted: new Date().toISOString()

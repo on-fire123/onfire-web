@@ -775,23 +775,49 @@ const ONFIRE_DATA = {
       id: "cap-bosch-avenar",
       title: "Certificación Oficial de Fábrica Bosch — Paneles AVENAR 2000–8000",
       modality: "Presencial (Centro Autorizado Bosch · Guayaquil)",
-      date: "Próxima convocatoria · Registro abierto",
-      time: "Jornada intensiva (2 días)",
+      date: "Próxima convocatoria · Horarios flexibles",
+      time: "Formación 100% práctica (Empresas e integradores)",
       duration: "Certificación de fábrica",
       price: 402.50,
       cost: "$402.50 USD · $573.85 (2 pers.)",
+      videoUrl: "https://www.youtube.com/shorts/oYi1AN2swC8",
       status: "Inscripciones abiertas",
       statusType: "open", // open, coming_soon, closed
-      targetAudience: "Ingenieros de proyectos, técnicos integradores y especialistas en sistemas de detección y alarma.",
-      summary: "Certificación oficial impartida por certificadores autorizados Bosch en Ecuador. Domina la arquitectura, programación, configuración y puesta en marcha de paneles AVENAR 2000 y 8000. Tarifa oficial: $402.50 USD (1 participante) o $573.85 USD (2 participantes).",
+      targetAudience: "Ingenieros de proyectos, técnicos integradores y equipos empresariales de seguridad electrónica.",
+      summary: "Formación 100% práctica impartida por el Ing. Paúl Chávez para instalar, programar y optimizar paneles Bosch AVENAR 2000 y 8000. Tarifa oficial: $402.50 USD (1 participante) o paquete corporativo $573.85 USD (2 participantes).",
       topics: [
-        "Arquitectura modular y topologías LSN de centrales Bosch AVENAR 2000–8000.",
-        "Programación de detectores, módulos y matrices de causa y efecto.",
-        "Puesta en marcha, diagnóstico de lazo y mantenimiento especializado.",
-        "Evaluación práctica orientada a acreditación técnica de fábrica."
+        "Conceptos de Modularidad y LSN (Local Security Network).",
+        "Instalación y arquitectura de paneles Bosch AVENAR 2000–8000.",
+        "Manejo de software RPS (Remote Programming Software) y Herramienta de Diseño.",
+        "Servicios en la nube y configuración de redes de nodos."
       ],
       requirements: "Conocimientos en sistemas electrónicos o detección contra incendios. Cupos limitados por cohorte.",
-      speaker: "Certificador Autorizado Bosch — OnFire Protect"
+      instructor: "Ing. Paúl Chávez",
+      speaker: "Ing. Paúl Chávez — Certificador Autorizado Bosch"
+    },
+    {
+      id: "cap-jade-bird-webinar",
+      title: "Webinar en Vivo Jade Bird — Sistemas de Detección y Alarma",
+      modality: "Virtual en vivo (Streaming interactivo)",
+      date: "Próxima edición · Registro abierto",
+      time: "Sesión en vivo + Preguntas",
+      duration: "Webinar técnico",
+      price: 0,
+      cost: "Acceso gratuito",
+      formUrl: "https://forms.gle/FYkMFV1qodP4ARGm9",
+      status: "Inscripciones abiertas",
+      statusType: "open",
+      targetAudience: "Integradores, técnicos instaladores y profesionales de seguridad electrónica en Ecuador.",
+      summary: "Sesión técnica en vivo liderada por el Ing. Paúl Chávez, Representante de Jade Bird en Ecuador, enfocada en selección, topología y ventajas de la línea direccionable Jade Bird.",
+      topics: [
+        "Arquitectura direccionable y portafolio oficial de fábrica Jade Bird.",
+        "Criterios de selección de centrales, sensores y módulos en obra comercial.",
+        "Compatibilidad normativa y recomendaciones prácticas de instalación.",
+        "Resolución de dudas técnicas en vivo con el representante en Ecuador."
+      ],
+      requirements: "Registro previo mediante formulario web o formulario oficial de inscripción.",
+      instructor: "Ing. Paúl Chávez",
+      speaker: "Ing. Paúl Chávez — Representante de Jade Bird en Ecuador"
     },
     {
       id: "cap-multimarca-nfpa",
@@ -813,7 +839,8 @@ const ONFIRE_DATA = {
         "Buenas prácticas de instalación, pruebas periódicas y bitácora operativa."
       ],
       requirements: "Dirigido a integradores, instaladores e ingenieros. Disponible también en modalidad corporativa in-company.",
-      speaker: "Equipo de Ingeniería OnFire Protect"
+      instructor: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect",
+      speaker: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect"
     },
     {
       id: "cap-webinar-extincion",
@@ -835,7 +862,17 @@ const ONFIRE_DATA = {
         "Requisitos clave de norma NFPA 2001 y seguridad de ocupantes."
       ],
       requirements: "Inscripción gratuita previa para recibir enlace de acceso y recordatorio.",
-      speaker: "Especialistas en Protección Contra Incendios OnFire Protect"
+      instructor: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect",
+      speaker: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect"
+    }
+  ],
+
+  testimonials: [
+    {
+      author: "Davis León",
+      role: "Integrador independiente",
+      context: "Certificación Oficial Bosch AVENAR 2000–8000",
+      quote: "Excelente capacitación en paneles AVENAR 2000–8000. Formación muy práctica, clara y aplicable al trabajo real. Sin duda una gran oportunidad para fortalecer conocimientos y mejorar el desempeño profesional en sistemas de detección y control de incendios. Totalmente recomendada."
     }
   ],
 
@@ -4125,7 +4162,7 @@ const modals = {
 
     container.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-950/60 backdrop-blur-sm transition-opacity duration-300';
     container.innerHTML = `
-      <div class="relative w-full max-w-lg bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
+      <div class="relative w-full max-w-lg max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
         <!-- Header -->
         <div class="p-5 bg-white border-b border-neutral-200 flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -4152,8 +4189,16 @@ const modals = {
               <span>📅 ${store.escapeHtml(training.date)}</span>
               <span>⏰ ${store.escapeHtml(training.time)}</span>
               <span>📍 ${store.escapeHtml(training.modality)}</span>
+              ${(training.instructor || training.speaker) ? `<span>👨‍🏫 ${store.escapeHtml(training.instructor || training.speaker)}</span>` : ''}
             </div>
           </div>
+
+          ${training.formUrl ? `
+            <a href="${store.safeUrl(training.formUrl, '#')}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-red-50/70 hover:bg-red-50 border border-red-200/80 text-xs text-red-700 font-semibold transition-colors">
+              <span>También puedes registrarte en el formulario oficial de Google Forms</span>
+              <span>↗</span>
+            </a>
+          ` : ''}
 
           <form id="training-reg-form" class="space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -4189,6 +4234,15 @@ const modals = {
               </div>
             </div>
 
+            <div>
+              <label class="block text-xs font-semibold text-neutral-700 mb-1">¿Tiene experiencia previa con sistemas de detección y alarma contra incendios? *</label>
+              <select name="experience" required class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500">
+                <option value="Sí">Sí, trabajo con sistemas contra incendios</option>
+                <option value="Poca">Poca experiencia / estoy iniciando</option>
+                <option value="No">No tengo experiencia previa</option>
+              </select>
+            </div>
+
             <div class="pt-2">
               <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 flex items-center justify-center gap-2 transition-all">
                 <span>Registrar inscripción</span>
@@ -4215,6 +4269,10 @@ const modals = {
       const formData = new FormData(form);
       const regCode = 'INS-2026-' + Math.floor(1000 + Math.random() * 9000);
 
+      const exp = String(formData.get('experience') || '').trim();
+      const baseRole = String(formData.get('role') || '').trim();
+      const combinedRole = exp ? `${baseRole} (Exp: ${exp})`.slice(0, 120) : baseRole.slice(0, 120);
+
       const leadData = {
         code: regCode,
         trainingId: training.id,
@@ -4222,7 +4280,8 @@ const modals = {
         firstName: formData.get('firstName'),
         lastName: formData.get('lastName'),
         company: formData.get('company'),
-        role: formData.get('role'),
+        role: combinedRole,
+        experience: exp,
         email: formData.get('email'),
         phone: formData.get('phone'),
         dateSubmitted: new Date().toISOString()
@@ -7197,11 +7256,14 @@ const solutionsView = {
         <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 sm:pb-20 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
           <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-500 block">
+              Diseño de Soluciones Integrales · Extinción con Agente Limpio
+            </span>
             <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-3xl">
               Soluciones de protección contra incendios para diferentes necesidades
             </h1>
             <p class="text-sm text-neutral-400 leading-relaxed max-w-2xl">
-              Cada edificación, cuarto técnico o proceso productivo presenta cargas térmicas y riesgos particulares. Diseñamos e integramos soluciones tecnológicas adaptadas a requerimientos normativos NFPA y EN 54.
+              Cada edificación, cuarto técnico o proceso productivo presenta cargas térmicas y riesgos particulares. Diseñamos e integramos soluciones tecnológicas adaptadas a requerimientos normativos NFPA 72, 2001 y 101 y EN 54.
             </p>
             <div class="pt-2 flex flex-wrap items-center gap-3">
               <a href="#/cotizacion" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-red-950/40 transition-all">
@@ -7825,7 +7887,7 @@ const trainingsView = {
               <span class="text-xs text-neutral-500 font-medium">Modalidades presencial en Guayaquil y virtual en vivo</span>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               ${trainings.map(tr => `
                 <div class="rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-md transition-all p-6 sm:p-7 flex flex-col justify-between space-y-6">
                   
@@ -7847,6 +7909,7 @@ const trainingsView = {
                       <div><strong class="text-neutral-900">Fecha:</strong> ${store.escapeHtml(tr.date)}</div>
                       <div><strong class="text-neutral-900">Horario:</strong> ${store.escapeHtml(tr.time)}</div>
                       <div><strong class="text-neutral-900">Modalidad:</strong> ${store.escapeHtml(tr.modality)}</div>
+                      ${(tr.instructor || tr.speaker) ? `<div><strong class="text-neutral-900">Instructor:</strong> ${store.escapeHtml(tr.instructor || tr.speaker)}</div>` : ''}
                       ${tr.cost ? `<div><strong class="text-neutral-900">Inversión:</strong> ${store.escapeHtml(tr.cost)}</div>` : ''}
                     </div>
 
@@ -7869,7 +7932,7 @@ const trainingsView = {
                     </div>
                   </div>
 
-                  <div class="pt-4 border-t border-neutral-100">
+                  <div class="pt-4 border-t border-neutral-100 space-y-2.5">
                     ${tr.statusType === 'open' ? `
                       <button class="register-training-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2" data-id="${tr.id}">
                         <span>Inscribirme en esta actividad</span>
@@ -7880,11 +7943,48 @@ const trainingsView = {
                         Próximamente
                       </button>
                     `}
+                    ${tr.formUrl ? `
+                      <a href="${store.safeUrl(tr.formUrl, '#')}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 text-neutral-800 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <span>Formulario oficial en Google Forms</span>
+                        <span>↗</span>
+                      </a>
+                    ` : ''}
+                    ${tr.videoUrl ? `
+                      <a href="${store.safeUrl(tr.videoUrl, '#')}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 text-neutral-800 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <span>Ver resumen Curso AVENAR en YouTube</span>
+                        <span>↗</span>
+                      </a>
+                    ` : ''}
                   </div>
 
                 </div>
               `).join('')}
             </div>
+
+            ${Array.isArray(ONFIRE_DATA.testimonials) && ONFIRE_DATA.testimonials.length > 0 ? `
+              <div class="pt-6 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-widest text-red-600">Respaldo de Participantes</span>
+                  <span class="text-[11px] text-neutral-500">Experiencia real en campo</span>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                  ${ONFIRE_DATA.testimonials.map(tm => `
+                    <blockquote class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3">
+                      <p class="text-xs sm:text-sm text-neutral-700 leading-relaxed italic">
+                        "${store.escapeHtml(tm.quote)}"
+                      </p>
+                      <footer class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 text-xs">
+                        <div>
+                          <strong class="text-neutral-900 font-bold">${store.escapeHtml(tm.author)}</strong>
+                          <span class="text-neutral-500"> · ${store.escapeHtml(tm.role)}</span>
+                        </div>
+                        <span class="text-[11px] font-semibold text-neutral-500">${store.escapeHtml(tm.context)}</span>
+                      </footer>
+                    </blockquote>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
           </div>
         </section>
 
@@ -8058,7 +8158,7 @@ const aboutView = {
                   <span class="text-xs font-bold uppercase tracking-widest text-red-600 block">Identidad Corporativa</span>
                   <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">Quiénes somos</h2>
                   <p class="text-sm sm:text-[15px] text-neutral-600 leading-relaxed">
-                    En OnFire Protect contamos con más de una década integrando equipamiento contra incendios, seguridad electrónica y asesoría normativa en Ecuador. Como centro de capacitación autorizado Bosch y vendedor oficial Jade Bird, conectamos a integradores, contratistas y empresas con tecnología certificada y soporte directo.
+                    En OnFire Protect contamos con más de una década integrando equipamiento contra incendios, seguridad electrónica y asesoría normativa en Ecuador. Como centro de capacitación autorizado Bosch y vendedor oficial Jade Bird —liderado en formación técnica por el Ing. Paúl Chávez—, conectamos a integradores, contratistas y empresas con tecnología certificada y soporte directo.
                   </p>
                 </div>
 
@@ -8069,6 +8169,17 @@ const aboutView = {
                     Cada instalación exige criterio técnico bajo estándares NFPA 72, 2001 y 101 y EN 54. Por ello combinamos suministro multimarcas, programación de centrales AVENAR y direccionables, sistemas de extinción limpia (FM-200, FK 5-1-12, CO₂, DSPA), puertas cortafuego e integración con CCTV, accesos y BMS.
                   </p>
                 </div>
+
+                ${Array.isArray(ONFIRE_DATA.testimonials) && ONFIRE_DATA.testimonials[0] ? `
+                  <blockquote class="p-5 sm:p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-2">
+                    <p class="text-xs text-neutral-600 italic leading-relaxed">
+                      "${store.escapeHtml(ONFIRE_DATA.testimonials[0].quote)}"
+                    </p>
+                    <footer class="text-[11px] text-neutral-500">
+                      <strong class="text-neutral-900">${store.escapeHtml(ONFIRE_DATA.testimonials[0].author)}</strong> · ${store.escapeHtml(ONFIRE_DATA.testimonials[0].role)} (${store.escapeHtml(ONFIRE_DATA.testimonials[0].context)})
+                    </footer>
+                  </blockquote>
+                ` : ''}
               </div>
 
             </div>

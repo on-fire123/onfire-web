@@ -769,23 +769,49 @@ export const ONFIRE_DATA = {
       id: "cap-bosch-avenar",
       title: "Certificación Oficial de Fábrica Bosch — Paneles AVENAR 2000–8000",
       modality: "Presencial (Centro Autorizado Bosch · Guayaquil)",
-      date: "Próxima convocatoria · Registro abierto",
-      time: "Jornada intensiva (2 días)",
+      date: "Próxima convocatoria · Horarios flexibles",
+      time: "Formación 100% práctica (Empresas e integradores)",
       duration: "Certificación de fábrica",
       price: 402.50,
       cost: "$402.50 USD · $573.85 (2 pers.)",
+      videoUrl: "https://www.youtube.com/shorts/oYi1AN2swC8",
       status: "Inscripciones abiertas",
       statusType: "open", // open, coming_soon, closed
-      targetAudience: "Ingenieros de proyectos, técnicos integradores y especialistas en sistemas de detección y alarma.",
-      summary: "Certificación oficial impartida por certificadores autorizados Bosch en Ecuador. Domina la arquitectura, programación, configuración y puesta en marcha de paneles AVENAR 2000 y 8000. Tarifa oficial: $402.50 USD (1 participante) o $573.85 USD (2 participantes).",
+      targetAudience: "Ingenieros de proyectos, técnicos integradores y equipos empresariales de seguridad electrónica.",
+      summary: "Formación 100% práctica impartida por el Ing. Paúl Chávez para instalar, programar y optimizar paneles Bosch AVENAR 2000 y 8000. Tarifa oficial: $402.50 USD (1 participante) o paquete corporativo $573.85 USD (2 participantes).",
       topics: [
-        "Arquitectura modular y topologías LSN de centrales Bosch AVENAR 2000–8000.",
-        "Programación de detectores, módulos y matrices de causa y efecto.",
-        "Puesta en marcha, diagnóstico de lazo y mantenimiento especializado.",
-        "Evaluación práctica orientada a acreditación técnica de fábrica."
+        "Conceptos de Modularidad y LSN (Local Security Network).",
+        "Instalación y arquitectura de paneles Bosch AVENAR 2000–8000.",
+        "Manejo de software RPS (Remote Programming Software) y Herramienta de Diseño.",
+        "Servicios en la nube y configuración de redes de nodos."
       ],
       requirements: "Conocimientos en sistemas electrónicos o detección contra incendios. Cupos limitados por cohorte.",
-      speaker: "Certificador Autorizado Bosch — OnFire Protect"
+      instructor: "Ing. Paúl Chávez",
+      speaker: "Ing. Paúl Chávez — Certificador Autorizado Bosch"
+    },
+    {
+      id: "cap-jade-bird-webinar",
+      title: "Webinar en Vivo Jade Bird — Sistemas de Detección y Alarma",
+      modality: "Virtual en vivo (Streaming interactivo)",
+      date: "Próxima edición · Registro abierto",
+      time: "Sesión en vivo + Preguntas",
+      duration: "Webinar técnico",
+      price: 0,
+      cost: "Acceso gratuito",
+      formUrl: "https://forms.gle/FYkMFV1qodP4ARGm9",
+      status: "Inscripciones abiertas",
+      statusType: "open",
+      targetAudience: "Integradores, técnicos instaladores y profesionales de seguridad electrónica en Ecuador.",
+      summary: "Sesión técnica en vivo liderada por el Ing. Paúl Chávez, Representante de Jade Bird en Ecuador, enfocada en selección, topología y ventajas de la línea direccionable Jade Bird.",
+      topics: [
+        "Arquitectura direccionable y portafolio oficial de fábrica Jade Bird.",
+        "Criterios de selección de centrales, sensores y módulos en obra comercial.",
+        "Compatibilidad normativa y recomendaciones prácticas de instalación.",
+        "Resolución de dudas técnicas en vivo con el representante en Ecuador."
+      ],
+      requirements: "Registro previo mediante formulario web o formulario oficial de inscripción.",
+      instructor: "Ing. Paúl Chávez",
+      speaker: "Ing. Paúl Chávez — Representante de Jade Bird en Ecuador"
     },
     {
       id: "cap-multimarca-nfpa",
@@ -807,7 +833,8 @@ export const ONFIRE_DATA = {
         "Buenas prácticas de instalación, pruebas periódicas y bitácora operativa."
       ],
       requirements: "Dirigido a integradores, instaladores e ingenieros. Disponible también en modalidad corporativa in-company.",
-      speaker: "Equipo de Ingeniería OnFire Protect"
+      instructor: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect",
+      speaker: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect"
     },
     {
       id: "cap-webinar-extincion",
@@ -829,7 +856,17 @@ export const ONFIRE_DATA = {
         "Requisitos clave de norma NFPA 2001 y seguridad de ocupantes."
       ],
       requirements: "Inscripción gratuita previa para recibir enlace de acceso y recordatorio.",
-      speaker: "Especialistas en Protección Contra Incendios OnFire Protect"
+      instructor: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect",
+      speaker: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect"
+    }
+  ],
+
+  testimonials: [
+    {
+      author: "Davis León",
+      role: "Integrador independiente",
+      context: "Certificación Oficial Bosch AVENAR 2000–8000",
+      quote: "Excelente capacitación en paneles AVENAR 2000–8000. Formación muy práctica, clara y aplicable al trabajo real. Sin duda una gran oportunidad para fortalecer conocimientos y mejorar el desempeño profesional en sistemas de detección y control de incendios. Totalmente recomendada."
     }
   ],
 

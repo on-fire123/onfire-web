@@ -49,7 +49,7 @@ export const trainingsView = {
               <span class="text-xs text-neutral-500 font-medium">Modalidades presencial en Guayaquil y virtual en vivo</span>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               ${trainings.map(tr => `
                 <div class="rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-md transition-all p-6 sm:p-7 flex flex-col justify-between space-y-6">
                   
@@ -71,6 +71,7 @@ export const trainingsView = {
                       <div><strong class="text-neutral-900">Fecha:</strong> ${store.escapeHtml(tr.date)}</div>
                       <div><strong class="text-neutral-900">Horario:</strong> ${store.escapeHtml(tr.time)}</div>
                       <div><strong class="text-neutral-900">Modalidad:</strong> ${store.escapeHtml(tr.modality)}</div>
+                      ${(tr.instructor || tr.speaker) ? `<div><strong class="text-neutral-900">Instructor:</strong> ${store.escapeHtml(tr.instructor || tr.speaker)}</div>` : ''}
                       ${tr.cost ? `<div><strong class="text-neutral-900">Inversión:</strong> ${store.escapeHtml(tr.cost)}</div>` : ''}
                     </div>
 
@@ -93,7 +94,7 @@ export const trainingsView = {
                     </div>
                   </div>
 
-                  <div class="pt-4 border-t border-neutral-100">
+                  <div class="pt-4 border-t border-neutral-100 space-y-2.5">
                     ${tr.statusType === 'open' ? `
                       <button class="register-training-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2" data-id="${tr.id}">
                         <span>Inscribirme en esta actividad</span>
@@ -104,11 +105,48 @@ export const trainingsView = {
                         Próximamente
                       </button>
                     `}
+                    ${tr.formUrl ? `
+                      <a href="${store.safeUrl(tr.formUrl, '#')}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 text-neutral-800 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <span>Formulario oficial en Google Forms</span>
+                        <span>↗</span>
+                      </a>
+                    ` : ''}
+                    ${tr.videoUrl ? `
+                      <a href="${store.safeUrl(tr.videoUrl, '#')}" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 text-neutral-800 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                        <span>Ver resumen Curso AVENAR en YouTube</span>
+                        <span>↗</span>
+                      </a>
+                    ` : ''}
                   </div>
 
                 </div>
               `).join('')}
             </div>
+
+            ${Array.isArray(ONFIRE_DATA.testimonials) && ONFIRE_DATA.testimonials.length > 0 ? `
+              <div class="pt-6 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-widest text-red-600">Respaldo de Participantes</span>
+                  <span class="text-[11px] text-neutral-500">Experiencia real en campo</span>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                  ${ONFIRE_DATA.testimonials.map(tm => `
+                    <blockquote class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3">
+                      <p class="text-xs sm:text-sm text-neutral-700 leading-relaxed italic">
+                        "${store.escapeHtml(tm.quote)}"
+                      </p>
+                      <footer class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-100 text-xs">
+                        <div>
+                          <strong class="text-neutral-900 font-bold">${store.escapeHtml(tm.author)}</strong>
+                          <span class="text-neutral-500"> · ${store.escapeHtml(tm.role)}</span>
+                        </div>
+                        <span class="text-[11px] font-semibold text-neutral-500">${store.escapeHtml(tm.context)}</span>
+                      </footer>
+                    </blockquote>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
           </div>
         </section>
 

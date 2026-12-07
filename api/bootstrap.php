@@ -103,7 +103,7 @@ if (is_array($siteConfig)) {
 $prodStmt = $pdo->query('SELECT * FROM products ORDER BY featured DESC, created_at DESC');
 $products = array_map('formatProductRow', $prodStmt->fetchAll());
 
-// 3. Capacitaciones públicas (migrar registros de ejemplo vencidos 2026 hacia oferta real si aún existen)
+// 3. Capacitaciones públicas (sincronizar oferta real, temario Bosch AVENAR e Ing. Paúl Chávez)
 $legacyTrainingIds = ['cap-paneles-detnov', 'cap-supresion-dspa', 'cap-criterios-edificaciones'];
 $legacyPlaceholders = implode(',', array_fill(0, count($legacyTrainingIds), '?'));
 $checkLegacyStmt = $pdo->prepare("SELECT COUNT(*) FROM trainings WHERE id IN ($legacyPlaceholders)");
@@ -111,86 +111,125 @@ $checkLegacyStmt->execute($legacyTrainingIds);
 if ((int)$checkLegacyStmt->fetchColumn() > 0) {
     $delLegacyStmt = $pdo->prepare("DELETE FROM trainings WHERE id IN ($legacyPlaceholders)");
     $delLegacyStmt->execute($legacyTrainingIds);
-
-    $realTrainings = [
-        [
-            'cap-bosch-avenar',
-            'Certificación Oficial de Fábrica Bosch — Paneles AVENAR 2000–8000',
-            'Formación Técnica',
-            'Presencial (Centro Autorizado Bosch · Guayaquil)',
-            'Próxima convocatoria · Registro abierto',
-            'Jornada intensiva (2 días)',
-            'Certificación de fábrica',
-            'Certificador Autorizado Bosch — OnFire Protect',
-            'Ingenieros de proyectos, técnicos integradores y especialistas en sistemas de detección y alarma.',
-            json_encode([
-                'Arquitectura modular y topologías LSN de centrales Bosch AVENAR 2000–8000.',
-                'Programación de detectores, módulos y matrices de causa y efecto.',
-                'Puesta en marcha, diagnóstico de lazo y mantenimiento especializado.',
-                'Evaluación práctica orientada a acreditación técnica de fábrica.'
-            ], JSON_UNESCAPED_UNICODE),
-            402.50,
-            25,
-            0,
-            'Inscripciones abiertas',
-            'open'
-        ],
-        [
-            'cap-multimarca-nfpa',
-            'Capacitación Técnica Multimarcas y Normativa NFPA 72 / 2001 / 101',
-            'Formación Técnica',
-            'Presencial (Guayaquil) y Virtual en vivo',
-            'Próxima cohorte · Inscripción abierta',
-            'Horario por confirmar al registrar',
-            'Programa técnico',
-            'Equipo de Ingeniería OnFire Protect',
-            'Proyectistas, integradores de seguridad electrónica, contratistas eléctricos y personal de mantenimiento.',
-            json_encode([
-                'Criterios de diseño de detección y alarma según NFPA 72 y EN 54.',
-                'Detección temprana por aspiración Securiton y arquitecturas Jade Bird / Detnov / Simplex.',
-                'Zonificación, notificación de evacuación (NFPA 101) y reducción de falsas alarmas.',
-                'Buenas prácticas de instalación, pruebas periódicas y bitácora operativa.'
-            ], JSON_UNESCAPED_UNICODE),
-            0.00,
-            25,
-            0,
-            'Inscripciones abiertas',
-            'open'
-        ],
-        [
-            'cap-webinar-extincion',
-            'Webinar Técnico: Extinción Automática (FM-200, FK 5-1-12, CO₂) y Sistemas Focalizados',
-            'Formación Técnica',
-            'Virtual en vivo (Streaming interactivo)',
-            'Próxima edición · Registro previo',
-            'Sesión en vivo + Preguntas',
-            'Webinar técnico',
-            'Especialistas en Protección Contra Incendios OnFire Protect',
-            'Jefes de seguridad industrial, diseñadores eléctricos, arquitectos y administradores de infraestructura crítica.',
-            json_encode([
-                'Diferencias operativas entre FM-200, FK 5-1-12, CO₂ automático y aerosol DSPA.',
-                'Criterios de protección en centros de datos, tableros eléctricos y maquinaria.',
-                'Integración con paneles de detección para disparo automático supervisado.',
-                'Requisitos clave de norma NFPA 2001 y seguridad de ocupantes.'
-            ], JSON_UNESCAPED_UNICODE),
-            0.00,
-            50,
-            0,
-            'Inscripciones abiertas',
-            'open'
-        ]
-    ];
-
-    $insTrStmt = $pdo->prepare(
-        'INSERT IGNORE INTO trainings (id, title, category, modality, date_label, time_label, duration, instructor, target_audience, topics_json, price, capacity, enrolled, status, status_type)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    );
-    foreach ($realTrainings as $rt) {
-        $insTrStmt->execute($rt);
-    }
 }
 
-$trStmt = $pdo->query('SELECT * FROM trainings ORDER BY created_at DESC');
+$realTrainings = [
+    [
+        'cap-bosch-avenar',
+        'Certificación Oficial de Fábrica Bosch — Paneles AVENAR 2000–8000',
+        'Formación Técnica',
+        'Presencial (Centro Autorizado Bosch · Guayaquil)',
+        'Próxima convocatoria · Horarios flexibles',
+        'Formación 100% práctica (Empresas e integradores)',
+        'Certificación de fábrica',
+        'Ing. Paúl Chávez',
+        'Ingenieros de proyectos, técnicos integradores y equipos empresariales de seguridad electrónica.',
+        json_encode([
+            'Conceptos de Modularidad y LSN (Local Security Network).',
+            'Instalación y arquitectura de paneles Bosch AVENAR 2000–8000.',
+            'Manejo de software RPS (Remote Programming Software) y Herramienta de Diseño.',
+            'Servicios en la nube y configuración de redes de nodos.'
+        ], JSON_UNESCAPED_UNICODE),
+        402.50,
+        25,
+        0,
+        'Inscripciones abiertas',
+        'open'
+    ],
+    [
+        'cap-jade-bird-webinar',
+        'Webinar en Vivo Jade Bird — Sistemas de Detección y Alarma',
+        'Formación Técnica',
+        'Virtual en vivo (Streaming interactivo)',
+        'Próxima edición · Registro abierto',
+        'Sesión en vivo + Preguntas',
+        'Webinar técnico',
+        'Ing. Paúl Chávez',
+        'Integradores, técnicos instaladores y profesionales de seguridad electrónica en Ecuador.',
+        json_encode([
+            'Arquitectura direccionable y portafolio oficial de fábrica Jade Bird.',
+            'Criterios de selección de centrales, sensores y módulos en obra comercial.',
+            'Compatibilidad normativa y recomendaciones prácticas de instalación.',
+            'Resolución de dudas técnicas en vivo con el representante en Ecuador.'
+        ], JSON_UNESCAPED_UNICODE),
+        0.00,
+        50,
+        0,
+        'Inscripciones abiertas',
+        'open'
+    ],
+    [
+        'cap-multimarca-nfpa',
+        'Capacitación Técnica Multimarcas y Normativa NFPA 72 / 2001 / 101',
+        'Formación Técnica',
+        'Presencial (Guayaquil) y Virtual en vivo',
+        'Próxima cohorte · Inscripción abierta',
+        'Horario por confirmar al registrar',
+        'Programa técnico',
+        'Ing. Paúl Chávez & Equipo Técnico OnFire Protect',
+        'Proyectistas, integradores de seguridad electrónica, contratistas eléctricos y personal de mantenimiento.',
+        json_encode([
+            'Criterios de diseño de detección y alarma según NFPA 72 y EN 54.',
+            'Detección temprana por aspiración Securiton y arquitecturas Jade Bird / Detnov / Simplex.',
+            'Zonificación, notificación de evacuación (NFPA 101) y reducción de falsas alarmas.',
+            'Buenas prácticas de instalación, pruebas periódicas y bitácora operativa.'
+        ], JSON_UNESCAPED_UNICODE),
+        0.00,
+        25,
+        0,
+        'Inscripciones abiertas',
+        'open'
+    ],
+    [
+        'cap-webinar-extincion',
+        'Webinar Técnico: Extinción Automática (FM-200, FK 5-1-12, CO₂) y Sistemas Focalizados',
+        'Formación Técnica',
+        'Virtual en vivo (Streaming interactivo)',
+        'Próxima edición · Registro previo',
+        'Sesión en vivo + Preguntas',
+        'Webinar técnico',
+        'Ing. Paúl Chávez & Equipo Técnico OnFire Protect',
+        'Jefes de seguridad industrial, diseñadores eléctricos, arquitectos y administradores de infraestructura crítica.',
+        json_encode([
+            'Diferencias operativas entre FM-200, FK 5-1-12, CO₂ automático y aerosol DSPA.',
+            'Criterios de protección en centros de datos, tableros eléctricos y maquinaria.',
+            'Integración con paneles de detección para disparo automático supervisado.',
+            'Requisitos clave de norma NFPA 2001 y seguridad de ocupantes.'
+        ], JSON_UNESCAPED_UNICODE),
+        0.00,
+        50,
+        0,
+        'Inscripciones abiertas',
+        'open'
+    ]
+];
+
+$insTrStmt = $pdo->prepare(
+    'INSERT IGNORE INTO trainings (id, title, category, modality, date_label, time_label, duration, instructor, target_audience, topics_json, price, capacity, enrolled, status, status_type)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+);
+foreach ($realTrainings as $rt) {
+    $insTrStmt->execute($rt);
+}
+
+// Actualizar temario exacto Bosch AVENAR e instructores reales si quedaron de la versión anterior
+$updBoschStmt = $pdo->prepare(
+    'UPDATE trainings SET date_label = ?, time_label = ?, instructor = ?, topics_json = ? WHERE id = ? AND instructor = ?'
+);
+$updBoschStmt->execute([
+    'Próxima convocatoria · Horarios flexibles',
+    'Formación 100% práctica (Empresas e integradores)',
+    'Ing. Paúl Chávez',
+    $realTrainings[0][9],
+    'cap-bosch-avenar',
+    'Certificador Autorizado Bosch — OnFire Protect'
+]);
+
+$updInstStmt = $pdo->prepare('UPDATE trainings SET instructor = ? WHERE id = ? AND instructor = ?');
+$updInstStmt->execute(['Ing. Paúl Chávez & Equipo Técnico OnFire Protect', 'cap-multimarca-nfpa', 'Equipo de Ingeniería OnFire Protect']);
+$updInstStmt->execute(['Ing. Paúl Chávez & Equipo Técnico OnFire Protect', 'cap-webinar-extincion', 'Especialistas en Protección Contra Incendios OnFire Protect']);
+
+$trStmt = $pdo->query('SELECT * FROM trainings ORDER BY FIELD(id, "cap-bosch-avenar", "cap-jade-bird-webinar", "cap-multimarca-nfpa", "cap-webinar-extincion"), created_at DESC');
 $trainings = array_map('formatTrainingRow', $trStmt->fetchAll());
 
 $response = [
