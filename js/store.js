@@ -1180,7 +1180,7 @@ class OnFireStore {
   }
 
   getCurrentUser() {
-    if (this.isBackendMode) {
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
       return this.memoryState.user || null;
     }
     return this.load(KEYS.AUTH, null);
@@ -1566,9 +1566,10 @@ class OnFireStore {
   }
 
   login(email, password) {
-    if (this.isBackendMode) {
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
       return apiClient.post('auth.php?action=login', { email, password })
         .then(async res => {
+          this.isBackendMode = true;
           this.memoryState.user = res.user;
           await this.hydrateFromBackend();
           return { success: true, user: res.user };
@@ -1609,9 +1610,10 @@ class OnFireStore {
   }
 
   registerClient(clientData) {
-    if (this.isBackendMode) {
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
       return apiClient.post('auth.php?action=register', clientData)
         .then(async res => {
+          this.isBackendMode = true;
           this.memoryState.user = res.user;
           await this.hydrateFromBackend();
           return { success: true, user: res.user };

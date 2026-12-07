@@ -4,6 +4,7 @@
  */
 
 import { store } from '../store.js';
+import { apiClient } from '../api.js';
 import { toast } from '../components/toast.js';
 
 export function renderGoogleAuthBlock(buttonId = 'google-auth-btn', buttonText = 'Continuar con Google', dividerText = 'o ingresa con tu correo') {
@@ -124,8 +125,8 @@ export const loginView = {
                 </button>
               </form>
 
-              ${!store.isBackendMode ? `
-                <!-- Quick Demo Shortcuts for Local Presentations -->
+              ${!apiClient.isHttpProtocol() && !store.isBackendMode ? `
+                <!-- Quick Demo Shortcuts (Solo ejecución local file://, nunca en web http/https) -->
                 <div class="pt-4 border-t border-neutral-100 space-y-2">
                   <span class="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block text-center">
                     Accesos rápidos de demostración
@@ -243,21 +244,23 @@ export const loginView = {
       });
     }
 
-    // Quick demo buttons (solo modo local)
-    const demoAdminBtn = document.getElementById('demo-admin-login-btn');
-    if (demoAdminBtn) {
-      demoAdminBtn.addEventListener('click', async () => {
-        const res = await store.login('admin@onfire.ec', 'admin');
-        if (res.success) handleSuccess(res.user);
-      });
-    }
+    // Quick demo buttons (solo modo local file://, bloqueado bajo http/https)
+    if (!apiClient.isHttpProtocol() && !store.isBackendMode) {
+      const demoAdminBtn = document.getElementById('demo-admin-login-btn');
+      if (demoAdminBtn) {
+        demoAdminBtn.addEventListener('click', async () => {
+          const res = await store.login('admin@onfire.ec', 'admin');
+          if (res.success) handleSuccess(res.user);
+        });
+      }
 
-    const demoClientBtn = document.getElementById('demo-client-login-btn');
-    if (demoClientBtn) {
-      demoClientBtn.addEventListener('click', async () => {
-        const res = await store.login('cliente@empresa.ec', 'cliente');
-        if (res.success) handleSuccess(res.user);
-      });
+      const demoClientBtn = document.getElementById('demo-client-login-btn');
+      if (demoClientBtn) {
+        demoClientBtn.addEventListener('click', async () => {
+          const res = await store.login('cliente@empresa.ec', 'cliente');
+          if (res.success) handleSuccess(res.user);
+        });
+      }
     }
 
     // Forgot password prompt
