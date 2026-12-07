@@ -15,6 +15,11 @@ export const ONFIRE_DATA = {
     quoteEmail: "soporte@onfireprotect.com",
     hours: "Lunes a Viernes: 08:30 - 17:30",
     addressSummary: "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
+    social: {
+      instagram: "https://www.instagram.com/onfire_protect",
+      facebook: "https://www.facebook.com/profile.php?id=61575595190791",
+      youtube: "https://www.youtube.com/@onfireprotect"
+    },
     hubspotReady: true
   },
 
