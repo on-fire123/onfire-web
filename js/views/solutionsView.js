@@ -16,10 +16,6 @@ export const solutionsView = {
         <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-16 sm:pb-20 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
           <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-neutral-300">
-              <span class="w-2 h-2 rounded-full bg-red-500"></span>
-              <span>Ingeniería Contra Incendios · Guayaquil, Ecuador</span>
-            </div>
             <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight max-w-3xl">
               Soluciones de protección contra incendios para diferentes necesidades
             </h1>
