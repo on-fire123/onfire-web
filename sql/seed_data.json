@@ -7,15 +7,15 @@
       "text": "🔥 Nuevas jornadas de certificación técnica en Guayaquil y online"
     },
     "company": {
-      "addressSummary": "Guayaquil, Guayas - Ecuador",
-      "email": "contacto@onfire.ec",
+      "addressSummary": "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
+      "email": "soporte@onfireprotect.com",
       "hours": "Lunes a Viernes: 08:30 - 17:30",
       "hubspotReady": true,
-      "location": "Guayaquil, Ecuador",
+      "location": "Av. Costanera C.C. San Antonio, Guayaquil, Ecuador",
       "name": "OnFire",
-      "phone": "+593 98 765 4321",
-      "phoneClean": "593987654321",
-      "quoteEmail": "cotizaciones@onfire.ec",
+      "phone": "+593 98 992 1290",
+      "phoneClean": "593989921290",
+      "quoteEmail": "soporte@onfireprotect.com",
       "tagline": "Tecnología, conocimiento y soluciones para protección contra incendios"
     },
     "home": {
@@ -105,7 +105,7 @@
     "whatsapp": {
       "enabled": true,
       "greeting": "Hola 👋 ¿Cómo podemos ayudarte hoy?",
-      "phone": "593987654321"
+      "phone": "593989921290"
     }
   },
   "customers": [

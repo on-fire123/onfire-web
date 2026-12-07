@@ -22,6 +22,40 @@ if (is_array($siteConfig)) {
         $siteConfig['whatsapp']['phone'] = '593989921290';
         $cfgChanged = true;
     }
+
+    // Migrar datos de contacto de ejemplo heredados en site_config hacia los oficiales
+    if (!isset($siteConfig['company']) || !is_array($siteConfig['company'])) {
+        $siteConfig['company'] = [];
+        $cfgChanged = true;
+    }
+    $comp = &$siteConfig['company'];
+    $cleanCompPhone = preg_replace('/[^0-9]/', '', (string)($comp['phone'] ?? ''));
+    if ($cleanCompPhone === '' || $cleanCompPhone === '593987654321') {
+        $comp['phone'] = '+593 98 992 1290';
+        $comp['phoneClean'] = '593989921290';
+        $cfgChanged = true;
+    } elseif (preg_replace('/[^0-9]/', '', (string)($comp['phoneClean'] ?? '')) === '593987654321' || empty($comp['phoneClean'])) {
+        $comp['phoneClean'] = $cleanCompPhone;
+        $cfgChanged = true;
+    }
+    if (empty($comp['email']) || trim((string)$comp['email']) === 'contacto@onfire.ec') {
+        $comp['email'] = 'soporte@onfireprotect.com';
+        $cfgChanged = true;
+    }
+    if (empty($comp['quoteEmail']) || trim((string)$comp['quoteEmail']) === 'cotizaciones@onfire.ec') {
+        $comp['quoteEmail'] = 'soporte@onfireprotect.com';
+        $cfgChanged = true;
+    }
+    if (empty($comp['location']) || trim((string)$comp['location']) === 'Guayaquil, Ecuador') {
+        $comp['location'] = 'Av. Costanera C.C. San Antonio, Guayaquil, Ecuador';
+        $cfgChanged = true;
+    }
+    if (empty($comp['addressSummary']) || trim((string)$comp['addressSummary']) === 'Guayaquil, Guayas - Ecuador') {
+        $comp['addressSummary'] = 'Av. Costanera C.C. San Antonio · Guayaquil, Ecuador';
+        $cfgChanged = true;
+    }
+    unset($comp);
+
     if (isset($siteConfig['banner']['text']) && strpos((string)$siteConfig['banner']['text'], '🔥') !== false) {
         $siteConfig['banner']['text'] = trim(str_replace('🔥', '', (string)$siteConfig['banner']['text']));
         $cfgChanged = true;
