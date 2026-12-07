@@ -120,7 +120,7 @@ export const checkoutView = {
                       <input type="radio" name="deliveryMethod" value="retiro" class="mt-0.5 text-red-600 focus:ring-0" />
                       <div>
                         <span class="text-xs font-bold text-neutral-900 block">Retiro en Oficina Guayaquil</span>
-                        <span class="text-[11px] text-neutral-500">Av. Costanera C.C. San Antonio · retiro sin costo adicional.</span>
+                        <span class="text-[11px] text-neutral-500">Mucho Lote 2, C.C. San Antonio Local 29 · retiro sin costo adicional.</span>
                       </div>
                     </label>
                   </div>
@@ -161,8 +161,8 @@ export const checkoutView = {
                   <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
                     <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">3</span>
                     <div>
-                      <h3 class="text-sm font-bold text-neutral-900">Datos de Facturación Electrónica</h3>
-                      <p class="text-[11px] text-neutral-500">Emisión de factura válida ante el SRI Ecuador</p>
+                      <h3 class="text-sm font-bold text-neutral-900">Datos de Facturación</h3>
+                      <p class="text-[11px] text-neutral-500">Información fiscal para tu factura comercial (RUC, Cédula o Pasaporte)</p>
                     </div>
                   </div>
 
@@ -193,44 +193,17 @@ export const checkoutView = {
                     <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">4</span>
                     <div>
                       <h3 class="text-sm font-bold text-neutral-900">Método de Pago</h3>
-                      <p class="text-[11px] text-neutral-500">Pasarela segura y datos bancarios oficiales</p>
+                      <p class="text-[11px] text-neutral-500">Transferencia bancaria directa con validación comercial</p>
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-3">
-                    <button type="button" id="tab-payment-card" class="payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all">
-                      <span>Tarjeta de Crédito / Débito</span>
-                    </button>
-                    <button type="button" id="tab-payment-bank" class="payment-method-btn p-3 rounded-xl border border-neutral-200 bg-[#f8fafc] text-neutral-600 hover:text-neutral-900 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
-                      <span>Transferencia Bancaria</span>
-                    </button>
-                  </div>
-
-                  <div id="card-payment-panel" class="space-y-4 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200">
-                    <div>
-                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Número de Tarjeta</label>
-                      <input type="text" id="card-num-input" maxlength="19" placeholder="4000 1234 5678 9010" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                      <div>
-                        <label class="block text-xs font-semibold text-neutral-700 mb-1">Expiración (MM/AA)</label>
-                        <input type="text" maxlength="5" placeholder="12/28" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
-                      </div>
-                      <div>
-                        <label class="block text-xs font-semibold text-neutral-700 mb-1">CVV</label>
-                        <input type="password" maxlength="4" placeholder="•••" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
-                      </div>
-                    </div>
-                    <p class="text-[10px] text-neutral-500">Transacción protegida por protocolo seguro TLS 256-bit.</p>
-                  </div>
-
-                  <div id="bank-payment-panel" class="hidden space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+                  <div id="bank-payment-panel" class="space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
                     <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1.5">
                       <span class="text-neutral-900 font-bold block">Transferencia Bancaria Directa</span>
                       <p class="text-neutral-600 leading-relaxed">
                         Al registrar tu pedido te enviaremos los datos bancarios verificados de OnFire Protect por WhatsApp (${ONFIRE_DATA.company.phone}) o por correo desde ${ONFIRE_DATA.company.email}.
                       </p>
-                      <p class="text-emerald-600 text-[11px] pt-0.5 font-medium">Si ya realizaste el depósito, adjunta tu comprobante abajo o envíalo a ${ONFIRE_DATA.company.email}.</p>
+                      <p class="text-emerald-600 text-[11px] pt-0.5 font-medium">Si ya realizaste la transferencia o depósito, adjunta tu comprobante abajo o envíalo a ${ONFIRE_DATA.company.email}.</p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>
@@ -281,11 +254,11 @@ export const checkoutView = {
 
                 <div class="pt-2">
                   <button type="submit" id="submit-checkout-btn" class="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-sm text-center shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
-                    <span>Realizar pago</span>
+                    <span>Confirmar pedido</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   </button>
                   <p class="text-[10px] text-center text-neutral-400 mt-2.5">
-                    Al confirmar, recibirás la notificación y factura digital.
+                    Al confirmar, recibirás el resumen del pedido y los datos para completar la transferencia.
                   </p>
                 </div>
               </div>
@@ -298,7 +271,7 @@ export const checkoutView = {
   },
 
   mount() {
-    let paymentMethod = 'Tarjeta de Crédito / Débito';
+    const paymentMethod = 'Transferencia Bancaria Directa';
 
     const stateOnMount = cartStore.getState();
     store.trackEvent('begin_checkout', {
@@ -376,7 +349,7 @@ export const checkoutView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Realizar pago';
+              submitBtn.textContent = 'Confirmar pedido';
             }
             return;
           }
@@ -432,7 +405,7 @@ export const checkoutView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Realizar pago';
+              submitBtn.textContent = 'Confirmar pedido';
             }
             return;
           }

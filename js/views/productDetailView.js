@@ -201,12 +201,12 @@ export const productDetailView = {
                     <span class="text-neutral-500 text-[11px]">Respaldo de fabricante</span>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-neutral-200">
-                    <span class="font-bold text-neutral-900 block">Factura SRI</span>
-                    <span class="text-neutral-500 text-[11px]">RUC o Cédula al instante</span>
+                    <span class="font-bold text-neutral-900 block">Facturación</span>
+                    <span class="text-neutral-500 text-[11px]">Con RUC o Cédula comercial</span>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-neutral-200">
                     <span class="font-bold text-neutral-900 block">Soporte técnico</span>
-                    <span class="text-neutral-500 text-[11px]">Compatibilidad EN 54 / NFPA</span>
+                    <span class="text-neutral-500 text-[11px]">Normativa NFPA / EN 54</span>
                   </div>
                 </div>
               </div>

@@ -46,19 +46,42 @@ if (is_array($siteConfig)) {
         $comp['quoteEmail'] = 'soporte@onfireprotect.com';
         $cfgChanged = true;
     }
-    if (empty($comp['location']) || trim((string)$comp['location']) === 'Guayaquil, Ecuador') {
-        $comp['location'] = 'Av. Costanera C.C. San Antonio, Guayaquil, Ecuador';
+    $oldLocs = ['', 'Guayaquil, Ecuador', 'Av. Costanera C.C. San Antonio, Guayaquil, Ecuador'];
+    if (in_array(trim((string)($comp['location'] ?? '')), $oldLocs, true)) {
+        $comp['location'] = 'Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29 · Guayaquil, Ecuador';
         $cfgChanged = true;
     }
-    if (empty($comp['addressSummary']) || trim((string)$comp['addressSummary']) === 'Guayaquil, Guayas - Ecuador') {
-        $comp['addressSummary'] = 'Av. Costanera C.C. San Antonio · Guayaquil, Ecuador';
+    $oldSummaries = ['', 'Guayaquil, Guayas - Ecuador', 'Av. Costanera C.C. San Antonio · Guayaquil, Ecuador'];
+    if (in_array(trim((string)($comp['addressSummary'] ?? '')), $oldSummaries, true)) {
+        $comp['addressSummary'] = 'Mucho Lote 2, C.C. San Antonio Local 29 · Guayaquil, Ecuador';
+        $cfgChanged = true;
+    }
+    if (empty($comp['name']) || trim((string)$comp['name']) === 'OnFire') {
+        $comp['name'] = 'OnFire Protect';
+        $cfgChanged = true;
+    }
+    if (empty($comp['tagline']) || trim((string)$comp['tagline']) === 'Tecnología, conocimiento y soluciones para protección contra incendios') {
+        $comp['tagline'] = 'Tecnología que protege. Conocimiento que salva.';
         $cfgChanged = true;
     }
     unset($comp);
 
-    if (isset($siteConfig['banner']['text']) && strpos((string)$siteConfig['banner']['text'], '🔥') !== false) {
-        $siteConfig['banner']['text'] = trim(str_replace('🔥', '', (string)$siteConfig['banner']['text']));
-        $cfgChanged = true;
+    if (isset($siteConfig['banner']['text'])) {
+        $bTxt = trim(str_replace('🔥', '', (string)$siteConfig['banner']['text']));
+        if ($bTxt === '' || $bTxt === 'Nuevas jornadas de certificación técnica en Guayaquil y online') {
+            $siteConfig['banner']['text'] = 'Certificaciones oficiales Bosch AVENAR, capacitación multimarcas y webinars técnicos';
+            $cfgChanged = true;
+        }
+    }
+    if (isset($siteConfig['home']['hero']) && is_array($siteConfig['home']['hero'])) {
+        if (($siteConfig['home']['hero']['subtitle'] ?? '') === 'Equipos certificados y soluciones técnicas para tu empresa.') {
+            $siteConfig['home']['hero']['subtitle'] = 'Más de una década brindando equipamiento certificado, asesoría NFPA y capacitación oficial Bosch en Ecuador.';
+            $cfgChanged = true;
+        }
+        if (($siteConfig['home']['hero']['normativeBadge'] ?? '') === 'Guayaquil · EN 54 & NFPA') {
+            $siteConfig['home']['hero']['normativeBadge'] = 'NFPA 72, 2001 y 101 · EN 54';
+            $cfgChanged = true;
+        }
     }
     if (!isset($siteConfig['maintenance']) || !is_array($siteConfig['maintenance'])) {
         $siteConfig['maintenance'] = [
@@ -80,7 +103,93 @@ if (is_array($siteConfig)) {
 $prodStmt = $pdo->query('SELECT * FROM products ORDER BY featured DESC, created_at DESC');
 $products = array_map('formatProductRow', $prodStmt->fetchAll());
 
-// 3. Capacitaciones públicas
+// 3. Capacitaciones públicas (migrar registros de ejemplo vencidos 2026 hacia oferta real si aún existen)
+$legacyTrainingIds = ['cap-paneles-detnov', 'cap-supresion-dspa', 'cap-criterios-edificaciones'];
+$legacyPlaceholders = implode(',', array_fill(0, count($legacyTrainingIds), '?'));
+$checkLegacyStmt = $pdo->prepare("SELECT COUNT(*) FROM trainings WHERE id IN ($legacyPlaceholders)");
+$checkLegacyStmt->execute($legacyTrainingIds);
+if ((int)$checkLegacyStmt->fetchColumn() > 0) {
+    $delLegacyStmt = $pdo->prepare("DELETE FROM trainings WHERE id IN ($legacyPlaceholders)");
+    $delLegacyStmt->execute($legacyTrainingIds);
+
+    $realTrainings = [
+        [
+            'cap-bosch-avenar',
+            'Certificación Oficial de Fábrica Bosch — Paneles AVENAR 2000–8000',
+            'Formación Técnica',
+            'Presencial (Centro Autorizado Bosch · Guayaquil)',
+            'Próxima convocatoria · Registro abierto',
+            'Jornada intensiva (2 días)',
+            'Certificación de fábrica',
+            'Certificador Autorizado Bosch — OnFire Protect',
+            'Ingenieros de proyectos, técnicos integradores y especialistas en sistemas de detección y alarma.',
+            json_encode([
+                'Arquitectura modular y topologías LSN de centrales Bosch AVENAR 2000–8000.',
+                'Programación de detectores, módulos y matrices de causa y efecto.',
+                'Puesta en marcha, diagnóstico de lazo y mantenimiento especializado.',
+                'Evaluación práctica orientada a acreditación técnica de fábrica.'
+            ], JSON_UNESCAPED_UNICODE),
+            402.50,
+            25,
+            0,
+            'Inscripciones abiertas',
+            'open'
+        ],
+        [
+            'cap-multimarca-nfpa',
+            'Capacitación Técnica Multimarcas y Normativa NFPA 72 / 2001 / 101',
+            'Formación Técnica',
+            'Presencial (Guayaquil) y Virtual en vivo',
+            'Próxima cohorte · Inscripción abierta',
+            'Horario por confirmar al registrar',
+            'Programa técnico',
+            'Equipo de Ingeniería OnFire Protect',
+            'Proyectistas, integradores de seguridad electrónica, contratistas eléctricos y personal de mantenimiento.',
+            json_encode([
+                'Criterios de diseño de detección y alarma según NFPA 72 y EN 54.',
+                'Detección temprana por aspiración Securiton y arquitecturas Jade Bird / Detnov / Simplex.',
+                'Zonificación, notificación de evacuación (NFPA 101) y reducción de falsas alarmas.',
+                'Buenas prácticas de instalación, pruebas periódicas y bitácora operativa.'
+            ], JSON_UNESCAPED_UNICODE),
+            0.00,
+            25,
+            0,
+            'Inscripciones abiertas',
+            'open'
+        ],
+        [
+            'cap-webinar-extincion',
+            'Webinar Técnico: Extinción Automática (FM-200, FK 5-1-12, CO₂) y Sistemas Focalizados',
+            'Formación Técnica',
+            'Virtual en vivo (Streaming interactivo)',
+            'Próxima edición · Registro previo',
+            'Sesión en vivo + Preguntas',
+            'Webinar técnico',
+            'Especialistas en Protección Contra Incendios OnFire Protect',
+            'Jefes de seguridad industrial, diseñadores eléctricos, arquitectos y administradores de infraestructura crítica.',
+            json_encode([
+                'Diferencias operativas entre FM-200, FK 5-1-12, CO₂ automático y aerosol DSPA.',
+                'Criterios de protección en centros de datos, tableros eléctricos y maquinaria.',
+                'Integración con paneles de detección para disparo automático supervisado.',
+                'Requisitos clave de norma NFPA 2001 y seguridad de ocupantes.'
+            ], JSON_UNESCAPED_UNICODE),
+            0.00,
+            50,
+            0,
+            'Inscripciones abiertas',
+            'open'
+        ]
+    ];
+
+    $insTrStmt = $pdo->prepare(
+        'INSERT IGNORE INTO trainings (id, title, category, modality, date_label, time_label, duration, instructor, target_audience, topics_json, price, capacity, enrolled, status, status_type)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    foreach ($realTrainings as $rt) {
+        $insTrStmt->execute($rt);
+    }
+}
+
 $trStmt = $pdo->query('SELECT * FROM trainings ORDER BY created_at DESC');
 $trainings = array_map('formatTrainingRow', $trStmt->fetchAll());
 

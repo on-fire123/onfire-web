@@ -450,7 +450,7 @@ export const homeView = {
             </p>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
             ${ONFIRE_DATA.brands.map(brand => `
               <div class="group rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 px-4 py-4 flex flex-col items-center justify-center text-center transition-all hover:shadow-xs min-h-[96px]">
                 ${brand.logo ? `
@@ -518,27 +518,31 @@ export const homeView = {
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            ${trainings.map(t => `
+            ${trainings.map(t => {
+              const localTr = ONFIRE_DATA.trainings.find(x => x.id === t.id) || {};
+              const merged = { ...localTr, ...t, summary: t.summary || localTr.summary || t.description || '', cost: t.cost || localTr.cost };
+              const costLabel = merged.cost || (Number(merged.price) > 0 ? `$${Number(merged.price).toFixed(2)} USD` : 'Acceso / Consultar');
+              return `
               <div class="rounded-2xl bg-[#f5f7fa] border border-neutral-200/70 hover:border-neutral-300 hover:bg-white hover:shadow-md transition-all p-6 flex flex-col justify-between">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-4 text-[11px]">
-                    <span class="font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
-                      ${t.modality || 'Guayaquil'}
+                    <span class="font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full truncate max-w-[58%]">
+                      ${this.escape(merged.modality || 'Guayaquil')}
                     </span>
-                    <span class="text-neutral-400 font-medium">${t.date || 'Próximamente'}</span>
+                    <span class="text-neutral-400 font-medium text-right">${this.escape(merged.date || 'Consultar fechas')}</span>
                   </div>
-                  <h3 class="text-base font-bold text-neutral-900 mb-2 leading-snug">${t.title}</h3>
-                  <p class="text-xs text-neutral-500 line-clamp-2 leading-relaxed mb-6">${t.summary || t.description || ''}</p>
+                  <h3 class="text-base font-bold text-neutral-900 mb-2 leading-snug">${this.escape(merged.title)}</h3>
+                  <p class="text-xs text-neutral-500 line-clamp-2 leading-relaxed mb-6">${this.escape(merged.summary)}</p>
                 </div>
 
-                <div class="pt-4 border-t border-neutral-200/60 flex items-center justify-between">
-                  <span class="text-xs font-bold text-neutral-900">${t.cost || 'Gratuito'}</span>
-                  <button class="open-training-modal-btn px-4 py-2 rounded-full bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors" data-id="${t.id}">
+                <div class="pt-4 border-t border-neutral-200/60 flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-neutral-900">${this.escape(costLabel)}</span>
+                  <button class="open-training-modal-btn px-4 py-2 rounded-full bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors shrink-0" data-id="${merged.id}">
                     Inscribirme
                   </button>
                 </div>
-              </div>
-            `).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>
       </section>

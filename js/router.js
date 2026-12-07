@@ -377,8 +377,8 @@ class Router {
           <section class="border-y border-neutral-200 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200">
             <div class="py-5 md:pr-8">
               <p class="text-xs font-medium text-neutral-400 mb-1">Oficina matriz</p>
-              <p class="text-sm font-semibold text-neutral-900 leading-snug">Av. Costanera C.C. San Antonio</p>
-              <p class="text-xs text-neutral-500 mt-0.5">Guayaquil, Guayas, Ecuador</p>
+              <p class="text-sm font-semibold text-neutral-900 leading-snug">Mucho Lote 2, C.C. San Antonio Local 29</p>
+              <p class="text-xs text-neutral-500 mt-0.5">Av. Costanera · Guayaquil, Ecuador</p>
               <a href="https://www.google.com/maps/search/?api=1&query=Av.+Costanera+C.C.+San+Antonio%2C+Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700 underline underline-offset-4 decoration-red-600/30 hover:decoration-red-600 transition-colors">
                 <span>Abrir en Google Maps</span>
               </a>

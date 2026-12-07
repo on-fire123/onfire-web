@@ -12,31 +12,31 @@ export const aboutView = {
     const company = { ...ONFIRE_DATA.company, ...(store.getSiteConfig()?.company || {}) };
     const companyLoc = company.location || ONFIRE_DATA.company.location;
     const companyHours = company.hours || ONFIRE_DATA.company.hours;
-    const brandsWithLogos = ONFIRE_DATA.brands.filter(b => b.logo);
+    const brands = ONFIRE_DATA.brands;
 
     const capabilities = [
       {
         num: '01',
-        title: 'Suministro Certificado',
-        desc: 'Detección óptica y térmica, centrales direccionables, sirenas, pulsadores y accesorios de fabricantes internacionales.',
+        title: 'Detección y Alarma Certificada',
+        desc: 'Vendedor oficial Jade Bird, certificadores autorizados Bosch AVENAR y equipos Securiton, Detnov, Simplex y Apollo.',
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`
       },
       {
         num: '02',
-        title: 'Supresión DSPA',
-        desc: 'Generadores de aerosol condensado no presurizados para tableros eléctricos, subestaciones, data centers y cuartos críticos.',
+        title: 'Extinción Limpia & Focalizada',
+        desc: 'Sistemas automáticos FM-200, FK 5-1-12, CO₂ automático, supresión focalizada y generadores de aerosol DSPA.',
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`
       },
       {
         num: '03',
-        title: 'Ingeniería Aplicada',
-        desc: 'Dimensionamiento técnico de proyectos, validación de compatibilidad de lazos y criterio normativo EN 54 / NFPA.',
+        title: 'Seguridad, BMS & Cortafuego',
+        desc: 'Asesoría bajo normas NFPA 72, 2001 y 101, CCTV, control de accesos, integración BMS y fabricación de puertas cortafuego.',
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>`
       },
       {
         num: '04',
-        title: 'Formación Técnica',
-        desc: 'Jornadas presenciales en Guayaquil y webinars especializados para integradores, instaladores y responsables de seguridad.',
+        title: 'Centro Autorizado Bosch',
+        desc: 'Certificadores Bosch en Ecuador (AVENAR 2000–8000), programación, puesta en marcha y cursos multimarcas.',
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`
       }
     ];
@@ -62,10 +62,10 @@ export const aboutView = {
                   <span>OnFire Protect · Guayaquil, Ecuador</span>
                 </div>
                 <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-[1.1]">
-                  Tecnología, conocimiento y soluciones para protección contra incendios
+                  Tecnología que protege. Conocimiento que salva.
                 </h1>
                 <p class="text-sm sm:text-base text-neutral-400 leading-relaxed max-w-xl">
-                  Operamos desde ${store.escapeHtml(companyLoc)} acercando equipamiento certificado, asesoría técnica e ingeniería aplicada para empresas, constructoras e integradores en Ecuador.
+                  Con más de una década de experiencia desde ${store.escapeHtml(companyLoc)}, somos certificadores autorizados Bosch y distribuidores oficiales de Jade Bird en Ecuador.
                 </p>
                 <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <a href="#/cotizacion" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-lg shadow-red-950/30 transition-all">
@@ -91,24 +91,24 @@ export const aboutView = {
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 py-6 lg:py-0 lg:divide-x divide-neutral-200/80">
               <div class="lg:py-6 lg:pr-6">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Normativa Aplicable</span>
-                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">EN 54 / NFPA</span>
-                <span class="text-xs text-neutral-500">Equipamiento certificado</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Trayectoria Comprobada</span>
+                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">+10 Años</span>
+                <span class="text-xs text-neutral-500">Ingeniería y respaldo en Ecuador</span>
               </div>
               <div class="lg:py-6 lg:px-6">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Oficina Matriz</span>
-                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">Guayaquil</span>
-                <span class="text-xs text-neutral-500">Av. Costanera C.C. San Antonio</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Respaldo Oficial</span>
+                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">Bosch &amp; Jade Bird</span>
+                <span class="text-xs text-neutral-500">Certificadores y vendedor oficial</span>
               </div>
               <div class="lg:py-6 lg:px-6">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Cobertura Nacional</span>
-                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">Todo Ecuador</span>
-                <span class="text-xs text-neutral-500">Despacho logístico asegurado</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Estándares Internacionales</span>
+                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">NFPA / EN 54</span>
+                <span class="text-xs text-neutral-500">NFPA 72, 2001 y 101</span>
               </div>
               <div class="lg:py-6 lg:pl-6">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Ecosistema de Marcas</span>
-                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">${ONFIRE_DATA.brands.length} Fabricantes</span>
-                <span class="text-xs text-neutral-500">Detección, alarma y supresión</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Oficina Guayaquil</span>
+                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">C.C. San Antonio</span>
+                <span class="text-xs text-neutral-500">Mucho Lote 2 · Local 29</span>
               </div>
             </div>
           </div>
@@ -135,7 +135,7 @@ export const aboutView = {
                   <span class="text-xs font-bold uppercase tracking-widest text-red-600 block">Identidad Corporativa</span>
                   <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">Quiénes somos</h2>
                   <p class="text-sm sm:text-[15px] text-neutral-600 leading-relaxed">
-                    En OnFire articulamos la comercialización especializada de equipamiento contra incendios con el asesoramiento técnico que demandan proyectos modernos en Ecuador. Nuestro objetivo es que instaladores, integradores de seguridad electrónica, contratistas y administradores de inmuebles encuentren un canal confiable para suministros certificados y respaldo técnico continuo.
+                    En OnFire Protect contamos con más de una década integrando equipamiento contra incendios, seguridad electrónica y asesoría normativa en Ecuador. Como centro de capacitación autorizado Bosch y vendedor oficial Jade Bird, conectamos a integradores, contratistas y empresas con tecnología certificada y soporte directo.
                   </p>
                 </div>
 
@@ -143,7 +143,7 @@ export const aboutView = {
                   <span class="text-xs font-bold uppercase tracking-widest text-orange-600 block">Metodología Técnica</span>
                   <h3 class="text-lg font-extrabold text-neutral-900">Nuestro enfoque</h3>
                   <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    Entendemos que un sistema contra incendios no es una simple compra de catálogo, sino una infraestructura crítica. Por ello, nuestro modelo combina disponibilidad de equipos para compra directa con cotización técnica personalizada donde el dimensionamiento normativo, la zonificación y la compatibilidad de lazos son determinantes.
+                    Cada instalación exige criterio técnico bajo estándares NFPA 72, 2001 y 101 y EN 54. Por ello combinamos suministro multimarcas, programación de centrales AVENAR y direccionables, sistemas de extinción limpia (FM-200, FK 5-1-12, CO₂, DSPA), puertas cortafuego e integración con CCTV, accesos y BMS.
                   </p>
                 </div>
               </div>
@@ -199,10 +199,14 @@ export const aboutView = {
                 </p>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-                ${brandsWithLogos.map(b => `
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+                ${brands.map(b => `
                   <div class="rounded-xl bg-[#f8fafc] border border-neutral-200/70 px-4 py-4 flex flex-col items-center justify-center text-center min-h-[84px]">
-                    <img src="${b.logo}" alt="${store.escapeHtml(b.name)}" loading="lazy" class="h-8 sm:h-9 max-w-[125px] w-auto object-contain" />
+                    ${b.logo ? `
+                      <img src="${b.logo}" alt="${store.escapeHtml(b.name)}" loading="lazy" class="h-8 sm:h-9 max-w-[125px] w-auto object-contain" />
+                    ` : `
+                      <span class="text-sm font-black tracking-wider text-neutral-900 uppercase">${store.escapeHtml(b.name)}</span>
+                    `}
                     <span class="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mt-2 block">${store.escapeHtml(b.origin)}</span>
                   </div>
                 `).join('')}

@@ -12,15 +12,15 @@
 
 const ONFIRE_DATA = {
   company: {
-    name: "OnFire",
-    tagline: "Tecnología, conocimiento y soluciones para protección contra incendios",
-    location: "Av. Costanera C.C. San Antonio, Guayaquil, Ecuador",
+    name: "OnFire Protect",
+    tagline: "Tecnología que protege. Conocimiento que salva.",
+    location: "Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29 · Guayaquil, Ecuador",
     phone: "+593 98 992 1290",
     phoneClean: "593989921290",
     email: "soporte@onfireprotect.com",
     quoteEmail: "soporte@onfireprotect.com",
     hours: "Lunes a Viernes: 08:30 - 17:30",
-    addressSummary: "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
+    addressSummary: "Mucho Lote 2, C.C. San Antonio Local 29 · Guayaquil, Ecuador",
     social: {
       instagram: "https://www.instagram.com/onfire_protect",
       facebook: "https://www.facebook.com/profile.php?id=61575595190791",
@@ -77,10 +77,10 @@ const ONFIRE_DATA = {
   brands: [
     {
       name: "Bosch",
-      origin: "Alemania",
+      origin: "Certificadores Autorizados",
       logo: "assets/images/brands/bosch.png",
-      tagline: "Sistemas de alarma inteligente y audioevacuación",
-      specialty: "Paneles modulares de alta escalabilidad y periféricos direccionables."
+      tagline: "Sistemas de alarma inteligente y audioevacuación AVENAR",
+      specialty: "Centro de capacitación autorizado Bosch en Ecuador · Paneles AVENAR 2000–8000."
     },
     {
       name: "Securiton",
@@ -98,10 +98,10 @@ const ONFIRE_DATA = {
     },
     {
       name: "Jade Bird",
-      origin: "Fire Alarm Systems",
+      origin: "Distribuidor Oficial",
       logo: "assets/images/brands/jadebird.png",
       tagline: "Sistemas de detección y alarma contra incendios",
-      specialty: "Centrales, módulos e instrumentación direccionable para obra comercial."
+      specialty: "Distribución directa de fábrica en centrales, módulos e instrumentación direccionable."
     },
     {
       name: "Reacton",
@@ -122,7 +122,7 @@ const ONFIRE_DATA = {
       origin: "Estados Unidos",
       logo: "assets/images/brands/kidde.png",
       tagline: "Sistemas de protección y agentes de supresión",
-      specialty: "Soluciones de seguridad y detección con normativas internacionales."
+      specialty: "Soluciones de seguridad, detección y extinción automática bajo normativas NFPA."
     },
     {
       name: "Hochiki",
@@ -144,6 +144,20 @@ const ONFIRE_DATA = {
       logo: "assets/images/brands/detnov.png",
       tagline: "Sistemas de detección de incendios direccionables y convencionales",
       specialty: "Centrales, detectores ópticos, pulsadores y módulos certificados EN 54."
+    },
+    {
+      name: "Simplex",
+      origin: "Johnson Controls",
+      logo: null,
+      tagline: "Detección y alarma direccionable de alta escala",
+      specialty: "Sistemas inteligentes certificados UL / NFPA para infraestructura corporativa e industrial."
+    },
+    {
+      name: "Asenware",
+      origin: "Internacional",
+      logo: null,
+      tagline: "Sistemas integrales de detección y alarma",
+      specialty: "Paneles direccionables, detectores y accesorios para proyectos comerciales."
     }
   ],
 
@@ -627,39 +641,59 @@ const ONFIRE_DATA = {
     },
     {
       id: "supresion-dspa",
-      title: "Supresión por Aerosol Condensado (DSPA)",
-      tagline: "Extinción no presurizada, ecológica y sin tuberías",
-      summary: "Soluciones de supresión de vanguardia mediante micropartículas de sales potásicas que sofocan la reacción en cadena del fuego sin agotar el oxígeno.",
-      description: "La tecnología DSPA representa un salto cualitativo en la protección de activos críticos. Al no requerir depósitos presurizados, válvulas complejas ni extensas redes de tubería, se convierte en la opción más rápida, económica y segura de proteger tableros eléctricos, cuartos de servidores y maquinaria.",
+      title: "Extinción Automática, Agentes Limpios y Sistemas Focalizados",
+      tagline: "FM-200, FK 5-1-12, CO₂ automáticos y aerosol DSPA",
+      summary: "Sistemas automáticos de extinción mediante agentes limpios (FM-200, FK 5-1-12), CO₂, sistemas focalizados para maquinaria y generadores de aerosol DSPA.",
+      description: "Diseñamos e integramos soluciones de supresión automática adaptadas a riesgos eléctricos, centros de datos, cuartos de transformadores y maquinaria industrial bajo criterios NFPA 2001 y estándares internacionales.",
       benefits: [
-        "Cero impacto ambiental: ODP = 0 (capa de ozono) y GWP = 0 (calentamiento global).",
-        "Seguro para equipos electrónicos: no conductor de la electricidad y no corrosivo.",
-        "Instalación sin interrupción operativa y sin necesidad de pruebas hidrostáticas.",
-        "Vida útil de hasta 15 años con bajísimo costo de mantenimiento preventivo."
+        "Agentes limpios FM-200 y FK 5-1-12 seguros para electrónica sensible y servidores.",
+        "Sistemas automáticos de CO₂ y protección focalizada para tableros, cocinas o maquinaria.",
+        "Generadores de aerosol condensado DSPA sin tuberías ni cilindros presurizados.",
+        "Disparo automático supervisado e integrado con centrales de detección."
       ],
       applications: [
-        "Tableros de control eléctrico y salas de generadores diésel.",
         "Centros de datos (Data Centers), racks de TI y salas de servidores.",
-        "Compartimentos de maquinaria pesada y cuartos de baterías."
+        "Tableros eléctricos, subestaciones y cuartos de generadores.",
+        "Maquinaria industrial, archivos y áreas críticas de producción."
       ],
       relatedProducts: ["dspa-5-1", "dspa-11-1"],
       icon: "shield-alert"
     },
     {
-      id: "proyectos-ingenieria",
-      title: "Soluciones para Proyectos Empresariales",
-      tagline: "Ingeniería integral desde el dimensionamiento hasta la puesta en marcha",
-      summary: "Asesoramiento técnico para proyectistas, integradores y empresas que requieren sistemas de protección adaptados a requerimientos constructivos exigentes.",
-      description: "Acompañamos a su equipo de infraestructura y seguridad en la selección de tecnologías idóneas. Evaluamos planos, áreas de riesgo, factores ambientales y cargas de fuego para proponer la arquitectura técnica más eficiente y escalable.",
+      id: "seguridad-integracion",
+      title: "Seguridad Electrónica, Puertas Cortafuego e Integración BMS",
+      tagline: "CCTV, control de accesos, alarmas y compartimentación",
+      summary: "Integración de sistemas de videovigilancia CCTV, control de accesos, monitoreo BMS y fabricación de puertas cortafuego certificadas bajo criterio NFPA 101.",
+      description: "Complementamos la detección y extinción contra incendios con soluciones de seguridad electrónica, integración centralizada BMS y fabricación de puertas cortafuego para proteger rutas de evacuación y perímetros críticos.",
       benefits: [
-        "Revisión y compatibilidad con normativas de construcción y cuerpos de bomberos.",
-        "Optimización de costos combinando lazos analógicos y zonas convencionales.",
-        "Canales directos de soporte técnico en Guayaquil y soporte para comisionamiento.",
-        "Capacitación para el personal operativo del cliente."
+        "Integración entre detección de incendios, control de accesos y liberación de salidas de emergencia.",
+        "Videovigilancia CCTV y supervisión centralizada mediante arquitectura BMS.",
+        "Fabricación de puertas cortafuego para compartimentación de riesgos y seguridad humana (NFPA 101).",
+        "Acompañamiento multimarca desde el diseño hasta la puesta en marcha en sitio."
       ],
       applications: [
-        "Nuevos desarrollos inmobiliarios e industriales en Guayaquil y a nivel nacional.",
-        "Modernización y retrofitting de sistemas de alarma obsoletos.",
+        "Edificios corporativos, hospitales y complejos comerciales.",
+        "Plantas industriales, parques logísticos y bodegas.",
+        "Rutas de evacuación, gradas presurizadas y cuartos técnicos."
+      ],
+      relatedProducts: ["detnov-mad-401", "detnov-pcd-100"],
+      icon: "shield-check"
+    },
+    {
+      id: "proyectos-ingenieria",
+      title: "Ingeniería de Proyectos y Soporte de Fábrica",
+      tagline: "Más de una década de experiencia bajo normas NFPA 72, 2001 y 101",
+      summary: "Asesoramiento técnico integral respaldado por certificadores autorizados Bosch AVENAR y distribución directa de fábrica Jade Bird.",
+      description: "Con más de 10 años de trayectoria en Ecuador, acompañamos a integradores, proyectistas y empresas en la selección de tecnologías, cálculo normativo NFPA / EN 54, programación de paneles y soporte técnico especializado.",
+      benefits: [
+        "Asesoría normativa basada en estándares NFPA 72, NFPA 2001, NFPA 101 y EN 54.",
+        "Respaldo directo como certificadores autorizados Bosch (AVENAR 2000–8000) y vendedor oficial Jade Bird.",
+        "Programación, configuración, comisionamiento y soporte técnico desde Guayaquil.",
+        "Capacitación oficial para ingenieros, técnicos instaladores y brigadas."
+      ],
+      applications: [
+        "Nuevos desarrollos inmobiliarios e industriales en Ecuador.",
+        "Modernización y actualización tecnológica de centrales de detección.",
         "Proyectos llave en mano con integradores y contratistas eléctricos."
       ],
       relatedProducts: ["detnov-cad-150-2", "detnov-mad-401"],
@@ -670,110 +704,138 @@ const ONFIRE_DATA = {
   services: [
     {
       id: "asesoria-especializada",
-      title: "Asesoría Técnica Especializada",
+      title: "Asesoría Técnica y Normativa NFPA",
       icon: "clipboard-check",
-      description: "Orientación técnica y evaluación preliminar para definir la mejor configuración tecnológica contra incendios según las características de cada inmueble o proyecto.",
+      description: "Evaluación técnica preliminar basada en normas NFPA 72, NFPA 2001, NFPA 101 y EN 54 para definir la arquitectura idónea de protección en cada proyecto.",
       scope: [
-        "Interpretación de planos y distribución preliminar de sensores.",
-        "Selección de tecnología adecuada (convencional, analógica o supresión).",
-        "Alineación con criterios de prevención y seguridad de la industria."
+        "Revisión de planos, zonificación y selección multimarcas (Bosch, Jade Bird, Securiton, Detnov).",
+        "Evaluación de riesgos para detección temprana por aspiración, alarma o agentes limpios.",
+        "Recomendaciones de cumplimiento para proyectos comerciales, industriales y corporativos."
       ]
     },
     {
       id: "soporte-tecnico",
-      title: "Soporte Técnico y Puesta en Marcha",
+      title: "Programación, Puesta en Marcha y Soporte",
       icon: "wrench",
-      description: "Acompañamiento a instaladores, ingenieros e integradores para la configuración, direccionamiento, detección de fallos y comisionamiento de paneles y periféricos.",
+      description: "Acompañamiento especializado en configuración, programación de paneles Bosch AVENAR 2000–8000 y centrales multimarcas, diagnóstico de lazos y comisionamiento.",
       scope: [
-        "Programación de lazos analógicos y maniobras causa-efecto.",
-        "Diagnóstico de averías de lazo, tierras o resistencias de línea.",
-        "Pruebas funcionales de disparo y reporte de supervisión."
+        "Configuración y puesta en marcha de paneles Bosch AVENAR, Detnov, Jade Bird y Simplex.",
+        "Programación de matrices causa-efecto, detección de averías y pruebas de lazo.",
+        "Soporte técnico continuo para integradores y equipos de mantenimiento."
+      ]
+    },
+    {
+      id: "extincion-especializada",
+      title: "Extinción Automática y Sistemas Focalizados",
+      icon: "shield",
+      description: "Suministro e ingeniería de sistemas automáticos con agentes limpios FM-200, FK 5-1-12, CO₂ automático, supresión focalizada y aerosol DSPA.",
+      scope: [
+        "Sistemas de extinción limpia FM-200 y FK 5-1-12 para salas críticas y servidores.",
+        "Sistemas automáticos de CO₂ y protección focalizada en tableros y maquinaria.",
+        "Integración de paneles de descarga con detección cruzada y señalización."
+      ]
+    },
+    {
+      id: "seguridad-puertas",
+      title: "Seguridad Electrónica y Puertas Cortafuego",
+      icon: "building-2",
+      description: "Soluciones integrales de CCTV, control de accesos, alarmas, automatización BMS y fabricación de puertas cortafuego para protección pasiva y activa.",
+      scope: [
+        "Integración de videovigilancia CCTV, control de accesos y plataforma BMS.",
+        "Fabricación de puertas cortafuego para cuartos técnicos y rutas de evacuación.",
+        "Interconexión segura entre control de accesos y central de alarmas de incendio."
       ]
     },
     {
       id: "soluciones-proyectos",
-      title: "Soluciones para Proyectos",
+      title: "Distribución Directa y Proyectos",
       icon: "briefcase",
-      description: "Dimensionamiento y suministro estructurado para proyectos comerciales, industriales y residenciales que requieren cotizaciones por volumen o soluciones a medida.",
+      description: "Canal oficial de suministro para integradores, contratistas y empresas como vendedor oficial Jade Bird y socio tecnológico de fabricantes internacionales.",
       scope: [
-        "Listas de materiales detalladas y fichas técnicas unificadas.",
-        "Planes de entrega por etapas de obra constructiva.",
-        "Canales de cotización ágiles con atención personalizada."
+        "Distribución directa Jade Bird y catálogo multimarcas de origen certificado.",
+        "Cotizaciones estructuradas por etapas de obra y requerimientos de volumen.",
+        "Despacho desde Mucho Lote 2, C.C. San Antonio Local 29 en Guayaquil a todo Ecuador."
       ]
     },
     {
-      id: "atencion-empresarial",
-      title: "Atención Empresarial y Canales Corporativos",
-      icon: "building-2",
-      description: "Atención prioritaria para administradores de edificios, empresas de mantenimiento, jefaturas de seguridad industrial e integradores de seguridad electrónica.",
+      id: "centro-capacitacion",
+      title: "Centro de Capacitación Autorizado",
+      icon: "award",
+      description: "Formación técnica especializada impartida por certificadores autorizados Bosch y especialistas multimarcas en Guayaquil y modalidad virtual.",
       scope: [
-        "Canal exclusivo de WhatsApp y asesor técnico asignado.",
-        "Cotizaciones formales en formato PDF para aprobación gerencial.",
-        "Condiciones de entrega en Guayaquil y despachos a nivel nacional."
+        "Certificación de fábrica Bosch línea AVENAR 2000–8000.",
+        "Cursos técnicos en Securiton, Detnov, Simplex, Apollo y Jade Bird.",
+        "Webinars gratuitos y capacitaciones in-company para equipos de ingeniería."
       ]
     }
   ],
 
   trainings: [
     {
-      id: "cap-paneles-detnov",
-      title: "Configuración y Puesta en Marcha de Paneles de Detección Inteligente",
-      modality: "Presencial (Guayaquil) y Streaming en directo",
-      date: "18 de Noviembre de 2026",
-      time: "09:00 - 13:00 (Hora Ecuador)",
-      duration: "4 horas académicas",
+      id: "cap-bosch-avenar",
+      title: "Certificación Oficial de Fábrica Bosch — Paneles AVENAR 2000–8000",
+      modality: "Presencial (Centro Autorizado Bosch · Guayaquil)",
+      date: "Próxima convocatoria · Registro abierto",
+      time: "Jornada intensiva (2 días)",
+      duration: "Certificación de fábrica",
+      price: 402.50,
+      cost: "$402.50 USD · $573.85 (2 pers.)",
       status: "Inscripciones abiertas",
       statusType: "open", // open, coming_soon, closed
-      targetAudience: "Técnicos instaladores, integradores de seguridad electrónica e ingenieros de proyectos.",
-      summary: "Aprende de forma práctica los procedimientos de programación, direccionamiento de periféricos, detección de fallas de lazo y maniobras de activación en paneles analógicos Detnov.",
+      targetAudience: "Ingenieros de proyectos, técnicos integradores y especialistas en sistemas de detección y alarma.",
+      summary: "Certificación oficial impartida por certificadores autorizados Bosch en Ecuador. Domina la arquitectura, programación, configuración y puesta en marcha de paneles AVENAR 2000 y 8000. Tarifa oficial: $402.50 USD (1 participante) o $573.85 USD (2 participantes).",
       topics: [
-        "Topología y cálculo de longitudes de lazo analógico.",
-        "Configuración de algoritmos de discriminación de humo y temperatura.",
-        "Asignación de módulos de entrada/salida y supervisión de sistemas de rociadores.",
-        "Uso de software de programación y herramientas de diagnóstico."
+        "Arquitectura modular y topologías LSN de centrales Bosch AVENAR 2000–8000.",
+        "Programación de detectores, módulos y matrices de causa y efecto.",
+        "Puesta en marcha, diagnóstico de lazo y mantenimiento especializado.",
+        "Evaluación práctica orientada a acreditación técnica de fábrica."
       ],
-      requirements: "Conocimientos básicos en electricidad o sistemas de baja tensión. Se entrega certificado digital de asistencia.",
-      speaker: "Ingeniero Especialista en Sistemas de Detección OnFire"
+      requirements: "Conocimientos en sistemas electrónicos o detección contra incendios. Cupos limitados por cohorte.",
+      speaker: "Certificador Autorizado Bosch — OnFire Protect"
     },
     {
-      id: "cap-supresion-dspa",
-      title: "Diseño y Aplicación de Sistemas de Supresión por Aerosol Condensado DSPA",
-      modality: "Virtual en vivo (Acceso interactivo)",
-      date: "03 de Diciembre de 2026",
-      time: "15:00 - 18:00 (Hora Ecuador)",
-      duration: "3 horas técnicas",
+      id: "cap-multimarca-nfpa",
+      title: "Capacitación Técnica Multimarcas y Normativa NFPA 72 / 2001 / 101",
+      modality: "Presencial (Guayaquil) y Virtual en vivo",
+      date: "Próxima cohorte · Inscripción abierta",
+      time: "Horario por confirmar al registrar",
+      duration: "Programa técnico",
+      price: 0,
+      cost: "Consultar cupo y tarifa",
       status: "Inscripciones abiertas",
       statusType: "open",
-      targetAudience: "Jefes de seguridad industrial, consultores de ingeniería, diseñadores eléctricos y contratistas.",
-      summary: "Descubre los fundamentos termoquímicos de la extinción por aerosol seco, cálculo de densidades de diseño volumétrico y aplicaciones críticas en tableros y centros de cómputo.",
+      targetAudience: "Proyectistas, integradores de seguridad electrónica, contratistas eléctricos y personal de mantenimiento.",
+      summary: "Formación práctica sobre fabricantes líderes representados por OnFire (Securiton, Detnov, Simplex, Apollo y Jade Bird), aplicando criterios de diseño bajo normas NFPA 72, 2001 y 101.",
       topics: [
-        "Mecanismo de corte de la reacción en cadena de la llama.",
-        "Cálculo de volumen neto y selección de generadores DSPA 11 y DSPA 5.",
-        "Criterios de seguridad personal y compatibilidad con equipos electrónicos.",
-        "Integración con paneles de detección para disparo eléctrico secuencial."
+        "Criterios de diseño de detección y alarma según NFPA 72 y EN 54.",
+        "Detección temprana por aspiración Securiton y arquitecturas Jade Bird / Detnov / Simplex.",
+        "Zonificación, notificación de evacuación (NFPA 101) y reducción de falsas alarmas.",
+        "Buenas prácticas de instalación, pruebas periódicas y bitácora operativa."
       ],
-      requirements: "Dirigido a profesionales del sector de protección y prevención de incendios.",
-      speaker: "Especialista en Tecnologías de Supresión de Incendios"
+      requirements: "Dirigido a integradores, instaladores e ingenieros. Disponible también en modalidad corporativa in-company.",
+      speaker: "Equipo de Ingeniería OnFire Protect"
     },
     {
-      id: "cap-criterios-edificaciones",
-      title: "Criterios Esenciales de Detección y Alarma en Edificaciones Comerciales",
-      modality: "Híbrida (Guayaquil / Conexión digital)",
-      date: "21 de Enero de 2027",
-      time: "09:30 - 12:30 (Hora Ecuador)",
-      duration: "3 horas",
-      status: "Próximamente",
-      statusType: "coming_soon",
-      targetAudience: "Administradores de condominios, arquitectos, peritos de seguridad ocupacional.",
-      summary: "Sesión enfocada en las buenas prácticas de ubicación de sensores ópticos, pulsadores y sirenas para optimizar la seguridad y cumplir con inspecciones de bomberos.",
+      id: "cap-webinar-extincion",
+      title: "Webinar Técnico: Extinción Automática (FM-200, FK 5-1-12, CO₂) y Sistemas Focalizados",
+      modality: "Virtual en vivo (Streaming interactivo)",
+      date: "Próxima edición · Registro previo",
+      time: "Sesión en vivo + Preguntas",
+      duration: "Webinar técnico",
+      price: 0,
+      cost: "Acceso gratuito",
+      status: "Inscripciones abiertas",
+      statusType: "open",
+      targetAudience: "Jefes de seguridad industrial, diseñadores eléctricos, arquitectos y administradores de infraestructura crítica.",
+      summary: "Sesión técnica enfocada en la selección correcta entre agentes limpios FM-200, FK 5-1-12, CO₂ automático, supresión focalizada en tableros y aerosol condensado DSPA bajo NFPA 2001.",
       topics: [
-        "Zonificación de inmuebles según tipo de ocupación.",
-        "Evitar falsas alarmas recurrentes por corrientes de aire o vapor.",
-        "Planes de evacuación visual y sonora coordinada.",
-        "Requisitos de mantenimiento periódico y bitácora de eventos."
+        "Diferencias operativas entre FM-200, FK 5-1-12, CO₂ automático y aerosol DSPA.",
+        "Criterios de protección en centros de datos, tableros eléctricos y maquinaria.",
+        "Integración con paneles de detección para disparo automático supervisado.",
+        "Requisitos clave de norma NFPA 2001 y seguridad de ocupantes."
       ],
-      requirements: "Abierto a profesionales vinculados a la administración y seguridad de inmuebles.",
-      speaker: "Equipo Técnico OnFire"
+      requirements: "Inscripción gratuita previa para recibir enlace de acceso y recordatorio.",
+      speaker: "Especialistas en Protección Contra Incendios OnFire Protect"
     }
   ],
 
@@ -781,9 +843,9 @@ const ONFIRE_DATA = {
     {
       id: "como-funciona-sistema-deteccion",
       title: "¿Cómo funciona un sistema de detección de incendios?",
-      category: "Detección",
+      category: "Detección · NFPA 72",
       readTime: "4 min de lectura",
-      date: "Octubre 2026",
+      date: "Guía Técnica OnFire",
       summary: "Conoce los principios de funcionamiento entre los sistemas analógicos direccionables y convencionales, y cómo los sensores ópticos y térmicos identifican un conato en segundos.",
       content: `Un sistema de detección de incendios es el cerebro preventivo de cualquier edificación moderna. Su misión principal es identificar la presencia de calor anómalo, partículas de humo o combustión en su fase más temprana, permitiendo activar protocolos de evacuación y aviso antes de que las llamas tomen fuerza.
 
@@ -791,14 +853,14 @@ En los sistemas **analógicos direccionables**, cada detector actúa como un sen
 
 Por otro lado, los sistemas **convencionales** dividen el edificio en zonas físicas (ej. Zona 1: Planta Baja), siendo una alternativa sumamente costo-eficiente para locales más pequeños donde la inspección visual de la zona es inmediata.
 
-Contar con equipos certificados bajo normativas reconocidas (como EN 54 o NFPA 72) asegura que los tiempos de respuesta y la fiabilidad de las comunicaciones cumplan con los más rigurosos estándares de seguridad humana.`
+Contar con equipos certificados bajo normativas reconocidas (como NFPA 72 o EN 54) asegura que los tiempos de respuesta y la fiabilidad de las comunicaciones cumplan con los más rigurosos estándares de seguridad humana.`
     },
     {
       id: "diferencias-deteccion-alarma-extincion",
       title: "Diferencias entre detección, alarma y extinción",
-      category: "Ingeniería Contra Incendios",
+      category: "Ingeniería · NFPA 2001",
       readTime: "5 min de lectura",
-      date: "Octubre 2026",
+      date: "Guía Técnica OnFire",
       summary: "Identificar el rol de cada etapa es fundamental para diseñar una protección integral que garantice evacuación oportuna y mitigación efectiva del fuego.",
       content: `A menudo se confunden los términos o se asume que un solo equipo realiza todas las funciones. Sin embargo, una protección integral contra incendios se articula en tres etapas complementarias:
 
@@ -806,19 +868,19 @@ Contar con equipos certificados bajo normativas reconocidas (como EN 54 o NFPA 7
 Es la fase sensorial. Los detectores ópticos, térmicos, por aspiración o pulsadores manuales detectan la anomalía inicial y envían la señal a la central. Su objetivo es advertir el peligro cuando aún es controlable.
 
 2. **Alarma y Notificación (Avisar):**
-Es la fase de comunicación humana. Las sirenas acústicas, las campanas, las luces estroboscópicas y los mensajes de voz guían a las personas hacia las salidas de emergencia. La alarma salva vidas facilitando la evacuación rápida y ordenada.
+Es la fase de comunicación humana. Las sirenas acústicas, las campanas, las luces estroboscópicas y los mensajes de voz guían a las personas hacia las salidas de emergencia conforme a la norma NFPA 101. La alarma salva vidas facilitando la evacuación rápida y ordenada.
 
 3. **Extinción y Supresión (Combatir):**
-Es la fase de neutralización física. Comprende desde los extintores portátiles manuales hasta sistemas automáticos de extinción por aerosol condensado (como DSPA) o rociadores de agua. Se activan para contener o extinguir el fuego en el área protegida sin poner en peligro a los ocupantes.
+Es la fase de neutralización física. Comprende desde agentes limpios automáticos (FM-200, FK 5-1-12), sistemas de CO₂, supresión focalizada y aerosol condensado DSPA hasta redes de rociadores. Se activan para contener o extinguir el fuego en el área protegida sin poner en peligro a los ocupantes.
 
-En OnFire asesoramos a empresas y proyectistas para que estas tres fases trabajen en perfecta sincronía, garantizando la seguridad de vidas y la preservación de activos.`
+En OnFire Protect asesoramos a empresas y proyectistas para que estas tres fases trabajen en perfecta sincronía, garantizando la seguridad de vidas y la preservación de activos.`
     },
     {
       id: "buenas-practicas-prevencion-incendios",
       title: "Buenas prácticas para fortalecer la prevención contra incendios",
-      category: "Prevención & Seguridad",
+      category: "Prevención · NFPA 101",
       readTime: "3 min de lectura",
-      date: "Octubre 2026",
+      date: "Guía Técnica OnFire",
       summary: "Claves técnicas para el mantenimiento preventivo, inspección periódica de pulsadores y verificación de baterías de respaldo en sistemas de emergencia.",
       content: `Tener instalados los mejores equipos del mercado no es suficiente si el sistema no recibe la atención periódica que exige su naturaleza crítica. La prevención activa requiere disciplina operativa:
 
@@ -834,54 +896,54 @@ La seguridad contra incendios es una inversión continua en tranquilidad para su
   faqs: [
     {
       question: "¿Puedo comprar productos directamente desde la página?",
-      answer: "Sí. Los productos habilitados para venta directa cuentan con precio publicado y pueden agregarse al carrito para procesar la compra desde nuestra tienda digital."
+      answer: "Sí. Los productos habilitados para venta directa cuentan con precio publicado y pueden agregarse al carrito para coordinar pago por transferencia bancaria o contacto directo."
     },
     {
       question: "¿Todos los productos tienen precio publicado?",
-      answer: "No todos. Determinados equipos especializados, paneles de gran capacidad o sistemas de extinción requieren conocer previamente las características y dimensiones del proyecto para preparar una cotización precisa y adecuada a sus necesidades."
+      answer: "No todos. Determinados equipos especializados, centrales de gran capacidad o sistemas de extinción (como FM-200, FK 5-1-12, CO₂ o DSPA) requieren conocer previamente las dimensiones y el riesgo del proyecto para emitir una cotización precisa."
     },
     {
-      question: "¿Puedo solicitar asesoría?",
-      answer: "Sí. Nuestro equipo técnico brinda orientación para ayudarle a elegir los equipos idóneos. Puede comunicarse a través de nuestros formularios en línea o directamente mediante nuestro canal de WhatsApp."
+      question: "¿Puedo solicitar asesoría técnica?",
+      answer: "Sí. Nuestro equipo con más de 10 años de experiencia brinda asesoría basada en normativas NFPA 72, 2001, 101 y EN 54. Puede comunicarse mediante nuestros formularios en línea o directamente por WhatsApp."
     },
     {
       question: "¿Puedo solicitar una cotización para mi empresa?",
-      answer: "Sí. La sección de cotizaciones permite enviar información detallada sobre el requerimiento de su empresa o proyecto, incluyendo la opción de adjuntar planos o documentación técnica."
+      answer: "Sí. La sección de cotizaciones permite enviar requerimientos de proyectos, suministro multimarcas, seguridad electrónica o puertas cortafuego, incluyendo la opción de adjuntar planos o documentación técnica."
     },
     {
-      question: "¿OnFire ofrece capacitaciones?",
-      answer: "Sí. Impartimos capacitaciones técnicas y webinars especializados sobre configuración de paneles, diseño de supresión y buenas prácticas en seguridad contra incendios. Las actividades disponibles pueden consultarse en la sección de capacitaciones."
+      question: "¿OnFire Protect ofrece certificaciones oficiales y capacitaciones?",
+      answer: "Sí. Somos centro de capacitación autorizado de Bosch en Ecuador (paneles AVENAR 2000–8000) e impartimos cursos técnicos de fabricantes como Securiton, Detnov, Simplex, Apollo y Jade Bird, además de webinars gratuitos."
     },
     {
-      question: "¿Dónde se encuentra OnFire?",
-      answer: "OnFire está ubicada en Av. Costanera C.C. San Antonio, Guayaquil, Ecuador, brindando atención técnica, comercial y despacho de soluciones para empresas y proyectos a nivel nacional."
+      question: "¿Dónde se encuentra OnFire Protect?",
+      answer: "Estamos ubicados en Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29, Guayaquil, Ecuador, brindando atención técnica, comercialización y despacho de soluciones a nivel nacional."
     }
   ],
 
   whyChooseUs: [
     {
-      title: "Atención técnica especializada",
-      desc: "Orientación profesional enfocada en comprender la necesidad real de su instalación antes de proponer un equipo.",
+      title: "Más de una década de experiencia",
+      desc: "Trayectoria comprobada en Ecuador brindando tecnología, asesoría normativa NFPA 72, 2001 y 101 e ingeniería contra incendios.",
       icon: "user-check"
     },
     {
-      title: "Tecnología para protección contra incendios",
-      desc: "Selección de fabricantes internacionales con certificaciones reconocidas bajo normativas EN 54 y NFPA.",
+      title: "Certificadores Bosch & vendedor oficial Jade Bird",
+      desc: "Centro de capacitación autorizado Bosch (paneles AVENAR 2000–8000) y distribución directa de fábrica Jade Bird.",
       icon: "cpu"
     },
     {
-      title: "Soluciones adaptables",
-      desc: "Desde la compra directa de dispositivos individuales hasta arquitecturas completas para proyectos corporativos.",
+      title: "Soluciones integrales y multimarcas",
+      desc: "Detección, alarma, extinción limpia (FM-200, FK 5-1-12, CO₂, DSPA), puertas cortafuego, CCTV, control de accesos y BMS.",
       icon: "sliders"
     },
     {
-      title: "Canales directos de atención",
-      desc: "Comunicación ágil y directa vía WhatsApp, correo corporativo y seguimiento personalizado en Guayaquil.",
+      title: "Soporte técnico y puesta en marcha",
+      desc: "Acompañamiento directo en programación, comisionamiento, pruebas de lazo y atención ágil desde Guayaquil.",
       icon: "message-circle"
     },
     {
-      title: "Conocimiento técnico compartido",
-      desc: "Compromiso con la cultura de prevención mediante capacitaciones, webinars y contenido especializado.",
+      title: "Tecnología que protege. Conocimiento que salva.",
+      desc: "Compromiso con la formación profesional continua mediante certificaciones de fábrica, cursos y webinars técnicos.",
       icon: "book-open"
     }
   ],
@@ -1020,7 +1082,7 @@ const DEFAULT_SITE_CONFIG = {
   version: 3,
   banner: {
     enabled: true,
-    text: "Nuevas jornadas de certificación técnica en Guayaquil y online",
+    text: "Certificaciones oficiales Bosch AVENAR, capacitación multimarcas y webinars técnicos",
     link: "#/capacitaciones",
     color: "from-red-600 to-orange-600"
   },
@@ -1028,7 +1090,7 @@ const DEFAULT_SITE_CONFIG = {
   home: {
     hero: {
       title: "Protección contra incendios más inteligente",
-      subtitle: "Equipos certificados y soluciones técnicas para tu empresa.",
+      subtitle: "Más de una década brindando equipamiento certificado, asesoría NFPA y capacitación oficial Bosch en Ecuador.",
       ctaPrimaryText: "Explorar productos",
       ctaPrimaryUrl: "#/productos",
       ctaSecondaryText: "Solicitar cotización",
@@ -1036,7 +1098,7 @@ const DEFAULT_SITE_CONFIG = {
       ctaAdvisorText: "Hablar con un asesor técnico",
       image: "assets/images/prod-dod-220.svg",
       systemStatus: "Sistema Activo 24/7",
-      normativeBadge: "Guayaquil · EN 54 & NFPA"
+      normativeBadge: "NFPA 72, 2001 y 101 · EN 54"
     },
     sectionsOrder: [
       'hero',
@@ -5754,7 +5816,7 @@ const homeView = {
             </p>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
             ${ONFIRE_DATA.brands.map(brand => `
               <div class="group rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 px-4 py-4 flex flex-col items-center justify-center text-center transition-all hover:shadow-xs min-h-[96px]">
                 ${brand.logo ? `
@@ -5822,27 +5884,31 @@ const homeView = {
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            ${trainings.map(t => `
+            ${trainings.map(t => {
+              const localTr = ONFIRE_DATA.trainings.find(x => x.id === t.id) || {};
+              const merged = { ...localTr, ...t, summary: t.summary || localTr.summary || t.description || '', cost: t.cost || localTr.cost };
+              const costLabel = merged.cost || (Number(merged.price) > 0 ? `$${Number(merged.price).toFixed(2)} USD` : 'Acceso / Consultar');
+              return `
               <div class="rounded-2xl bg-[#f5f7fa] border border-neutral-200/70 hover:border-neutral-300 hover:bg-white hover:shadow-md transition-all p-6 flex flex-col justify-between">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-4 text-[11px]">
-                    <span class="font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full">
-                      ${t.modality || 'Guayaquil'}
+                    <span class="font-bold text-red-600 bg-red-50 px-2.5 py-1 rounded-full truncate max-w-[58%]">
+                      ${this.escape(merged.modality || 'Guayaquil')}
                     </span>
-                    <span class="text-neutral-400 font-medium">${t.date || 'Próximamente'}</span>
+                    <span class="text-neutral-400 font-medium text-right">${this.escape(merged.date || 'Consultar fechas')}</span>
                   </div>
-                  <h3 class="text-base font-bold text-neutral-900 mb-2 leading-snug">${t.title}</h3>
-                  <p class="text-xs text-neutral-500 line-clamp-2 leading-relaxed mb-6">${t.summary || t.description || ''}</p>
+                  <h3 class="text-base font-bold text-neutral-900 mb-2 leading-snug">${this.escape(merged.title)}</h3>
+                  <p class="text-xs text-neutral-500 line-clamp-2 leading-relaxed mb-6">${this.escape(merged.summary)}</p>
                 </div>
 
-                <div class="pt-4 border-t border-neutral-200/60 flex items-center justify-between">
-                  <span class="text-xs font-bold text-neutral-900">${t.cost || 'Gratuito'}</span>
-                  <button class="open-training-modal-btn px-4 py-2 rounded-full bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors" data-id="${t.id}">
+                <div class="pt-4 border-t border-neutral-200/60 flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-neutral-900">${this.escape(costLabel)}</span>
+                  <button class="open-training-modal-btn px-4 py-2 rounded-full bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors shrink-0" data-id="${merged.id}">
                     Inscribirme
                   </button>
                 </div>
-              </div>
-            `).join('')}
+              </div>`;
+            }).join('')}
           </div>
         </div>
       </section>
@@ -6856,12 +6922,12 @@ const productDetailView = {
                     <span class="text-neutral-500 text-[11px]">Respaldo de fabricante</span>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-neutral-200">
-                    <span class="font-bold text-neutral-900 block">Factura SRI</span>
-                    <span class="text-neutral-500 text-[11px]">RUC o Cédula al instante</span>
+                    <span class="font-bold text-neutral-900 block">Facturación</span>
+                    <span class="text-neutral-500 text-[11px]">Con RUC o Cédula comercial</span>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-neutral-200">
                     <span class="font-bold text-neutral-900 block">Soporte técnico</span>
-                    <span class="text-neutral-500 text-[11px]">Compatibilidad EN 54 / NFPA</span>
+                    <span class="text-neutral-500 text-[11px]">Normativa NFPA / EN 54</span>
                   </div>
                 </div>
               </div>
@@ -7621,8 +7687,10 @@ const servicesView = {
     const srvIcons = [
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
-      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`,
+      `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>`
     ];
 
     return `
@@ -7714,9 +7782,25 @@ const servicesView = {
 
 
 
+
+function getMergedTrainings() {
+  const dynamic = store.getTrainings();
+  const baseList = (Array.isArray(dynamic) && dynamic.length > 0) ? dynamic : ONFIRE_DATA.trainings;
+  return baseList.map(tr => {
+    const localMatch = ONFIRE_DATA.trainings.find(x => x.id === tr.id) || {};
+    return {
+      ...localMatch,
+      ...tr,
+      summary: tr.summary || localMatch.summary || '',
+      topics: (Array.isArray(tr.topics) && tr.topics.length > 0) ? tr.topics : (localMatch.topics || []),
+      cost: tr.cost || localMatch.cost || (Number(tr.price) > 0 ? `$${Number(tr.price).toFixed(2)} USD` : '')
+    };
+  });
+}
+
 const trainingsView = {
   render() {
-    const trainings = ONFIRE_DATA.trainings;
+    const trainings = getMergedTrainings();
 
     return `
       <div>
@@ -7760,9 +7844,10 @@ const trainingsView = {
                     <h3 class="text-lg font-extrabold text-neutral-900 leading-snug">${tr.title}</h3>
 
                     <div class="p-3.5 rounded-xl bg-[#f5f7fa] border border-neutral-200/70 text-xs space-y-1.5 text-neutral-700">
-                      <div><strong class="text-neutral-900">Fecha:</strong> ${tr.date}</div>
-                      <div><strong class="text-neutral-900">Horario:</strong> ${tr.time}</div>
-                      <div><strong class="text-neutral-900">Modalidad:</strong> ${tr.modality}</div>
+                      <div><strong class="text-neutral-900">Fecha:</strong> ${store.escapeHtml(tr.date)}</div>
+                      <div><strong class="text-neutral-900">Horario:</strong> ${store.escapeHtml(tr.time)}</div>
+                      <div><strong class="text-neutral-900">Modalidad:</strong> ${store.escapeHtml(tr.modality)}</div>
+                      ${tr.cost ? `<div><strong class="text-neutral-900">Inversión:</strong> ${store.escapeHtml(tr.cost)}</div>` : ''}
                     </div>
 
                     <p class="text-xs text-neutral-600 leading-relaxed">${tr.summary}</p>
@@ -7822,10 +7907,11 @@ const trainingsView = {
   },
 
   mount() {
+    const trainings = getMergedTrainings();
     document.querySelectorAll('.register-training-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
-        const tr = ONFIRE_DATA.trainings.find(t => t.id === id);
+        const tr = trainings.find(t => t.id === id);
         if (tr) modals.openTrainingModal(tr);
       });
     });
@@ -7849,31 +7935,31 @@ const aboutView = {
     const company = { ...ONFIRE_DATA.company, ...(store.getSiteConfig()?.company || {}) };
     const companyLoc = company.location || ONFIRE_DATA.company.location;
     const companyHours = company.hours || ONFIRE_DATA.company.hours;
-    const brandsWithLogos = ONFIRE_DATA.brands.filter(b => b.logo);
+    const brands = ONFIRE_DATA.brands;
 
     const capabilities = [
       {
         num: '01',
-        title: 'Suministro Certificado',
-        desc: 'Detección óptica y térmica, centrales direccionables, sirenas, pulsadores y accesorios de fabricantes internacionales.',
+        title: 'Detección y Alarma Certificada',
+        desc: 'Vendedor oficial Jade Bird, certificadores autorizados Bosch AVENAR y equipos Securiton, Detnov, Simplex y Apollo.',
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`
       },
       {
         num: '02',
-        title: 'Supresión DSPA',
-        desc: 'Generadores de aerosol condensado no presurizados para tableros eléctricos, subestaciones, data centers y cuartos críticos.',
+        title: 'Extinción Limpia & Focalizada',
+        desc: 'Sistemas automáticos FM-200, FK 5-1-12, CO₂ automático, supresión focalizada y generadores de aerosol DSPA.',
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`
       },
       {
         num: '03',
-        title: 'Ingeniería Aplicada',
-        desc: 'Dimensionamiento técnico de proyectos, validación de compatibilidad de lazos y criterio normativo EN 54 / NFPA.',
+        title: 'Seguridad, BMS & Cortafuego',
+        desc: 'Asesoría bajo normas NFPA 72, 2001 y 101, CCTV, control de accesos, integración BMS y fabricación de puertas cortafuego.',
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>`
       },
       {
         num: '04',
-        title: 'Formación Técnica',
-        desc: 'Jornadas presenciales en Guayaquil y webinars especializados para integradores, instaladores y responsables de seguridad.',
+        title: 'Centro Autorizado Bosch',
+        desc: 'Certificadores Bosch en Ecuador (AVENAR 2000–8000), programación, puesta en marcha y cursos multimarcas.',
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`
       }
     ];
@@ -7899,10 +7985,10 @@ const aboutView = {
                   <span>OnFire Protect · Guayaquil, Ecuador</span>
                 </div>
                 <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-[1.1]">
-                  Tecnología, conocimiento y soluciones para protección contra incendios
+                  Tecnología que protege. Conocimiento que salva.
                 </h1>
                 <p class="text-sm sm:text-base text-neutral-400 leading-relaxed max-w-xl">
-                  Operamos desde ${store.escapeHtml(companyLoc)} acercando equipamiento certificado, asesoría técnica e ingeniería aplicada para empresas, constructoras e integradores en Ecuador.
+                  Con más de una década de experiencia desde ${store.escapeHtml(companyLoc)}, somos certificadores autorizados Bosch y distribuidores oficiales de Jade Bird en Ecuador.
                 </p>
                 <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <a href="#/cotizacion" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-lg shadow-red-950/30 transition-all">
@@ -7928,24 +8014,24 @@ const aboutView = {
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 py-6 lg:py-0 lg:divide-x divide-neutral-200/80">
               <div class="lg:py-6 lg:pr-6">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Normativa Aplicable</span>
-                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">EN 54 / NFPA</span>
-                <span class="text-xs text-neutral-500">Equipamiento certificado</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Trayectoria Comprobada</span>
+                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">+10 Años</span>
+                <span class="text-xs text-neutral-500">Ingeniería y respaldo en Ecuador</span>
               </div>
               <div class="lg:py-6 lg:px-6">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Oficina Matriz</span>
-                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">Guayaquil</span>
-                <span class="text-xs text-neutral-500">Av. Costanera C.C. San Antonio</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Respaldo Oficial</span>
+                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">Bosch &amp; Jade Bird</span>
+                <span class="text-xs text-neutral-500">Certificadores y vendedor oficial</span>
               </div>
               <div class="lg:py-6 lg:px-6">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Cobertura Nacional</span>
-                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">Todo Ecuador</span>
-                <span class="text-xs text-neutral-500">Despacho logístico asegurado</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Estándares Internacionales</span>
+                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">NFPA / EN 54</span>
+                <span class="text-xs text-neutral-500">NFPA 72, 2001 y 101</span>
               </div>
               <div class="lg:py-6 lg:pl-6">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Ecosistema de Marcas</span>
-                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">${ONFIRE_DATA.brands.length} Fabricantes</span>
-                <span class="text-xs text-neutral-500">Detección, alarma y supresión</span>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 block">Oficina Guayaquil</span>
+                <span class="text-lg sm:text-xl font-extrabold text-neutral-950 mt-1 block">C.C. San Antonio</span>
+                <span class="text-xs text-neutral-500">Mucho Lote 2 · Local 29</span>
               </div>
             </div>
           </div>
@@ -7972,7 +8058,7 @@ const aboutView = {
                   <span class="text-xs font-bold uppercase tracking-widest text-red-600 block">Identidad Corporativa</span>
                   <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">Quiénes somos</h2>
                   <p class="text-sm sm:text-[15px] text-neutral-600 leading-relaxed">
-                    En OnFire articulamos la comercialización especializada de equipamiento contra incendios con el asesoramiento técnico que demandan proyectos modernos en Ecuador. Nuestro objetivo es que instaladores, integradores de seguridad electrónica, contratistas y administradores de inmuebles encuentren un canal confiable para suministros certificados y respaldo técnico continuo.
+                    En OnFire Protect contamos con más de una década integrando equipamiento contra incendios, seguridad electrónica y asesoría normativa en Ecuador. Como centro de capacitación autorizado Bosch y vendedor oficial Jade Bird, conectamos a integradores, contratistas y empresas con tecnología certificada y soporte directo.
                   </p>
                 </div>
 
@@ -7980,7 +8066,7 @@ const aboutView = {
                   <span class="text-xs font-bold uppercase tracking-widest text-orange-600 block">Metodología Técnica</span>
                   <h3 class="text-lg font-extrabold text-neutral-900">Nuestro enfoque</h3>
                   <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    Entendemos que un sistema contra incendios no es una simple compra de catálogo, sino una infraestructura crítica. Por ello, nuestro modelo combina disponibilidad de equipos para compra directa con cotización técnica personalizada donde el dimensionamiento normativo, la zonificación y la compatibilidad de lazos son determinantes.
+                    Cada instalación exige criterio técnico bajo estándares NFPA 72, 2001 y 101 y EN 54. Por ello combinamos suministro multimarcas, programación de centrales AVENAR y direccionables, sistemas de extinción limpia (FM-200, FK 5-1-12, CO₂, DSPA), puertas cortafuego e integración con CCTV, accesos y BMS.
                   </p>
                 </div>
               </div>
@@ -8036,10 +8122,14 @@ const aboutView = {
                 </p>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-                ${brandsWithLogos.map(b => `
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+                ${brands.map(b => `
                   <div class="rounded-xl bg-[#f8fafc] border border-neutral-200/70 px-4 py-4 flex flex-col items-center justify-center text-center min-h-[84px]">
-                    <img src="${b.logo}" alt="${store.escapeHtml(b.name)}" loading="lazy" class="h-8 sm:h-9 max-w-[125px] w-auto object-contain" />
+                    ${b.logo ? `
+                      <img src="${b.logo}" alt="${store.escapeHtml(b.name)}" loading="lazy" class="h-8 sm:h-9 max-w-[125px] w-auto object-contain" />
+                    ` : `
+                      <span class="text-sm font-black tracking-wider text-neutral-900 uppercase">${store.escapeHtml(b.name)}</span>
+                    `}
                     <span class="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mt-2 block">${store.escapeHtml(b.origin)}</span>
                   </div>
                 `).join('')}
@@ -8235,7 +8325,7 @@ const contactView = {
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <h3 class="text-xs font-bold text-neutral-900">Ubicación en Google Maps</h3>
-                    <p class="text-[11px] text-neutral-500">Av. Costanera C.C. San Antonio · Guayaquil, Ecuador</p>
+                    <p class="text-[11px] text-neutral-500">Mucho Lote 2, C.C. San Antonio Local 29 · Guayaquil, Ecuador</p>
                   </div>
                   <a href="https://www.google.com/maps/search/?api=1&query=Av.+Costanera+C.C.+San+Antonio%2C+Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-red-600 hover:text-red-700 shrink-0">
                     Abrir mapa ↗
@@ -8426,7 +8516,7 @@ const cartView = {
 
                   <div class="p-4 rounded-xl bg-white border border-neutral-200/80 text-xs text-neutral-600 flex flex-wrap items-center justify-between gap-3">
                     <span>✓ Garantía oficial contra defectos de fábrica</span>
-                    <span>✓ Facturación electrónica con RUC / Cédula</span>
+                    <span>✓ Facturación comercial con RUC / Cédula</span>
                   </div>
                 </div>
 
@@ -8649,7 +8739,7 @@ const checkoutView = {
                       <input type="radio" name="deliveryMethod" value="retiro" class="mt-0.5 text-red-600 focus:ring-0" />
                       <div>
                         <span class="text-xs font-bold text-neutral-900 block">Retiro en Oficina Guayaquil</span>
-                        <span class="text-[11px] text-neutral-500">Av. Costanera C.C. San Antonio · retiro sin costo adicional.</span>
+                        <span class="text-[11px] text-neutral-500">Mucho Lote 2, C.C. San Antonio Local 29 · retiro sin costo adicional.</span>
                       </div>
                     </label>
                   </div>
@@ -8690,8 +8780,8 @@ const checkoutView = {
                   <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
                     <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">3</span>
                     <div>
-                      <h3 class="text-sm font-bold text-neutral-900">Datos de Facturación Electrónica</h3>
-                      <p class="text-[11px] text-neutral-500">Emisión de factura válida ante el SRI Ecuador</p>
+                      <h3 class="text-sm font-bold text-neutral-900">Datos de Facturación</h3>
+                      <p class="text-[11px] text-neutral-500">Información fiscal para tu factura comercial (RUC, Cédula o Pasaporte)</p>
                     </div>
                   </div>
 
@@ -8722,44 +8812,17 @@ const checkoutView = {
                     <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">4</span>
                     <div>
                       <h3 class="text-sm font-bold text-neutral-900">Método de Pago</h3>
-                      <p class="text-[11px] text-neutral-500">Pasarela segura y datos bancarios oficiales</p>
+                      <p class="text-[11px] text-neutral-500">Transferencia bancaria directa con validación comercial</p>
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-2 gap-3">
-                    <button type="button" id="tab-payment-card" class="payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all">
-                      <span>Tarjeta de Crédito / Débito</span>
-                    </button>
-                    <button type="button" id="tab-payment-bank" class="payment-method-btn p-3 rounded-xl border border-neutral-200 bg-[#f8fafc] text-neutral-600 hover:text-neutral-900 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
-                      <span>Transferencia Bancaria</span>
-                    </button>
-                  </div>
-
-                  <div id="card-payment-panel" class="space-y-4 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200">
-                    <div>
-                      <label class="block text-xs font-semibold text-neutral-700 mb-1">Número de Tarjeta</label>
-                      <input type="text" id="card-num-input" maxlength="19" placeholder="4000 1234 5678 9010" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                      <div>
-                        <label class="block text-xs font-semibold text-neutral-700 mb-1">Expiración (MM/AA)</label>
-                        <input type="text" maxlength="5" placeholder="12/28" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
-                      </div>
-                      <div>
-                        <label class="block text-xs font-semibold text-neutral-700 mb-1">CVV</label>
-                        <input type="password" maxlength="4" placeholder="•••" class="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-red-500" />
-                      </div>
-                    </div>
-                    <p class="text-[10px] text-neutral-500">Transacción protegida por protocolo seguro TLS 256-bit.</p>
-                  </div>
-
-                  <div id="bank-payment-panel" class="hidden space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+                  <div id="bank-payment-panel" class="space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
                     <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1.5">
                       <span class="text-neutral-900 font-bold block">Transferencia Bancaria Directa</span>
                       <p class="text-neutral-600 leading-relaxed">
                         Al registrar tu pedido te enviaremos los datos bancarios verificados de OnFire Protect por WhatsApp (${ONFIRE_DATA.company.phone}) o por correo desde ${ONFIRE_DATA.company.email}.
                       </p>
-                      <p class="text-emerald-600 text-[11px] pt-0.5 font-medium">Si ya realizaste el depósito, adjunta tu comprobante abajo o envíalo a ${ONFIRE_DATA.company.email}.</p>
+                      <p class="text-emerald-600 text-[11px] pt-0.5 font-medium">Si ya realizaste la transferencia o depósito, adjunta tu comprobante abajo o envíalo a ${ONFIRE_DATA.company.email}.</p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>
@@ -8810,11 +8873,11 @@ const checkoutView = {
 
                 <div class="pt-2">
                   <button type="submit" id="submit-checkout-btn" class="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-sm text-center shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
-                    <span>Realizar pago</span>
+                    <span>Confirmar pedido</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   </button>
                   <p class="text-[10px] text-center text-neutral-400 mt-2.5">
-                    Al confirmar, recibirás la notificación y factura digital.
+                    Al confirmar, recibirás el resumen del pedido y los datos para completar la transferencia.
                   </p>
                 </div>
               </div>
@@ -8827,7 +8890,7 @@ const checkoutView = {
   },
 
   mount() {
-    let paymentMethod = 'Tarjeta de Crédito / Débito';
+    const paymentMethod = 'Transferencia Bancaria Directa';
 
     const stateOnMount = cartStore.getState();
     store.trackEvent('begin_checkout', {
@@ -8905,7 +8968,7 @@ const checkoutView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Realizar pago';
+              submitBtn.textContent = 'Confirmar pedido';
             }
             return;
           }
@@ -8961,7 +9024,7 @@ const checkoutView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Realizar pago';
+              submitBtn.textContent = 'Confirmar pedido';
             }
             return;
           }
@@ -16271,8 +16334,8 @@ class Router {
           <section class="border-y border-neutral-200 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200">
             <div class="py-5 md:pr-8">
               <p class="text-xs font-medium text-neutral-400 mb-1">Oficina matriz</p>
-              <p class="text-sm font-semibold text-neutral-900 leading-snug">Av. Costanera C.C. San Antonio</p>
-              <p class="text-xs text-neutral-500 mt-0.5">Guayaquil, Guayas, Ecuador</p>
+              <p class="text-sm font-semibold text-neutral-900 leading-snug">Mucho Lote 2, C.C. San Antonio Local 29</p>
+              <p class="text-xs text-neutral-500 mt-0.5">Av. Costanera · Guayaquil, Ecuador</p>
               <a href="https://www.google.com/maps/search/?api=1&query=Av.+Costanera+C.C.+San+Antonio%2C+Guayaquil%2C+Ecuador" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700 underline underline-offset-4 decoration-red-600/30 hover:decoration-red-600 transition-colors">
                 <span>Abrir en Google Maps</span>
               </a>

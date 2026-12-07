@@ -4,15 +4,15 @@
       "color": "from-red-600 to-orange-600",
       "enabled": true,
       "link": "#/capacitaciones",
-      "text": "🔥 Nuevas jornadas de certificación técnica en Guayaquil y online"
+      "text": "Certificaciones oficiales Bosch AVENAR, capacitación multimarcas y webinars técnicos"
     },
     "company": {
-      "addressSummary": "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
+      "addressSummary": "Mucho Lote 2, C.C. San Antonio Local 29 · Guayaquil, Ecuador",
       "email": "soporte@onfireprotect.com",
       "hours": "Lunes a Viernes: 08:30 - 17:30",
       "hubspotReady": true,
-      "location": "Av. Costanera C.C. San Antonio, Guayaquil, Ecuador",
-      "name": "OnFire",
+      "location": "Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29 · Guayaquil, Ecuador",
+      "name": "OnFire Protect",
       "phone": "+593 98 992 1290",
       "phoneClean": "593989921290",
       "quoteEmail": "soporte@onfireprotect.com",
@@ -21,7 +21,7 @@
         "instagram": "https://www.instagram.com/onfire_protect",
         "youtube": "https://www.youtube.com/@onfireprotect"
       },
-      "tagline": "Tecnología, conocimiento y soluciones para protección contra incendios"
+      "tagline": "Tecnología que protege. Conocimiento que salva."
     },
     "home": {
       "benefits": [
@@ -1159,63 +1159,66 @@
   ],
   "trainings": [
     {
-      "date": "18 de Noviembre de 2026",
-      "duration": "4 horas académicas",
-      "id": "cap-paneles-detnov",
-      "modality": "Presencial (Guayaquil) y Streaming en directo",
-      "requirements": "Conocimientos básicos en electricidad o sistemas de baja tensión. Se entrega certificado digital de asistencia.",
-      "speaker": "Ingeniero Especialista en Sistemas de Detección OnFire",
+      "date": "Próxima convocatoria · Registro abierto",
+      "duration": "Certificación de fábrica",
+      "id": "cap-bosch-avenar",
+      "modality": "Presencial (Centro Autorizado Bosch · Guayaquil)",
+      "price": 402.5,
+      "requirements": "Conocimientos en sistemas electrónicos o detección contra incendios. Cupos limitados por cohorte.",
+      "speaker": "Certificador Autorizado Bosch — OnFire Protect",
       "status": "Inscripciones abiertas",
       "statusType": "open",
-      "summary": "Aprende de forma práctica los procedimientos de programación, direccionamiento de periféricos, detección de fallas de lazo y maniobras de activación en paneles analógicos Detnov.",
-      "targetAudience": "Técnicos instaladores, integradores de seguridad electrónica e ingenieros de proyectos.",
-      "time": "09:00 - 13:00 (Hora Ecuador)",
-      "title": "Configuración y Puesta en Marcha de Paneles de Detección Inteligente",
+      "summary": "Certificación oficial impartida por certificadores autorizados Bosch en Ecuador. Domina la arquitectura, programación, configuración y puesta en marcha de paneles AVENAR 2000 y 8000. Tarifa oficial: $402.50 USD (1 participante) o $573.85 USD (2 participantes).",
+      "targetAudience": "Ingenieros de proyectos, técnicos integradores y especialistas en sistemas de detección y alarma.",
+      "time": "Jornada intensiva (2 días)",
+      "title": "Certificación Oficial de Fábrica Bosch — Paneles AVENAR 2000–8000",
       "topics": [
-        "Topología y cálculo de longitudes de lazo analógico.",
-        "Configuración de algoritmos de discriminación de humo y temperatura.",
-        "Asignación de módulos de entrada/salida y supervisión de sistemas de rociadores.",
-        "Uso de software de programación y herramientas de diagnóstico."
+        "Arquitectura modular y topologías LSN de centrales Bosch AVENAR 2000–8000.",
+        "Programación de detectores, módulos y matrices de causa y efecto.",
+        "Puesta en marcha, diagnóstico de lazo y mantenimiento especializado.",
+        "Evaluación práctica orientada a acreditación técnica de fábrica."
       ]
     },
     {
-      "date": "03 de Diciembre de 2026",
-      "duration": "3 horas técnicas",
-      "id": "cap-supresion-dspa",
-      "modality": "Virtual en vivo (Acceso interactivo)",
-      "requirements": "Dirigido a profesionales del sector de protección y prevención de incendios.",
-      "speaker": "Especialista en Tecnologías de Supresión de Incendios",
+      "date": "Próxima cohorte · Inscripción abierta",
+      "duration": "Programa técnico",
+      "id": "cap-multimarca-nfpa",
+      "modality": "Presencial (Guayaquil) y Virtual en vivo",
+      "price": 0,
+      "requirements": "Dirigido a integradores, instaladores e ingenieros. Disponible también en modalidad corporativa in-company.",
+      "speaker": "Equipo de Ingeniería OnFire Protect",
       "status": "Inscripciones abiertas",
       "statusType": "open",
-      "summary": "Descubre los fundamentos termoquímicos de la extinción por aerosol seco, cálculo de densidades de diseño volumétrico y aplicaciones críticas en tableros y centros de cómputo.",
-      "targetAudience": "Jefes de seguridad industrial, consultores de ingeniería, diseñadores eléctricos y contratistas.",
-      "time": "15:00 - 18:00 (Hora Ecuador)",
-      "title": "Diseño y Aplicación de Sistemas de Supresión por Aerosol Condensado DSPA",
+      "summary": "Formación práctica sobre fabricantes líderes representados por OnFire (Securiton, Detnov, Simplex, Apollo y Jade Bird), aplicando criterios de diseño bajo normas NFPA 72, 2001 y 101.",
+      "targetAudience": "Proyectistas, integradores de seguridad electrónica, contratistas eléctricos y personal de mantenimiento.",
+      "time": "Horario por confirmar al registrar",
+      "title": "Capacitación Técnica Multimarcas y Normativa NFPA 72 / 2001 / 101",
       "topics": [
-        "Mecanismo de corte de la reacción en cadena de la llama.",
-        "Cálculo de volumen neto y selección de generadores DSPA 11 y DSPA 5.",
-        "Criterios de seguridad personal y compatibilidad con equipos electrónicos.",
-        "Integración con paneles de detección para disparo eléctrico secuencial."
+        "Criterios de diseño de detección y alarma según NFPA 72 y EN 54.",
+        "Detección temprana por aspiración Securiton y arquitecturas Jade Bird / Detnov / Simplex.",
+        "Zonificación, notificación de evacuación (NFPA 101) y reducción de falsas alarmas.",
+        "Buenas prácticas de instalación, pruebas periódicas y bitácora operativa."
       ]
     },
     {
-      "date": "21 de Enero de 2027",
-      "duration": "3 horas",
-      "id": "cap-criterios-edificaciones",
-      "modality": "Híbrida (Guayaquil / Conexión digital)",
-      "requirements": "Abierto a profesionales vinculados a la administración y seguridad de inmuebles.",
-      "speaker": "Equipo Técnico OnFire",
-      "status": "Próximamente",
-      "statusType": "coming_soon",
-      "summary": "Sesión enfocada en las buenas prácticas de ubicación de sensores ópticos, pulsadores y sirenas para optimizar la seguridad y cumplir con inspecciones de bomberos.",
-      "targetAudience": "Administradores de condominios, arquitectos, peritos de seguridad ocupacional.",
-      "time": "09:30 - 12:30 (Hora Ecuador)",
-      "title": "Criterios Esenciales de Detección y Alarma en Edificaciones Comerciales",
+      "date": "Próxima edición · Registro previo",
+      "duration": "Webinar técnico",
+      "id": "cap-webinar-extincion",
+      "modality": "Virtual en vivo (Streaming interactivo)",
+      "price": 0,
+      "requirements": "Inscripción gratuita previa para recibir enlace de acceso y recordatorio.",
+      "speaker": "Especialistas en Protección Contra Incendios OnFire Protect",
+      "status": "Inscripciones abiertas",
+      "statusType": "open",
+      "summary": "Sesión técnica enfocada en la selección correcta entre agentes limpios FM-200, FK 5-1-12, CO₂ automático, supresión focalizada en tableros y aerosol condensado DSPA bajo NFPA 2001.",
+      "targetAudience": "Jefes de seguridad industrial, diseñadores eléctricos, arquitectos y administradores de infraestructura crítica.",
+      "time": "Sesión en vivo + Preguntas",
+      "title": "Webinar Técnico: Extinción Automática (FM-200, FK 5-1-12, CO₂) y Sistemas Focalizados",
       "topics": [
-        "Zonificación de inmuebles según tipo de ocupación.",
-        "Evitar falsas alarmas recurrentes por corrientes de aire o vapor.",
-        "Planes de evacuación visual y sonora coordinada.",
-        "Requisitos de mantenimiento periódico y bitácora de eventos."
+        "Diferencias operativas entre FM-200, FK 5-1-12, CO₂ automático y aerosol DSPA.",
+        "Criterios de protección en centros de datos, tableros eléctricos y maquinaria.",
+        "Integración con paneles de detección para disparo automático supervisado.",
+        "Requisitos clave de norma NFPA 2001 y seguridad de ocupantes."
       ]
     }
   ]

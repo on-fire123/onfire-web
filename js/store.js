@@ -28,7 +28,7 @@ const DEFAULT_SITE_CONFIG = {
   version: 3,
   banner: {
     enabled: true,
-    text: "Nuevas jornadas de certificación técnica en Guayaquil y online",
+    text: "Certificaciones oficiales Bosch AVENAR, capacitación multimarcas y webinars técnicos",
     link: "#/capacitaciones",
     color: "from-red-600 to-orange-600"
   },
@@ -36,7 +36,7 @@ const DEFAULT_SITE_CONFIG = {
   home: {
     hero: {
       title: "Protección contra incendios más inteligente",
-      subtitle: "Equipos certificados y soluciones técnicas para tu empresa.",
+      subtitle: "Más de una década brindando equipamiento certificado, asesoría NFPA y capacitación oficial Bosch en Ecuador.",
       ctaPrimaryText: "Explorar productos",
       ctaPrimaryUrl: "#/productos",
       ctaSecondaryText: "Solicitar cotización",
@@ -44,7 +44,7 @@ const DEFAULT_SITE_CONFIG = {
       ctaAdvisorText: "Hablar con un asesor técnico",
       image: "assets/images/prod-dod-220.svg",
       systemStatus: "Sistema Activo 24/7",
-      normativeBadge: "Guayaquil · EN 54 & NFPA"
+      normativeBadge: "NFPA 72, 2001 y 101 · EN 54"
     },
     sectionsOrder: [
       'hero',

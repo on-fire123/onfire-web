@@ -4,11 +4,27 @@
  */
 
 import { ONFIRE_DATA } from '../data.js';
+import { store } from '../store.js';
 import { modals } from '../components/modals.js';
+
+function getMergedTrainings() {
+  const dynamic = store.getTrainings();
+  const baseList = (Array.isArray(dynamic) && dynamic.length > 0) ? dynamic : ONFIRE_DATA.trainings;
+  return baseList.map(tr => {
+    const localMatch = ONFIRE_DATA.trainings.find(x => x.id === tr.id) || {};
+    return {
+      ...localMatch,
+      ...tr,
+      summary: tr.summary || localMatch.summary || '',
+      topics: (Array.isArray(tr.topics) && tr.topics.length > 0) ? tr.topics : (localMatch.topics || []),
+      cost: tr.cost || localMatch.cost || (Number(tr.price) > 0 ? `$${Number(tr.price).toFixed(2)} USD` : '')
+    };
+  });
+}
 
 export const trainingsView = {
   render() {
-    const trainings = ONFIRE_DATA.trainings;
+    const trainings = getMergedTrainings();
 
     return `
       <div>
@@ -52,9 +68,10 @@ export const trainingsView = {
                     <h3 class="text-lg font-extrabold text-neutral-900 leading-snug">${tr.title}</h3>
 
                     <div class="p-3.5 rounded-xl bg-[#f5f7fa] border border-neutral-200/70 text-xs space-y-1.5 text-neutral-700">
-                      <div><strong class="text-neutral-900">Fecha:</strong> ${tr.date}</div>
-                      <div><strong class="text-neutral-900">Horario:</strong> ${tr.time}</div>
-                      <div><strong class="text-neutral-900">Modalidad:</strong> ${tr.modality}</div>
+                      <div><strong class="text-neutral-900">Fecha:</strong> ${store.escapeHtml(tr.date)}</div>
+                      <div><strong class="text-neutral-900">Horario:</strong> ${store.escapeHtml(tr.time)}</div>
+                      <div><strong class="text-neutral-900">Modalidad:</strong> ${store.escapeHtml(tr.modality)}</div>
+                      ${tr.cost ? `<div><strong class="text-neutral-900">Inversión:</strong> ${store.escapeHtml(tr.cost)}</div>` : ''}
                     </div>
 
                     <p class="text-xs text-neutral-600 leading-relaxed">${tr.summary}</p>
@@ -114,10 +131,11 @@ export const trainingsView = {
   },
 
   mount() {
+    const trainings = getMergedTrainings();
     document.querySelectorAll('.register-training-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
-        const tr = ONFIRE_DATA.trainings.find(t => t.id === id);
+        const tr = trainings.find(t => t.id === id);
         if (tr) modals.openTrainingModal(tr);
       });
     });

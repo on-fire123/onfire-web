@@ -95,7 +95,7 @@ export const cartView = {
 
                   <div class="p-4 rounded-xl bg-white border border-neutral-200/80 text-xs text-neutral-600 flex flex-wrap items-center justify-between gap-3">
                     <span>✓ Garantía oficial contra defectos de fábrica</span>
-                    <span>✓ Facturación electrónica con RUC / Cédula</span>
+                    <span>✓ Facturación comercial con RUC / Cédula</span>
                   </div>
                 </div>
 

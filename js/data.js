@@ -6,15 +6,15 @@
 
 export const ONFIRE_DATA = {
   company: {
-    name: "OnFire",
-    tagline: "Tecnología, conocimiento y soluciones para protección contra incendios",
-    location: "Av. Costanera C.C. San Antonio, Guayaquil, Ecuador",
+    name: "OnFire Protect",
+    tagline: "Tecnología que protege. Conocimiento que salva.",
+    location: "Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29 · Guayaquil, Ecuador",
     phone: "+593 98 992 1290",
     phoneClean: "593989921290",
     email: "soporte@onfireprotect.com",
     quoteEmail: "soporte@onfireprotect.com",
     hours: "Lunes a Viernes: 08:30 - 17:30",
-    addressSummary: "Av. Costanera C.C. San Antonio · Guayaquil, Ecuador",
+    addressSummary: "Mucho Lote 2, C.C. San Antonio Local 29 · Guayaquil, Ecuador",
     social: {
       instagram: "https://www.instagram.com/onfire_protect",
       facebook: "https://www.facebook.com/profile.php?id=61575595190791",
@@ -71,10 +71,10 @@ export const ONFIRE_DATA = {
   brands: [
     {
       name: "Bosch",
-      origin: "Alemania",
+      origin: "Certificadores Autorizados",
       logo: "assets/images/brands/bosch.png",
-      tagline: "Sistemas de alarma inteligente y audioevacuación",
-      specialty: "Paneles modulares de alta escalabilidad y periféricos direccionables."
+      tagline: "Sistemas de alarma inteligente y audioevacuación AVENAR",
+      specialty: "Centro de capacitación autorizado Bosch en Ecuador · Paneles AVENAR 2000–8000."
     },
     {
       name: "Securiton",
@@ -92,10 +92,10 @@ export const ONFIRE_DATA = {
     },
     {
       name: "Jade Bird",
-      origin: "Fire Alarm Systems",
+      origin: "Distribuidor Oficial",
       logo: "assets/images/brands/jadebird.png",
       tagline: "Sistemas de detección y alarma contra incendios",
-      specialty: "Centrales, módulos e instrumentación direccionable para obra comercial."
+      specialty: "Distribución directa de fábrica en centrales, módulos e instrumentación direccionable."
     },
     {
       name: "Reacton",
@@ -116,7 +116,7 @@ export const ONFIRE_DATA = {
       origin: "Estados Unidos",
       logo: "assets/images/brands/kidde.png",
       tagline: "Sistemas de protección y agentes de supresión",
-      specialty: "Soluciones de seguridad y detección con normativas internacionales."
+      specialty: "Soluciones de seguridad, detección y extinción automática bajo normativas NFPA."
     },
     {
       name: "Hochiki",
@@ -138,6 +138,20 @@ export const ONFIRE_DATA = {
       logo: "assets/images/brands/detnov.png",
       tagline: "Sistemas de detección de incendios direccionables y convencionales",
       specialty: "Centrales, detectores ópticos, pulsadores y módulos certificados EN 54."
+    },
+    {
+      name: "Simplex",
+      origin: "Johnson Controls",
+      logo: null,
+      tagline: "Detección y alarma direccionable de alta escala",
+      specialty: "Sistemas inteligentes certificados UL / NFPA para infraestructura corporativa e industrial."
+    },
+    {
+      name: "Asenware",
+      origin: "Internacional",
+      logo: null,
+      tagline: "Sistemas integrales de detección y alarma",
+      specialty: "Paneles direccionables, detectores y accesorios para proyectos comerciales."
     }
   ],
 
@@ -621,39 +635,59 @@ export const ONFIRE_DATA = {
     },
     {
       id: "supresion-dspa",
-      title: "Supresión por Aerosol Condensado (DSPA)",
-      tagline: "Extinción no presurizada, ecológica y sin tuberías",
-      summary: "Soluciones de supresión de vanguardia mediante micropartículas de sales potásicas que sofocan la reacción en cadena del fuego sin agotar el oxígeno.",
-      description: "La tecnología DSPA representa un salto cualitativo en la protección de activos críticos. Al no requerir depósitos presurizados, válvulas complejas ni extensas redes de tubería, se convierte en la opción más rápida, económica y segura de proteger tableros eléctricos, cuartos de servidores y maquinaria.",
+      title: "Extinción Automática, Agentes Limpios y Sistemas Focalizados",
+      tagline: "FM-200, FK 5-1-12, CO₂ automáticos y aerosol DSPA",
+      summary: "Sistemas automáticos de extinción mediante agentes limpios (FM-200, FK 5-1-12), CO₂, sistemas focalizados para maquinaria y generadores de aerosol DSPA.",
+      description: "Diseñamos e integramos soluciones de supresión automática adaptadas a riesgos eléctricos, centros de datos, cuartos de transformadores y maquinaria industrial bajo criterios NFPA 2001 y estándares internacionales.",
       benefits: [
-        "Cero impacto ambiental: ODP = 0 (capa de ozono) y GWP = 0 (calentamiento global).",
-        "Seguro para equipos electrónicos: no conductor de la electricidad y no corrosivo.",
-        "Instalación sin interrupción operativa y sin necesidad de pruebas hidrostáticas.",
-        "Vida útil de hasta 15 años con bajísimo costo de mantenimiento preventivo."
+        "Agentes limpios FM-200 y FK 5-1-12 seguros para electrónica sensible y servidores.",
+        "Sistemas automáticos de CO₂ y protección focalizada para tableros, cocinas o maquinaria.",
+        "Generadores de aerosol condensado DSPA sin tuberías ni cilindros presurizados.",
+        "Disparo automático supervisado e integrado con centrales de detección."
       ],
       applications: [
-        "Tableros de control eléctrico y salas de generadores diésel.",
         "Centros de datos (Data Centers), racks de TI y salas de servidores.",
-        "Compartimentos de maquinaria pesada y cuartos de baterías."
+        "Tableros eléctricos, subestaciones y cuartos de generadores.",
+        "Maquinaria industrial, archivos y áreas críticas de producción."
       ],
       relatedProducts: ["dspa-5-1", "dspa-11-1"],
       icon: "shield-alert"
     },
     {
-      id: "proyectos-ingenieria",
-      title: "Soluciones para Proyectos Empresariales",
-      tagline: "Ingeniería integral desde el dimensionamiento hasta la puesta en marcha",
-      summary: "Asesoramiento técnico para proyectistas, integradores y empresas que requieren sistemas de protección adaptados a requerimientos constructivos exigentes.",
-      description: "Acompañamos a su equipo de infraestructura y seguridad en la selección de tecnologías idóneas. Evaluamos planos, áreas de riesgo, factores ambientales y cargas de fuego para proponer la arquitectura técnica más eficiente y escalable.",
+      id: "seguridad-integracion",
+      title: "Seguridad Electrónica, Puertas Cortafuego e Integración BMS",
+      tagline: "CCTV, control de accesos, alarmas y compartimentación",
+      summary: "Integración de sistemas de videovigilancia CCTV, control de accesos, monitoreo BMS y fabricación de puertas cortafuego certificadas bajo criterio NFPA 101.",
+      description: "Complementamos la detección y extinción contra incendios con soluciones de seguridad electrónica, integración centralizada BMS y fabricación de puertas cortafuego para proteger rutas de evacuación y perímetros críticos.",
       benefits: [
-        "Revisión y compatibilidad con normativas de construcción y cuerpos de bomberos.",
-        "Optimización de costos combinando lazos analógicos y zonas convencionales.",
-        "Canales directos de soporte técnico en Guayaquil y soporte para comisionamiento.",
-        "Capacitación para el personal operativo del cliente."
+        "Integración entre detección de incendios, control de accesos y liberación de salidas de emergencia.",
+        "Videovigilancia CCTV y supervisión centralizada mediante arquitectura BMS.",
+        "Fabricación de puertas cortafuego para compartimentación de riesgos y seguridad humana (NFPA 101).",
+        "Acompañamiento multimarca desde el diseño hasta la puesta en marcha en sitio."
       ],
       applications: [
-        "Nuevos desarrollos inmobiliarios e industriales en Guayaquil y a nivel nacional.",
-        "Modernización y retrofitting de sistemas de alarma obsoletos.",
+        "Edificios corporativos, hospitales y complejos comerciales.",
+        "Plantas industriales, parques logísticos y bodegas.",
+        "Rutas de evacuación, gradas presurizadas y cuartos técnicos."
+      ],
+      relatedProducts: ["detnov-mad-401", "detnov-pcd-100"],
+      icon: "shield-check"
+    },
+    {
+      id: "proyectos-ingenieria",
+      title: "Ingeniería de Proyectos y Soporte de Fábrica",
+      tagline: "Más de una década de experiencia bajo normas NFPA 72, 2001 y 101",
+      summary: "Asesoramiento técnico integral respaldado por certificadores autorizados Bosch AVENAR y distribución directa de fábrica Jade Bird.",
+      description: "Con más de 10 años de trayectoria en Ecuador, acompañamos a integradores, proyectistas y empresas en la selección de tecnologías, cálculo normativo NFPA / EN 54, programación de paneles y soporte técnico especializado.",
+      benefits: [
+        "Asesoría normativa basada en estándares NFPA 72, NFPA 2001, NFPA 101 y EN 54.",
+        "Respaldo directo como certificadores autorizados Bosch (AVENAR 2000–8000) y vendedor oficial Jade Bird.",
+        "Programación, configuración, comisionamiento y soporte técnico desde Guayaquil.",
+        "Capacitación oficial para ingenieros, técnicos instaladores y brigadas."
+      ],
+      applications: [
+        "Nuevos desarrollos inmobiliarios e industriales en Ecuador.",
+        "Modernización y actualización tecnológica de centrales de detección.",
         "Proyectos llave en mano con integradores y contratistas eléctricos."
       ],
       relatedProducts: ["detnov-cad-150-2", "detnov-mad-401"],
@@ -664,110 +698,138 @@ export const ONFIRE_DATA = {
   services: [
     {
       id: "asesoria-especializada",
-      title: "Asesoría Técnica Especializada",
+      title: "Asesoría Técnica y Normativa NFPA",
       icon: "clipboard-check",
-      description: "Orientación técnica y evaluación preliminar para definir la mejor configuración tecnológica contra incendios según las características de cada inmueble o proyecto.",
+      description: "Evaluación técnica preliminar basada en normas NFPA 72, NFPA 2001, NFPA 101 y EN 54 para definir la arquitectura idónea de protección en cada proyecto.",
       scope: [
-        "Interpretación de planos y distribución preliminar de sensores.",
-        "Selección de tecnología adecuada (convencional, analógica o supresión).",
-        "Alineación con criterios de prevención y seguridad de la industria."
+        "Revisión de planos, zonificación y selección multimarcas (Bosch, Jade Bird, Securiton, Detnov).",
+        "Evaluación de riesgos para detección temprana por aspiración, alarma o agentes limpios.",
+        "Recomendaciones de cumplimiento para proyectos comerciales, industriales y corporativos."
       ]
     },
     {
       id: "soporte-tecnico",
-      title: "Soporte Técnico y Puesta en Marcha",
+      title: "Programación, Puesta en Marcha y Soporte",
       icon: "wrench",
-      description: "Acompañamiento a instaladores, ingenieros e integradores para la configuración, direccionamiento, detección de fallos y comisionamiento de paneles y periféricos.",
+      description: "Acompañamiento especializado en configuración, programación de paneles Bosch AVENAR 2000–8000 y centrales multimarcas, diagnóstico de lazos y comisionamiento.",
       scope: [
-        "Programación de lazos analógicos y maniobras causa-efecto.",
-        "Diagnóstico de averías de lazo, tierras o resistencias de línea.",
-        "Pruebas funcionales de disparo y reporte de supervisión."
+        "Configuración y puesta en marcha de paneles Bosch AVENAR, Detnov, Jade Bird y Simplex.",
+        "Programación de matrices causa-efecto, detección de averías y pruebas de lazo.",
+        "Soporte técnico continuo para integradores y equipos de mantenimiento."
+      ]
+    },
+    {
+      id: "extincion-especializada",
+      title: "Extinción Automática y Sistemas Focalizados",
+      icon: "shield",
+      description: "Suministro e ingeniería de sistemas automáticos con agentes limpios FM-200, FK 5-1-12, CO₂ automático, supresión focalizada y aerosol DSPA.",
+      scope: [
+        "Sistemas de extinción limpia FM-200 y FK 5-1-12 para salas críticas y servidores.",
+        "Sistemas automáticos de CO₂ y protección focalizada en tableros y maquinaria.",
+        "Integración de paneles de descarga con detección cruzada y señalización."
+      ]
+    },
+    {
+      id: "seguridad-puertas",
+      title: "Seguridad Electrónica y Puertas Cortafuego",
+      icon: "building-2",
+      description: "Soluciones integrales de CCTV, control de accesos, alarmas, automatización BMS y fabricación de puertas cortafuego para protección pasiva y activa.",
+      scope: [
+        "Integración de videovigilancia CCTV, control de accesos y plataforma BMS.",
+        "Fabricación de puertas cortafuego para cuartos técnicos y rutas de evacuación.",
+        "Interconexión segura entre control de accesos y central de alarmas de incendio."
       ]
     },
     {
       id: "soluciones-proyectos",
-      title: "Soluciones para Proyectos",
+      title: "Distribución Directa y Proyectos",
       icon: "briefcase",
-      description: "Dimensionamiento y suministro estructurado para proyectos comerciales, industriales y residenciales que requieren cotizaciones por volumen o soluciones a medida.",
+      description: "Canal oficial de suministro para integradores, contratistas y empresas como vendedor oficial Jade Bird y socio tecnológico de fabricantes internacionales.",
       scope: [
-        "Listas de materiales detalladas y fichas técnicas unificadas.",
-        "Planes de entrega por etapas de obra constructiva.",
-        "Canales de cotización ágiles con atención personalizada."
+        "Distribución directa Jade Bird y catálogo multimarcas de origen certificado.",
+        "Cotizaciones estructuradas por etapas de obra y requerimientos de volumen.",
+        "Despacho desde Mucho Lote 2, C.C. San Antonio Local 29 en Guayaquil a todo Ecuador."
       ]
     },
     {
-      id: "atencion-empresarial",
-      title: "Atención Empresarial y Canales Corporativos",
-      icon: "building-2",
-      description: "Atención prioritaria para administradores de edificios, empresas de mantenimiento, jefaturas de seguridad industrial e integradores de seguridad electrónica.",
+      id: "centro-capacitacion",
+      title: "Centro de Capacitación Autorizado",
+      icon: "award",
+      description: "Formación técnica especializada impartida por certificadores autorizados Bosch y especialistas multimarcas en Guayaquil y modalidad virtual.",
       scope: [
-        "Canal exclusivo de WhatsApp y asesor técnico asignado.",
-        "Cotizaciones formales en formato PDF para aprobación gerencial.",
-        "Condiciones de entrega en Guayaquil y despachos a nivel nacional."
+        "Certificación de fábrica Bosch línea AVENAR 2000–8000.",
+        "Cursos técnicos en Securiton, Detnov, Simplex, Apollo y Jade Bird.",
+        "Webinars gratuitos y capacitaciones in-company para equipos de ingeniería."
       ]
     }
   ],
 
   trainings: [
     {
-      id: "cap-paneles-detnov",
-      title: "Configuración y Puesta en Marcha de Paneles de Detección Inteligente",
-      modality: "Presencial (Guayaquil) y Streaming en directo",
-      date: "18 de Noviembre de 2026",
-      time: "09:00 - 13:00 (Hora Ecuador)",
-      duration: "4 horas académicas",
+      id: "cap-bosch-avenar",
+      title: "Certificación Oficial de Fábrica Bosch — Paneles AVENAR 2000–8000",
+      modality: "Presencial (Centro Autorizado Bosch · Guayaquil)",
+      date: "Próxima convocatoria · Registro abierto",
+      time: "Jornada intensiva (2 días)",
+      duration: "Certificación de fábrica",
+      price: 402.50,
+      cost: "$402.50 USD · $573.85 (2 pers.)",
       status: "Inscripciones abiertas",
       statusType: "open", // open, coming_soon, closed
-      targetAudience: "Técnicos instaladores, integradores de seguridad electrónica e ingenieros de proyectos.",
-      summary: "Aprende de forma práctica los procedimientos de programación, direccionamiento de periféricos, detección de fallas de lazo y maniobras de activación en paneles analógicos Detnov.",
+      targetAudience: "Ingenieros de proyectos, técnicos integradores y especialistas en sistemas de detección y alarma.",
+      summary: "Certificación oficial impartida por certificadores autorizados Bosch en Ecuador. Domina la arquitectura, programación, configuración y puesta en marcha de paneles AVENAR 2000 y 8000. Tarifa oficial: $402.50 USD (1 participante) o $573.85 USD (2 participantes).",
       topics: [
-        "Topología y cálculo de longitudes de lazo analógico.",
-        "Configuración de algoritmos de discriminación de humo y temperatura.",
-        "Asignación de módulos de entrada/salida y supervisión de sistemas de rociadores.",
-        "Uso de software de programación y herramientas de diagnóstico."
+        "Arquitectura modular y topologías LSN de centrales Bosch AVENAR 2000–8000.",
+        "Programación de detectores, módulos y matrices de causa y efecto.",
+        "Puesta en marcha, diagnóstico de lazo y mantenimiento especializado.",
+        "Evaluación práctica orientada a acreditación técnica de fábrica."
       ],
-      requirements: "Conocimientos básicos en electricidad o sistemas de baja tensión. Se entrega certificado digital de asistencia.",
-      speaker: "Ingeniero Especialista en Sistemas de Detección OnFire"
+      requirements: "Conocimientos en sistemas electrónicos o detección contra incendios. Cupos limitados por cohorte.",
+      speaker: "Certificador Autorizado Bosch — OnFire Protect"
     },
     {
-      id: "cap-supresion-dspa",
-      title: "Diseño y Aplicación de Sistemas de Supresión por Aerosol Condensado DSPA",
-      modality: "Virtual en vivo (Acceso interactivo)",
-      date: "03 de Diciembre de 2026",
-      time: "15:00 - 18:00 (Hora Ecuador)",
-      duration: "3 horas técnicas",
+      id: "cap-multimarca-nfpa",
+      title: "Capacitación Técnica Multimarcas y Normativa NFPA 72 / 2001 / 101",
+      modality: "Presencial (Guayaquil) y Virtual en vivo",
+      date: "Próxima cohorte · Inscripción abierta",
+      time: "Horario por confirmar al registrar",
+      duration: "Programa técnico",
+      price: 0,
+      cost: "Consultar cupo y tarifa",
       status: "Inscripciones abiertas",
       statusType: "open",
-      targetAudience: "Jefes de seguridad industrial, consultores de ingeniería, diseñadores eléctricos y contratistas.",
-      summary: "Descubre los fundamentos termoquímicos de la extinción por aerosol seco, cálculo de densidades de diseño volumétrico y aplicaciones críticas en tableros y centros de cómputo.",
+      targetAudience: "Proyectistas, integradores de seguridad electrónica, contratistas eléctricos y personal de mantenimiento.",
+      summary: "Formación práctica sobre fabricantes líderes representados por OnFire (Securiton, Detnov, Simplex, Apollo y Jade Bird), aplicando criterios de diseño bajo normas NFPA 72, 2001 y 101.",
       topics: [
-        "Mecanismo de corte de la reacción en cadena de la llama.",
-        "Cálculo de volumen neto y selección de generadores DSPA 11 y DSPA 5.",
-        "Criterios de seguridad personal y compatibilidad con equipos electrónicos.",
-        "Integración con paneles de detección para disparo eléctrico secuencial."
+        "Criterios de diseño de detección y alarma según NFPA 72 y EN 54.",
+        "Detección temprana por aspiración Securiton y arquitecturas Jade Bird / Detnov / Simplex.",
+        "Zonificación, notificación de evacuación (NFPA 101) y reducción de falsas alarmas.",
+        "Buenas prácticas de instalación, pruebas periódicas y bitácora operativa."
       ],
-      requirements: "Dirigido a profesionales del sector de protección y prevención de incendios.",
-      speaker: "Especialista en Tecnologías de Supresión de Incendios"
+      requirements: "Dirigido a integradores, instaladores e ingenieros. Disponible también en modalidad corporativa in-company.",
+      speaker: "Equipo de Ingeniería OnFire Protect"
     },
     {
-      id: "cap-criterios-edificaciones",
-      title: "Criterios Esenciales de Detección y Alarma en Edificaciones Comerciales",
-      modality: "Híbrida (Guayaquil / Conexión digital)",
-      date: "21 de Enero de 2027",
-      time: "09:30 - 12:30 (Hora Ecuador)",
-      duration: "3 horas",
-      status: "Próximamente",
-      statusType: "coming_soon",
-      targetAudience: "Administradores de condominios, arquitectos, peritos de seguridad ocupacional.",
-      summary: "Sesión enfocada en las buenas prácticas de ubicación de sensores ópticos, pulsadores y sirenas para optimizar la seguridad y cumplir con inspecciones de bomberos.",
+      id: "cap-webinar-extincion",
+      title: "Webinar Técnico: Extinción Automática (FM-200, FK 5-1-12, CO₂) y Sistemas Focalizados",
+      modality: "Virtual en vivo (Streaming interactivo)",
+      date: "Próxima edición · Registro previo",
+      time: "Sesión en vivo + Preguntas",
+      duration: "Webinar técnico",
+      price: 0,
+      cost: "Acceso gratuito",
+      status: "Inscripciones abiertas",
+      statusType: "open",
+      targetAudience: "Jefes de seguridad industrial, diseñadores eléctricos, arquitectos y administradores de infraestructura crítica.",
+      summary: "Sesión técnica enfocada en la selección correcta entre agentes limpios FM-200, FK 5-1-12, CO₂ automático, supresión focalizada en tableros y aerosol condensado DSPA bajo NFPA 2001.",
       topics: [
-        "Zonificación de inmuebles según tipo de ocupación.",
-        "Evitar falsas alarmas recurrentes por corrientes de aire o vapor.",
-        "Planes de evacuación visual y sonora coordinada.",
-        "Requisitos de mantenimiento periódico y bitácora de eventos."
+        "Diferencias operativas entre FM-200, FK 5-1-12, CO₂ automático y aerosol DSPA.",
+        "Criterios de protección en centros de datos, tableros eléctricos y maquinaria.",
+        "Integración con paneles de detección para disparo automático supervisado.",
+        "Requisitos clave de norma NFPA 2001 y seguridad de ocupantes."
       ],
-      requirements: "Abierto a profesionales vinculados a la administración y seguridad de inmuebles.",
-      speaker: "Equipo Técnico OnFire"
+      requirements: "Inscripción gratuita previa para recibir enlace de acceso y recordatorio.",
+      speaker: "Especialistas en Protección Contra Incendios OnFire Protect"
     }
   ],
 
@@ -775,9 +837,9 @@ export const ONFIRE_DATA = {
     {
       id: "como-funciona-sistema-deteccion",
       title: "¿Cómo funciona un sistema de detección de incendios?",
-      category: "Detección",
+      category: "Detección · NFPA 72",
       readTime: "4 min de lectura",
-      date: "Octubre 2026",
+      date: "Guía Técnica OnFire",
       summary: "Conoce los principios de funcionamiento entre los sistemas analógicos direccionables y convencionales, y cómo los sensores ópticos y térmicos identifican un conato en segundos.",
       content: `Un sistema de detección de incendios es el cerebro preventivo de cualquier edificación moderna. Su misión principal es identificar la presencia de calor anómalo, partículas de humo o combustión en su fase más temprana, permitiendo activar protocolos de evacuación y aviso antes de que las llamas tomen fuerza.
 
@@ -785,14 +847,14 @@ En los sistemas **analógicos direccionables**, cada detector actúa como un sen
 
 Por otro lado, los sistemas **convencionales** dividen el edificio en zonas físicas (ej. Zona 1: Planta Baja), siendo una alternativa sumamente costo-eficiente para locales más pequeños donde la inspección visual de la zona es inmediata.
 
-Contar con equipos certificados bajo normativas reconocidas (como EN 54 o NFPA 72) asegura que los tiempos de respuesta y la fiabilidad de las comunicaciones cumplan con los más rigurosos estándares de seguridad humana.`
+Contar con equipos certificados bajo normativas reconocidas (como NFPA 72 o EN 54) asegura que los tiempos de respuesta y la fiabilidad de las comunicaciones cumplan con los más rigurosos estándares de seguridad humana.`
     },
     {
       id: "diferencias-deteccion-alarma-extincion",
       title: "Diferencias entre detección, alarma y extinción",
-      category: "Ingeniería Contra Incendios",
+      category: "Ingeniería · NFPA 2001",
       readTime: "5 min de lectura",
-      date: "Octubre 2026",
+      date: "Guía Técnica OnFire",
       summary: "Identificar el rol de cada etapa es fundamental para diseñar una protección integral que garantice evacuación oportuna y mitigación efectiva del fuego.",
       content: `A menudo se confunden los términos o se asume que un solo equipo realiza todas las funciones. Sin embargo, una protección integral contra incendios se articula en tres etapas complementarias:
 
@@ -800,19 +862,19 @@ Contar con equipos certificados bajo normativas reconocidas (como EN 54 o NFPA 7
 Es la fase sensorial. Los detectores ópticos, térmicos, por aspiración o pulsadores manuales detectan la anomalía inicial y envían la señal a la central. Su objetivo es advertir el peligro cuando aún es controlable.
 
 2. **Alarma y Notificación (Avisar):**
-Es la fase de comunicación humana. Las sirenas acústicas, las campanas, las luces estroboscópicas y los mensajes de voz guían a las personas hacia las salidas de emergencia. La alarma salva vidas facilitando la evacuación rápida y ordenada.
+Es la fase de comunicación humana. Las sirenas acústicas, las campanas, las luces estroboscópicas y los mensajes de voz guían a las personas hacia las salidas de emergencia conforme a la norma NFPA 101. La alarma salva vidas facilitando la evacuación rápida y ordenada.
 
 3. **Extinción y Supresión (Combatir):**
-Es la fase de neutralización física. Comprende desde los extintores portátiles manuales hasta sistemas automáticos de extinción por aerosol condensado (como DSPA) o rociadores de agua. Se activan para contener o extinguir el fuego en el área protegida sin poner en peligro a los ocupantes.
+Es la fase de neutralización física. Comprende desde agentes limpios automáticos (FM-200, FK 5-1-12), sistemas de CO₂, supresión focalizada y aerosol condensado DSPA hasta redes de rociadores. Se activan para contener o extinguir el fuego en el área protegida sin poner en peligro a los ocupantes.
 
-En OnFire asesoramos a empresas y proyectistas para que estas tres fases trabajen en perfecta sincronía, garantizando la seguridad de vidas y la preservación de activos.`
+En OnFire Protect asesoramos a empresas y proyectistas para que estas tres fases trabajen en perfecta sincronía, garantizando la seguridad de vidas y la preservación de activos.`
     },
     {
       id: "buenas-practicas-prevencion-incendios",
       title: "Buenas prácticas para fortalecer la prevención contra incendios",
-      category: "Prevención & Seguridad",
+      category: "Prevención · NFPA 101",
       readTime: "3 min de lectura",
-      date: "Octubre 2026",
+      date: "Guía Técnica OnFire",
       summary: "Claves técnicas para el mantenimiento preventivo, inspección periódica de pulsadores y verificación de baterías de respaldo en sistemas de emergencia.",
       content: `Tener instalados los mejores equipos del mercado no es suficiente si el sistema no recibe la atención periódica que exige su naturaleza crítica. La prevención activa requiere disciplina operativa:
 
@@ -828,54 +890,54 @@ La seguridad contra incendios es una inversión continua en tranquilidad para su
   faqs: [
     {
       question: "¿Puedo comprar productos directamente desde la página?",
-      answer: "Sí. Los productos habilitados para venta directa cuentan con precio publicado y pueden agregarse al carrito para procesar la compra desde nuestra tienda digital."
+      answer: "Sí. Los productos habilitados para venta directa cuentan con precio publicado y pueden agregarse al carrito para coordinar pago por transferencia bancaria o contacto directo."
     },
     {
       question: "¿Todos los productos tienen precio publicado?",
-      answer: "No todos. Determinados equipos especializados, paneles de gran capacidad o sistemas de extinción requieren conocer previamente las características y dimensiones del proyecto para preparar una cotización precisa y adecuada a sus necesidades."
+      answer: "No todos. Determinados equipos especializados, centrales de gran capacidad o sistemas de extinción (como FM-200, FK 5-1-12, CO₂ o DSPA) requieren conocer previamente las dimensiones y el riesgo del proyecto para emitir una cotización precisa."
     },
     {
-      question: "¿Puedo solicitar asesoría?",
-      answer: "Sí. Nuestro equipo técnico brinda orientación para ayudarle a elegir los equipos idóneos. Puede comunicarse a través de nuestros formularios en línea o directamente mediante nuestro canal de WhatsApp."
+      question: "¿Puedo solicitar asesoría técnica?",
+      answer: "Sí. Nuestro equipo con más de 10 años de experiencia brinda asesoría basada en normativas NFPA 72, 2001, 101 y EN 54. Puede comunicarse mediante nuestros formularios en línea o directamente por WhatsApp."
     },
     {
       question: "¿Puedo solicitar una cotización para mi empresa?",
-      answer: "Sí. La sección de cotizaciones permite enviar información detallada sobre el requerimiento de su empresa o proyecto, incluyendo la opción de adjuntar planos o documentación técnica."
+      answer: "Sí. La sección de cotizaciones permite enviar requerimientos de proyectos, suministro multimarcas, seguridad electrónica o puertas cortafuego, incluyendo la opción de adjuntar planos o documentación técnica."
     },
     {
-      question: "¿OnFire ofrece capacitaciones?",
-      answer: "Sí. Impartimos capacitaciones técnicas y webinars especializados sobre configuración de paneles, diseño de supresión y buenas prácticas en seguridad contra incendios. Las actividades disponibles pueden consultarse en la sección de capacitaciones."
+      question: "¿OnFire Protect ofrece certificaciones oficiales y capacitaciones?",
+      answer: "Sí. Somos centro de capacitación autorizado de Bosch en Ecuador (paneles AVENAR 2000–8000) e impartimos cursos técnicos de fabricantes como Securiton, Detnov, Simplex, Apollo y Jade Bird, además de webinars gratuitos."
     },
     {
-      question: "¿Dónde se encuentra OnFire?",
-      answer: "OnFire está ubicada en Av. Costanera C.C. San Antonio, Guayaquil, Ecuador, brindando atención técnica, comercial y despacho de soluciones para empresas y proyectos a nivel nacional."
+      question: "¿Dónde se encuentra OnFire Protect?",
+      answer: "Estamos ubicados en Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29, Guayaquil, Ecuador, brindando atención técnica, comercialización y despacho de soluciones a nivel nacional."
     }
   ],
 
   whyChooseUs: [
     {
-      title: "Atención técnica especializada",
-      desc: "Orientación profesional enfocada en comprender la necesidad real de su instalación antes de proponer un equipo.",
+      title: "Más de una década de experiencia",
+      desc: "Trayectoria comprobada en Ecuador brindando tecnología, asesoría normativa NFPA 72, 2001 y 101 e ingeniería contra incendios.",
       icon: "user-check"
     },
     {
-      title: "Tecnología para protección contra incendios",
-      desc: "Selección de fabricantes internacionales con certificaciones reconocidas bajo normativas EN 54 y NFPA.",
+      title: "Certificadores Bosch & vendedor oficial Jade Bird",
+      desc: "Centro de capacitación autorizado Bosch (paneles AVENAR 2000–8000) y distribución directa de fábrica Jade Bird.",
       icon: "cpu"
     },
     {
-      title: "Soluciones adaptables",
-      desc: "Desde la compra directa de dispositivos individuales hasta arquitecturas completas para proyectos corporativos.",
+      title: "Soluciones integrales y multimarcas",
+      desc: "Detección, alarma, extinción limpia (FM-200, FK 5-1-12, CO₂, DSPA), puertas cortafuego, CCTV, control de accesos y BMS.",
       icon: "sliders"
     },
     {
-      title: "Canales directos de atención",
-      desc: "Comunicación ágil y directa vía WhatsApp, correo corporativo y seguimiento personalizado en Guayaquil.",
+      title: "Soporte técnico y puesta en marcha",
+      desc: "Acompañamiento directo en programación, comisionamiento, pruebas de lazo y atención ágil desde Guayaquil.",
       icon: "message-circle"
     },
     {
-      title: "Conocimiento técnico compartido",
-      desc: "Compromiso con la cultura de prevención mediante capacitaciones, webinars y contenido especializado.",
+      title: "Tecnología que protege. Conocimiento que salva.",
+      desc: "Compromiso con la formación profesional continua mediante certificaciones de fábrica, cursos y webinars técnicos.",
       icon: "book-open"
     }
   ],
