@@ -3170,6 +3170,9 @@ class WhatsAppWidget {
     const isAuthScreen = path === '/login' || path === '/registro';
     const isMaintenanceScreen = store.isMaintenanceActive() && !store.hasMaintenanceBypass() && !isAdminRoute && path !== '/login';
     const isEnabled = config?.whatsapp?.enabled !== false;
+    const isBuyingActionRoute = path.startsWith('/producto/') || path === '/checkout';
+
+    const toggleBtn = document.getElementById('wa-toggle-btn');
 
     if (isAdminRoute || isAuthScreen || isMaintenanceScreen || !isEnabled) {
       wrapper.classList.add('hidden');
@@ -3178,6 +3181,13 @@ class WhatsAppWidget {
       if (chatBox) chatBox.classList.add('hidden');
     } else {
       wrapper.classList.remove('hidden');
+      if (toggleBtn) {
+        if (isBuyingActionRoute) {
+          toggleBtn.classList.add('hidden');
+        } else {
+          toggleBtn.classList.remove('hidden');
+        }
+      }
     }
   }
 
@@ -3376,6 +3386,312 @@ const whatsappWidget = new WhatsAppWidget();
 
 
 const modals = {
+  // Generador PDF 1.4 nativo para fichas técnicas (sin dependencias externas, formato A4 real)
+  buildTechSheetPdfBlob(product) {
+    const cleanText = (val) => String(val || '')
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/[—–]/g, '-')
+      .replace(/✓/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const toWinAnsiBytes = (str) => {
+      const s = cleanText(str);
+      const out = [];
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        if (code === 0x2022) { out.push(0x95); continue; } // bullet
+        if (code === 0x20AC) { out.push(0x80); continue; } // euro
+        if (code >= 0x20 && code <= 0x7E) {
+          if (code === 0x28 || code === 0x29 || code === 0x5C) out.push(0x5C);
+          out.push(code);
+        } else if (code >= 0xA0 && code <= 0xFF) {
+          out.push(code);
+        } else {
+          out.push(0x2D); // fallback '-'
+        }
+      }
+      return out;
+    };
+
+    const strToAsciiBytes = (str) => {
+      const bytes = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i) & 0xFF;
+      return bytes;
+    };
+
+    const concatBytes = (arrays) => {
+      const total = arrays.reduce((sum, a) => sum + a.length, 0);
+      const res = new Uint8Array(total);
+      let pos = 0;
+      for (const a of arrays) {
+        res.set(a, pos);
+        pos += a.length;
+      }
+      return res;
+    };
+
+    const wrapText = (text, maxChars) => {
+      const words = cleanText(text).split(' ').filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        if (!line) {
+          line = w;
+        } else if ((line.length + 1 + w.length) <= maxChars) {
+          line += ' ' + w;
+        } else {
+          lines.push(line);
+          line = w;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [''];
+    };
+
+    const pagesCmds = [];
+    let cmds = [];
+    let y = 785;
+
+    const pushPdfText = (x, posY, text, font = 'F1', size = 10, rgb = [0.09, 0.11, 0.14]) => {
+      const textBytes = toWinAnsiBytes(text);
+      const prefix = `BT /${font} ${size} Tf ${rgb[0]} ${rgb[1]} ${rgb[2]} rg 1 0 0 1 ${x} ${posY.toFixed(1)} Tm (`;
+      const suffix = `) Tj ET\n`;
+      const b = new Uint8Array(prefix.length + textBytes.length + suffix.length);
+      for (let i = 0; i < prefix.length; i++) b[i] = prefix.charCodeAt(i);
+      for (let i = 0; i < textBytes.length; i++) b[prefix.length + i] = textBytes[i];
+      for (let i = 0; i < suffix.length; i++) b[prefix.length + textBytes.length + i] = suffix.charCodeAt(i);
+      cmds.push(b);
+    };
+
+    const pushAsciiCmd = (s) => cmds.push(strToAsciiBytes(s));
+
+    const startPage = (isFirst = false) => {
+      cmds = [];
+      // Top red accent bar
+      pushAsciiCmd('0.86 0.15 0.15 rg 42 812 511 3 re f\n');
+      pushPdfText(42, 792, 'ONFIRE PROTECT', 'F2', 13, [0.06, 0.08, 0.11]);
+      pushPdfText(162, 792, 'FICHA T\u00c9CNICA OFICIAL', 'F1', 9, [0.45, 0.48, 0.54]);
+      pushPdfText(420, 792, (product.id || '').toUpperCase(), 'F2', 9, [0.86, 0.15, 0.15]);
+      pushAsciiCmd('0.88 0.90 0.92 RG 0.8 w 42 782 m 553 782 l S\n');
+      y = isFirst ? 758 : 756;
+    };
+
+    const ensureSpace = (needed) => {
+      if (y - needed < 68) {
+        pagesCmds.push(cmds);
+        startPage(false);
+      }
+    };
+
+    startPage(true);
+
+    // Brand + Category
+    pushPdfText(42, y, `${product.brand || 'OnFire'}  |  ${product.categoryName || product.category || ''}`, 'F2', 9, [0.86, 0.15, 0.15]);
+    y -= 20;
+
+    // Product Title
+    const titleLines = wrapText(product.name || '', 56);
+    for (const tl of titleLines) {
+      ensureSpace(22);
+      pushPdfText(42, y, tl, 'F2', 16, [0.05, 0.07, 0.10]);
+      y -= 20;
+    }
+    y -= 4;
+
+    // Price / Availability strip
+    const commercialLine = (product.type === 'direct_sale' && product.price != null)
+      ? `Precio unitario referencial: $${Number(product.price).toFixed(2)} USD + IVA 15%   |   Disponibilidad: ${product.availability || 'Disponible'}`
+      : `Modalidad: Venta bajo cotizacion tecnica de proyecto   |   Disponibilidad: ${product.availability || 'Bajo pedido'}`;
+    pushAsciiCmd('0.96 0.97 0.98 rg 42 ' + (y - 8).toFixed(1) + ' 511 22 re f\n');
+    pushPdfText(50, y, commercialLine, 'F2', 8.5, [0.20, 0.25, 0.32]);
+    y -= 26;
+
+    // Description
+    const desc = product.description || product.shortDescription || '';
+    if (desc) {
+      const descLines = wrapText(desc, 92);
+      for (const dl of descLines) {
+        ensureSpace(14);
+        pushPdfText(42, y, dl, 'F1', 9.5, [0.28, 0.32, 0.38]);
+        y -= 13.5;
+      }
+      y -= 10;
+    }
+
+    // Features
+    const features = product.features || [];
+    if (features.length > 0) {
+      ensureSpace(28);
+      pushPdfText(42, y, 'CARACTER\u00cdSTICAS PRINCIPALES', 'F2', 9.5, [0.06, 0.08, 0.11]);
+      y -= 6;
+      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
+      y -= 14;
+      for (const f of features) {
+        const fLines = wrapText(f, 88);
+        ensureSpace(fLines.length * 13 + 4);
+        fLines.forEach((fl, idx) => {
+          pushPdfText(idx === 0 ? 48 : 58, y, idx === 0 ? `\u2022  ${fl}` : fl, 'F1', 9, [0.22, 0.26, 0.32]);
+          y -= 13;
+        });
+      }
+      y -= 8;
+    }
+
+    // Specifications table
+    const specifications = product.specifications || [];
+    if (specifications.length > 0) {
+      ensureSpace(36);
+      pushPdfText(42, y, 'ESPECIFICACIONES T\u00c9CNICAS CERTIFICADAS', 'F2', 9.5, [0.06, 0.08, 0.11]);
+      y -= 6;
+      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
+      y -= 14;
+
+      specifications.forEach((spec, idx) => {
+        const labelLines = wrapText(spec.label || '', 30);
+        const valLines = wrapText(spec.value || '', 56);
+        const rowLines = Math.max(labelLines.length, valLines.length);
+        const rowH = rowLines * 13 + 8;
+        ensureSpace(rowH + 4);
+
+        if (idx % 2 === 0) {
+          pushAsciiCmd(`0.96 0.97 0.98 rg 42 ${(y - rowH + 10).toFixed(1)} 511 ${rowH.toFixed(1)} re f\n`);
+        }
+        let rowY = y;
+        for (let r = 0; r < rowLines; r++) {
+          if (labelLines[r]) pushPdfText(48, rowY, labelLines[r], 'F2', 8.5, [0.35, 0.40, 0.48]);
+          if (valLines[r]) pushPdfText(225, rowY, valLines[r], 'F1', 8.8, [0.08, 0.10, 0.14]);
+          rowY -= 13;
+        }
+        y -= rowH;
+        pushAsciiCmd(`0.90 0.92 0.94 RG 0.4 w 42 ${(y + 10).toFixed(1)} m 553 ${(y + 10).toFixed(1)} l S\n`);
+      });
+      y -= 8;
+    }
+
+    // Applications
+    const applications = product.applications || [];
+    if (applications.length > 0) {
+      ensureSpace(28);
+      pushPdfText(42, y, 'APLICACIONES RECOMENDADAS', 'F2', 9.5, [0.06, 0.08, 0.11]);
+      y -= 6;
+      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
+      y -= 14;
+      for (const app of applications) {
+        const aLines = wrapText(app, 88);
+        ensureSpace(aLines.length * 13 + 4);
+        aLines.forEach((al, idx) => {
+          pushPdfText(idx === 0 ? 48 : 58, y, idx === 0 ? `\u2022  ${al}` : al, 'F1', 9, [0.22, 0.26, 0.32]);
+          y -= 13;
+        });
+      }
+    }
+
+    pagesCmds.push(cmds);
+
+    // Add consistent footer with page numbers to every page
+    const totalPages = pagesCmds.length;
+    const finalizedStreams = pagesCmds.map((pageArr, pIdx) => {
+      const fCmds = [...pageArr];
+      fCmds.push(strToAsciiBytes('0.88 0.90 0.92 RG 0.6 w 42 52 m 553 52 l S\n'));
+      const leftFooter = `OnFire Protect Ecuador  |  ${ONFIRE_DATA.company.location}  |  ${ONFIRE_DATA.company.email}  |  ${ONFIRE_DATA.company.phone}`;
+      const rightFooter = `P\u00e1g. ${pIdx + 1} de ${totalPages}`;
+      const buildFooterText = (x, py, txt, f, sz) => {
+        const tb = toWinAnsiBytes(txt);
+        const pre = `BT /${f} ${sz} Tf 0.45 0.48 0.54 rg 1 0 0 1 ${x} ${py} Tm (`;
+        const suf = `) Tj ET\n`;
+        const b = new Uint8Array(pre.length + tb.length + suf.length);
+        for (let i = 0; i < pre.length; i++) b[i] = pre.charCodeAt(i);
+        for (let i = 0; i < tb.length; i++) b[pre.length + i] = tb[i];
+        for (let i = 0; i < suf.length; i++) b[pre.length + tb.length + i] = suf.charCodeAt(i);
+        return b;
+      };
+      fCmds.push(buildFooterText(42, 38, leftFooter, 'F1', 7.5));
+      fCmds.push(buildFooterText(512, 38, rightFooter, 'F1', 7.5));
+      return concatBytes(fCmds);
+    });
+
+    // Assemble PDF objects
+    // 1: Catalog, 2: Pages, 3: Helvetica Regular, 4: Helvetica Bold, 5..: Page + Content pairs
+    const objects = [];
+    const pageObjNums = [];
+    let nextObj = 5;
+    for (let i = 0; i < finalizedStreams.length; i++) {
+      pageObjNums.push(nextObj);
+      nextObj += 2;
+    }
+
+    objects.push(strToAsciiBytes(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`));
+    objects.push(strToAsciiBytes(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj\n`));
+    objects.push(strToAsciiBytes(`3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n`));
+    objects.push(strToAsciiBytes(`4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n`));
+
+    for (let i = 0; i < finalizedStreams.length; i++) {
+      const pNum = pageObjNums[i];
+      const cNum = pNum + 1;
+      const streamBytes = finalizedStreams[i];
+      objects.push(strToAsciiBytes(`${pNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cNum} 0 R >>\nendobj\n`));
+      objects.push(concatBytes([
+        strToAsciiBytes(`${cNum} 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`),
+        streamBytes,
+        strToAsciiBytes(`endstream\nendobj\n`)
+      ]));
+    }
+
+    const header = strToAsciiBytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    const chunks = [header];
+    const offsets = [0];
+    let byteOffset = header.length;
+
+    for (const objBytes of objects) {
+      offsets.push(byteOffset);
+      chunks.push(objBytes);
+      byteOffset += objBytes.length;
+    }
+
+    const xrefStart = byteOffset;
+    let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+      xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    xref += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+    chunks.push(strToAsciiBytes(xref));
+
+    return new Blob(chunks, { type: 'application/pdf' });
+  },
+
+  downloadTechSheetPdf(product) {
+    if (!product) return;
+    if (product.datasheetUrl && (product.datasheetUrl.startsWith('uploads/') || product.datasheetUrl.startsWith('http'))) {
+      const a = document.createElement('a');
+      a.href = product.datasheetUrl;
+      a.download = `Ficha-Tecnica-${(product.id || 'onfire').toUpperCase()}.pdf`;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+
+    const blob = this.buildTechSheetPdfBlob(product);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Ficha-Tecnica-${(product.id || 'onfire').toUpperCase()}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+    toast.show({
+      title: 'Ficha técnica descargada',
+      message: `Se descargó Ficha-Tecnica-${(product.id || 'onfire').toUpperCase()}.pdf`,
+      type: 'success'
+    });
+  },
+
   // 1. FICHA TÉCNICA MODAL
   openTechSheet(product) {
     if (!product) return;
@@ -3395,7 +3711,7 @@ const modals = {
     container.innerHTML = `
       <div class="relative w-full max-w-3xl max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
         <!-- Sheet Header Bar -->
-        <div class="p-4 sm:px-6 bg-white border-b border-neutral-200 flex items-center justify-between">
+        <div id="tech-sheet-modal-bar" class="p-4 sm:px-6 bg-white border-b border-neutral-200 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 border border-red-200 flex items-center justify-center font-black">
               <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
@@ -3406,11 +3722,15 @@ const modals = {
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button id="tech-sheet-print-btn" class="px-3 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-xs font-semibold text-neutral-700 hover:text-white border border-neutral-200 flex items-center gap-1.5 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-              <span>Imprimir / PDF</span>
+            <button type="button" id="tech-sheet-download-btn" class="px-3.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Descargar PDF</span>
             </button>
-            <button id="tech-sheet-close-btn" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+            <button type="button" id="tech-sheet-print-btn" class="px-3 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-xs font-semibold text-neutral-700 hover:text-neutral-900 border border-neutral-200 flex items-center gap-1.5 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span>Imprimir</span>
+            </button>
+            <button type="button" id="tech-sheet-close-btn" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
           </div>
@@ -3432,7 +3752,7 @@ const modals = {
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="print-hero-row grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div class="md:col-span-1 flex justify-center bg-white p-6 rounded-2xl border border-neutral-200">
               <img src="${store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(product.name)}" class="max-h-44 w-auto object-contain" />
             </div>
@@ -3511,6 +3831,10 @@ const modals = {
     });
     container.addEventListener('click', (e) => {
       if (e.target === container) container.remove();
+    });
+
+    document.getElementById('tech-sheet-download-btn').addEventListener('click', () => {
+      this.downloadTechSheetPdf(product);
     });
 
     document.getElementById('tech-sheet-print-btn').addEventListener('click', () => {
@@ -5566,7 +5890,7 @@ const homeView = {
 
 /**
  * ONFIRE - VISTA DE CATÁLOGO / TIENDA (/productos)
- * Filtrado dinámico por categoría, marca, modalidad comercial y ordenamiento
+ * Encabezado Obsidian armonizado + barra lateral fija de filtros (desktop) + cajón colapsable (móvil/tablet)
  */
 
 
@@ -5582,105 +5906,206 @@ const productsView = {
     search: '',
     sortBy: 'featured' // featured, price_asc, price_desc, name
   },
+  mobileFiltersOpen: false,
 
   render(params = {}) {
-    // Read category from query if provided
     if (params.cat) {
       this.state.category = params.cat;
     }
 
+    const allProducts = store.getProducts();
     const categories = ONFIRE_DATA.categories;
-    const brands = ONFIRE_DATA.brands;
+    const brandNames = Array.from(new Set(allProducts.map(p => p.brand).filter(Boolean))).sort();
+
+    const countByCategory = (catId) => allProducts.filter(p => p.category === catId).length;
+    const countByType = (t) => t === 'all' ? allProducts.length : allProducts.filter(p => p.type === t).length;
+    const activeFiltersCount =
+      (this.state.category !== 'all' ? 1 : 0) +
+      (this.state.brand !== 'all' ? 1 : 0) +
+      (this.state.type !== 'all' ? 1 : 0) +
+      (this.state.search ? 1 : 0);
+
+    const mobileStickyTop = (store.getSiteConfig()?.banner?.enabled) ? 'top-[90px]' : 'top-[62px]';
 
     return `
       <div>
-        <!-- Full-Width Clean Obsidian Page Header -->
-        <section class="bg-[#07090e] text-white pt-32 sm:pt-36 pb-14 sm:pb-16 relative overflow-hidden">
+        <!-- Compact Obsidian Page Header (armonizado con Soluciones/Servicios) -->
+        <section class="bg-[#07090e] text-white pt-28 sm:pt-32 pb-10 sm:pb-12 relative overflow-hidden">
           <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-10%,rgba(239,68,68,0.12),transparent)] pointer-events-none"></div>
-          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <span class="text-xs font-bold uppercase tracking-widest text-red-500 block mb-2">Catálogo Especializado</span>
-            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-              Productos OnFire
-            </h1>
-            <p class="text-sm text-neutral-400 mt-3 max-w-2xl leading-relaxed">
-              Equipos y dispositivos certificados para detección, alarma y extinción contra incendios. Compra directa con despacho inmediato o cotización técnica para proyectos.
-            </p>
+          <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-500 block mb-2">Catálogo Especializado</span>
+              <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+                Productos OnFire
+              </h1>
+              <p class="text-sm text-neutral-400 mt-2.5 max-w-2xl leading-relaxed">
+                Equipos y dispositivos certificados para detección, alarma y extinción contra incendios. Compra directa con despacho inmediato o cotización técnica para proyectos.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-400 shrink-0">
+              <span class="inline-flex items-center gap-1.5 text-neutral-200 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Guayaquil 24–48h
+              </span>
+              <span class="text-neutral-600">·</span>
+              <span>Factura electrónica SRI</span>
+            </div>
           </div>
         </section>
 
-        <!-- Clean White Filter & Search Bar -->
-        <section class="bg-white text-neutral-900 border-b border-neutral-200/80 py-6">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-center">
-              
-              <!-- Live Search Bar -->
-              <div class="md:col-span-5 relative">
-                <input type="text" id="catalog-search-input" value="${this.state.search}" placeholder="Buscar por modelo, sensor, central, sirena..." class="w-full text-xs sm:text-sm pl-10 pr-4 py-2.5 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
-                <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                ${this.state.search ? `
-                  <button id="clear-search-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-900 text-xs">✕</button>
-                ` : ''}
+        <!-- Mobile & Tablet Compact Filter Toolbar (< lg) -->
+        <section class="lg:hidden bg-white text-neutral-900 border-b border-neutral-200/80 sticky ${mobileStickyTop} z-20">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="relative flex-1 min-w-0">
+                <input type="text" id="mobile-catalog-search" value="${store.escapeHtml(this.state.search)}" placeholder="Buscar equipo o modelo..." class="w-full text-xs pl-8 pr-3 py-2 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                <svg class="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
               </div>
-
-              <!-- Category Dropdown -->
-              <div class="md:col-span-3">
-                <select id="catalog-cat-select" class="w-full text-xs py-2.5 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium focus:outline-none focus:bg-white focus:border-red-500">
-                  <option value="all">Todas las categorías</option>
-                  ${categories.map(c => `
-                    <option value="${c.id}" ${this.state.category === c.id ? 'selected' : ''}>${c.name}</option>
-                  `).join('')}
-                </select>
-              </div>
-
-              <!-- Brand Filter -->
-              <div class="md:col-span-2">
-                <select id="catalog-brand-select" class="w-full text-xs py-2.5 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium focus:outline-none focus:bg-white focus:border-red-500">
-                  <option value="all">Todas las marcas</option>
-                  ${brands.map(b => `
-                    <option value="${b.name}" ${this.state.brand === b.name ? 'selected' : ''}>${b.name}</option>
-                  `).join('')}
-                </select>
-              </div>
-
-              <!-- Sort Select -->
-              <div class="md:col-span-2">
-                <select id="catalog-sort-select" class="w-full text-xs py-2.5 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium focus:outline-none focus:bg-white focus:border-red-500">
-                  <option value="featured" ${this.state.sortBy === 'featured' ? 'selected' : ''}>Destacados</option>
-                  <option value="price_asc" ${this.state.sortBy === 'price_asc' ? 'selected' : ''}>Precio: menor a mayor</option>
-                  <option value="price_desc" ${this.state.sortBy === 'price_desc' ? 'selected' : ''}>Precio: mayor a menor</option>
-                  <option value="name" ${this.state.sortBy === 'name' ? 'selected' : ''}>Nombre (A-Z)</option>
-                </select>
-              </div>
-
+              <button type="button" id="mobile-filters-toggle" class="px-3 py-2 rounded-xl bg-[#f5f7fa] hover:bg-neutral-100 border border-neutral-200 text-neutral-800 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                <span>Filtros</span>
+                <span id="mobile-filters-count" class="${activeFiltersCount > 0 ? 'inline-flex' : 'hidden'} items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold">${activeFiltersCount}</span>
+              </button>
+              <select id="mobile-catalog-sort" class="text-xs py-2 px-2.5 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium max-w-[130px]">
+                <option value="featured" ${this.state.sortBy === 'featured' ? 'selected' : ''}>Destacados</option>
+                <option value="price_asc" ${this.state.sortBy === 'price_asc' ? 'selected' : ''}>Menor precio</option>
+                <option value="price_desc" ${this.state.sortBy === 'price_desc' ? 'selected' : ''}>Mayor precio</option>
+                <option value="name" ${this.state.sortBy === 'name' ? 'selected' : ''}>Nombre (A-Z)</option>
+              </select>
             </div>
 
-            <!-- Quick Filter Pills -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100 text-xs">
-              <div class="flex items-center gap-1.5">
-                <span class="text-neutral-400 font-semibold mr-1">Modalidad:</span>
-                <button data-type="all" class="type-filter-btn px-3.5 py-1.5 rounded-full ${this.state.type === 'all' ? 'bg-neutral-900 text-white font-bold' : 'text-neutral-600 hover:bg-neutral-100'} transition-colors">
-                  Todos
-                </button>
-                <button data-type="direct_sale" class="type-filter-btn px-3.5 py-1.5 rounded-full ${this.state.type === 'direct_sale' ? 'bg-emerald-600 text-white font-bold' : 'text-neutral-600 hover:bg-neutral-100'} transition-colors">
-                  Compra directa
-                </button>
-                <button data-type="quote" class="type-filter-btn px-3.5 py-1.5 rounded-full ${this.state.type === 'quote' ? 'bg-neutral-900 text-white font-bold' : 'text-neutral-600 hover:bg-neutral-100'} transition-colors">
-                  Bajo cotización
-                </button>
+            <!-- Collapsible Mobile Filters Drawer -->
+            <div id="mobile-filters-drawer" class="${this.mobileFiltersOpen ? 'block' : 'hidden'} pt-3 border-t border-neutral-100 space-y-3 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-neutral-500 mb-1">Categoría</label>
+                  <select id="mobile-cat-select" class="w-full py-2 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium">
+                    <option value="all">Todas las categorías (${allProducts.length})</option>
+                    ${categories.map(c => `<option value="${c.id}" ${this.state.category === c.id ? 'selected' : ''}>${c.name} (${countByCategory(c.id)})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-neutral-500 mb-1">Marca</label>
+                  <select id="mobile-brand-select" class="w-full py-2 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium">
+                    <option value="all">Todas las marcas</option>
+                    ${brandNames.map(b => `<option value="${store.escapeHtml(b)}" ${this.state.brand.toLowerCase() === b.toLowerCase() ? 'selected' : ''}>${store.escapeHtml(b)}</option>`).join('')}
+                  </select>
+                </div>
               </div>
-
-              <div id="catalog-counter" class="text-neutral-500 font-medium">
-                <!-- Loaded dynamically -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-type="all" class="type-filter-btn px-3 py-1.5 rounded-full ${this.state.type === 'all' ? 'bg-neutral-900 text-white font-semibold' : 'bg-[#f4f5f7] text-neutral-700'}">Todos</button>
+                  <button type="button" data-type="direct_sale" class="type-filter-btn px-3 py-1.5 rounded-full ${this.state.type === 'direct_sale' ? 'bg-emerald-600 text-white font-semibold' : 'bg-[#f4f5f7] text-neutral-700'}">Compra directa</button>
+                  <button type="button" data-type="quote" class="type-filter-btn px-3 py-1.5 rounded-full ${this.state.type === 'quote' ? 'bg-neutral-900 text-white font-semibold' : 'bg-[#f4f5f7] text-neutral-700'}">Bajo cotización</button>
+                </div>
+                <button type="button" class="catalog-clear-all text-[11px] font-semibold text-red-600 hover:underline ${activeFiltersCount > 0 ? '' : 'hidden'}">
+                  Limpiar filtros
+                </button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Clean Cool-Gray Grid Surface -->
-        <section class="bg-[#eef1f6] py-14 sm:py-16 min-h-[50vh]">
+        <!-- Main Workspace (#eef1f6 Soft Slate): Sticky Left Sidebar + Clean Product Grid -->
+        <section class="bg-[#eef1f6] text-neutral-900 py-8 sm:py-10 min-h-[60vh]">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              <!-- Populated by getFilteredProducts() -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+              <!-- Left Sticky Faceted Sidebar (Desktop lg+) -->
+              <aside class="hidden lg:block lg:col-span-3 lg:sticky lg:top-28 space-y-4">
+                <div class="bg-white rounded-2xl border border-neutral-200/80 p-4 shadow-xs space-y-4">
+
+                  <!-- Search -->
+                  <div>
+                    <label for="catalog-search-input" class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1.5">
+                      Buscar equipo
+                    </label>
+                    <div class="relative">
+                      <input type="text" id="catalog-search-input" value="${store.escapeHtml(this.state.search)}" placeholder="Modelo, sensor, central..." class="w-full text-xs pl-9 pr-8 py-2 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
+                      <svg class="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                      <button type="button" id="clear-search-btn" class="${this.state.search ? '' : 'hidden'} absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-900 text-xs">✕</button>
+                    </div>
+                  </div>
+
+                  <!-- Modalidad Comercial -->
+                  <div class="pt-3.5 border-t border-neutral-100 space-y-1.5">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400">Modalidad</span>
+                    <div class="space-y-1 text-xs">
+                      <button type="button" data-type="all" class="type-filter-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-colors ${this.state.type === 'all' ? 'bg-neutral-900 text-white font-semibold' : 'text-neutral-700 hover:bg-[#f5f7fa]'}">
+                        <span>Todos los equipos</span>
+                        <span class="font-mono text-[11px] opacity-70">${countByType('all')}</span>
+                      </button>
+                      <button type="button" data-type="direct_sale" class="type-filter-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-colors ${this.state.type === 'direct_sale' ? 'bg-emerald-600 text-white font-semibold' : 'text-neutral-700 hover:bg-[#f5f7fa]'}">
+                        <span>Compra directa</span>
+                        <span class="font-mono text-[11px] opacity-70">${countByType('direct_sale')}</span>
+                      </button>
+                      <button type="button" data-type="quote" class="type-filter-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-colors ${this.state.type === 'quote' ? 'bg-neutral-900 text-white font-semibold' : 'text-neutral-700 hover:bg-[#f5f7fa]'}">
+                        <span>Bajo cotización</span>
+                        <span class="font-mono text-[11px] opacity-70">${countByType('quote')}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Categorías -->
+                  <div class="pt-3.5 border-t border-neutral-100 space-y-1.5">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400">Categorías</span>
+                    <div class="space-y-0.5 text-xs">
+                      <button type="button" data-cat="all" class="cat-sidebar-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors ${this.state.category === 'all' ? 'text-red-600 font-bold bg-red-50/70' : 'text-neutral-700 hover:bg-[#f5f7fa]'}">
+                        <span>Todas</span>
+                        <span class="font-mono text-[11px] text-neutral-400">${allProducts.length}</span>
+                      </button>
+                      ${categories.map(c => `
+                        <button type="button" data-cat="${c.id}" class="cat-sidebar-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors ${this.state.category === c.id ? 'text-red-600 font-bold bg-red-50/70' : 'text-neutral-700 hover:bg-[#f5f7fa]'}">
+                          <span class="truncate pr-2">${c.name}</span>
+                          <span class="font-mono text-[11px] text-neutral-400">${countByCategory(c.id)}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Marca -->
+                  <div class="pt-3.5 border-t border-neutral-100 space-y-1.5">
+                    <label for="catalog-brand-select" class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400">Marca</label>
+                    <select id="catalog-brand-select" class="w-full text-xs py-2 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-medium focus:outline-none focus:bg-white focus:border-red-500">
+                      <option value="all">Todas las marcas</option>
+                      ${brandNames.map(b => `
+                        <option value="${store.escapeHtml(b)}" ${this.state.brand.toLowerCase() === b.toLowerCase() ? 'selected' : ''}>${store.escapeHtml(b)}</option>
+                      `).join('')}
+                    </select>
+                  </div>
+
+                  <div id="sidebar-reset-wrap" class="${activeFiltersCount > 0 ? 'pt-3 border-t border-neutral-100' : 'hidden'}">
+                    <button type="button" class="catalog-clear-all w-full py-2 px-3 rounded-xl bg-[#f5f7fa] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold transition-colors">
+                      Restablecer filtros
+                    </button>
+                  </div>
+                </div>
+              </aside>
+
+              <!-- Right Product Column (9 cols desktop / full width mobile) -->
+              <div class="lg:col-span-9 space-y-4">
+                <!-- Clean Counter & Sort Bar -->
+                <div class="bg-white rounded-2xl border border-neutral-200/80 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs text-xs">
+                  <div id="catalog-counter" class="text-neutral-600 font-medium">
+                    <!-- Loaded dynamically -->
+                  </div>
+                  <div class="hidden lg:flex items-center gap-2">
+                    <label for="catalog-sort-select" class="text-neutral-400">Ordenar:</label>
+                    <select id="catalog-sort-select" class="text-xs py-1.5 px-3 rounded-xl bg-[#f5f7fa] border border-neutral-200 text-neutral-800 font-semibold focus:outline-none focus:border-red-500">
+                      <option value="featured" ${this.state.sortBy === 'featured' ? 'selected' : ''}>Destacados</option>
+                      <option value="price_asc" ${this.state.sortBy === 'price_asc' ? 'selected' : ''}>Precio: menor a mayor</option>
+                      <option value="price_desc" ${this.state.sortBy === 'price_desc' ? 'selected' : ''}>Precio: mayor a menor</option>
+                      <option value="name" ${this.state.sortBy === 'name' ? 'selected' : ''}>Nombre (A-Z)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Calm Responsive Product Grid -->
+                <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <!-- Populated by renderGrid() -->
+                </div>
+              </div>
+
             </div>
           </div>
         </section>
@@ -5691,45 +6116,96 @@ const productsView = {
   getFilteredProducts() {
     let list = [...store.getProducts()];
 
-    // Search filter
     if (this.state.search) {
       const q = this.state.search.toLowerCase();
       list = list.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.categoryName.toLowerCase().includes(q) ||
-        p.shortDescription.toLowerCase().includes(q)
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.brand || '').toLowerCase().includes(q) ||
+        (p.categoryName || '').toLowerCase().includes(q) ||
+        (p.shortDescription || '').toLowerCase().includes(q)
       );
     }
 
-    // Category filter
     if (this.state.category !== 'all') {
       list = list.filter(p => p.category === this.state.category);
     }
 
-    // Brand filter
     if (this.state.brand !== 'all') {
-      list = list.filter(p => p.brand.toLowerCase() === this.state.brand.toLowerCase());
+      list = list.filter(p => (p.brand || '').toLowerCase() === this.state.brand.toLowerCase());
     }
 
-    // Commercial Type filter
     if (this.state.type !== 'all') {
       list = list.filter(p => p.type === this.state.type);
     }
 
-    // Sorting
     if (this.state.sortBy === 'price_asc') {
       list.sort((a, b) => (a.price || 999999) - (b.price || 999999));
     } else if (this.state.sortBy === 'price_desc') {
       list.sort((a, b) => (b.price || 0) - (a.price || 0));
     } else if (this.state.sortBy === 'name') {
-      list.sort((a, b) => a.name.localeCompare(b.name));
+      list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     } else {
-      // featured first
       list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     }
 
     return list;
+  },
+
+  syncFilterControls() {
+    const activeFiltersCount =
+      (this.state.category !== 'all' ? 1 : 0) +
+      (this.state.brand !== 'all' ? 1 : 0) +
+      (this.state.type !== 'all' ? 1 : 0) +
+      (this.state.search ? 1 : 0);
+
+    const mobileCount = document.getElementById('mobile-filters-count');
+    if (mobileCount) {
+      mobileCount.textContent = String(activeFiltersCount);
+      mobileCount.classList.toggle('hidden', activeFiltersCount === 0);
+      mobileCount.classList.toggle('inline-flex', activeFiltersCount > 0);
+    }
+
+    const sidebarReset = document.getElementById('sidebar-reset-wrap');
+    if (sidebarReset) {
+      sidebarReset.classList.toggle('hidden', activeFiltersCount === 0);
+    }
+
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    if (clearSearchBtn) {
+      clearSearchBtn.classList.toggle('hidden', !this.state.search);
+    }
+
+    document.querySelectorAll('.cat-sidebar-btn').forEach(btn => {
+      const cat = btn.getAttribute('data-cat');
+      const isActive = this.state.category === cat;
+      btn.className = `cat-sidebar-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors ${
+        isActive ? 'text-red-600 font-bold bg-red-50/70' : 'text-neutral-700 hover:bg-[#f5f7fa]'
+      }`;
+    });
+
+    document.querySelectorAll('.type-filter-btn').forEach(btn => {
+      const val = btn.getAttribute('data-type');
+      const isActive = this.state.type === val;
+      if (btn.closest('aside')) {
+        let activeCls = 'bg-neutral-900 text-white font-semibold';
+        if (val === 'direct_sale') activeCls = 'bg-emerald-600 text-white font-semibold';
+        btn.className = `type-filter-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl transition-colors ${
+          isActive ? activeCls : 'text-neutral-700 hover:bg-[#f5f7fa]'
+        }`;
+      } else {
+        let activeCls = 'bg-neutral-900 text-white font-semibold';
+        if (val === 'direct_sale') activeCls = 'bg-emerald-600 text-white font-semibold';
+        btn.className = `type-filter-btn px-3 py-1.5 rounded-full ${
+          isActive ? activeCls : 'bg-[#f4f5f7] text-neutral-700'
+        }`;
+      }
+    });
+
+    document.querySelectorAll('.catalog-clear-all').forEach(btn => {
+      if (!btn.closest('#sidebar-reset-wrap')) {
+        btn.classList.toggle('hidden', activeFiltersCount === 0);
+      }
+    });
   },
 
   renderGrid() {
@@ -5737,74 +6213,83 @@ const productsView = {
     const counter = document.getElementById('catalog-counter');
     if (!grid) return;
 
+    this.syncFilterControls();
+
     const filtered = this.getFilteredProducts();
+    const total = store.getProducts().length;
 
     if (counter) {
-      counter.textContent = `Mostrando ${filtered.length} de ${store.getProducts().length} productos`;
+      counter.innerHTML = `Mostrando <strong class="text-neutral-900">${filtered.length}</strong> de <strong class="text-neutral-900">${total}</strong> productos`;
     }
 
     if (filtered.length === 0) {
       grid.className = 'col-span-full';
       grid.innerHTML = `
-        <div class="text-center py-16 p-8 rounded-3xl bg-white border border-neutral-200/80 space-y-4 max-w-md mx-auto shadow-xs">
-          <div class="w-14 h-14 rounded-2xl bg-[#f4f5f7] flex items-center justify-center text-neutral-500 mx-auto">
-            🔍
+        <div class="text-center py-14 p-8 rounded-2xl bg-white border border-neutral-200/80 space-y-4 max-w-md mx-auto shadow-xs">
+          <div class="w-12 h-12 rounded-2xl bg-[#f4f5f7] flex items-center justify-center text-neutral-500 mx-auto">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           </div>
-          <h3 class="text-lg font-bold text-neutral-900">No encontramos productos con estos filtros</h3>
-          <p class="text-xs text-neutral-500">Intenta modificando tu término de búsqueda o restableciendo los filtros de categoría y marca.</p>
+          <h3 class="text-base font-bold text-neutral-900">No encontramos productos con estos filtros</h3>
+          <p class="text-xs text-neutral-500">Prueba ajustando la búsqueda o restableciendo la categoría y marca.</p>
           <button id="reset-filters-btn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors">
-            Restablecer todos los filtros
+            Restablecer filtros
           </button>
         </div>
       `;
 
       const resetBtn = document.getElementById('reset-filters-btn');
       if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-          this.state = { category: 'all', brand: 'all', type: 'all', search: '', sortBy: 'featured' };
-          window.location.hash = '#/productos';
-          this.updateUI();
-        });
+        resetBtn.addEventListener('click', () => this.resetAllFilters());
       }
       return;
     }
 
-    grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6';
+    grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5';
     grid.innerHTML = filtered.map(p => {
       const isAvailable = p.stock > 0 || p.inStock === true || p.availability === 'Disponible';
       const stockLabel = p.availability || (isAvailable ? 'Disponible' : 'Bajo pedido');
+      const safeName = store.escapeHtml(p.name);
+      const safeBrand = store.escapeHtml(p.brand);
+      const safeDesc = store.escapeHtml(p.shortDescription || '');
+      const safeStock = store.escapeHtml(stockLabel);
 
-      return `
-      <div class="group bg-white rounded-2xl p-4 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.06] transition-all duration-200 flex flex-col justify-between">
+      const mobileStickyTop = (store.getSiteConfig()?.banner?.enabled) ? 'top-[90px]' : 'top-[62px]';
+
+    return `
+      <div class="group bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.05] transition-all duration-200 flex flex-col justify-between">
         <div>
-          <!-- Minimalist Image Stage -->
+          <!-- Clean Image Stage (sin etiquetas encima) -->
           <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
-            <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${p.name}" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
+            <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${safeName}" loading="lazy" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
           </a>
 
-          <!-- Scannable 3-Line Hierarchy -->
+          <!-- Calm 4-Signal Hierarchy (sin estrellas falsas) -->
           <div class="pt-4 space-y-1.5">
-            <div class="flex items-center justify-between text-[11px]">
-              <div class="flex items-center gap-1 text-amber-500">
-                <span>★★★★★</span>
-                <span class="text-neutral-400 font-medium ml-1">${p.brand}</span>
-              </div>
-              <span class="text-[10px] font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-400'}">
-                ${stockLabel}
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-neutral-500">${safeBrand}</span>
+              <span class="text-[11px] font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-500'} inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-neutral-400'}"></span>
+                ${safeStock}
               </span>
             </div>
 
-            <h3 class="text-[14px] font-bold text-neutral-900 group-hover:text-red-600 transition-colors leading-snug line-clamp-2 min-h-[2.4rem]">
-              <a href="#/producto/${p.id}">${p.name}</a>
+            <h3 class="text-[15px] font-bold text-neutral-900 group-hover:text-red-600 transition-colors leading-snug line-clamp-2 min-h-[2.5rem]">
+              <a href="#/producto/${p.id}">${safeName}</a>
             </h3>
 
-            <div class="pt-0.5 flex items-baseline justify-between">
+            ${safeDesc ? `
+              <p class="text-xs text-neutral-500 leading-relaxed line-clamp-1">
+                ${safeDesc}
+              </p>
+            ` : ''}
+
+            <div class="pt-2 flex items-baseline justify-between">
               ${p.type === 'direct_sale' && p.price != null ? `
-                <span class="text-base font-extrabold text-neutral-900">$${Number(p.price).toFixed(2)} <span class="text-[11px] font-medium text-neutral-400">USD</span></span>
+                <span class="text-lg font-extrabold text-neutral-950 tabular-nums">$${Number(p.price).toFixed(2)} <span class="text-[11px] font-medium text-neutral-400">USD</span></span>
               ` : `
                 <span class="text-xs font-bold text-neutral-700">Bajo cotización</span>
               `}
-              <a href="#/producto/${p.id}" class="text-[11px] font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
+              <a href="#/producto/${p.id}" class="text-xs font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
                 Ver ficha →
               </a>
             </div>
@@ -5814,7 +6299,7 @@ const productsView = {
         <!-- 1 Clear Primary CTA -->
         <div class="pt-3.5">
           ${p.type === 'direct_sale' ? `
-            <button class="add-to-cart-quick w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-red-600 group-hover:bg-neutral-900 group-hover:hover:bg-red-600 text-neutral-900 group-hover:text-white font-bold text-xs transition-all duration-200 cursor-pointer" data-id="${p.id}">
+            <button type="button" class="add-to-cart-quick w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-red-600 group-hover:bg-neutral-900 group-hover:hover:bg-red-600 text-neutral-900 group-hover:text-white font-bold text-xs transition-all duration-200 cursor-pointer" data-id="${p.id}">
               Agregar al carrito
             </button>
           ` : `
@@ -5826,7 +6311,6 @@ const productsView = {
       </div>
     `}).join('');
 
-    // Re-bind quick add
     grid.querySelectorAll('.add-to-cart-quick').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -5845,6 +6329,25 @@ const productsView = {
     });
   },
 
+  resetAllFilters() {
+    this.state = { category: 'all', brand: 'all', type: 'all', search: '', sortBy: 'featured' };
+    const deskSearch = document.getElementById('catalog-search-input');
+    const mobSearch = document.getElementById('mobile-catalog-search');
+    const brandSel = document.getElementById('catalog-brand-select');
+    const mobBrandSel = document.getElementById('mobile-brand-select');
+    const mobCatSel = document.getElementById('mobile-cat-select');
+    const sortSel = document.getElementById('catalog-sort-select');
+    const mobSortSel = document.getElementById('mobile-catalog-sort');
+    if (deskSearch) deskSearch.value = '';
+    if (mobSearch) mobSearch.value = '';
+    if (brandSel) brandSel.value = 'all';
+    if (mobBrandSel) mobBrandSel.value = 'all';
+    if (mobCatSel) mobCatSel.value = 'all';
+    if (sortSel) sortSel.value = 'featured';
+    if (mobSortSel) mobSortSel.value = 'featured';
+    this.renderGrid();
+  },
+
   updateUI() {
     this.renderGrid();
   },
@@ -5852,68 +6355,87 @@ const productsView = {
   mount() {
     this.renderGrid();
 
-    // Search input
     const searchInput = document.getElementById('catalog-search-input');
-    if (searchInput) {
-      searchInput.addEventListener('input', () => {
-        this.state.search = searchInput.value.trim();
-        this.renderGrid();
-      });
-    }
+    const mobSearchInput = document.getElementById('mobile-catalog-search');
+    const syncSearch = (val) => {
+      this.state.search = val.trim();
+      if (searchInput && searchInput.value !== val) searchInput.value = val;
+      if (mobSearchInput && mobSearchInput.value !== val) mobSearchInput.value = val;
+      this.renderGrid();
+    };
+
+    if (searchInput) searchInput.addEventListener('input', () => syncSearch(searchInput.value));
+    if (mobSearchInput) mobSearchInput.addEventListener('input', () => syncSearch(mobSearchInput.value));
 
     const clearSearchBtn = document.getElementById('clear-search-btn');
     if (clearSearchBtn) {
-      clearSearchBtn.addEventListener('click', () => {
-        this.state.search = '';
-        if (searchInput) searchInput.value = '';
+      clearSearchBtn.addEventListener('click', () => syncSearch(''));
+    }
+
+    // Sidebar Category buttons
+    document.querySelectorAll('.cat-sidebar-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.state.category = btn.getAttribute('data-cat');
+        const mobCat = document.getElementById('mobile-cat-select');
+        if (mobCat) mobCat.value = this.state.category;
+        this.renderGrid();
+      });
+    });
+
+    // Mobile Category select
+    const mobCatSel = document.getElementById('mobile-cat-select');
+    if (mobCatSel) {
+      mobCatSel.addEventListener('change', () => {
+        this.state.category = mobCatSel.value;
         this.renderGrid();
       });
     }
 
-    // Category select
-    const catSelect = document.getElementById('catalog-cat-select');
-    if (catSelect) {
-      catSelect.addEventListener('change', () => {
-        this.state.category = catSelect.value;
-        this.renderGrid();
-      });
-    }
+    // Brand selects (Desktop & Mobile)
+    const brandSel = document.getElementById('catalog-brand-select');
+    const mobBrandSel = document.getElementById('mobile-brand-select');
+    const syncBrand = (val) => {
+      this.state.brand = val;
+      if (brandSel) brandSel.value = val;
+      if (mobBrandSel) mobBrandSel.value = val;
+      this.renderGrid();
+    };
+    if (brandSel) brandSel.addEventListener('change', () => syncBrand(brandSel.value));
+    if (mobBrandSel) mobBrandSel.addEventListener('change', () => syncBrand(mobBrandSel.value));
 
-    // Brand select
-    const brandSelect = document.getElementById('catalog-brand-select');
-    if (brandSelect) {
-      brandSelect.addEventListener('change', () => {
-        this.state.brand = brandSelect.value;
-        this.renderGrid();
-      });
-    }
+    // Sort selects (Desktop & Mobile)
+    const sortSel = document.getElementById('catalog-sort-select');
+    const mobSortSel = document.getElementById('mobile-catalog-sort');
+    const syncSort = (val) => {
+      this.state.sortBy = val;
+      if (sortSel) sortSel.value = val;
+      if (mobSortSel) mobSortSel.value = val;
+      this.renderGrid();
+    };
+    if (sortSel) sortSel.addEventListener('change', () => syncSort(sortSel.value));
+    if (mobSortSel) mobSortSel.addEventListener('change', () => syncSort(mobSortSel.value));
 
-    // Sort select
-    const sortSelect = document.getElementById('catalog-sort-select');
-    if (sortSelect) {
-      sortSelect.addEventListener('change', () => {
-        this.state.sortBy = sortSelect.value;
-        this.renderGrid();
-      });
-    }
-
-    // Commercial Type filter buttons
+    // Modalidad buttons (Desktop & Mobile)
     document.querySelectorAll('.type-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.type-filter-btn').forEach(b => {
-          b.className = 'type-filter-btn px-3.5 py-1.5 rounded-full text-neutral-600 hover:bg-neutral-100 transition-colors';
-        });
-        const val = btn.getAttribute('data-type');
-        this.state.type = val;
-
-        if (val === 'direct_sale') {
-          btn.className = 'type-filter-btn px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-bold transition-colors';
-        } else {
-          btn.className = 'type-filter-btn px-3.5 py-1.5 rounded-full bg-neutral-900 text-white font-bold transition-colors';
-        }
-
+        this.state.type = btn.getAttribute('data-type');
         this.renderGrid();
       });
+    });
+
+    // Mobile drawer toggle
+    const mobToggle = document.getElementById('mobile-filters-toggle');
+    const mobDrawer = document.getElementById('mobile-filters-drawer');
+    if (mobToggle && mobDrawer) {
+      mobToggle.addEventListener('click', () => {
+        this.mobileFiltersOpen = !this.mobileFiltersOpen;
+        mobDrawer.classList.toggle('hidden', !this.mobileFiltersOpen);
+      });
+    }
+
+    // Reset all buttons
+    document.querySelectorAll('.catalog-clear-all').forEach(btn => {
+      btn.addEventListener('click', () => this.resetAllFilters());
     });
   }
 };
@@ -5923,7 +6445,8 @@ const productsView = {
 
 /**
  * ONFIRE - FICHA DE PRODUCTO PREMIUM (/producto/:id)
- * Diseño pulcro: galería en escenario claro, compra directa vs cotización y ficha técnica oficial
+ * Lectura guiada sin traslapes, botones lado a lado en rounded-xl,
+ * señales B2B reales (SRI, entrega, garantía) y pestañas técnicas ordenadas.
  */
 
 
@@ -5935,6 +6458,7 @@ const productsView = {
 
 const productDetailView = {
   currentQty: 1,
+  activeDetailTab: 'specs', // 'specs', 'features', 'desc'
 
   render(params = {}) {
     const productId = params.id;
@@ -5952,74 +6476,94 @@ const productDetailView = {
     const isAvailable = product.stock > 0 || product.inStock === true || product.availability === 'Disponible';
     const stockLabel = product.availability || (isAvailable ? 'Disponible' : 'Bajo pedido');
 
+    // Default active tab cleanly to whichever section exists first
+    if (specifications.length > 0) {
+      this.activeDetailTab = 'specs';
+    } else if (features.length > 0) {
+      this.activeDetailTab = 'features';
+    } else {
+      this.activeDetailTab = 'desc';
+    }
+
+    const tabs = [];
+    if (specifications.length > 0) tabs.push({ id: 'specs', label: 'Especificaciones Técnicas' });
+    if (features.length > 0 || applications.length > 0) tabs.push({ id: 'features', label: 'Características y Aplicaciones' });
+    if (product.description) tabs.push({ id: 'desc', label: 'Descripción General' });
+
+    const safeName = store.escapeHtml(product.name);
+    const safeBrand = store.escapeHtml(product.brand);
+    const safeCat = store.escapeHtml(product.categoryName || product.category);
+    const safeThumb = store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg');
+
     return `
       <div>
         <!-- Slim Obsidian Breadcrumb Header -->
-        <section class="bg-[#07090e] text-neutral-400 pt-28 sm:pt-32 pb-6 border-b border-white/[0.06]">
+        <section class="bg-[#07090e] text-neutral-400 pt-28 sm:pt-32 pb-5 border-b border-white/[0.06]">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav class="flex items-center gap-2 text-xs overflow-x-auto whitespace-nowrap">
+            <nav class="flex items-center gap-2 text-xs overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <a href="#/" class="hover:text-white transition-colors">Inicio</a>
               <span class="text-neutral-600">/</span>
               <a href="#/productos" class="hover:text-white transition-colors">Productos</a>
               <span class="text-neutral-600">/</span>
-              <a href="#/productos?cat=${product.category}" class="hover:text-white transition-colors">${product.categoryName || product.category}</a>
+              <a href="#/productos?cat=${store.escapeHtml(product.category)}" class="hover:text-white transition-colors">${safeCat}</a>
               <span class="text-neutral-600">/</span>
-              <span class="text-white font-semibold">${product.name}</span>
+              <span class="text-white font-semibold">${safeName}</span>
             </nav>
           </div>
         </section>
 
         <!-- Main White Product Showcase -->
-        <section class="bg-white text-neutral-900 py-12 sm:py-16">
+        <section class="bg-white text-neutral-900 py-10 sm:py-14">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-              
-              <!-- Left Column: Visual Gallery -->
-              <div class="lg:col-span-6 space-y-4">
-                <div class="rounded-3xl bg-[#f4f5f7] border border-neutral-200/70 p-8 sm:p-12 flex items-center justify-center min-h-[360px] sm:min-h-[420px]">
-                  <img id="main-product-img" src="${product.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${product.name}" class="max-h-72 sm:max-h-80 w-auto object-contain drop-shadow-xl transition-all duration-300" />
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+              <!-- Left Column: Visual Gallery (6 cols) -->
+              <div class="lg:col-span-6 space-y-3.5">
+                <div class="rounded-3xl bg-[#f4f5f7] border border-neutral-200/70 p-6 sm:p-10 flex items-center justify-center min-h-[280px] sm:min-h-[360px]">
+                  <img id="main-product-img" src="${safeThumb}" alt="${safeName}" class="max-h-60 sm:max-h-72 w-auto object-contain drop-shadow-xl transition-all duration-300" />
                 </div>
 
                 ${gallery.length > 1 ? `
                   <div class="flex items-center gap-3 overflow-x-auto pb-1">
-                    <button class="gallery-thumb-btn active p-2 rounded-xl bg-[#f4f5f7] border-2 border-red-600 transition-all flex-shrink-0" data-src="${product.thumbnail}">
-                      <img src="${product.thumbnail}" alt="${product.name} vista 1" class="w-14 h-14 object-contain" />
+                    <button type="button" class="gallery-thumb-btn active p-2 rounded-xl bg-[#f4f5f7] border-2 border-red-600 transition-all flex-shrink-0" data-src="${safeThumb}">
+                      <img src="${safeThumb}" alt="${safeName} vista 1" class="w-12 h-12 sm:w-14 sm:h-14 object-contain" />
                     </button>
                     ${gallery.filter(g => g !== product.thumbnail).map((img, i) => `
-                      <button class="gallery-thumb-btn p-2 rounded-xl bg-[#f4f5f7] border-2 border-transparent hover:border-neutral-300 transition-all flex-shrink-0" data-src="${img}">
-                        <img src="${img}" alt="${product.name} vista ${i + 2}" class="w-14 h-14 object-contain" />
+                      <button type="button" class="gallery-thumb-btn p-2 rounded-xl bg-[#f4f5f7] border-2 border-transparent hover:border-neutral-300 transition-all flex-shrink-0" data-src="${store.safeUrl(img, safeThumb)}">
+                        <img src="${store.safeUrl(img, safeThumb)}" alt="${safeName} vista ${i + 2}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain" />
                       </button>
                     `).join('')}
                   </div>
                 ` : ''}
               </div>
 
-              <!-- Right Column: Product Data & Buying Actions -->
-              <div class="lg:col-span-6 space-y-6">
+              <!-- Right Column: Clean Step-by-Step Commercial Box (6 cols) -->
+              <div class="lg:col-span-6 space-y-5">
                 <div>
-                  <div class="flex items-center gap-2.5 mb-2.5">
+                  <div class="flex flex-wrap items-center gap-2.5 mb-2">
                     <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-50 text-red-600">
-                      ${product.brand}
+                      ${safeBrand}
                     </span>
-                    <span class="text-xs text-neutral-500 font-medium">${product.categoryName || product.category}</span>
+                    <span class="text-xs text-neutral-500 font-medium">${safeCat}</span>
                   </div>
                   <h1 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight leading-snug">
-                    ${product.name}
+                    ${safeName}
                   </h1>
-                  <p class="text-sm text-neutral-600 mt-3 leading-relaxed">
-                    ${product.shortDescription || product.description || ''}
+                  <p class="text-sm text-neutral-600 mt-2.5 leading-relaxed">
+                    ${store.escapeHtml(product.shortDescription || product.description || '')}
                   </p>
                 </div>
 
-                <!-- Pricing & Commercial Card -->
-                <div class="p-6 rounded-2xl bg-[#f5f7fa] border border-neutral-200/80 space-y-5">
-                  <div class="flex items-center justify-between">
+                <!-- Pricing & Unobstructed Buying Card -->
+                <div class="p-5 sm:p-6 rounded-2xl bg-[#f5f7fa] border border-neutral-200/80 space-y-4">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       ${product.type === 'direct_sale' && product.price != null ? `
                         <span class="text-[11px] uppercase font-bold tracking-wider text-neutral-400 block">Precio unitario</span>
-                        <div class="text-3xl font-extrabold text-neutral-900 mt-0.5">
+                        <div class="text-3xl font-extrabold text-neutral-900 tabular-nums mt-0.5">
                           $${Number(product.price).toFixed(2)} <span class="text-sm font-semibold text-neutral-400">USD</span>
                         </div>
+                        <span class="text-[11px] text-neutral-500 mt-0.5 block">+ IVA 15% · Factura electrónica SRI</span>
                       ` : `
                         <span class="text-[11px] uppercase font-bold tracking-wider text-orange-600 block">Venta Especializada</span>
                         <div class="text-2xl font-extrabold text-neutral-900 mt-0.5">
@@ -6027,32 +6571,36 @@ const productDetailView = {
                         </div>
                       `}
                     </div>
-                    <div class="text-right">
-                      <span class="text-xs font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-500'} flex items-center justify-end gap-1.5">
+                    <div class="sm:text-right">
+                      <span class="text-xs font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-500'} inline-flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-neutral-400'}"></span>
-                        ${stockLabel}
+                        ${store.escapeHtml(stockLabel)}
                       </span>
-                      <span class="text-[11px] text-neutral-400 mt-0.5 block">Guayaquil &amp; envíos Ecuador</span>
+                      <span class="text-[11px] text-neutral-500 mt-0.5 block">Guayaquil 24–48h · Envíos Ecuador</span>
                     </div>
                   </div>
 
                   ${product.type === 'direct_sale' ? `
                     <div class="space-y-4 pt-4 border-t border-neutral-200/80">
-                      <div class="flex items-center gap-4">
-                        <span class="text-xs font-semibold text-neutral-600">Cantidad:</span>
-                        <div class="flex items-center border border-neutral-300 rounded-xl overflow-hidden bg-white">
-                          <button id="qty-minus-btn" class="px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-100 font-bold transition-colors">-</button>
-                          <span id="qty-display" class="px-4 py-2 text-sm text-neutral-900 font-bold w-12 text-center">1</span>
-                          <button id="qty-plus-btn" class="px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-100 font-bold transition-colors">+</button>
+                      <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                          <span class="text-xs font-semibold text-neutral-600">Cantidad:</span>
+                          <div class="flex items-center border border-neutral-300 rounded-xl overflow-hidden bg-white">
+                            <button type="button" id="qty-minus-btn" class="px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-100 font-bold transition-colors">-</button>
+                            <span id="qty-display" class="px-4 py-2 text-sm text-neutral-900 font-bold w-12 text-center tabular-nums">1</span>
+                            <button type="button" id="qty-plus-btn" class="px-3.5 py-2 text-sm text-neutral-700 hover:bg-neutral-100 font-bold transition-colors">+</button>
+                          </div>
                         </div>
+                        <span class="text-[11px] text-neutral-500">Descuentos por volumen</span>
                       </div>
 
+                      <!-- Side-by-side Primary Actions (rounded-xl, zero overlap) -->
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <button id="add-to-cart-main-btn" class="w-full py-3.5 px-4 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
-                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        <button type="button" id="add-to-cart-main-btn" class="w-full py-3.5 px-4 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                           <span>Agregar al carrito</span>
                         </button>
-                        <button id="buy-now-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all">
+                        <button type="button" id="buy-now-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all cursor-pointer">
                           Comprar ahora
                         </button>
                       </div>
@@ -6066,104 +6614,132 @@ const productDetailView = {
                         <a href="#/cotizacion?producto=${product.id}" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-md shadow-red-600/20 transition-all">
                           Solicitar cotización
                         </a>
-                        <button id="product-advisor-btn" class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-neutral-100 text-neutral-900 font-bold text-xs sm:text-sm border border-neutral-300 transition-colors">
+                        <button type="button" id="product-advisor-btn" class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-neutral-100 text-neutral-900 font-bold text-xs sm:text-sm border border-neutral-300 transition-colors cursor-pointer">
                           Hablar con un asesor
                         </button>
                       </div>
                     </div>
                   `}
 
-                  <button id="product-whatsapp-btn" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-50 border border-neutral-200 hover:border-emerald-300 text-emerald-700 font-semibold text-xs transition-all flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4 fill-emerald-600" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
-                    <span>Consultar este producto por WhatsApp</span>
-                  </button>
-                </div>
-
-                <!-- Tech Sheet Strip -->
-                <div class="p-4 rounded-2xl bg-white border border-neutral-200 flex items-center justify-between gap-4">
-                  <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    </div>
-                    <div>
-                      <h4 class="text-xs font-bold text-neutral-900">Documentación Técnica</h4>
-                      <p class="text-[11px] text-neutral-500">Especificaciones certificadas del fabricante</p>
+                  <!-- Integrated Support & Datasheet Utility Links -->
+                  <div class="pt-2 border-t border-neutral-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <button type="button" id="product-whatsapp-btn" class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold transition-colors cursor-pointer">
+                      <svg class="w-4 h-4 fill-emerald-600 shrink-0" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
+                      <span>Consultar por WhatsApp</span>
+                    </button>
+                    <div class="flex items-center gap-3">
+                      <button type="button" id="open-tech-sheet-btn" class="inline-flex items-center gap-1.5 text-neutral-700 hover:text-neutral-950 font-semibold transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Descargar ficha PDF</span>
+                      </button>
+                      <button type="button" id="preview-tech-sheet-btn" class="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 underline underline-offset-2 cursor-pointer">
+                        Vista previa
+                      </button>
                     </div>
                   </div>
-                  <button id="open-tech-sheet-btn" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-900 hover:text-white font-bold text-xs transition-colors flex items-center gap-1.5 whitespace-nowrap">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    <span>Ficha técnica</span>
-                  </button>
                 </div>
 
+                <!-- 3-Column Commercial Assurance Strip -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                  <div class="p-3 rounded-xl bg-white border border-neutral-200">
+                    <span class="font-bold text-neutral-900 block">Garantía oficial</span>
+                    <span class="text-neutral-500 text-[11px]">Respaldo de fabricante</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white border border-neutral-200">
+                    <span class="font-bold text-neutral-900 block">Factura SRI</span>
+                    <span class="text-neutral-500 text-[11px]">RUC o Cédula al instante</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-white border border-neutral-200">
+                    <span class="font-bold text-neutral-900 block">Soporte técnico</span>
+                    <span class="text-neutral-500 text-[11px]">Compatibilidad EN 54 / NFPA</span>
+                  </div>
+                </div>
               </div>
+
             </div>
           </div>
         </section>
 
-        <!-- Soft Slate Technical Specs & Features Section -->
-        <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-16 border-y border-neutral-200/70">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            
-            ${product.description ? `
-              <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-widest text-red-600">Descripción General</h3>
-                <p class="text-sm text-neutral-600 leading-relaxed max-w-4xl">${product.description}</p>
+        <!-- Progressive Disclosure Technical Tabs (#eef1f6 Soft Slate) -->
+        ${tabs.length > 0 ? `
+          <section class="bg-[#eef1f6] text-neutral-900 py-10 sm:py-14 border-y border-neutral-200/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+              <!-- Responsive Tab Headers -->
+              <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-1">
+                ${tabs.map(t => `
+                  <button type="button" data-pdp-tab="${t.id}" class="pdp-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    this.activeDetailTab === t.id
+                      ? 'bg-neutral-900 text-white shadow-xs'
+                      : 'bg-white text-neutral-600 hover:text-neutral-900 border border-neutral-200/80'
+                  }">
+                    ${t.label}
+                  </button>
+                `).join('')}
               </div>
-            ` : ''}
 
-            ${(features.length > 0 || applications.length > 0) ? `
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                ${features.length > 0 ? `
-                  <div class="p-6 sm:p-7 rounded-2xl bg-white border border-neutral-200/80 space-y-4">
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Características Principales</h3>
-                    <ul class="space-y-2.5 text-xs text-neutral-600">
-                      ${features.map(f => `
-                        <li class="flex items-start gap-2.5">
-                          <span class="text-emerald-600 font-bold mt-0.5">✓</span>
-                          <span class="leading-relaxed">${f}</span>
-                        </li>
-                      `).join('')}
-                    </ul>
-                  </div>
-                ` : ''}
-
-                ${applications.length > 0 ? `
-                  <div class="p-6 sm:p-7 rounded-2xl bg-white border border-neutral-200/80 space-y-4">
-                    <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Aplicaciones Recomendadas</h3>
-                    <div class="flex flex-wrap gap-2">
-                      ${applications.map(app => `
-                        <span class="px-3.5 py-2 rounded-xl bg-[#f5f7fa] border border-neutral-200/70 text-xs font-medium text-neutral-700">${app}</span>
-                      `).join('')}
+              <!-- Tab Panels -->
+              <div class="bg-white rounded-2xl border border-neutral-200/80 p-5 sm:p-8 shadow-xs">
+                ${specifications.length > 0 ? `
+                  <div data-pdp-panel="specs" class="${this.activeDetailTab === 'specs' ? 'block' : 'hidden'} space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Especificaciones Técnicas Certificadas</h3>
+                    <div class="overflow-x-auto rounded-xl border border-neutral-200">
+                      <table class="w-full text-left text-xs">
+                        <tbody class="divide-y divide-neutral-200">
+                          ${specifications.map((spec, i) => `
+                            <tr class="${i % 2 === 0 ? 'bg-[#f8fafc]' : 'bg-white'}">
+                              <td class="py-3 px-4 sm:px-5 font-semibold text-neutral-500 w-2/5 sm:w-1/3">${store.escapeHtml(spec.label)}</td>
+                              <td class="py-3 px-4 sm:px-5 text-neutral-900 font-medium">${store.escapeHtml(spec.value)}</td>
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 ` : ''}
-              </div>
-            ` : ''}
 
-            ${specifications.length > 0 ? `
-              <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 space-y-4">
-                <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Especificaciones Técnicas Certificadas</h3>
-                <div class="overflow-x-auto rounded-xl border border-neutral-200">
-                  <table class="w-full text-left text-xs">
-                    <tbody class="divide-y divide-neutral-200">
-                      ${specifications.map((spec, i) => `
-                        <tr class="${i % 2 === 0 ? 'bg-[#f8fafc]' : 'bg-white'}">
-                          <td class="py-3 px-5 font-semibold text-neutral-500 w-1/3">${spec.label}</td>
-                          <td class="py-3 px-5 text-neutral-900 font-medium">${spec.value}</td>
-                        </tr>
-                      `).join('')}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ` : ''}
+                ${(features.length > 0 || applications.length > 0) ? `
+                  <div data-pdp-panel="features" class="${this.activeDetailTab === 'features' ? 'block' : 'hidden'} grid grid-cols-1 md:grid-cols-2 gap-8">
+                    ${features.length > 0 ? `
+                      <div class="space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Características Principales</h3>
+                        <ul class="space-y-2.5 text-xs text-neutral-600">
+                          ${features.map(f => `
+                            <li class="flex items-start gap-2.5">
+                              <span class="text-emerald-600 font-bold mt-0.5">✓</span>
+                              <span class="leading-relaxed">${store.escapeHtml(f)}</span>
+                            </li>
+                          `).join('')}
+                        </ul>
+                      </div>
+                    ` : ''}
+                    ${applications.length > 0 ? `
+                      <div class="space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Aplicaciones Recomendadas</h3>
+                        <div class="flex flex-wrap gap-2">
+                          ${applications.map(app => `
+                            <span class="px-3.5 py-2 rounded-xl bg-[#f5f7fa] border border-neutral-200/70 text-xs font-medium text-neutral-700">${store.escapeHtml(app)}</span>
+                          `).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
 
-          </div>
-        </section>
+                ${product.description ? `
+                  <div data-pdp-panel="desc" class="${this.activeDetailTab === 'desc' ? 'block' : 'hidden'} space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-red-600">Descripción General</h3>
+                    <p class="text-sm text-neutral-600 leading-relaxed max-w-4xl">${store.escapeHtml(product.description)}</p>
+                  </div>
+                ` : ''}
+              </div>
+
+            </div>
+          </section>
+        ` : ''}
 
         <!-- Obsidian Advisor Strip -->
-        <section class="bg-[#07090e] text-white py-14">
+        <section class="bg-[#07090e] text-white py-12 sm:py-14">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div class="space-y-1 text-center sm:text-left">
               <h3 class="text-lg font-bold text-white">¿Necesitas ayuda para elegir este producto?</h3>
@@ -6171,29 +6747,31 @@ const productDetailView = {
                 Nuestros ingenieros en Guayaquil pueden asesorarte sobre compatibilidad, dimensionamiento de lazo o normativa aplicable.
               </p>
             </div>
-            <button id="callout-advisor-btn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs transition-all flex-shrink-0">
+            <button type="button" id="callout-advisor-btn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs transition-all flex-shrink-0 cursor-pointer">
               Hablar con un asesor
             </button>
           </div>
         </section>
 
-        <!-- Related Products (Clean White Grid) -->
+        <!-- Related Products -->
         ${related.length > 0 ? `
-          <section class="bg-white text-neutral-900 py-16">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <section class="bg-white text-neutral-900 py-14 sm:py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
               <h3 class="text-2xl font-extrabold text-neutral-900 tracking-tight">Productos relacionados</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 ${related.map(r => `
                   <div class="group rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 p-4 flex flex-col justify-between transition-all hover:shadow-md">
                     <div>
                       <a href="#/producto/${r.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 mb-3 flex items-center justify-center">
-                        <img src="${r.thumbnail}" alt="${r.name}" class="h-24 w-auto object-contain group-hover:scale-105 transition-transform" />
+                        <img src="${store.safeUrl(r.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(r.name)}" class="h-24 w-auto object-contain group-hover:scale-105 transition-transform" />
                       </a>
-                      <span class="text-[11px] text-neutral-400 font-medium block">${r.brand}</span>
-                      <h4 class="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors line-clamp-2 mt-0.5">${r.name}</h4>
+                      <span class="text-xs text-neutral-500 font-medium block">${store.escapeHtml(r.brand)}</span>
+                      <h4 class="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors line-clamp-2 mt-0.5">
+                        <a href="#/producto/${r.id}">${store.escapeHtml(r.name)}</a>
+                      </h4>
                     </div>
                     <div class="pt-3 flex items-center justify-between">
-                      <span class="text-sm font-extrabold text-neutral-900">
+                      <span class="text-sm font-extrabold text-neutral-900 tabular-nums">
                         ${r.type === 'direct_sale' && r.price != null ? '$' + Number(r.price).toFixed(2) + ' USD' : 'Bajo cotización'}
                       </span>
                       <a href="#/producto/${r.id}" class="text-xs font-bold text-neutral-500 hover:text-red-600">
@@ -6224,6 +6802,27 @@ const productDetailView = {
         btn.className = 'gallery-thumb-btn active p-2 rounded-xl bg-[#f4f5f7] border-2 border-red-600 transition-all flex-shrink-0';
         const newSrc = btn.getAttribute('data-src');
         if (mainImg) mainImg.src = newSrc;
+      });
+    });
+
+    // Progressive Technical Tabs
+    const tabBtns = document.querySelectorAll('.pdp-tab-btn');
+    const tabPanels = document.querySelectorAll('[data-pdp-panel]');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-pdp-tab');
+        this.activeDetailTab = target;
+        tabBtns.forEach(b => {
+          const isAct = b.getAttribute('data-pdp-tab') === target;
+          b.className = `pdp-tab-btn px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+            isAct ? 'bg-neutral-900 text-white shadow-xs' : 'bg-white text-neutral-600 hover:text-neutral-900 border border-neutral-200/80'
+          }`;
+        });
+        tabPanels.forEach(p => {
+          const show = p.getAttribute('data-pdp-panel') === target;
+          p.classList.toggle('hidden', !show);
+          p.classList.toggle('block', show);
+        });
       });
     });
 
@@ -6288,11 +6887,14 @@ const productDetailView = {
     const techBtn = document.getElementById('open-tech-sheet-btn');
     if (techBtn) {
       techBtn.addEventListener('click', () => {
-        if (product.datasheetUrl && (product.datasheetUrl.startsWith('uploads/') || product.datasheetUrl.startsWith('http'))) {
-          window.open(product.datasheetUrl, '_blank');
-        } else {
-          modals.openTechSheet(product);
-        }
+        modals.downloadTechSheetPdf(product);
+      });
+    }
+
+    const previewSheetBtn = document.getElementById('preview-tech-sheet-btn');
+    if (previewSheetBtn) {
+      previewSheetBtn.addEventListener('click', () => {
+        modals.openTechSheet(product);
       });
     }
   }
@@ -15079,8 +15681,50 @@ class Router {
 
   init(containerId = 'app-root') {
     this.appContainer = document.getElementById(containerId);
+    this.initScrollTopButton();
     window.addEventListener('hashchange', () => this.handleRoute());
     this.handleRoute();
+  }
+
+  initScrollTopButton() {
+    if (typeof document === 'undefined' || document.getElementById('onfire-scroll-top-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'onfire-scroll-top-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Regresar arriba');
+    btn.title = 'Regresar arriba';
+    btn.className = 'hidden fixed bottom-20 right-6 z-30 w-10 h-10 rounded-xl bg-white/95 hover:bg-neutral-950 text-neutral-800 hover:text-white border border-neutral-300/80 shadow-lg backdrop-blur-md items-center justify-center transition-all duration-200 cursor-pointer';
+    btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>`;
+
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.body.appendChild(btn);
+
+    const updateBtn = () => {
+      const { path } = this.parseHash();
+      const isPublic = !path.startsWith('/admin') && path !== '/login' && path !== '/registro';
+      const isMaintenanceBlocked = store.isMaintenanceActive() && !store.hasMaintenanceBypass() && isPublic;
+      const waBtn = document.getElementById('wa-toggle-btn');
+      const waPillVisible = waBtn && !waBtn.classList.contains('hidden') && !waBtn.closest('#onfire-whatsapp-widget')?.classList.contains('hidden');
+
+      btn.classList.toggle('bottom-20', Boolean(waPillVisible));
+      btn.classList.toggle('bottom-6', !waPillVisible);
+
+      if (isPublic && !isMaintenanceBlocked && window.scrollY > 300) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+      }
+    };
+
+    this._updateScrollTopBtn = updateBtn;
+    window.addEventListener('scroll', updateBtn, { passive: true });
+    updateBtn();
   }
 
   parseHash() {
@@ -15230,6 +15874,7 @@ class Router {
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' });
+    if (this._updateScrollTopBtn) this._updateScrollTopBtn();
   }
 
   renderAdminPreviewPill(user) {

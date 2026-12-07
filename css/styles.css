@@ -25,7 +25,7 @@ html {
 }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
 }
 
@@ -95,24 +95,61 @@ body {
 
 /* Print Stylesheet for Printable Technical Sheet */
 @media print {
-  body * {
-    visibility: hidden;
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
   }
-  #printable-tech-sheet, #printable-tech-sheet * {
-    visibility: visible;
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body > *:not(#modal-tech-sheet) {
+    display: none !important;
+  }
+  #modal-tech-sheet {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  #modal-tech-sheet > div {
+    max-width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  #tech-sheet-modal-bar {
+    display: none !important;
   }
   #printable-tech-sheet {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 20px;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #0f172a !important;
   }
+  #printable-tech-sheet .print-hero-row {
+    display: grid !important;
+    grid-template-columns: 150px 1fr !important;
+    gap: 16px !important;
+    align-items: center !important;
+  }
   #printable-tech-sheet table {
     border-color: #cbd5e1 !important;
+    page-break-inside: auto;
+  }
+  #printable-tech-sheet tr {
+    page-break-inside: avoid;
   }
   #printable-tech-sheet td {
     color: #1e293b !important;
@@ -120,15 +157,6 @@ body {
   }
   #printable-tech-sheet h2, #printable-tech-sheet h3, #printable-tech-sheet h4 {
     color: #0f172a !important;
-  }
-  #printable-tech-sheet .bg-neutral-950, #printable-tech-sheet .bg-neutral-900 {
-    background: #f8fafc !important;
-    border-color: #e2e8f0 !important;
-  }
-  #printable-tech-sheet .text-white {
-    color: #0f172a !important;
-  }
-  #printable-tech-sheet .text-neutral-300, #printable-tech-sheet .text-neutral-400 {
-    color: #475569 !important;
+    page-break-after: avoid;
   }
 }

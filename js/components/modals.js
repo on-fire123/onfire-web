@@ -9,6 +9,312 @@ import { cartStore } from '../cart.js';
 import { toast } from './toast.js';
 
 export const modals = {
+  // Generador PDF 1.4 nativo para fichas técnicas (sin dependencias externas, formato A4 real)
+  buildTechSheetPdfBlob(product) {
+    const cleanText = (val) => String(val || '')
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/[—–]/g, '-')
+      .replace(/✓/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const toWinAnsiBytes = (str) => {
+      const s = cleanText(str);
+      const out = [];
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        if (code === 0x2022) { out.push(0x95); continue; } // bullet
+        if (code === 0x20AC) { out.push(0x80); continue; } // euro
+        if (code >= 0x20 && code <= 0x7E) {
+          if (code === 0x28 || code === 0x29 || code === 0x5C) out.push(0x5C);
+          out.push(code);
+        } else if (code >= 0xA0 && code <= 0xFF) {
+          out.push(code);
+        } else {
+          out.push(0x2D); // fallback '-'
+        }
+      }
+      return out;
+    };
+
+    const strToAsciiBytes = (str) => {
+      const bytes = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i) & 0xFF;
+      return bytes;
+    };
+
+    const concatBytes = (arrays) => {
+      const total = arrays.reduce((sum, a) => sum + a.length, 0);
+      const res = new Uint8Array(total);
+      let pos = 0;
+      for (const a of arrays) {
+        res.set(a, pos);
+        pos += a.length;
+      }
+      return res;
+    };
+
+    const wrapText = (text, maxChars) => {
+      const words = cleanText(text).split(' ').filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        if (!line) {
+          line = w;
+        } else if ((line.length + 1 + w.length) <= maxChars) {
+          line += ' ' + w;
+        } else {
+          lines.push(line);
+          line = w;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [''];
+    };
+
+    const pagesCmds = [];
+    let cmds = [];
+    let y = 785;
+
+    const pushPdfText = (x, posY, text, font = 'F1', size = 10, rgb = [0.09, 0.11, 0.14]) => {
+      const textBytes = toWinAnsiBytes(text);
+      const prefix = `BT /${font} ${size} Tf ${rgb[0]} ${rgb[1]} ${rgb[2]} rg 1 0 0 1 ${x} ${posY.toFixed(1)} Tm (`;
+      const suffix = `) Tj ET\n`;
+      const b = new Uint8Array(prefix.length + textBytes.length + suffix.length);
+      for (let i = 0; i < prefix.length; i++) b[i] = prefix.charCodeAt(i);
+      for (let i = 0; i < textBytes.length; i++) b[prefix.length + i] = textBytes[i];
+      for (let i = 0; i < suffix.length; i++) b[prefix.length + textBytes.length + i] = suffix.charCodeAt(i);
+      cmds.push(b);
+    };
+
+    const pushAsciiCmd = (s) => cmds.push(strToAsciiBytes(s));
+
+    const startPage = (isFirst = false) => {
+      cmds = [];
+      // Top red accent bar
+      pushAsciiCmd('0.86 0.15 0.15 rg 42 812 511 3 re f\n');
+      pushPdfText(42, 792, 'ONFIRE PROTECT', 'F2', 13, [0.06, 0.08, 0.11]);
+      pushPdfText(162, 792, 'FICHA T\u00c9CNICA OFICIAL', 'F1', 9, [0.45, 0.48, 0.54]);
+      pushPdfText(420, 792, (product.id || '').toUpperCase(), 'F2', 9, [0.86, 0.15, 0.15]);
+      pushAsciiCmd('0.88 0.90 0.92 RG 0.8 w 42 782 m 553 782 l S\n');
+      y = isFirst ? 758 : 756;
+    };
+
+    const ensureSpace = (needed) => {
+      if (y - needed < 68) {
+        pagesCmds.push(cmds);
+        startPage(false);
+      }
+    };
+
+    startPage(true);
+
+    // Brand + Category
+    pushPdfText(42, y, `${product.brand || 'OnFire'}  |  ${product.categoryName || product.category || ''}`, 'F2', 9, [0.86, 0.15, 0.15]);
+    y -= 20;
+
+    // Product Title
+    const titleLines = wrapText(product.name || '', 56);
+    for (const tl of titleLines) {
+      ensureSpace(22);
+      pushPdfText(42, y, tl, 'F2', 16, [0.05, 0.07, 0.10]);
+      y -= 20;
+    }
+    y -= 4;
+
+    // Price / Availability strip
+    const commercialLine = (product.type === 'direct_sale' && product.price != null)
+      ? `Precio unitario referencial: $${Number(product.price).toFixed(2)} USD + IVA 15%   |   Disponibilidad: ${product.availability || 'Disponible'}`
+      : `Modalidad: Venta bajo cotizacion tecnica de proyecto   |   Disponibilidad: ${product.availability || 'Bajo pedido'}`;
+    pushAsciiCmd('0.96 0.97 0.98 rg 42 ' + (y - 8).toFixed(1) + ' 511 22 re f\n');
+    pushPdfText(50, y, commercialLine, 'F2', 8.5, [0.20, 0.25, 0.32]);
+    y -= 26;
+
+    // Description
+    const desc = product.description || product.shortDescription || '';
+    if (desc) {
+      const descLines = wrapText(desc, 92);
+      for (const dl of descLines) {
+        ensureSpace(14);
+        pushPdfText(42, y, dl, 'F1', 9.5, [0.28, 0.32, 0.38]);
+        y -= 13.5;
+      }
+      y -= 10;
+    }
+
+    // Features
+    const features = product.features || [];
+    if (features.length > 0) {
+      ensureSpace(28);
+      pushPdfText(42, y, 'CARACTER\u00cdSTICAS PRINCIPALES', 'F2', 9.5, [0.06, 0.08, 0.11]);
+      y -= 6;
+      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
+      y -= 14;
+      for (const f of features) {
+        const fLines = wrapText(f, 88);
+        ensureSpace(fLines.length * 13 + 4);
+        fLines.forEach((fl, idx) => {
+          pushPdfText(idx === 0 ? 48 : 58, y, idx === 0 ? `\u2022  ${fl}` : fl, 'F1', 9, [0.22, 0.26, 0.32]);
+          y -= 13;
+        });
+      }
+      y -= 8;
+    }
+
+    // Specifications table
+    const specifications = product.specifications || [];
+    if (specifications.length > 0) {
+      ensureSpace(36);
+      pushPdfText(42, y, 'ESPECIFICACIONES T\u00c9CNICAS CERTIFICADAS', 'F2', 9.5, [0.06, 0.08, 0.11]);
+      y -= 6;
+      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
+      y -= 14;
+
+      specifications.forEach((spec, idx) => {
+        const labelLines = wrapText(spec.label || '', 30);
+        const valLines = wrapText(spec.value || '', 56);
+        const rowLines = Math.max(labelLines.length, valLines.length);
+        const rowH = rowLines * 13 + 8;
+        ensureSpace(rowH + 4);
+
+        if (idx % 2 === 0) {
+          pushAsciiCmd(`0.96 0.97 0.98 rg 42 ${(y - rowH + 10).toFixed(1)} 511 ${rowH.toFixed(1)} re f\n`);
+        }
+        let rowY = y;
+        for (let r = 0; r < rowLines; r++) {
+          if (labelLines[r]) pushPdfText(48, rowY, labelLines[r], 'F2', 8.5, [0.35, 0.40, 0.48]);
+          if (valLines[r]) pushPdfText(225, rowY, valLines[r], 'F1', 8.8, [0.08, 0.10, 0.14]);
+          rowY -= 13;
+        }
+        y -= rowH;
+        pushAsciiCmd(`0.90 0.92 0.94 RG 0.4 w 42 ${(y + 10).toFixed(1)} m 553 ${(y + 10).toFixed(1)} l S\n`);
+      });
+      y -= 8;
+    }
+
+    // Applications
+    const applications = product.applications || [];
+    if (applications.length > 0) {
+      ensureSpace(28);
+      pushPdfText(42, y, 'APLICACIONES RECOMENDADAS', 'F2', 9.5, [0.06, 0.08, 0.11]);
+      y -= 6;
+      pushAsciiCmd('0.88 0.90 0.92 RG 0.6 w 42 ' + y.toFixed(1) + ' m 553 ' + y.toFixed(1) + ' l S\n');
+      y -= 14;
+      for (const app of applications) {
+        const aLines = wrapText(app, 88);
+        ensureSpace(aLines.length * 13 + 4);
+        aLines.forEach((al, idx) => {
+          pushPdfText(idx === 0 ? 48 : 58, y, idx === 0 ? `\u2022  ${al}` : al, 'F1', 9, [0.22, 0.26, 0.32]);
+          y -= 13;
+        });
+      }
+    }
+
+    pagesCmds.push(cmds);
+
+    // Add consistent footer with page numbers to every page
+    const totalPages = pagesCmds.length;
+    const finalizedStreams = pagesCmds.map((pageArr, pIdx) => {
+      const fCmds = [...pageArr];
+      fCmds.push(strToAsciiBytes('0.88 0.90 0.92 RG 0.6 w 42 52 m 553 52 l S\n'));
+      const leftFooter = `OnFire Protect Ecuador  |  ${ONFIRE_DATA.company.location}  |  ${ONFIRE_DATA.company.email}  |  ${ONFIRE_DATA.company.phone}`;
+      const rightFooter = `P\u00e1g. ${pIdx + 1} de ${totalPages}`;
+      const buildFooterText = (x, py, txt, f, sz) => {
+        const tb = toWinAnsiBytes(txt);
+        const pre = `BT /${f} ${sz} Tf 0.45 0.48 0.54 rg 1 0 0 1 ${x} ${py} Tm (`;
+        const suf = `) Tj ET\n`;
+        const b = new Uint8Array(pre.length + tb.length + suf.length);
+        for (let i = 0; i < pre.length; i++) b[i] = pre.charCodeAt(i);
+        for (let i = 0; i < tb.length; i++) b[pre.length + i] = tb[i];
+        for (let i = 0; i < suf.length; i++) b[pre.length + tb.length + i] = suf.charCodeAt(i);
+        return b;
+      };
+      fCmds.push(buildFooterText(42, 38, leftFooter, 'F1', 7.5));
+      fCmds.push(buildFooterText(512, 38, rightFooter, 'F1', 7.5));
+      return concatBytes(fCmds);
+    });
+
+    // Assemble PDF objects
+    // 1: Catalog, 2: Pages, 3: Helvetica Regular, 4: Helvetica Bold, 5..: Page + Content pairs
+    const objects = [];
+    const pageObjNums = [];
+    let nextObj = 5;
+    for (let i = 0; i < finalizedStreams.length; i++) {
+      pageObjNums.push(nextObj);
+      nextObj += 2;
+    }
+
+    objects.push(strToAsciiBytes(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`));
+    objects.push(strToAsciiBytes(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj\n`));
+    objects.push(strToAsciiBytes(`3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n`));
+    objects.push(strToAsciiBytes(`4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n`));
+
+    for (let i = 0; i < finalizedStreams.length; i++) {
+      const pNum = pageObjNums[i];
+      const cNum = pNum + 1;
+      const streamBytes = finalizedStreams[i];
+      objects.push(strToAsciiBytes(`${pNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cNum} 0 R >>\nendobj\n`));
+      objects.push(concatBytes([
+        strToAsciiBytes(`${cNum} 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`),
+        streamBytes,
+        strToAsciiBytes(`endstream\nendobj\n`)
+      ]));
+    }
+
+    const header = strToAsciiBytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    const chunks = [header];
+    const offsets = [0];
+    let byteOffset = header.length;
+
+    for (const objBytes of objects) {
+      offsets.push(byteOffset);
+      chunks.push(objBytes);
+      byteOffset += objBytes.length;
+    }
+
+    const xrefStart = byteOffset;
+    let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+      xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    xref += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+    chunks.push(strToAsciiBytes(xref));
+
+    return new Blob(chunks, { type: 'application/pdf' });
+  },
+
+  downloadTechSheetPdf(product) {
+    if (!product) return;
+    if (product.datasheetUrl && (product.datasheetUrl.startsWith('uploads/') || product.datasheetUrl.startsWith('http'))) {
+      const a = document.createElement('a');
+      a.href = product.datasheetUrl;
+      a.download = `Ficha-Tecnica-${(product.id || 'onfire').toUpperCase()}.pdf`;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+
+    const blob = this.buildTechSheetPdfBlob(product);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Ficha-Tecnica-${(product.id || 'onfire').toUpperCase()}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+    toast.show({
+      title: 'Ficha técnica descargada',
+      message: `Se descargó Ficha-Tecnica-${(product.id || 'onfire').toUpperCase()}.pdf`,
+      type: 'success'
+    });
+  },
+
   // 1. FICHA TÉCNICA MODAL
   openTechSheet(product) {
     if (!product) return;
@@ -28,7 +334,7 @@ export const modals = {
     container.innerHTML = `
       <div class="relative w-full max-w-3xl max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
         <!-- Sheet Header Bar -->
-        <div class="p-4 sm:px-6 bg-white border-b border-neutral-200 flex items-center justify-between">
+        <div id="tech-sheet-modal-bar" class="p-4 sm:px-6 bg-white border-b border-neutral-200 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 border border-red-200 flex items-center justify-center font-black">
               <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
@@ -39,11 +345,15 @@ export const modals = {
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button id="tech-sheet-print-btn" class="px-3 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-xs font-semibold text-neutral-700 hover:text-white border border-neutral-200 flex items-center gap-1.5 transition-colors">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-              <span>Imprimir / PDF</span>
+            <button type="button" id="tech-sheet-download-btn" class="px-3.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Descargar PDF</span>
             </button>
-            <button id="tech-sheet-close-btn" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors">
+            <button type="button" id="tech-sheet-print-btn" class="px-3 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-xs font-semibold text-neutral-700 hover:text-neutral-900 border border-neutral-200 flex items-center gap-1.5 transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+              <span>Imprimir</span>
+            </button>
+            <button type="button" id="tech-sheet-close-btn" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
           </div>
@@ -65,7 +375,7 @@ export const modals = {
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="print-hero-row grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div class="md:col-span-1 flex justify-center bg-white p-6 rounded-2xl border border-neutral-200">
               <img src="${store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(product.name)}" class="max-h-44 w-auto object-contain" />
             </div>
@@ -144,6 +454,10 @@ export const modals = {
     });
     container.addEventListener('click', (e) => {
       if (e.target === container) container.remove();
+    });
+
+    document.getElementById('tech-sheet-download-btn').addEventListener('click', () => {
+      this.downloadTechSheetPdf(product);
     });
 
     document.getElementById('tech-sheet-print-btn').addEventListener('click', () => {

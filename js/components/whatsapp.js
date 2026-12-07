@@ -183,6 +183,9 @@ export class WhatsAppWidget {
     const isAuthScreen = path === '/login' || path === '/registro';
     const isMaintenanceScreen = store.isMaintenanceActive() && !store.hasMaintenanceBypass() && !isAdminRoute && path !== '/login';
     const isEnabled = config?.whatsapp?.enabled !== false;
+    const isBuyingActionRoute = path.startsWith('/producto/') || path === '/checkout';
+
+    const toggleBtn = document.getElementById('wa-toggle-btn');
 
     if (isAdminRoute || isAuthScreen || isMaintenanceScreen || !isEnabled) {
       wrapper.classList.add('hidden');
@@ -191,6 +194,13 @@ export class WhatsAppWidget {
       if (chatBox) chatBox.classList.add('hidden');
     } else {
       wrapper.classList.remove('hidden');
+      if (toggleBtn) {
+        if (isBuyingActionRoute) {
+          toggleBtn.classList.add('hidden');
+        } else {
+          toggleBtn.classList.remove('hidden');
+        }
+      }
     }
   }
 
