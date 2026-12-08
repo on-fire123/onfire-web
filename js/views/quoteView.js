@@ -12,7 +12,14 @@ export const quoteView = {
     let preselectedType = 'Proyecto';
     let defaultNotes = '';
 
-    if (params.solucion) {
+    if (params.calc) {
+      preselectedType = 'Proyecto';
+      defaultNotes = decodeURIComponent(params.calc);
+    } else if (params.kit) {
+      const kit = (ONFIRE_DATA.kits || []).find(k => k.id === params.kit);
+      preselectedType = 'Proyecto';
+      defaultNotes = kit ? (kit.quoteText || `Requerimiento para ${kit.title}.`) : decodeURIComponent(params.kit);
+    } else if (params.solucion) {
       const sol = ONFIRE_DATA.solutions.find(s => s.id === params.solucion);
       if (sol) {
         preselectedType = 'Proyecto';

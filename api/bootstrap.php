@@ -99,7 +99,134 @@ if (is_array($siteConfig)) {
     }
 }
 
-// 2. Productos públicos
+// 2. Productos públicos (asegurar líneas estrella Bosch, Jade Bird, Securiton, FM-200 y Puertas Cortafuego)
+$flagshipQuoteProducts = [
+    [
+        'bosch-avenar-2000',
+        'central-modular-bosch-avenar-2000-8000',
+        'AVENAR-2000-8000',
+        'Central Modular de Detección de Incendios Bosch AVENAR 2000 / 8000',
+        'Bosch',
+        'centrales',
+        'Centrales y paneles',
+        'quote',
+        null,
+        0,
+        'assets/images/brands/bosch.png',
+        json_encode(['assets/images/brands/bosch.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        '#fichatecnica-bosch-avenar',
+        'Central modular de alta escalabilidad con topología LSN improved, gestión RPS y servicios en la nube.',
+        'La familia Bosch AVENAR 2000 y 8000 ofrece arquitectura modular para proyectos comerciales, hospitalarios e industriales críticos.',
+        json_encode(['Tecnología de lazo LSN improved.', 'Programación mediante software Bosch RPS y Herramienta de Diseño.', 'Redes de nodos y servicios en la nube.', 'Respaldo de certificadores autorizados Bosch en Ecuador.'], JSON_UNESCAPED_UNICODE),
+        json_encode([['label' => 'Fabricante', 'value' => 'Bosch Security Systems'], ['label' => 'Línea', 'value' => 'AVENAR panel 2000 / 8000'], ['label' => 'Normativa', 'value' => 'EN 54 / UL / NFPA 72']], JSON_UNESCAPED_UNICODE),
+        json_encode(['Edificios corporativos y hospitales', 'Plantas industriales', 'Integración BMS y audioevacuación'], JSON_UNESCAPED_UNICODE),
+        1,
+        0,
+        'Bajo cotización'
+    ],
+    [
+        'jade-bird-jbf-control',
+        'sistema-direccionable-jade-bird-jbf',
+        'JBF-CONTROL',
+        'Sistema Analógico Direccionable Jade Bird (Central y Periféricos)',
+        'Jade Bird',
+        'deteccion',
+        'Detección de incendios',
+        'quote',
+        null,
+        0,
+        'assets/images/brands/jadebird.png',
+        json_encode(['assets/images/brands/jadebird.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        '#fichatecnica-jade-bird',
+        'Solución integral de detección direccionable con distribución directa de fábrica en Ecuador.',
+        'Centrales direccionables, detectores, módulos y sirenas Jade Bird con respaldo directo de vendedor oficial en Ecuador.',
+        json_encode(['Distribución directa de fábrica Jade Bird.', 'Arquitectura direccionable escalable.', 'Soporte técnico local y capacitación en Ecuador.'], JSON_UNESCAPED_UNICODE),
+        json_encode([['label' => 'Fabricante', 'value' => 'Jade Bird Fire Alarm Systems'], ['label' => 'Canal', 'value' => 'Vendedor oficial en Ecuador'], ['label' => 'Normativa', 'value' => 'UL / EN 54 / NFPA 72']], JSON_UNESCAPED_UNICODE),
+        json_encode(['Proyectos comerciales y oficinas', 'Bodegas logísticas', 'Edificios multifamiliares'], JSON_UNESCAPED_UNICODE),
+        1,
+        0,
+        'Bajo cotización'
+    ],
+    [
+        'securiton-asd-535',
+        'deteccion-aspiracion-humo-securiton-asd',
+        'SECURITON-ASD',
+        'Sistema de Detección Temprana por Aspiración Securiton ASD',
+        'Securiton',
+        'deteccion',
+        'Detección de incendios',
+        'quote',
+        null,
+        0,
+        'assets/images/brands/securiton.png',
+        json_encode(['assets/images/brands/securiton.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        '#fichatecnica-securiton-asd',
+        'Detección de humo por muestreo activo de aire para centros de datos, cámaras frías y naves altas.',
+        'Sistemas de aspiración Securiton ASD para detección temprana antes de que el humo sea visible.',
+        json_encode(['Sensibilidad programable EN 54-20.', 'Ideal para bodegas altas, Data Centers y cuartos fríos.'], JSON_UNESCAPED_UNICODE),
+        json_encode([['label' => 'Fabricante', 'value' => 'Securiton AG (Suiza)'], ['label' => 'Normativa', 'value' => 'EN 54-20 / NFPA 72']], JSON_UNESCAPED_UNICODE),
+        json_encode(['Data Centers', 'Bodegas de almacenamiento alto', 'Cámaras frigoríficas'], JSON_UNESCAPED_UNICODE),
+        0,
+        0,
+        'Bajo cotización'
+    ],
+    [
+        'chemori-agente-limpio-fm200',
+        'sistema-extincion-agente-limpio-fm200-fk5112',
+        'FM200-FK5112-CO2',
+        'Sistema de Extinción Automática FM-200 / FK 5-1-12 y CO₂',
+        'Chemori',
+        'extincion',
+        'Extinción y supresión',
+        'quote',
+        null,
+        0,
+        'assets/images/brands/chemori.png',
+        json_encode(['assets/images/brands/chemori.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        '#fichatecnica-agente-limpio',
+        'Ingeniería y suministro de sistemas automáticos con agente limpio FM-200, FK 5-1-12 y CO₂.',
+        'Sistemas automáticos bajo NFPA 2001 para extinguir incendios en segundos sin dejar residuos en equipamiento crítico.',
+        json_encode(['Diseño y cálculo bajo NFPA 2001.', 'Seguro para centros de datos y salas eléctricas.', 'Integración con detección cruzada.'], JSON_UNESCAPED_UNICODE),
+        json_encode([['label' => 'Agentes', 'value' => 'FM-200 / FK 5-1-12 / CO₂'], ['label' => 'Normativa', 'value' => 'NFPA 2001 / NFPA 12']], JSON_UNESCAPED_UNICODE),
+        json_encode(['Data Centers', 'Subestaciones y cuartos eléctricos'], JSON_UNESCAPED_UNICODE),
+        0,
+        0,
+        'Bajo cotización'
+    ],
+    [
+        'onfire-puerta-cortafuego',
+        'fabricacion-puerta-cortafuego-nfpa',
+        'PUERTA-CORTAFUEGO',
+        'Fabricación de Puertas Cortafuego Certificadas (NFPA 101)',
+        'OnFire Protect',
+        'equipos',
+        'Equipos y accesorios',
+        'quote',
+        null,
+        0,
+        'assets/images/about-engineering.jpg',
+        json_encode(['assets/images/about-engineering.jpg'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        '#fichatecnica-puertas-cortafuego',
+        'Fabricación a medida de puertas cortafuego con barra antipánico para salidas de emergencia y cuartos técnicos.',
+        'Puertas cortafuego a medida para rutas de evacuación bajo criterio NFPA 101 con integración a control de accesos.',
+        json_encode(['Fabricación a medida según obra.', 'Barra antipánico, cierrapuertas y retenedor electromagnético.', 'Integración con detección y control de accesos.'], JSON_UNESCAPED_UNICODE),
+        json_encode([['label' => 'Fabricación', 'value' => 'OnFire Protect · Guayaquil'], ['label' => 'Normativa', 'value' => 'Criterio NFPA 101']], JSON_UNESCAPED_UNICODE),
+        json_encode(['Gradas de evacuación', 'Cuartos eléctricos y técnicos'], JSON_UNESCAPED_UNICODE),
+        0,
+        0,
+        'Bajo cotización'
+    ]
+];
+
+$insProdStmt = $pdo->prepare(
+    'INSERT IGNORE INTO products
+     (id, slug, sku, name, brand, category, category_name, type, price, stock, thumbnail, gallery_json, datasheet_url, short_desc, description, features_json, specs_json, applications_json, featured, in_stock, availability)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+);
+foreach ($flagshipQuoteProducts as $fp) {
+    $insProdStmt->execute($fp);
+}
+
 $prodStmt = $pdo->query('SELECT * FROM products ORDER BY featured DESC, created_at DESC');
 $products = array_map('formatProductRow', $prodStmt->fetchAll());
 

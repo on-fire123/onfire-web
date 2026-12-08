@@ -87,7 +87,7 @@ export const homeView = {
               </p>
 
               <!-- 2 Clean Unified CTAs -->
-              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
                 <a href="${store.safeUrl(hero.ctaPrimaryUrl, '#/productos')}" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-red-600/20 transition-all duration-200 flex items-center justify-center gap-2">
                   <span>${this.escape(hero.ctaPrimaryText || 'Explorar productos')}</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -96,6 +96,17 @@ export const homeView = {
                   <span>${this.escape(hero.ctaSecondaryText || 'Solicitar cotización')}</span>
                 </a>
               </div>
+
+              <!-- Quick Technical Search Bar -->
+              <form id="hero-quick-search-form" class="pt-1 max-w-md mx-auto lg:mx-0">
+                <div class="flex items-center gap-2 p-1.5 rounded-xl bg-white border border-neutral-200/90 shadow-xs focus-within:border-red-500 transition-colors">
+                  <svg class="w-4 h-4 text-neutral-400 ml-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                  <input type="text" id="hero-quick-search-input" placeholder="Buscar por modelo, marca o norma (Bosch, Jade Bird, DSPA)..." class="flex-1 min-w-0 bg-transparent text-xs text-neutral-900 placeholder-neutral-400 focus:outline-none py-1.5" />
+                  <button type="submit" class="px-3.5 py-2 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-[11px] font-bold transition-colors shrink-0 cursor-pointer">
+                    Buscar
+                  </button>
+                </div>
+              </form>
             </div>
 
             <!-- Right Column: Crisp Pure-White Product Pedestal -->
@@ -113,6 +124,42 @@ export const homeView = {
               </div>
             </div>
 
+          </div>
+
+          <!-- 3-Way Buyer Intent Selector ("¿Qué necesitas resolver hoy?") -->
+          <div class="mt-10 pt-8 border-t border-neutral-200/80">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-neutral-500">¿Qué necesitas resolver hoy?</span>
+              <span class="text-[11px] text-neutral-400">Acceso directo por perfil</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <a href="#/productos" class="group p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-2xs hover:shadow-md transition-all flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-red-600 block">Tienda &amp; Kits</span>
+                  <h3 class="text-sm font-extrabold text-neutral-900 group-hover:text-red-600 transition-colors mt-0.5">Comprar equipos certificados</h3>
+                  <p class="text-xs text-neutral-500 mt-1">Detnov, DSPA, Bosch, Jade Bird y kits listos por escenario.</p>
+                </div>
+                <span class="text-neutral-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all font-bold shrink-0">→</span>
+              </a>
+
+              <button type="button" id="hero-intent-calc-btn" class="text-left group p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 hover:border-red-300 shadow-2xs hover:shadow-md transition-all flex items-start justify-between gap-3 cursor-pointer">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600 block">Herramienta Gratuita</span>
+                  <h3 class="text-sm font-extrabold text-neutral-900 group-hover:text-red-600 transition-colors mt-0.5">Calcular y cotizar tu proyecto</h3>
+                  <p class="text-xs text-neutral-500 mt-1">Estima sensores, paneles o supresión según m² o tablero.</p>
+                </div>
+                <span class="text-neutral-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all font-bold shrink-0">↓</span>
+              </button>
+
+              <a href="#/capacitaciones" class="group p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-2xs hover:shadow-md transition-all flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">Academia OnFire</span>
+                  <h3 class="text-sm font-extrabold text-neutral-900 group-hover:text-red-600 transition-colors mt-0.5">Certificarme Bosch / Jade Bird</h3>
+                  <p class="text-xs text-neutral-500 mt-1">Cursos oficiales AVENAR 2000–8000 y webinars con el Ing. Paúl Chávez.</p>
+                </div>
+                <span class="text-neutral-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all font-bold shrink-0">→</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -254,6 +301,107 @@ export const homeView = {
             ${this.renderProductCardsSlice(featuredProducts, this.productSlideIndex)}
           </div>
 
+        </div>
+      </section>
+
+      ${this.renderProtectionCalculator()}
+    `;
+  },
+
+  renderProtectionCalculator() {
+    return `
+      <section id="home-protection-calculator" class="scroll-mt-24 sm:scroll-mt-28 bg-[#07090e] text-white py-14 sm:py-20 relative overflow-hidden">
+        <div class="absolute -left-24 -top-24 w-96 h-96 bg-red-600/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-500 block mb-2">Herramienta de Pre-Dimensionamiento</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Calculadora Orientativa de Protección</h2>
+              <p class="text-xs sm:text-sm text-neutral-400 mt-2 max-w-2xl">
+                Selecciona tu tipo de instalación y tamaño aproximado para obtener una referencia técnica preliminar de equipos y normativa NFPA / EN 54.
+              </p>
+            </div>
+            <span class="text-[11px] font-mono text-neutral-400 bg-white/[0.04] border border-white/10 px-3 py-1.5 rounded-lg shrink-0">
+              Estimación sin registro · Guayaquil, Ecuador
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Controls (6 cols) -->
+            <div class="lg:col-span-6 p-6 sm:p-7 rounded-2xl bg-[#0f131a] border border-white/10 space-y-6 flex flex-col justify-between">
+              <div class="space-y-5">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2.5">1. Tipo de área a proteger</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="button" class="calc-space-btn text-left p-3 rounded-xl border border-red-500 bg-red-950/35 text-white transition-all cursor-pointer" data-space="oficina">
+                      <span class="text-xs font-bold block">Oficina / Local Comercial</span>
+                      <span class="text-[11px] text-neutral-400">Detección óptica y evacuación</span>
+                    </button>
+                    <button type="button" class="calc-space-btn text-left p-3 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-neutral-200 transition-all cursor-pointer" data-space="bodega">
+                      <span class="text-xs font-bold block">Bodega / Nave Industrial</span>
+                      <span class="text-[11px] text-neutral-400">Cobertura amplia o aspiración</span>
+                    </button>
+                    <button type="button" class="calc-space-btn text-left p-3 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-neutral-200 transition-all cursor-pointer" data-space="tablero">
+                      <span class="text-xs font-bold block">Tablero Eléctrico / Rack TI</span>
+                      <span class="text-[11px] text-neutral-400">Supresión automática sin tuberías</span>
+                    </button>
+                    <button type="button" class="calc-space-btn text-left p-3 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-neutral-200 transition-all cursor-pointer" data-space="datacenter">
+                      <span class="text-xs font-bold block">Sala Crítica / Servidores</span>
+                      <span class="text-[11px] text-neutral-400">Agente limpio FM-200 / FK 5-1-12</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <label for="calc-size-range" id="calc-size-label" class="text-xs font-bold uppercase tracking-wider text-neutral-300">2. Superficie aproximada (m²)</label>
+                    <span id="calc-size-badge" class="text-sm font-extrabold text-red-400 font-mono">120 m²</span>
+                  </div>
+                  <input type="range" id="calc-size-range" min="20" max="2000" step="10" value="120" class="w-full accent-red-500 cursor-pointer" />
+                  <div class="flex justify-between text-[10px] text-neutral-500 mt-1" id="calc-size-ticks">
+                    <span>20 m²</span>
+                    <span>500 m²</span>
+                    <span>1,000 m²</span>
+                    <span>2,000 m²</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] text-neutral-400 leading-relaxed">
+                <strong class="text-neutral-200">Nota técnica:</strong> Los resultados son una guía referencial de anteproyecto; el diseño definitivo depende de altura de losa, vigas, compartimentación y revisión de planos.
+              </div>
+            </div>
+
+            <!-- Live Result Card (6 cols) -->
+            <div class="lg:col-span-6 p-6 sm:p-7 rounded-2xl bg-white text-neutral-900 shadow-2xl flex flex-col justify-between space-y-5">
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-red-600 block">Resultado Estimado</span>
+                    <h3 id="calc-res-title" class="text-lg font-extrabold text-neutral-900">Arquitectura Direccionable NFPA 72 / EN 54</h3>
+                  </div>
+                  <span id="calc-res-norm" class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 font-mono text-[10px] font-bold">NFPA 72 · NFPA 101</span>
+                </div>
+
+                <div id="calc-res-metrics" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <!-- Populated dynamically -->
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200/80 text-xs text-neutral-600 leading-relaxed" id="calc-res-rec">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row gap-3">
+                <a href="#/cotizacion" id="calc-to-quote-btn" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs text-center shadow-md shadow-red-600/20 transition-all">
+                  Enviar cálculo a Cotización →
+                </a>
+                <button type="button" id="calc-to-wa-btn" class="py-3.5 px-5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs transition-colors cursor-pointer">
+                  Consultar por WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     `;
@@ -689,6 +837,27 @@ export const homeView = {
       });
     }
 
+    // Hero quick search form
+    const heroSearchForm = document.getElementById('hero-quick-search-form');
+    const heroSearchInput = document.getElementById('hero-quick-search-input');
+    if (heroSearchForm && heroSearchInput) {
+      heroSearchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        modals.openSearchModal(heroSearchInput.value.trim());
+      });
+    }
+
+    // Intent strip scroll to calculator
+    const intentCalcBtn = document.getElementById('hero-intent-calc-btn');
+    if (intentCalcBtn) {
+      intentCalcBtn.addEventListener('click', () => {
+        document.getElementById('home-protection-calculator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    // Interactive Protection Calculator state & wiring
+    this.mountCalculator();
+
     // Hero advisor button triggers WhatsApp widget
     const advisorBtn = document.getElementById('hero-advisor-btn');
     if (advisorBtn) {
@@ -745,6 +914,158 @@ export const homeView = {
         });
       });
     }
+  },
+
+  computeProtectionEstimate(space, size) {
+    const val = Math.max(1, Number(size) || 1);
+    if (space === 'tablero') {
+      const generators = Math.max(1, Math.ceil(val / 1.07));
+      return {
+        title: 'Supresión Focalizada sin Tuberías (DSPA)',
+        norm: 'NFPA 2010 · NFPA 2001',
+        unitLabel: `${val} m³`,
+        metrics: [
+          { label: 'Generadores DSPA 11-1', value: `${generators} ud.` },
+          { label: 'Activación térmica', value: 'Incluida' },
+          { label: 'Mantenimiento', value: 'Sin presurizar' }
+        ],
+        recommendation: `Para un recinto o tablero cerrado de ${val} m³ se estiman ${generators} generador(es) DSPA 11-1 (~1.07 m³ máx. c/u) con activación eléctrica supervisada, sin dañar componentes electrónicos.`,
+        summaryText: `Cálculo orientativo Tablero/Rack (${val} m³): ${generators} generador(es) DSPA 11-1 + disparo supervisado bajo NFPA 2010.`
+      };
+    }
+    if (space === 'datacenter') {
+      const cylinders = Math.max(1, Math.ceil(val / 65));
+      const detectors = Math.max(2, Math.ceil(val / 25));
+      return {
+        title: 'Extinción con Agente Limpio + Detección Cruzada',
+        norm: 'NFPA 2001 · EN 54',
+        unitLabel: `${val} m²`,
+        metrics: [
+          { label: 'Bancos FM-200 / FK 5-1-12', value: `${cylinders} sist.` },
+          { label: 'Detectores cruzados', value: `${detectors} ud.` },
+          { label: 'Opcional ASD', value: 'Securiton' }
+        ],
+        recommendation: `Para sala crítica de ${val} m² se recomienda detección cruzada (${detectors} puntos o aspiración Securiton ASD) vinculada a descarga automática limpia FM-200 / FK 5-1-12 bajo norma NFPA 2001.`,
+        summaryText: `Cálculo orientativo Sala Crítica (${val} m²): ${detectors} detectores en lazo cruzado + sistema agente limpio FM-200 / FK 5-1-12 (NFPA 2001).`
+      };
+    }
+    if (space === 'bodega') {
+      const detectors = Math.max(2, Math.ceil(val / 50));
+      const stations = Math.max(2, Math.ceil(val / 450));
+      const sirens = Math.max(2, Math.ceil(val / 350));
+      const panel = detectors > 40 ? 'Bosch AVENAR / Jade Bird' : (detectors > 16 ? 'Detnov CAD-150-2' : 'Detnov CAD-150-1-MINI');
+      return {
+        title: 'Detección Industrial y Evacuación NFPA 72',
+        norm: 'NFPA 72 · NFPA 101',
+        unitLabel: `${val} m²`,
+        metrics: [
+          { label: 'Detectores / Aspiración', value: `${detectors} pts` },
+          { label: 'Pulsadores + Sirenas', value: `${stations} / ${sirens}` },
+          { label: 'Central sugerida', value: panel }
+        ],
+        recommendation: `Para nave/bodega de ${val} m² se estiman ${detectors} puntos de detección (ópticos, térmicos o Securiton ASD si supera 8 m de altura), ${stations} pulsadores, ${sirens} sirenas de 102 dB y panel ${panel}.`,
+        summaryText: `Cálculo orientativo Bodega (${val} m²): ${detectors} puntos detección, ${stations} pulsadores, ${sirens} sirenas, central sugerida ${panel}.`
+      };
+    }
+    const detectors = Math.max(2, Math.ceil(val / 40));
+    const stations = Math.max(1, Math.ceil(val / 250));
+    const sirens = Math.max(1, Math.ceil(val / 200));
+    const panel = detectors > 24 ? 'Bosch AVENAR / Jade Bird' : 'Detnov CAD-150-1-MINI';
+    return {
+      title: 'Detección Direccionable Comercial / Oficina',
+      norm: 'NFPA 72 · EN 54',
+      unitLabel: `${val} m²`,
+      metrics: [
+        { label: 'Detectores DOD-220', value: `${detectors} ud.` },
+        { label: 'Pulsadores / Sirenas', value: `${stations} / ${sirens}` },
+        { label: 'Central sugerida', value: panel }
+      ],
+      recommendation: `Para oficina o local comercial de ${val} m² se estiman ${detectors} detectores ópticos DOD-220, ${stations} pulsador(es) PCD-100, ${sirens} sirena(s) SGD-010 y central ${panel}.`,
+      summaryText: `Cálculo orientativo Oficina/Local (${val} m²): ${detectors} detectores DOD-220, ${stations} pulsadores, ${sirens} sirenas y panel ${panel}.`
+    };
+  },
+
+  mountCalculator() {
+    const spaceBtns = document.querySelectorAll('.calc-space-btn');
+    const range = document.getElementById('calc-size-range');
+    if (!range || spaceBtns.length === 0) return;
+
+    let activeSpace = 'oficina';
+    let lastEstimate = null;
+
+    const configureRange = (space) => {
+      const labelEl = document.getElementById('calc-size-label');
+      const ticksEl = document.getElementById('calc-size-ticks');
+      if (space === 'tablero') {
+        range.min = '1';
+        range.max = '15';
+        range.step = '0.5';
+        range.value = '2';
+        if (labelEl) labelEl.textContent = '2. Volumen del tablero o gabinete (m³)';
+        if (ticksEl) ticksEl.innerHTML = '<span>1 m³</span><span>5 m³</span><span>10 m³</span><span>15 m³</span>';
+      } else {
+        range.min = '20';
+        range.max = space === 'bodega' ? '3000' : '1500';
+        range.step = '10';
+        range.value = space === 'bodega' ? '600' : '120';
+        if (labelEl) labelEl.textContent = '2. Superficie aproximada (m²)';
+        if (ticksEl) {
+          ticksEl.innerHTML = space === 'bodega'
+            ? '<span>20 m²</span><span>800 m²</span><span>1,800 m²</span><span>3,000 m²</span>'
+            : '<span>20 m²</span><span>400 m²</span><span>900 m²</span><span>1,500 m²</span>';
+        }
+      }
+    };
+
+    const renderResult = () => {
+      const est = this.computeProtectionEstimate(activeSpace, range.value);
+      lastEstimate = est;
+      const badge = document.getElementById('calc-size-badge');
+      const title = document.getElementById('calc-res-title');
+      const norm = document.getElementById('calc-res-norm');
+      const metrics = document.getElementById('calc-res-metrics');
+      const rec = document.getElementById('calc-res-rec');
+      const quoteLink = document.getElementById('calc-to-quote-btn');
+
+      if (badge) badge.textContent = est.unitLabel;
+      if (title) title.textContent = est.title;
+      if (norm) norm.textContent = est.norm;
+      if (rec) rec.textContent = est.recommendation;
+      if (quoteLink) quoteLink.href = `#/cotizacion?calc=${encodeURIComponent(est.summaryText)}`;
+      if (metrics) {
+        metrics.innerHTML = est.metrics.map(m => `
+          <div class="p-3 rounded-xl bg-[#f5f7fa] border border-neutral-200/80">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 block">${this.escape(m.label)}</span>
+            <span class="text-sm sm:text-base font-extrabold text-neutral-900 mt-0.5 block">${this.escape(m.value)}</span>
+          </div>
+        `).join('');
+      }
+    };
+
+    spaceBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSpace = btn.getAttribute('data-space') || 'oficina';
+        spaceBtns.forEach(b => {
+          b.className = 'calc-space-btn text-left p-3 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] text-neutral-200 transition-all cursor-pointer';
+        });
+        btn.className = 'calc-space-btn text-left p-3 rounded-xl border border-red-500 bg-red-950/35 text-white transition-all cursor-pointer';
+        configureRange(activeSpace);
+        renderResult();
+      });
+    });
+
+    range.addEventListener('input', renderResult);
+
+    const waBtn = document.getElementById('calc-to-wa-btn');
+    if (waBtn) {
+      waBtn.addEventListener('click', () => {
+        if (lastEstimate) {
+          whatsappWidget.openWithTopic('Solicitar cotización', `Hola OnFire Protect, hice una estimación en su calculadora web: ${lastEstimate.summaryText}`);
+        }
+      });
+    }
+
+    renderResult();
   },
 
   openArticleReaderModal(art) {

@@ -1012,7 +1012,7 @@ export const modals = {
   },
 
   // 4. MODAL DE BÚSQUEDA RÁPIDA (Light Design + Catálogo en vivo)
-  openSearchModal() {
+  openSearchModal(initialQuery = '') {
     const modalId = 'modal-quick-search';
     let container = document.getElementById(modalId);
     if (!container) {
@@ -1026,7 +1026,7 @@ export const modals = {
       <div class="relative w-full max-w-xl bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
         <div class="p-4 bg-[#f8fafc] border-b border-neutral-200 flex items-center gap-3">
           <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-          <input type="text" id="quick-search-input" placeholder="Buscar detectores, centrales, sirenas, aerosoles DSPA..." autofocus class="flex-1 bg-transparent text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none" />
+          <input type="text" id="quick-search-input" value="${store.escapeHtml(initialQuery)}" placeholder="Buscar por modelo, marca o norma (Bosch, Jade Bird, DOD-220, DSPA, EN 54)..." autofocus class="flex-1 bg-transparent text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none" />
           <button id="quick-search-close" class="text-neutral-500 hover:text-neutral-900 p-1 rounded-lg hover:bg-neutral-200/70 text-xs font-semibold px-2">ESC</button>
         </div>
 
@@ -1057,7 +1057,9 @@ export const modals = {
         (p.name || '').toLowerCase().includes(query) ||
         (p.brand || '').toLowerCase().includes(query) ||
         (p.categoryName || p.category || '').toLowerCase().includes(query) ||
-        (p.shortDescription || p.shortDesc || p.description || '').toLowerCase().includes(query)
+        (p.compatibleWith || '').toLowerCase().includes(query) ||
+        (p.shortDescription || p.shortDesc || p.description || '').toLowerCase().includes(query) ||
+        (Array.isArray(p.specifications) && p.specifications.some(s => String(s.value || '').toLowerCase().includes(query)))
       );
 
       const matchedSolutions = ONFIRE_DATA.solutions.filter(s =>
@@ -1114,6 +1116,9 @@ export const modals = {
     };
 
     input.addEventListener('input', handleSearch);
+    if (initialQuery && initialQuery.trim().length >= 2) {
+      handleSearch();
+    }
     input.focus();
   },
 

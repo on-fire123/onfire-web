@@ -201,6 +201,7 @@ export const ONFIRE_DATA = {
         "Pasillos de hoteles, clínicas y centros educativos.",
         "Locales comerciales y recintos protegidos bajo EN-54 / NFPA."
       ],
+      compatibleWith: "Centrales analógicas Detnov serie CAD-150 (lazo direccionable 18–32 Vcc)",
       techSheetUrl: "#fichatecnica-dod-220"
     },
     {
@@ -588,7 +589,240 @@ export const ONFIRE_DATA = {
         "Oficinas corporativas y salas de conferencias.",
         "Pasillos y zonas de tránsito con señalización visual y acústica obligatoria."
       ],
+      compatibleWith: "Lazos analógicos Detnov serie CAD-150 (alimentación directa desde bucle)",
       techSheetUrl: "#fichatecnica-mad-450"
+    },
+    {
+      id: "bosch-avenar-2000",
+      slug: "central-modular-bosch-avenar-2000-8000",
+      name: "Central Modular de Detección de Incendios Bosch AVENAR 2000 / 8000",
+      brand: "Bosch",
+      category: "centrales",
+      categoryName: "Centrales y paneles",
+      type: "quote",
+      price: null,
+      currency: "USD",
+      availability: "Bajo cotización",
+      inStock: false,
+      badge: "Certificación Oficial Bosch",
+      featured: true,
+      thumbnail: "assets/images/brands/bosch.png",
+      gallery: [
+        "assets/images/brands/bosch.png"
+      ],
+      shortDescription: "Central modular de alta escalabilidad con topología LSN improved, gestión RPS y servicios en la nube.",
+      description: "La familia Bosch AVENAR 2000 y 8000 ofrece arquitectura modular para proyectos comerciales, hospitalarios e industriales críticos. Como centro de capacitación y certificadores autorizados Bosch en Ecuador, brindamos suministro, programación RPS y puesta en marcha.",
+      features: [
+        "Tecnología de lazo LSN improved con alta inmunidad frente a interferencias.",
+        "Programación mediante software Bosch RPS y Herramienta de Diseño oficial.",
+        "Redes de nodos escalables y conectividad mediante servicios en la nube.",
+        "Respaldo directo de certificadores autorizados Bosch en Ecuador."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Bosch Security Systems" },
+        { label: "Línea", value: "AVENAR panel 2000 / 8000" },
+        { label: "Topología", value: "LSN improved · Redes de nodos" },
+        { label: "Software", value: "Bosch RPS / Herramienta de Diseño" },
+        { label: "Normativa", value: "EN 54 / UL / NFPA 72" }
+      ],
+      applications: [
+        "Edificios corporativos, hospitales y aeropuertos.",
+        "Plantas industriales y complejos comerciales de gran escala.",
+        "Integración con sistemas de audioevacuación y BMS."
+      ],
+      compatibleWith: "Periféricos Bosch LSN improved, módulos de lazo y software Bosch RPS",
+      techSheetUrl: "#fichatecnica-bosch-avenar"
+    },
+    {
+      id: "jade-bird-jbf-control",
+      slug: "sistema-direccionable-jade-bird-jbf",
+      name: "Sistema Analógico Direccionable Jade Bird (Central y Periféricos)",
+      brand: "Jade Bird",
+      category: "deteccion",
+      categoryName: "Detección de incendios",
+      type: "quote",
+      price: null,
+      currency: "USD",
+      availability: "Bajo cotización",
+      inStock: false,
+      badge: "Distribuidor Oficial",
+      featured: true,
+      thumbnail: "assets/images/brands/jadebird.png",
+      gallery: [
+        "assets/images/brands/jadebird.png"
+      ],
+      shortDescription: "Solución integral de detección direccionable con distribución directa de fábrica en Ecuador.",
+      description: "Como vendedor oficial y distribuidor directo de fábrica de Jade Bird en Ecuador, suministramos centrales direccionables, detectores ópticos/térmicos, módulos de lazo y sirenas certificados para proyectos comerciales e industriales.",
+      features: [
+        "Distribución directa de fábrica Jade Bird en Ecuador con soporte técnico local.",
+        "Arquitectura direccionable escalable para edificios, bodegas y comercios.",
+        "Acompañamiento técnico con el representante oficial en Ecuador (Ing. Paúl Chávez).",
+        "Disponibilidad de capacitación técnica para integradores."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Jade Bird Fire Alarm Systems" },
+        { label: "Canal", value: "Vendedor oficial / Distribución directa en Ecuador" },
+        { label: "Arquitectura", value: "Lazos analógicos direccionables" },
+        { label: "Normativa", value: "UL / EN 54 / NFPA 72" }
+      ],
+      applications: [
+        "Proyectos comerciales, oficinas y bodegas logísticas.",
+        "Edificios multifamiliares y centros educativos.",
+        "Instalaciones ejecutadas por integradores certificados."
+      ],
+      compatibleWith: "Ecosistema completo de lazo direccionable Jade Bird (sensores, módulos y sirenas)",
+      techSheetUrl: "#fichatecnica-jade-bird"
+    },
+    {
+      id: "securiton-asd-535",
+      slug: "deteccion-aspiracion-humo-securiton-asd",
+      name: "Sistema de Detección Temprana por Aspiración Securiton ASD",
+      brand: "Securiton",
+      category: "deteccion",
+      categoryName: "Detección de incendios",
+      type: "quote",
+      price: null,
+      currency: "USD",
+      availability: "Bajo cotización",
+      inStock: false,
+      badge: "Detección Temprana",
+      featured: false,
+      thumbnail: "assets/images/brands/securiton.png",
+      gallery: [
+        "assets/images/brands/securiton.png"
+      ],
+      shortDescription: "Detección de humo por muestreo activo de aire para centros de datos, cámaras frías y naves altas.",
+      description: "Los sistemas Securiton ASD aspiran continuamente muestras de aire mediante red de tuberías capilares para detectar combustión incipiente mucho antes de que el humo sea visible, ideales donde detectores puntuales convencionales pierden eficacia.",
+      features: [
+        "Sensibilidad programable de detección muy temprana (clase A/B/C EN 54-20).",
+        "Cobertura en bodegas de gran altura, racks TI y cuartos fríos.",
+        "Inmunidad frente a flujos de aire intenso en climatización.",
+        "Dimensionamiento hidráulico y capacitación técnica en Ecuador."
+      ],
+      specifications: [
+        { label: "Fabricante", value: "Securiton AG (Suiza)" },
+        { label: "Tecnología", value: "Aspiración activa de humo (ASD)" },
+        { label: "Normativa", value: "EN 54-20 / NFPA 72" }
+      ],
+      applications: [
+        "Data Centers, salas de servidores y subestaciones.",
+        "Bodegas de almacenamiento alto y cámaras frigoríficas.",
+        "Atrios, museos y áreas de difícil mantenimiento en altura."
+      ],
+      compatibleWith: "Integración mediante relés o módulos de monitoreo hacia centrales Bosch, Detnov o Simplex",
+      techSheetUrl: "#fichatecnica-securiton-asd"
+    },
+    {
+      id: "chemori-agente-limpio-fm200",
+      slug: "sistema-extincion-agente-limpio-fm200-fk5112",
+      name: "Sistema de Extinción Automática FM-200 / FK 5-1-12 y CO₂",
+      brand: "Chemori",
+      category: "extincion",
+      categoryName: "Extinción y supresión",
+      type: "quote",
+      price: null,
+      currency: "USD",
+      availability: "Bajo cotización",
+      inStock: false,
+      badge: "NFPA 2001",
+      featured: false,
+      thumbnail: "assets/images/brands/chemori.png",
+      gallery: [
+        "assets/images/brands/chemori.png"
+      ],
+      shortDescription: "Ingeniería y suministro de sistemas automáticos con agente limpio FM-200, FK 5-1-12 y CO₂.",
+      description: "Sistemas automáticos de inundación total y supresión focalizada diseñados bajo norma NFPA 2001 para extinguir incendios en segundos sin dejar residuos ni dañar equipamiento electrónico de alto valor.",
+      features: [
+        "Cálculo de concentración y dimensionamiento de cilindros y boquillas bajo NFPA 2001.",
+        "Seguro para servidores, salas eléctricas, telecomunicaciones y archivos.",
+        "Integración con detección cruzada y panel de control de descarga.",
+        "Soporte de ingeniería integral desde el diseño hasta la puesta en marcha."
+      ],
+      specifications: [
+        { label: "Agentes", value: "FM-200 (HFC-227ea) / FK 5-1-12 / CO₂" },
+        { label: "Normativa", value: "NFPA 2001 / NFPA 12" },
+        { label: "Modalidad", value: "Ingeniería y suministro bajo cotización" }
+      ],
+      applications: [
+        "Data Centers, cuartos eléctricos y subestaciones.",
+        "Salas de control industrial, archivos y laboratorios."
+      ],
+      compatibleWith: "Centrales de detección/extinción y disparo automático supervisado",
+      techSheetUrl: "#fichatecnica-agente-limpio"
+    },
+    {
+      id: "onfire-puerta-cortafuego",
+      slug: "fabricacion-puerta-cortafuego-nfpa",
+      name: "Fabricación de Puertas Cortafuego Certificadas (NFPA 101)",
+      brand: "OnFire Protect",
+      category: "equipos",
+      categoryName: "Equipos y accesorios",
+      type: "quote",
+      price: null,
+      currency: "USD",
+      availability: "Bajo cotización",
+      inStock: false,
+      badge: "Fabricación a medida",
+      featured: false,
+      thumbnail: "assets/images/about-engineering.jpg",
+      gallery: [
+        "assets/images/about-engineering.jpg"
+      ],
+      shortDescription: "Fabricación a medida de puertas cortafuego con barra antipánico para salidas de emergencia y cuartos técnicos.",
+      description: "Fabricación especializada de puertas cortafuego orientadas a compartimentación de riesgos y protección de rutas de evacuación bajo criterios de seguridad humana NFPA 101.",
+      features: [
+        "Fabricación según vanos y especificaciones técnicas de cada obra.",
+        "Opción de integración con barra antipánico, cierrapuertas y retenedor electromagnético.",
+        "Coordinación e interconexión con control de accesos y central de incendios."
+      ],
+      specifications: [
+        { label: "Fabricación", value: "OnFire Protect · Guayaquil, Ecuador" },
+        { label: "Normativa", value: "Criterio NFPA 101 / compartimentación cortafuego" },
+        { label: "Accesorios", value: "Barra antipánico, retenedores y sello intumescente" }
+      ],
+      applications: [
+        "Gradas de evacuación y salidas de emergencia.",
+        "Cuartos eléctricos, cuartos de bombas y bodegas."
+      ],
+      compatibleWith: "Sistemas de control de accesos y liberación automática por alarma de incendio",
+      techSheetUrl: "#fichatecnica-puertas-cortafuego"
+    }
+  ],
+
+  kits: [
+    {
+      id: "kit-local-comercial",
+      title: "Kit Base Local / Oficina",
+      subtitle: "Cobertura orientativa ~80 a 150 m²",
+      badge: "Compra directa",
+      type: "direct_sale",
+      description: "Paquete completo de detección analógica direccionable Detnov para locales comerciales u oficinas medianas.",
+      items: [
+        { id: "detnov-cad-150-1-mini", qty: 1 },
+        { id: "detnov-dod-220", qty: 4 },
+        { id: "detnov-sgd-010", qty: 1 },
+        { id: "detnov-pcd-100", qty: 2 }
+      ]
+    },
+    {
+      id: "kit-tablero-critico",
+      title: "Kit Protección Tablero / Rack TI",
+      subtitle: "Volumen focalizado sin tuberías",
+      badge: "Bajo cotización",
+      type: "quote",
+      description: "Solución de extinción limpia y automática para tableros eléctricos críticos, armarios PLC o racks de servidores.",
+      summaryList: ["Generador fijo ultradelgado DSPA 11-1", "Detección térmica / disparo supervisado", "Asesoría normativa NFPA 2001 / 2010"],
+      quoteText: "Solicito cotización para Kit Protección Tablero Eléctrico / Rack TI (DSPA 11-1 + detección térmica)."
+    },
+    {
+      id: "kit-edificio-nfpa",
+      title: "Kit Proyecto Corporativo / Bodega",
+      subtitle: "Bosch AVENAR o Jade Bird + NFPA",
+      badge: "Ingeniería a medida",
+      type: "quote",
+      description: "Arquitectura escalable para edificios, plantas o bodegas bajo normativa NFPA 72 / 101 con soporte en Ecuador.",
+      summaryList: ["Central Bosch AVENAR o Jade Bird", "Detección óptica/térmica + aspiración", "Programación y puesta en marcha"],
+      quoteText: "Solicito cotización para Kit Proyecto Corporativo / Bodega (Central Bosch AVENAR o Jade Bird + dispositivos NFPA 72)."
     }
   ],
 

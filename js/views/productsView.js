@@ -58,7 +58,7 @@ export const productsView = {
                 Guayaquil 24–48h
               </span>
               <span class="text-neutral-600">·</span>
-              <span>Factura electrónica SRI</span>
+              <span>Facturación comercial</span>
             </div>
           </div>
         </section>
@@ -194,6 +194,49 @@ export const productsView = {
 
               <!-- Right Product Column (9 cols desktop / full width mobile) -->
               <div class="lg:col-span-9 space-y-4">
+                ${Array.isArray(ONFIRE_DATA.kits) && ONFIRE_DATA.kits.length > 0 ? `
+                  <div class="bg-white rounded-2xl border border-neutral-200/80 p-4 sm:p-5 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-red-600 block">Kits de Referencia por Escenario</span>
+                        <h2 class="text-sm sm:text-base font-extrabold text-neutral-900">Soluciones pre-armadas según tu instalación</h2>
+                      </div>
+                      <span class="text-[11px] text-neutral-500">Agrega o cotiza en 1 clic</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      ${ONFIRE_DATA.kits.map(kit => {
+                        const kitPrice = kit.type === 'direct_sale' && Array.isArray(kit.items)
+                          ? kit.items.reduce((sum, entry) => {
+                              const p = allProducts.find(pr => pr.id === entry.id);
+                              return sum + (p && p.price ? Number(p.price) * entry.qty : 0);
+                            }, 0)
+                          : null;
+                        return `
+                          <div class="rounded-xl bg-[#f8fafc] border border-neutral-200/80 p-3.5 flex flex-col justify-between gap-3">
+                            <div class="space-y-1">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white border border-neutral-200 text-neutral-700">${store.escapeHtml(kit.badge)}</span>
+                                ${kitPrice ? `<span class="text-xs font-extrabold text-neutral-900 tabular-nums">$${kitPrice.toFixed(2)} USD</span>` : ''}
+                              </div>
+                              <h3 class="text-xs font-extrabold text-neutral-900 leading-snug pt-1">${store.escapeHtml(kit.title)}</h3>
+                              <p class="text-[11px] text-neutral-500 leading-snug">${store.escapeHtml(kit.subtitle)}</p>
+                            </div>
+                            ${kit.type === 'direct_sale' ? `
+                              <button type="button" class="add-kit-cart-btn w-full py-2 px-3 rounded-lg bg-neutral-900 hover:bg-red-600 text-white text-[11px] font-bold transition-colors cursor-pointer" data-kit-id="${kit.id}">
+                                Agregar kit al carrito
+                              </button>
+                            ` : `
+                              <a href="#/cotizacion?kit=${kit.id}" class="block w-full py-2 px-3 rounded-lg bg-white hover:bg-neutral-900 border border-neutral-300 text-neutral-900 hover:text-white text-[11px] font-bold text-center transition-colors">
+                                Cotizar este kit →
+                              </a>
+                            `}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+
                 <!-- Clean Counter & Sort Bar -->
                 <div class="bg-white rounded-2xl border border-neutral-200/80 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs text-xs">
                   <div id="catalog-counter" class="text-neutral-600 font-medium">
@@ -546,6 +589,30 @@ export const productsView = {
     // Reset all buttons
     document.querySelectorAll('.catalog-clear-all').forEach(btn => {
       btn.addEventListener('click', () => this.resetAllFilters());
+    });
+
+    // Reference Kits 1-click Add to Cart
+    document.querySelectorAll('.add-kit-cart-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const kitId = btn.getAttribute('data-kit-id');
+        const kit = (ONFIRE_DATA.kits || []).find(k => k.id === kitId);
+        if (!kit || !Array.isArray(kit.items)) return;
+        let added = 0;
+        kit.items.forEach(entry => {
+          const prod = store.getProductById(entry.id) || ONFIRE_DATA.products.find(p => p.id === entry.id);
+          if (prod) {
+            cartStore.addItem(prod, entry.qty || 1);
+            added += entry.qty || 1;
+          }
+        });
+        if (added > 0) {
+          toast.show({
+            title: 'Kit agregado al carrito',
+            message: `${kit.title} (${added} equipos) listo en tu carrito.`,
+            type: 'success'
+          });
+        }
+      });
     });
   }
 };

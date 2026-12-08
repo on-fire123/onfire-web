@@ -209,6 +209,17 @@ export const productDetailView = {
                     <span class="text-neutral-500 text-[11px]">Normativa NFPA / EN 54</span>
                   </div>
                 </div>
+
+                ${(() => {
+                  const localProd = ONFIRE_DATA.products.find(x => x.id === product.id);
+                  const compat = product.compatibleWith || (localProd && localProd.compatibleWith) || (product.brand === 'Detnov' ? 'Lazos analógicos y centrales Detnov serie CAD-150' : '');
+                  return compat ? `
+                    <div class="px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200/80 text-xs flex items-start gap-2.5">
+                      <span class="text-red-600 font-bold shrink-0">Compatibilidad:</span>
+                      <span class="text-neutral-600 leading-snug">${store.escapeHtml(compat)}</span>
+                    </div>
+                  ` : '';
+                })()}
               </div>
 
             </div>
