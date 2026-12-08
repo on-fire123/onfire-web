@@ -14,6 +14,25 @@ export class WhatsAppWidget {
     this.init();
   }
 
+  isEcuadorOfficeHours() {
+    try {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Guayaquil',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
+      const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(parts.weekday);
+      const mins = Number(parts.hour) * 60 + Number(parts.minute);
+      return isWeekday && mins >= (8 * 60 + 30) && mins <= (17 * 60 + 30);
+    } catch (_) {
+      return false;
+    }
+  }
+
   init() {
     if (!document.body) {
       if (document.readyState === 'loading') {
@@ -22,6 +41,15 @@ export class WhatsAppWidget {
       return;
     }
     if (document.getElementById('onfire-whatsapp-widget')) return;
+
+    const isOpenHours = this.isEcuadorOfficeHours();
+    const statusBadgeClass = isOpenHours
+      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+      : 'bg-white/[0.06] text-neutral-300 border-white/10';
+    const statusLabel = isOpenHours ? 'En línea' : 'Asesor IA 24/7';
+    const subLabel = isOpenHours
+      ? 'Guayaquil, Ecuador · Soporte y Ventas'
+      : 'Guayaquil · Horario oficina L–V 08:30–17:30';
 
     const wrapper = document.createElement('div');
     wrapper.id = 'onfire-whatsapp-widget';
@@ -37,14 +65,14 @@ export class WhatsAppWidget {
               <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-950/40 font-black">
                 <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.19 1.9 5.86L2.6 21.4a.75.75 0 00.94.94l3.54-1.3A9.95 9.95 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.8 0-3.48-.59-4.86-1.59a.75.75 0 00-.47-.16.74.74 0 00-.28.06l-2.48.91.91-2.48a.74.74 0 00-.1-.75A7.95 7.95 0 014 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z"/></svg>
               </div>
-              <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-neutral-900 rounded-full"></span>
+              <span class="absolute bottom-0 right-0 w-3 h-3 ${isOpenHours ? 'bg-emerald-500' : 'bg-amber-400'} border-2 border-neutral-900 rounded-full"></span>
             </div>
             <div>
               <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
-                OnFire
-                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">En línea</span>
+                OnFire Protect
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded ${statusBadgeClass} border">${statusLabel}</span>
               </h4>
-              <p class="text-[11px] text-neutral-400">Guayaquil, Ecuador · Soporte y Ventas</p>
+              <p class="text-[11px] text-neutral-400">${subLabel}</p>
             </div>
           </div>
           <button id="wa-close-btn" class="text-neutral-400 hover:text-white p-1 rounded-lg hover:bg-neutral-800/80 transition-colors" aria-label="Cerrar chat">
@@ -148,18 +176,15 @@ export class WhatsAppWidget {
         </div>
       </div>
 
-      <!-- Floating Trigger Button -->
-      <button id="wa-toggle-btn" class="group relative flex items-center gap-2.5 p-3.5 sm:px-4 sm:py-3.5 rounded-full bg-gradient-to-r from-neutral-900 to-neutral-950 border border-neutral-700/80 hover:border-red-500/60 shadow-2xl shadow-black/60 transition-all duration-300 hover:scale-105" aria-label="Abrir WhatsApp OnFire">
-        <span class="relative flex h-3.5 w-3.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+      <!-- Floating Trigger Button (compact circular FAB to avoid covering hero/card copy) -->
+      <button id="wa-toggle-btn" class="group relative w-14 h-14 flex items-center justify-center rounded-full bg-gradient-to-br from-neutral-900 to-neutral-950 border border-neutral-700/80 hover:border-emerald-500/60 shadow-2xl shadow-black/50 transition-all duration-300 hover:scale-105" aria-label="Abrir WhatsApp o Asesor Técnico OnFire" title="Atención WhatsApp / Asesor Técnico">
+        <span class="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
+          ${isOpenHours ? '<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>' : ''}
+          <span class="relative inline-flex rounded-full h-3.5 w-3.5 border-2 border-neutral-950 ${isOpenHours ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
         </span>
         <div class="w-6 h-6 text-emerald-400 group-hover:text-emerald-300 transition-colors flex items-center justify-center">
           <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.04c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.23.85.86-3.15-.2-.32a8.04 8.04 0 01-1.24-4.29c0-4.43 3.61-8.04 8.04-8.04 2.15 0 4.17.84 5.69 2.36a8.02 8.02 0 012.35 5.68c0 4.43-3.61 8.04-8.04 8.04zm4.4-6.02c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/></svg>
         </div>
-        <span class="hidden sm:inline-block text-xs font-bold text-white tracking-wide">
-          Atención WhatsApp
-        </span>
       </button>
     `;
 

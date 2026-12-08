@@ -111,7 +111,7 @@ class Router {
     btn.type = 'button';
     btn.setAttribute('aria-label', 'Regresar arriba');
     btn.title = 'Regresar arriba';
-    btn.className = 'hidden fixed bottom-20 right-6 z-30 w-10 h-10 rounded-xl bg-white/95 hover:bg-neutral-950 text-neutral-800 hover:text-white border border-neutral-300/80 shadow-lg backdrop-blur-md items-center justify-center transition-all duration-200 cursor-pointer';
+    btn.className = 'hidden fixed bottom-24 right-6 z-30 w-10 h-10 rounded-xl bg-white/95 hover:bg-neutral-950 text-neutral-800 hover:text-white border border-neutral-300/80 shadow-lg backdrop-blur-md items-center justify-center transition-all duration-200 cursor-pointer';
     btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>`;
 
     btn.addEventListener('click', () => {
@@ -127,7 +127,7 @@ class Router {
       const waBtn = document.getElementById('wa-toggle-btn');
       const waPillVisible = waBtn && !waBtn.classList.contains('hidden') && !waBtn.closest('#onfire-whatsapp-widget')?.classList.contains('hidden');
 
-      btn.classList.toggle('bottom-20', Boolean(waPillVisible));
+      btn.classList.toggle('bottom-24', Boolean(waPillVisible));
       btn.classList.toggle('bottom-6', !waPillVisible);
 
       if (isPublic && !isMaintenanceBlocked && window.scrollY > 300) {
@@ -277,6 +277,7 @@ class Router {
       `;
 
       headerComponent.mount();
+      footerComponent.mount();
       if (matchedRoute.view.mount) {
         matchedRoute.view.mount(mergedParams);
       }

@@ -118,7 +118,7 @@ export const productDetailView = {
                         <div class="text-3xl font-extrabold text-neutral-900 tabular-nums mt-0.5">
                           $${Number(product.price).toFixed(2)} <span class="text-sm font-semibold text-neutral-400">USD</span>
                         </div>
-                        <span class="text-[11px] text-neutral-500 mt-0.5 block">+ IVA 15% · Factura electrónica SRI</span>
+                        <span class="text-[11px] text-neutral-500 mt-0.5 block">+ IVA 15% · Facturación comercial</span>
                       ` : `
                         <span class="text-[11px] uppercase font-bold tracking-wider text-orange-600 block">Venta Especializada</span>
                         <div class="text-2xl font-extrabold text-neutral-900 mt-0.5">

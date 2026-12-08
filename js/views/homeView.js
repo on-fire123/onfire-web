@@ -71,8 +71,13 @@ export const homeView = {
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
-            <!-- Left Column: Ultra-Clean Concise Copy & 2 Focused CTAs -->
+            <!-- Left Column: Crisp Editorial Copy & Unified Rounded-XL CTAs -->
             <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-neutral-200/90 text-[11px] font-semibold text-neutral-700 shadow-2xs mx-auto lg:mx-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                <span>Certificadores Bosch · Distribuidor Oficial Jade Bird</span>
+              </div>
+
               <h1 class="text-3xl sm:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.1] max-w-lg mx-auto lg:mx-0">
                 ${this.formatTitle(hero.title)}
               </h1>
@@ -81,13 +86,13 @@ export const homeView = {
                 ${this.escape(hero.subtitle)}
               </p>
 
-              <!-- 2 Clean Pill CTAs -->
+              <!-- 2 Clean Unified CTAs -->
               <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
-                <a href="${store.safeUrl(hero.ctaPrimaryUrl, '#/productos')}" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-all duration-200 flex items-center justify-center gap-2">
+                <a href="${store.safeUrl(hero.ctaPrimaryUrl, '#/productos')}" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-red-600/20 transition-all duration-200 flex items-center justify-center gap-2">
                   <span>${this.escape(hero.ctaPrimaryText || 'Explorar productos')}</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
-                <a href="${store.safeUrl(hero.ctaSecondaryUrl, '#/cotizacion')}" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-300/80 font-semibold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center">
+                <a href="${store.safeUrl(hero.ctaSecondaryUrl, '#/cotizacion')}" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-300/80 font-semibold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center">
                   <span>${this.escape(hero.ctaSecondaryText || 'Solicitar cotización')}</span>
                 </a>
               </div>
@@ -96,14 +101,14 @@ export const homeView = {
             <!-- Right Column: Crisp Pure-White Product Pedestal -->
             <div class="lg:col-span-6">
               <div class="relative mx-auto max-w-md lg:max-w-lg rounded-3xl bg-white border border-neutral-200/80 shadow-sm aspect-[5/4] p-10 sm:p-12 flex items-center justify-center overflow-hidden">
-                <img src="${store.safeUrl(hero.image, 'assets/images/prod-dod-220.svg')}" alt="Equipo OnFire" class="w-56 h-56 sm:w-64 sm:h-64 object-contain drop-shadow-xl transition-transform duration-500 hover:scale-105" />
+                <img src="${store.safeUrl(hero.image, 'assets/images/prod-dod-220.svg')}" alt="Equipo OnFire Protect" class="w-52 h-52 sm:w-64 sm:h-64 object-contain drop-shadow-xl transition-transform duration-500 hover:scale-105" />
 
                 <div class="absolute bottom-5 left-6 right-6 flex items-center justify-between text-[11px] text-neutral-500">
-                  <span class="inline-flex items-center gap-1.5 font-medium text-neutral-600">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    ${this.escape(hero.systemStatus || 'Sistema Activo 24/7')}
+                  <span class="inline-flex items-center gap-1.5 font-semibold text-neutral-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                    <span>+10 años de experiencia</span>
                   </span>
-                  <span class="font-mono text-[10px] font-semibold text-neutral-400">EN 54 · NFPA 72</span>
+                  <span class="font-mono text-[10px] font-semibold text-neutral-500">${this.escape(hero.normativeBadge || 'NFPA 72, 2001 y 101 · EN 54')}</span>
                 </div>
               </div>
             </div>
@@ -161,7 +166,7 @@ export const homeView = {
     ];
 
     return `
-      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+      <section class="bg-white text-neutral-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -213,7 +218,7 @@ export const homeView = {
     if (this.productSlideIndex >= totalSlides) this.productSlideIndex = 0;
 
     return `
-      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+      <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <!-- Section Header + Clean Carousel Arrows -->
@@ -273,10 +278,7 @@ export const homeView = {
           <!-- Scannable Minimalist Details -->
           <div class="pt-4 space-y-1.5">
             <div class="flex items-center justify-between text-[11px]">
-              <div class="flex items-center gap-1 text-amber-500">
-                <span>★★★★★</span>
-                <span class="text-neutral-400 font-medium ml-1">${this.escape(p.brand)}</span>
-              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-100 text-neutral-700">${this.escape(p.brand)}</span>
               <span class="text-[10px] font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-400'}">
                 ${this.escape(stockLabel)}
               </span>
@@ -329,7 +331,7 @@ export const homeView = {
     ];
 
     return `
-      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+      <section class="bg-white text-neutral-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -385,7 +387,7 @@ export const homeView = {
   // ==========================================
   renderWhyUs(config) {
     return `
-      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+      <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             
@@ -505,7 +507,7 @@ export const homeView = {
   // ==========================================
   renderTrainings(config, trainings) {
     return `
-      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+      <section class="bg-white text-neutral-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -554,7 +556,7 @@ export const homeView = {
   // ==========================================
   renderArticles(config, articles) {
     return `
-      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+      <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -593,7 +595,7 @@ export const homeView = {
   // ==========================================
   renderFaq(config) {
     return `
-      <section class="bg-white text-neutral-900 py-20 sm:py-24 border-t border-neutral-100">
+      <section class="bg-white text-neutral-900 py-14 sm:py-20 border-t border-neutral-100">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-12">
             <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">Resolución de Dudas</span>

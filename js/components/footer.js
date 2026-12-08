@@ -5,6 +5,30 @@
 
 import { ONFIRE_DATA } from '../data.js';
 import { store } from '../store.js';
+import { modals } from './modals.js';
+
+const LEGAL_TOPICS = {
+  privacidad: {
+    title: 'Políticas de Privacidad',
+    badge: 'Protección de Datos · OnFire Protect',
+    body: 'OnFire Protect protege los datos personales y empresariales suministrados a través de nuestros formularios y canales de atención, utilizándolos exclusivamente para la gestión de cotizaciones, soporte comercial y comunicaciones técnicas autorizadas.'
+  },
+  terminos: {
+    title: 'Términos Comerciales',
+    badge: 'Condiciones de Venta',
+    body: 'Todas las adquisiciones y cotizaciones están sujetas a validación de disponibilidad y condiciones de despacho en Guayaquil y a nivel nacional. Los precios reflejan dólares de los Estados Unidos (USD) más IVA vigente.'
+  },
+  envios: {
+    title: 'Políticas de Entrega y Retiro',
+    badge: 'Logística Ecuador',
+    body: 'Entregas directas en Guayaquil coordinadas en 24 a 48 horas hábiles o retiro sin costo en Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29. Despachos a nivel nacional a través de transporte calificado.'
+  },
+  garantia: {
+    title: 'Garantía y Respaldo Técnico',
+    badge: 'Soporte de Fabricante',
+    body: 'Equipos con respaldo oficial de fábrica contra defectos de manufactura. Para solicitar revisión técnica, diagnóstico o recambio comuníquese con nuestro equipo al correo soporte@onfireprotect.com.'
+  }
+};
 
 export class FooterComponent {
   render(overrideConfig = null) {
@@ -120,17 +144,17 @@ export class FooterComponent {
             <div>
               © 2026 OnFire. Todos los derechos reservados. Guayaquil, Ecuador.
             </div>
-            <div class="flex flex-wrap items-center gap-6">
-              <button onclick="alert('Políticas de Privacidad de OnFire:\\n\\nOnFire protege los datos personales y empresariales suministrados a través de nuestros formularios y canales de atención, utilizándolos exclusivamente para la gestión de cotizaciones, soporte comercial y comunicaciones técnicas autorizadas.')" class="hover:text-neutral-300 transition-colors">
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+              <button type="button" data-legal-topic="privacidad" class="footer-legal-btn py-2 hover:text-neutral-200 transition-colors">
                 Privacidad
               </button>
-              <button onclick="alert('Términos Comerciales de OnFire:\\n\\nTodas las adquisiciones y cotizaciones están sujetas a validación de disponibilidad y condiciones de despacho en Guayaquil y a nivel nacional. Los precios reflejan dólares de los Estados Unidos (USD).')" class="hover:text-neutral-300 transition-colors">
+              <button type="button" data-legal-topic="terminos" class="footer-legal-btn py-2 hover:text-neutral-200 transition-colors">
                 Términos
               </button>
-              <button onclick="alert('Políticas de Entrega OnFire:\\n\\nEntregas directas en Guayaquil coordinadas en 24 a 48 horas hábiles. Despachos a nivel nacional a través de transporte calificado de carga.')" class="hover:text-neutral-300 transition-colors">
+              <button type="button" data-legal-topic="envios" class="footer-legal-btn py-2 hover:text-neutral-200 transition-colors">
                 Envíos
               </button>
-              <button onclick="alert('Garantía y Devoluciones:\\n\\nEquipos con respaldo oficial de fábrica contra defectos de manufactura. Para solicitar revisión o recambio comuníquese con nuestro departamento de soporte técnico.')" class="hover:text-neutral-300 transition-colors">
+              <button type="button" data-legal-topic="garantia" class="footer-legal-btn py-2 hover:text-neutral-200 transition-colors">
                 Garantía
               </button>
             </div>
@@ -138,6 +162,16 @@ export class FooterComponent {
         </div>
       </footer>
     `;
+  }
+
+  mount() {
+    document.querySelectorAll('.footer-legal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-legal-topic');
+        const info = LEGAL_TOPICS[key];
+        if (info) modals.openInfoModal(info);
+      });
+    });
   }
 }
 

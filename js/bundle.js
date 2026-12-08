@@ -3105,6 +3105,25 @@ class WhatsAppWidget {
     this.init();
   }
 
+  isEcuadorOfficeHours() {
+    try {
+      const now = new Date();
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Guayaquil',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
+      const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(parts.weekday);
+      const mins = Number(parts.hour) * 60 + Number(parts.minute);
+      return isWeekday && mins >= (8 * 60 + 30) && mins <= (17 * 60 + 30);
+    } catch (_) {
+      return false;
+    }
+  }
+
   init() {
     if (!document.body) {
       if (document.readyState === 'loading') {
@@ -3113,6 +3132,15 @@ class WhatsAppWidget {
       return;
     }
     if (document.getElementById('onfire-whatsapp-widget')) return;
+
+    const isOpenHours = this.isEcuadorOfficeHours();
+    const statusBadgeClass = isOpenHours
+      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+      : 'bg-white/[0.06] text-neutral-300 border-white/10';
+    const statusLabel = isOpenHours ? 'En línea' : 'Asesor IA 24/7';
+    const subLabel = isOpenHours
+      ? 'Guayaquil, Ecuador · Soporte y Ventas'
+      : 'Guayaquil · Horario oficina L–V 08:30–17:30';
 
     const wrapper = document.createElement('div');
     wrapper.id = 'onfire-whatsapp-widget';
@@ -3128,14 +3156,14 @@ class WhatsAppWidget {
               <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-950/40 font-black">
                 <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.7 4.19 1.9 5.86L2.6 21.4a.75.75 0 00.94.94l3.54-1.3A9.95 9.95 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.8 0-3.48-.59-4.86-1.59a.75.75 0 00-.47-.16.74.74 0 00-.28.06l-2.48.91.91-2.48a.74.74 0 00-.1-.75A7.95 7.95 0 014 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8z"/></svg>
               </div>
-              <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-neutral-900 rounded-full"></span>
+              <span class="absolute bottom-0 right-0 w-3 h-3 ${isOpenHours ? 'bg-emerald-500' : 'bg-amber-400'} border-2 border-neutral-900 rounded-full"></span>
             </div>
             <div>
               <h4 class="text-sm font-bold text-white flex items-center gap-1.5">
-                OnFire
-                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">En línea</span>
+                OnFire Protect
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded ${statusBadgeClass} border">${statusLabel}</span>
               </h4>
-              <p class="text-[11px] text-neutral-400">Guayaquil, Ecuador · Soporte y Ventas</p>
+              <p class="text-[11px] text-neutral-400">${subLabel}</p>
             </div>
           </div>
           <button id="wa-close-btn" class="text-neutral-400 hover:text-white p-1 rounded-lg hover:bg-neutral-800/80 transition-colors" aria-label="Cerrar chat">
@@ -3239,18 +3267,15 @@ class WhatsAppWidget {
         </div>
       </div>
 
-      <!-- Floating Trigger Button -->
-      <button id="wa-toggle-btn" class="group relative flex items-center gap-2.5 p-3.5 sm:px-4 sm:py-3.5 rounded-full bg-gradient-to-r from-neutral-900 to-neutral-950 border border-neutral-700/80 hover:border-red-500/60 shadow-2xl shadow-black/60 transition-all duration-300 hover:scale-105" aria-label="Abrir WhatsApp OnFire">
-        <span class="relative flex h-3.5 w-3.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+      <!-- Floating Trigger Button (compact circular FAB to avoid covering hero/card copy) -->
+      <button id="wa-toggle-btn" class="group relative w-14 h-14 flex items-center justify-center rounded-full bg-gradient-to-br from-neutral-900 to-neutral-950 border border-neutral-700/80 hover:border-emerald-500/60 shadow-2xl shadow-black/50 transition-all duration-300 hover:scale-105" aria-label="Abrir WhatsApp o Asesor Técnico OnFire" title="Atención WhatsApp / Asesor Técnico">
+        <span class="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
+          ${isOpenHours ? '<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>' : ''}
+          <span class="relative inline-flex rounded-full h-3.5 w-3.5 border-2 border-neutral-950 ${isOpenHours ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
         </span>
         <div class="w-6 h-6 text-emerald-400 group-hover:text-emerald-300 transition-colors flex items-center justify-center">
           <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.04c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.23.85.86-3.15-.2-.32a8.04 8.04 0 01-1.24-4.29c0-4.43 3.61-8.04 8.04-8.04 2.15 0 4.17.84 5.69 2.36a8.02 8.02 0 012.35 5.68c0 4.43-3.61 8.04-8.04 8.04zm4.4-6.02c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.46-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28z"/></svg>
         </div>
-        <span class="hidden sm:inline-block text-xs font-bold text-white tracking-wide">
-          Atención WhatsApp
-        </span>
       </button>
     `;
 
@@ -4595,6 +4620,46 @@ const modals = {
 
     input.addEventListener('input', handleSearch);
     input.focus();
+  },
+
+  openInfoModal({ title, badge = 'Información Oficial', body = '' }) {
+    const modalId = 'modal-legal-info';
+    let container = document.getElementById(modalId);
+    if (!container) {
+      container = document.createElement('div');
+      container.id = modalId;
+      document.body.appendChild(container);
+    }
+
+    container.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-950/60 backdrop-blur-sm';
+    container.innerHTML = `
+      <div class="relative w-full max-w-md bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden text-neutral-900">
+        <div class="p-5 border-b border-neutral-200 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-red-600 block">${store.escapeHtml(badge)}</span>
+            <h3 class="text-base font-extrabold text-neutral-900 mt-0.5">${store.escapeHtml(title)}</h3>
+          </div>
+          <button type="button" id="info-modal-close" class="w-9 h-9 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors" aria-label="Cerrar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div class="p-6 space-y-4">
+          <p class="text-xs sm:text-sm text-neutral-600 leading-relaxed">${store.escapeHtml(body)}</p>
+          <div class="pt-2 flex justify-end">
+            <button type="button" id="info-modal-ok" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors">
+              Entendido
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const closeModal = () => container.remove();
+    document.getElementById('info-modal-close')?.addEventListener('click', closeModal);
+    document.getElementById('info-modal-ok')?.addEventListener('click', closeModal);
+    container.addEventListener('click', (e) => {
+      if (e.target === container) closeModal();
+    });
   }
 };
 
@@ -4633,16 +4698,17 @@ class HeaderComponent {
     const user = store.getCurrentUser();
 
     return `
-      ${config.banner && config.banner.enabled ? `
-        <div class="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r ${store.escapeHtml(config.banner.color || 'from-red-600 to-orange-600')} text-white text-[11px] py-1.5 px-4 text-center font-semibold tracking-wide">
-          <a href="${store.safeUrl(config.banner.link, '#/capacitaciones')}" class="hover:underline inline-flex items-center justify-center gap-1.5">
-            <span>${store.escapeHtml(config.banner.text)}</span>
-            <span class="text-[10px] opacity-80">↗</span>
-          </a>
-        </div>
-      ` : ''}
+      <div id="top-nav-shell" class="fixed top-0 left-0 right-0 z-40">
+        ${config.banner && config.banner.enabled ? `
+          <div class="relative z-50 bg-gradient-to-r ${store.escapeHtml(config.banner.color || 'from-red-600 to-orange-600')} text-white text-[11px] py-1.5 px-4 text-center font-semibold tracking-wide leading-snug">
+            <a href="${store.safeUrl(config.banner.link, '#/capacitaciones')}" class="hover:underline inline-flex items-center justify-center gap-1.5">
+              <span>${store.escapeHtml(config.banner.text)}</span>
+              <span class="text-[10px] opacity-80 shrink-0">↗</span>
+            </a>
+          </div>
+        ` : ''}
 
-      <header id="main-header" class="fixed ${config.banner && config.banner.enabled ? 'top-7' : 'top-0'} left-0 right-0 z-40 transition-all duration-300 ${this.isScrolled ? 'py-2.5 bg-[#07090e]/95 border-b border-white/[0.08] shadow-xl backdrop-blur-xl' : 'py-3.5 bg-[#07090e]/95 border-b border-white/[0.06] backdrop-blur-xl'}">
+        <header id="main-header" class="relative z-40 transition-all duration-300 ${this.isScrolled ? 'py-2.5 bg-[#07090e]/95 border-b border-white/[0.08] shadow-xl backdrop-blur-xl' : 'py-3 bg-[#07090e]/95 border-b border-white/[0.06] backdrop-blur-xl'}">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between gap-4">
             
@@ -4680,12 +4746,12 @@ class HeaderComponent {
             <!-- Right Actions Area -->
             <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
               <!-- Search Icon Trigger -->
-              <button id="header-search-btn" class="p-2 rounded-xl text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-all" title="Buscar productos y soluciones">
+              <button id="header-search-btn" class="w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-all" title="Buscar productos y soluciones">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
               </button>
 
               <!-- Cart Icon Trigger with Counter -->
-              <button id="header-cart-btn" class="relative p-2 rounded-xl text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-all" title="Ver carrito">
+              <button id="header-cart-btn" class="relative w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-all" title="Ver carrito">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                 <span id="header-cart-count" class="${cartCount > 0 ? 'scale-100' : 'scale-0'} absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#07090e] transition-transform duration-200">
                   ${cartCount}
@@ -4695,29 +4761,29 @@ class HeaderComponent {
               <!-- User Auth / Admin Button -->
               ${user ? (
                 user.role === 'ADMIN' ? `
-                  <a href="#/admin" class="px-3 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/70 text-red-200 hover:text-white border border-red-500/40 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all" title="Consola Administrativa">
+                  <a href="#/admin" class="min-h-[40px] px-3 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/70 text-red-200 hover:text-white border border-red-500/40 text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all" title="Consola Administrativa">
                     <span>⚡ Admin</span>
                   </a>
                 ` : `
-                  <a href="#/cuenta" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 hover:text-white border border-white/[0.08] text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all" title="Portal del Cliente">
+                  <a href="#/cuenta" class="min-h-[40px] px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-neutral-200 hover:text-white border border-white/[0.08] text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all" title="Portal del Cliente">
                     <span>👤 ${user.name.split(' ')[0]}</span>
                   </a>
                 `
               ) : `
-                <a href="#/login" class="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-neutral-200 hover:text-white border border-white/[0.08] text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-all" title="Iniciar sesión">
+                <a href="#/login" class="min-h-[40px] px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-neutral-200 hover:text-white border border-white/[0.08] text-xs font-medium whitespace-nowrap flex items-center justify-center gap-1.5 transition-all" title="Iniciar sesión">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                   <span class="hidden sm:inline">Acceder</span>
                 </a>
               `}
 
               <!-- Highlighted CTA: Solicitar cotización -->
-              <a href="#/cotizacion" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-semibold text-xs whitespace-nowrap shadow-md shadow-red-950/30 transition-all duration-200 hover:brightness-110">
+              <a href="#/cotizacion" class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-semibold text-xs whitespace-nowrap shadow-md shadow-red-950/30 transition-all duration-200 hover:brightness-110">
                 <span>Solicitar cotización</span>
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </a>
 
               <!-- Mobile Hamburger Toggle -->
-              <button id="mobile-menu-toggle" class="lg:hidden p-2 rounded-xl text-neutral-300 hover:text-white bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.1] transition-colors" aria-label="Menú principal">
+              <button id="mobile-menu-toggle" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.1] transition-colors" aria-label="Menú principal">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
               </button>
             </div>
@@ -4725,7 +4791,7 @@ class HeaderComponent {
         </div>
 
         <!-- Mobile Drawer Menu -->
-        <div id="mobile-drawer" class="lg:hidden hidden fixed inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+        <div id="mobile-drawer" class="lg:hidden hidden absolute inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
           <nav class="flex flex-col space-y-2">
             ${navItems.map(item => {
               const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));
@@ -4752,6 +4818,7 @@ class HeaderComponent {
           </nav>
         </div>
       </header>
+      </div>
     `;
   }
 
@@ -4764,11 +4831,11 @@ class HeaderComponent {
         const header = document.getElementById('main-header');
         if (header) {
           if (this.isScrolled) {
-            header.classList.remove('py-3.5');
-            header.classList.add('py-2.5', 'shadow-xl');
+            header.classList.remove('py-3');
+            header.classList.add('py-2', 'shadow-xl');
           } else {
-            header.classList.add('py-3.5');
-            header.classList.remove('py-2.5', 'shadow-xl');
+            header.classList.add('py-3');
+            header.classList.remove('py-2', 'shadow-xl');
           }
         }
       }
@@ -4843,6 +4910,30 @@ const headerComponent = new HeaderComponent();
 
 
 
+
+
+const LEGAL_TOPICS = {
+  privacidad: {
+    title: 'Políticas de Privacidad',
+    badge: 'Protección de Datos · OnFire Protect',
+    body: 'OnFire Protect protege los datos personales y empresariales suministrados a través de nuestros formularios y canales de atención, utilizándolos exclusivamente para la gestión de cotizaciones, soporte comercial y comunicaciones técnicas autorizadas.'
+  },
+  terminos: {
+    title: 'Términos Comerciales',
+    badge: 'Condiciones de Venta',
+    body: 'Todas las adquisiciones y cotizaciones están sujetas a validación de disponibilidad y condiciones de despacho en Guayaquil y a nivel nacional. Los precios reflejan dólares de los Estados Unidos (USD) más IVA vigente.'
+  },
+  envios: {
+    title: 'Políticas de Entrega y Retiro',
+    badge: 'Logística Ecuador',
+    body: 'Entregas directas en Guayaquil coordinadas en 24 a 48 horas hábiles o retiro sin costo en Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29. Despachos a nivel nacional a través de transporte calificado.'
+  },
+  garantia: {
+    title: 'Garantía y Respaldo Técnico',
+    badge: 'Soporte de Fabricante',
+    body: 'Equipos con respaldo oficial de fábrica contra defectos de manufactura. Para solicitar revisión técnica, diagnóstico o recambio comuníquese con nuestro equipo al correo soporte@onfireprotect.com.'
+  }
+};
 
 class FooterComponent {
   render(overrideConfig = null) {
@@ -4958,17 +5049,17 @@ class FooterComponent {
             <div>
               © 2026 OnFire. Todos los derechos reservados. Guayaquil, Ecuador.
             </div>
-            <div class="flex flex-wrap items-center gap-6">
-              <button onclick="alert('Políticas de Privacidad de OnFire:\\n\\nOnFire protege los datos personales y empresariales suministrados a través de nuestros formularios y canales de atención, utilizándolos exclusivamente para la gestión de cotizaciones, soporte comercial y comunicaciones técnicas autorizadas.')" class="hover:text-neutral-300 transition-colors">
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+              <button type="button" data-legal-topic="privacidad" class="footer-legal-btn py-2 hover:text-neutral-200 transition-colors">
                 Privacidad
               </button>
-              <button onclick="alert('Términos Comerciales de OnFire:\\n\\nTodas las adquisiciones y cotizaciones están sujetas a validación de disponibilidad y condiciones de despacho en Guayaquil y a nivel nacional. Los precios reflejan dólares de los Estados Unidos (USD).')" class="hover:text-neutral-300 transition-colors">
+              <button type="button" data-legal-topic="terminos" class="footer-legal-btn py-2 hover:text-neutral-200 transition-colors">
                 Términos
               </button>
-              <button onclick="alert('Políticas de Entrega OnFire:\\n\\nEntregas directas en Guayaquil coordinadas en 24 a 48 horas hábiles. Despachos a nivel nacional a través de transporte calificado de carga.')" class="hover:text-neutral-300 transition-colors">
+              <button type="button" data-legal-topic="envios" class="footer-legal-btn py-2 hover:text-neutral-200 transition-colors">
                 Envíos
               </button>
-              <button onclick="alert('Garantía y Devoluciones:\\n\\nEquipos con respaldo oficial de fábrica contra defectos de manufactura. Para solicitar revisión o recambio comuníquese con nuestro departamento de soporte técnico.')" class="hover:text-neutral-300 transition-colors">
+              <button type="button" data-legal-topic="garantia" class="footer-legal-btn py-2 hover:text-neutral-200 transition-colors">
                 Garantía
               </button>
             </div>
@@ -4976,6 +5067,16 @@ class FooterComponent {
         </div>
       </footer>
     `;
+  }
+
+  mount() {
+    document.querySelectorAll('.footer-legal-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-legal-topic');
+        const info = LEGAL_TOPICS[key];
+        if (info) modals.openInfoModal(info);
+      });
+    });
   }
 }
 
@@ -5496,8 +5597,13 @@ const homeView = {
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
-            <!-- Left Column: Ultra-Clean Concise Copy & 2 Focused CTAs -->
+            <!-- Left Column: Crisp Editorial Copy & Unified Rounded-XL CTAs -->
             <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-neutral-200/90 text-[11px] font-semibold text-neutral-700 shadow-2xs mx-auto lg:mx-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                <span>Certificadores Bosch · Distribuidor Oficial Jade Bird</span>
+              </div>
+
               <h1 class="text-3xl sm:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.1] max-w-lg mx-auto lg:mx-0">
                 ${this.formatTitle(hero.title)}
               </h1>
@@ -5506,13 +5612,13 @@ const homeView = {
                 ${this.escape(hero.subtitle)}
               </p>
 
-              <!-- 2 Clean Pill CTAs -->
+              <!-- 2 Clean Unified CTAs -->
               <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
-                <a href="${store.safeUrl(hero.ctaPrimaryUrl, '#/productos')}" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm tracking-wide shadow-sm transition-all duration-200 flex items-center justify-center gap-2">
+                <a href="${store.safeUrl(hero.ctaPrimaryUrl, '#/productos')}" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-red-600/20 transition-all duration-200 flex items-center justify-center gap-2">
                   <span>${this.escape(hero.ctaPrimaryText || 'Explorar productos')}</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </a>
-                <a href="${store.safeUrl(hero.ctaSecondaryUrl, '#/cotizacion')}" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-300/80 font-semibold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center">
+                <a href="${store.safeUrl(hero.ctaSecondaryUrl, '#/cotizacion')}" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white hover:bg-neutral-900 text-neutral-900 hover:text-white border border-neutral-300/80 font-semibold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center">
                   <span>${this.escape(hero.ctaSecondaryText || 'Solicitar cotización')}</span>
                 </a>
               </div>
@@ -5521,14 +5627,14 @@ const homeView = {
             <!-- Right Column: Crisp Pure-White Product Pedestal -->
             <div class="lg:col-span-6">
               <div class="relative mx-auto max-w-md lg:max-w-lg rounded-3xl bg-white border border-neutral-200/80 shadow-sm aspect-[5/4] p-10 sm:p-12 flex items-center justify-center overflow-hidden">
-                <img src="${store.safeUrl(hero.image, 'assets/images/prod-dod-220.svg')}" alt="Equipo OnFire" class="w-56 h-56 sm:w-64 sm:h-64 object-contain drop-shadow-xl transition-transform duration-500 hover:scale-105" />
+                <img src="${store.safeUrl(hero.image, 'assets/images/prod-dod-220.svg')}" alt="Equipo OnFire Protect" class="w-52 h-52 sm:w-64 sm:h-64 object-contain drop-shadow-xl transition-transform duration-500 hover:scale-105" />
 
                 <div class="absolute bottom-5 left-6 right-6 flex items-center justify-between text-[11px] text-neutral-500">
-                  <span class="inline-flex items-center gap-1.5 font-medium text-neutral-600">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    ${this.escape(hero.systemStatus || 'Sistema Activo 24/7')}
+                  <span class="inline-flex items-center gap-1.5 font-semibold text-neutral-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                    <span>+10 años de experiencia</span>
                   </span>
-                  <span class="font-mono text-[10px] font-semibold text-neutral-400">EN 54 · NFPA 72</span>
+                  <span class="font-mono text-[10px] font-semibold text-neutral-500">${this.escape(hero.normativeBadge || 'NFPA 72, 2001 y 101 · EN 54')}</span>
                 </div>
               </div>
             </div>
@@ -5586,7 +5692,7 @@ const homeView = {
     ];
 
     return `
-      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+      <section class="bg-white text-neutral-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -5638,7 +5744,7 @@ const homeView = {
     if (this.productSlideIndex >= totalSlides) this.productSlideIndex = 0;
 
     return `
-      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+      <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <!-- Section Header + Clean Carousel Arrows -->
@@ -5698,10 +5804,7 @@ const homeView = {
           <!-- Scannable Minimalist Details -->
           <div class="pt-4 space-y-1.5">
             <div class="flex items-center justify-between text-[11px]">
-              <div class="flex items-center gap-1 text-amber-500">
-                <span>★★★★★</span>
-                <span class="text-neutral-400 font-medium ml-1">${this.escape(p.brand)}</span>
-              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-100 text-neutral-700">${this.escape(p.brand)}</span>
               <span class="text-[10px] font-semibold ${isAvailable ? 'text-emerald-600' : 'text-neutral-400'}">
                 ${this.escape(stockLabel)}
               </span>
@@ -5754,7 +5857,7 @@ const homeView = {
     ];
 
     return `
-      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+      <section class="bg-white text-neutral-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -5810,7 +5913,7 @@ const homeView = {
   // ==========================================
   renderWhyUs(config) {
     return `
-      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+      <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             
@@ -5930,7 +6033,7 @@ const homeView = {
   // ==========================================
   renderTrainings(config, trainings) {
     return `
-      <section class="bg-white text-neutral-900 py-20 sm:py-24">
+      <section class="bg-white text-neutral-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -5979,7 +6082,7 @@ const homeView = {
   // ==========================================
   renderArticles(config, articles) {
     return `
-      <section class="bg-[#eef1f6] text-neutral-900 py-20 sm:py-24 border-y border-neutral-200/60">
+      <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -6018,7 +6121,7 @@ const homeView = {
   // ==========================================
   renderFaq(config) {
     return `
-      <section class="bg-white text-neutral-900 py-20 sm:py-24 border-t border-neutral-100">
+      <section class="bg-white text-neutral-900 py-14 sm:py-20 border-t border-neutral-100">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center mb-12">
             <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">Resolución de Dudas</span>
@@ -6898,7 +7001,7 @@ const productDetailView = {
                         <div class="text-3xl font-extrabold text-neutral-900 tabular-nums mt-0.5">
                           $${Number(product.price).toFixed(2)} <span class="text-sm font-semibold text-neutral-400">USD</span>
                         </div>
-                        <span class="text-[11px] text-neutral-500 mt-0.5 block">+ IVA 15% · Factura electrónica SRI</span>
+                        <span class="text-[11px] text-neutral-500 mt-0.5 block">+ IVA 15% · Facturación comercial</span>
                       ` : `
                         <span class="text-[11px] uppercase font-bold tracking-wider text-orange-600 block">Venta Especializada</span>
                         <div class="text-2xl font-extrabold text-neutral-900 mt-0.5">
@@ -16179,7 +16282,7 @@ class Router {
     btn.type = 'button';
     btn.setAttribute('aria-label', 'Regresar arriba');
     btn.title = 'Regresar arriba';
-    btn.className = 'hidden fixed bottom-20 right-6 z-30 w-10 h-10 rounded-xl bg-white/95 hover:bg-neutral-950 text-neutral-800 hover:text-white border border-neutral-300/80 shadow-lg backdrop-blur-md items-center justify-center transition-all duration-200 cursor-pointer';
+    btn.className = 'hidden fixed bottom-24 right-6 z-30 w-10 h-10 rounded-xl bg-white/95 hover:bg-neutral-950 text-neutral-800 hover:text-white border border-neutral-300/80 shadow-lg backdrop-blur-md items-center justify-center transition-all duration-200 cursor-pointer';
     btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>`;
 
     btn.addEventListener('click', () => {
@@ -16195,7 +16298,7 @@ class Router {
       const waBtn = document.getElementById('wa-toggle-btn');
       const waPillVisible = waBtn && !waBtn.classList.contains('hidden') && !waBtn.closest('#onfire-whatsapp-widget')?.classList.contains('hidden');
 
-      btn.classList.toggle('bottom-20', Boolean(waPillVisible));
+      btn.classList.toggle('bottom-24', Boolean(waPillVisible));
       btn.classList.toggle('bottom-6', !waPillVisible);
 
       if (isPublic && !isMaintenanceBlocked && window.scrollY > 300) {
@@ -16345,6 +16448,7 @@ class Router {
       `;
 
       headerComponent.mount();
+      footerComponent.mount();
       if (matchedRoute.view.mount) {
         matchedRoute.view.mount(mergedParams);
       }
