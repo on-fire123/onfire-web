@@ -362,6 +362,7 @@ $trainings = array_map('formatTrainingRow', $trStmt->fetchAll());
 $response = [
     'success' => true,
     'backend' => 'hostinger-php-mysql',
+    'csrfToken' => onfireCsrfToken(),
     'user' => $user,
     'authProviders' => [
         'googleClientId' => getGooglePublicClientId()
@@ -370,6 +371,7 @@ $response = [
     'config' => $siteConfig,
     'products' => $products,
     'trainings' => $trainings,
+    'myTrainings' => [],
     'orders' => [],
     'quotes' => [],
     'customers' => [],
@@ -384,6 +386,22 @@ if ($user) {
     $isAdmin = ($user['role'] ?? '') === 'ADMIN';
 
     if ($isAdmin) {
+        $adminEmail = strtolower(trim((string)($user['email'] ?? '')));
+        if ($adminEmail !== '') {
+            $myTrStmt = $pdo->prepare(
+                'SELECT tr.id AS reg_id, tr.created_at AS reg_date, tr.company AS reg_company, tr.job_role AS reg_role, t.*
+                 FROM training_registrations tr
+                 LEFT JOIN trainings t ON t.id = tr.training_id
+                 WHERE LOWER(tr.email) = ?
+                 ORDER BY tr.created_at DESC'
+            );
+            $myTrStmt->execute([$adminEmail]);
+            foreach ($myTrStmt->fetchAll() as $trRow) {
+                $formatted = !empty($trRow['title']) ? formatTrainingRow($trRow) : ['id' => $trRow['training_id'], 'title' => 'Capacitación OnFire', 'date' => '', 'time' => '', 'modality' => 'Guayaquil', 'duration' => ''];
+                $formatted['registeredAt'] = date('d/m/Y H:i', strtotime((string)$trRow['reg_date']));
+                $response['myTrainings'][] = $formatted;
+            }
+        }
         $ordRows = $pdo->query('SELECT * FROM orders ORDER BY id DESC')->fetchAll();
         $response['orders'] = array_map('formatOrderRow', $ordRows);
 
@@ -463,6 +481,20 @@ if ($user) {
         $quoteStmt = $pdo->prepare('SELECT * FROM quotes WHERE LOWER(email) = ? ORDER BY id DESC');
         $quoteStmt->execute([$email]);
         $response['quotes'] = array_map('formatQuoteRow', $quoteStmt->fetchAll());
+
+        $myTrStmt = $pdo->prepare(
+            'SELECT tr.id AS reg_id, tr.created_at AS reg_date, tr.company AS reg_company, tr.job_role AS reg_role, t.*
+             FROM training_registrations tr
+             LEFT JOIN trainings t ON t.id = tr.training_id
+             WHERE LOWER(tr.email) = ?
+             ORDER BY tr.created_at DESC'
+        );
+        $myTrStmt->execute([$email]);
+        foreach ($myTrStmt->fetchAll() as $trRow) {
+            $formatted = !empty($trRow['title']) ? formatTrainingRow($trRow) : ['id' => $trRow['training_id'], 'title' => 'Capacitación OnFire', 'date' => '', 'time' => '', 'modality' => 'Guayaquil', 'duration' => ''];
+            $formatted['registeredAt'] = date('d/m/Y H:i', strtotime((string)$trRow['reg_date']));
+            $response['myTrainings'][] = $formatted;
+        }
     }
 }
 

@@ -257,3 +257,68 @@ class QuoteListStore {
 }
 
 export const quoteListStore = new QuoteListStore();
+
+const COMPARE_KEY = 'onfire_compare_v1';
+
+/**
+ * Store ligero para comparar hasta 3 equipos técnicos lado a lado en el catálogo.
+ */
+class CompareStore {
+  constructor() {
+    this.items = this.load();
+  }
+
+  load() {
+    try {
+      const saved = localStorage.getItem(COMPARE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  save() {
+    try {
+      localStorage.setItem(COMPARE_KEY, JSON.stringify(this.items));
+    } catch (e) { /* ignore storage errors */ }
+  }
+
+  getItems() {
+    return [...this.items];
+  }
+
+  getCount() {
+    return this.items.length;
+  }
+
+  hasItem(id) {
+    return this.items.some(i => i.id === id);
+  }
+
+  toggleItem(product) {
+    if (!product) return { added: false, maxReached: false };
+    if (this.hasItem(product.id)) {
+      this.items = this.items.filter(i => i.id !== product.id);
+      this.save();
+      return { added: false, maxReached: false, count: this.items.length };
+    }
+    if (this.items.length >= 3) {
+      return { added: false, maxReached: true, count: this.items.length };
+    }
+    this.items.push(product);
+    this.save();
+    return { added: true, maxReached: false, count: this.items.length };
+  }
+
+  removeItem(id) {
+    this.items = this.items.filter(i => i.id !== id);
+    this.save();
+  }
+
+  clear() {
+    this.items = [];
+    this.save();
+  }
+}
+
+export const compareStore = new CompareStore();

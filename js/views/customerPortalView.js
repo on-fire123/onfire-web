@@ -51,9 +51,7 @@ export const customerPortalView = {
           ? allQuotes
           : allQuotes.filter(q => q.email && q.email.toLowerCase() === user.email.toLowerCase()));
 
-    const myTrainings = store.isBackendMode
-      ? []
-      : allTrainings.slice(0, 2);
+    const myTrainings = store.getMyTrainings(user.email);
 
     return `
       <div class="min-h-screen bg-[#eef1f6] text-neutral-900">

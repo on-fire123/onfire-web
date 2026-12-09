@@ -1,15 +1,5 @@
 (function() {
   "use strict";
-
-
-// ==================== js/data.js ====================
-
-/**
- * ONFIRE - BASE DE DATOS Y CATÁLOGO TÉCNICO
- * Empresa: OnFire (Guayaquil, Ecuador)
- * Especialidad: Protección y sistemas contra incendios, detección, alarma, extinción, capacitación y soluciones técnicas.
- */
-
 const ONFIRE_DATA = {
   company: {
     name: "OnFire Protect",
@@ -28,7 +18,6 @@ const ONFIRE_DATA = {
     },
     hubspotReady: true
   },
-
   categories: [
     {
       id: "deteccion",
@@ -73,7 +62,6 @@ const ONFIRE_DATA = {
       badge: "Ingeniería a Medida"
     }
   ],
-
   brands: [
     {
       name: "Bosch",
@@ -160,7 +148,6 @@ const ONFIRE_DATA = {
       specialty: "Paneles direccionables, detectores y accesorios para proyectos comerciales."
     }
   ],
-
   products: [
     {
       id: "detnov-dod-220",
@@ -169,7 +156,7 @@ const ONFIRE_DATA = {
       brand: "Detnov",
       category: "deteccion",
       categoryName: "Detección de incendios",
-      type: "direct_sale", // direct_sale or quote
+      type: "direct_sale",
       price: 68.50,
       currency: "USD",
       availability: "Disponible",
@@ -263,7 +250,7 @@ const ONFIRE_DATA = {
       brand: "Detnov",
       category: "soluciones",
       categoryName: "Soluciones para proyectos",
-      type: "quote", // quote based
+      type: "quote",
       price: null,
       currency: "USD",
       availability: "Bajo cotización",
@@ -794,7 +781,6 @@ const ONFIRE_DATA = {
       techSheetUrl: "#fichatecnica-puertas-cortafuego"
     }
   ],
-
   kits: [
     {
       id: "kit-local-comercial",
@@ -831,7 +817,6 @@ const ONFIRE_DATA = {
       quoteText: "Solicito cotización para Kit Proyecto Corporativo / Bodega (Central Bosch AVENAR o Jade Bird + dispositivos NFPA 72)."
     }
   ],
-
   solutions: [
     {
       id: "deteccion-inteligente",
@@ -934,7 +919,6 @@ const ONFIRE_DATA = {
       icon: "layers"
     }
   ],
-
   services: [
     {
       id: "asesoria-especializada",
@@ -1003,7 +987,6 @@ const ONFIRE_DATA = {
       ]
     }
   ],
-
   trainings: [
     {
       id: "cap-bosch-avenar",
@@ -1016,7 +999,7 @@ const ONFIRE_DATA = {
       cost: "$402.50 USD · $573.85 (2 pers.)",
       videoUrl: "https://www.youtube.com/shorts/oYi1AN2swC8",
       status: "Inscripciones abiertas",
-      statusType: "open", // open, coming_soon, closed
+      statusType: "open",
       targetAudience: "Ingenieros de proyectos, técnicos integradores y equipos empresariales de seguridad electrónica.",
       summary: "Formación 100% práctica impartida por el Ing. Paúl Chávez para instalar, programar y optimizar paneles Bosch AVENAR 2000 y 8000. Tarifa oficial: $402.50 USD (1 participante) o paquete corporativo $573.85 USD (2 participantes).",
       topics: [
@@ -1100,7 +1083,6 @@ const ONFIRE_DATA = {
       speaker: "Ing. Paúl Chávez & Equipo Técnico OnFire Protect"
     }
   ],
-
   testimonials: [
     {
       author: "Davis León",
@@ -1109,7 +1091,6 @@ const ONFIRE_DATA = {
       quote: "Excelente capacitación en paneles AVENAR 2000–8000. Formación muy práctica, clara y aplicable al trabajo real. Sin duda una gran oportunidad para fortalecer conocimientos y mejorar el desempeño profesional en sistemas de detección y control de incendios. Totalmente recomendada."
     }
   ],
-
   articles: [
     {
       id: "como-funciona-sistema-deteccion",
@@ -1119,11 +1100,8 @@ const ONFIRE_DATA = {
       date: "Guía Técnica OnFire",
       summary: "Conoce los principios de funcionamiento entre los sistemas analógicos direccionables y convencionales, y cómo los sensores ópticos y térmicos identifican un conato en segundos.",
       content: `Un sistema de detección de incendios es el cerebro preventivo de cualquier edificación moderna. Su misión principal es identificar la presencia de calor anómalo, partículas de humo o combustión en su fase más temprana, permitiendo activar protocolos de evacuación y aviso antes de que las llamas tomen fuerza.
-
 En los sistemas **analógicos direccionables**, cada detector actúa como un sensor inteligente que envía continuamente lecturas de valor analógico a la central de control. Esto permite que el panel distinga entre un incremento paulatino de polvo o vapor (que solo requiere limpieza preventiva) y una concentración real de humo combustible. Además, la central indica con nombre exacto el lugar del evento (ej. "Piso 3 - Sala de Servidores").
-
 Por otro lado, los sistemas **convencionales** dividen el edificio en zonas físicas (ej. Zona 1: Planta Baja), siendo una alternativa sumamente costo-eficiente para locales más pequeños donde la inspección visual de la zona es inmediata.
-
 Contar con equipos certificados bajo normativas reconocidas (como NFPA 72 o EN 54) asegura que los tiempos de respuesta y la fiabilidad de las comunicaciones cumplan con los más rigurosos estándares de seguridad humana.`
     },
     {
@@ -1134,16 +1112,12 @@ Contar con equipos certificados bajo normativas reconocidas (como NFPA 72 o EN 5
       date: "Guía Técnica OnFire",
       summary: "Identificar el rol de cada etapa es fundamental para diseñar una protección integral que garantice evacuación oportuna y mitigación efectiva del fuego.",
       content: `A menudo se confunden los términos o se asume que un solo equipo realiza todas las funciones. Sin embargo, una protección integral contra incendios se articula en tres etapas complementarias:
-
 1. **Detección (Identificar):**
 Es la fase sensorial. Los detectores ópticos, térmicos, por aspiración o pulsadores manuales detectan la anomalía inicial y envían la señal a la central. Su objetivo es advertir el peligro cuando aún es controlable.
-
 2. **Alarma y Notificación (Avisar):**
 Es la fase de comunicación humana. Las sirenas acústicas, las campanas, las luces estroboscópicas y los mensajes de voz guían a las personas hacia las salidas de emergencia conforme a la norma NFPA 101. La alarma salva vidas facilitando la evacuación rápida y ordenada.
-
 3. **Extinción y Supresión (Combatir):**
 Es la fase de neutralización física. Comprende desde agentes limpios automáticos (FM-200, FK 5-1-12), sistemas de CO₂, supresión focalizada y aerosol condensado DSPA hasta redes de rociadores. Se activan para contener o extinguir el fuego en el área protegida sin poner en peligro a los ocupantes.
-
 En OnFire Protect asesoramos a empresas y proyectistas para que estas tres fases trabajen en perfecta sincronía, garantizando la seguridad de vidas y la preservación de activos.`
     },
     {
@@ -1154,16 +1128,13 @@ En OnFire Protect asesoramos a empresas y proyectistas para que estas tres fases
       date: "Guía Técnica OnFire",
       summary: "Claves técnicas para el mantenimiento preventivo, inspección periódica de pulsadores y verificación de baterías de respaldo en sistemas de emergencia.",
       content: `Tener instalados los mejores equipos del mercado no es suficiente si el sistema no recibe la atención periódica que exige su naturaleza crítica. La prevención activa requiere disciplina operativa:
-
 * **Inspección visual periódica:** Verificar mensualmente que los detectores no se encuentren tapados por trabajos de pintura, embalajes o tabiques nuevos que alteren el flujo de aire.
 * **Prueba de pulsadores manuales:** Comprobar con la llave de prueba el correcto rearme y la señalización en la central sin necesidad de provocar roturas ni interrupciones operativas prolongadas.
 * **Salud de las baterías de respaldo:** Los sistemas de emergencia deben operar ante caídas de la red eléctrica pública. Es vital medir la tensión y capacidad de carga de las baterías de 12V al menos cada semestre.
 * **Bitácora de eventos:** Toda alarma, avería o desconexión temporal debe quedar documentada con fecha, causa y acción correctiva aplicada.
-
 La seguridad contra incendios es una inversión continua en tranquilidad para su empresa, sus colaboradores y sus clientes.`
     }
   ],
-
   faqs: [
     {
       question: "¿Puedo comprar productos directamente desde la página?",
@@ -1190,7 +1161,6 @@ La seguridad contra incendios es una inversión continua en tranquilidad para su
       answer: "Estamos ubicados en Mucho Lote 2, Av. Costanera C.C. San Antonio, Local 29, Guayaquil, Ecuador, brindando atención técnica, comercialización y despacho de soluciones a nivel nacional."
     }
   ],
-
   whyChooseUs: [
     {
       title: "Más de una década de experiencia",
@@ -1218,7 +1188,6 @@ La seguridad contra incendios es una inversión continua en tranquilidad para su
       icon: "book-open"
     }
   ],
-
   benefits: [
     {
       title: "Productos especializados",
@@ -1242,37 +1211,28 @@ La seguridad contra incendios es una inversión continua en tranquilidad para su
     }
   ]
 };
-
-
-// ==================== js/api.js ====================
-
-/**
- * ONFIRE ECUADOR - CLIENTE HTTP PARA BACKEND PHP/MYSQL EN HOSTINGER
- * Se activa automáticamente cuando el sitio corre bajo http:// o https://.
- */
-
 const apiClient = {
   baseUrl: './api',
-
+  csrfToken: '',
   isHttpProtocol() {
     if (typeof window === 'undefined') return false;
     return window.location.protocol === 'http:' || window.location.protocol === 'https:';
   },
-
   async request(endpoint, options = {}) {
     const url = `${this.baseUrl}/${endpoint}`;
+    const method = String(options.method || 'GET').toUpperCase();
     const fetchOpts = {
-      method: options.method || 'GET',
+      method,
       credentials: 'include',
       headers: {
         ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+        ...(this.csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method) ? { 'X-CSRF-Token': this.csrfToken } : {}),
         ...(options.headers || {})
       },
       body: options.body && !(options.body instanceof FormData) && typeof options.body !== 'string'
         ? JSON.stringify(options.body)
         : options.body
     };
-
     const res = await fetch(url, fetchOpts);
     const text = await res.text();
     let json = null;
@@ -1281,7 +1241,6 @@ const apiClient = {
     } catch (err) {
       throw new Error(`Respuesta inválida del servidor (${res.status})`);
     }
-
     if (!res.ok) {
       const msg = (json && (json.message || json.error)) || `Error HTTP ${res.status}`;
       const error = new Error(msg);
@@ -1289,26 +1248,23 @@ const apiClient = {
       error.payload = json;
       throw error;
     }
-
+    if (json && json.csrfToken) {
+      this.csrfToken = json.csrfToken;
+    }
     return json;
   },
-
   get(endpoint) {
     return this.request(endpoint, { method: 'GET' });
   },
-
   post(endpoint, body) {
     return this.request(endpoint, { method: 'POST', body });
   },
-
   patch(endpoint, body) {
     return this.request(endpoint, { method: 'PATCH', body });
   },
-
   del(endpoint) {
     return this.request(endpoint, { method: 'DELETE' });
   },
-
   async uploadFile(file, folder = 'media') {
     const formData = new FormData();
     formData.append('file', file);
@@ -1319,22 +1275,11 @@ const apiClient = {
     });
   }
 };
-
-
-// ==================== js/authValidation.js ====================
-
-/**
- * ONFIRE ECUADOR - VALIDADORES COMPARTIDOS DE AUTENTICACIÓN (LOGIN Y REGISTRO)
- * Fuente única de verdad en frontend para sanitización, reglas de contraseña,
- * validación de teléfono (Ecuador / E.164), correo corporativo y mensajes de error.
- */
-
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
   'mailinator.com', 'tempmail.com', 'guerrillamail.com', '10minutemail.com',
   'yopmail.com', 'trashmail.com', 'fakeinbox.com', 'sharklasers.com',
   'throwawaymail.com', 'dispostable.com', 'getnada.com', 'example.com', 'test.com'
 ]);
-
 const EMAIL_TYPO_MAP = {
   'gmial.com': 'gmail.com',
   'gmai.com': 'gmail.com',
@@ -1351,19 +1296,16 @@ const EMAIL_TYPO_MAP = {
   'yahooo.com': 'yahoo.com',
   'iclud.com': 'icloud.com'
 };
-
 const COMMON_WEAK_PASSWORDS = new Set([
   '12345678', '123456789', '1234567890', '00000000', '11111111',
   'password', 'password1', 'password123', 'qwerty12', 'qwerty123',
   'admin123', 'admin1234', 'onfire123', 'onfire2026', 'ecuador123',
   'abcdef12', 'abcd1234', 'pass1234', 'contraseña', 'contrasena'
 ]);
-
 const authValidators = {
   normalizeText(val) {
     return String(val || '').replace(/\s+/g, ' ').trim();
   },
-
   validatePersonName(val, label = 'Nombre') {
     const clean = this.normalizeText(val);
     if (!clean) {
@@ -1386,7 +1328,6 @@ const authValidators = {
     }
     return { valid: true, value: clean, message: '' };
   },
-
   validateCompany(val) {
     const clean = this.normalizeText(val);
     if (!clean) {
@@ -1406,14 +1347,12 @@ const authValidators = {
     }
     return { valid: true, value: clean, message: '' };
   },
-
   normalizePhone(val) {
     const raw = String(val || '').trim();
     const hasPlus = raw.startsWith('+');
     const digitsOnly = raw.replace(/\D/g, '');
     return hasPlus ? `+${digitsOnly}` : digitsOnly;
   },
-
   validatePhone(val) {
     const raw = String(val || '').trim();
     if (!raw) {
@@ -1422,19 +1361,14 @@ const authValidators = {
     if (!/^[+\d\s().-]+$/.test(raw)) {
       return { valid: false, value: raw, message: 'El teléfono solo puede contener números, espacios, paréntesis, guiones o "+".' };
     }
-
     const normalized = this.normalizePhone(raw);
     const digits = normalized.replace(/^\+/, '');
-
-    // Bloquear secuencias repetidas o triviales
     if (/^(\d)\1{6,}$/.test(digits) || ['0999999999', '0900000000', '0912345678', '123456789', '1234567890'].includes(digits)) {
       return { valid: false, value: normalized, message: 'Ingresa un número de teléfono real.' };
     }
-
     const isEcMobile = /^09\d{8}$/.test(normalized) || /^\+5939\d{8}$/.test(normalized);
     const isEcLandline = /^0[2-7]\d{7}$/.test(normalized) || /^\+593[2-7]\d{7}$/.test(normalized);
     const isInternational = /^\+[1-9]\d{7,14}$/.test(normalized) && !normalized.startsWith('+5930');
-
     if (!isEcMobile && !isEcLandline && !isInternational) {
       if (normalized.startsWith('+5930')) {
         return { valid: false, value: normalized, message: 'Con prefijo +593 omite el cero inicial (ej. +593 99 123 4567).' };
@@ -1445,14 +1379,11 @@ const authValidators = {
         message: 'Ingresa un celular de Ecuador válido (10 dígitos iniciando con 09) o número internacional (+código).'
       };
     }
-
     return { valid: true, value: normalized, message: '' };
   },
-
   validateEmail(val, options = {}) {
     const { allowDisposable = false } = options;
     const raw = String(val || '').trim().toLowerCase();
-
     if (!raw) {
       return { valid: false, value: '', message: 'Ingresa tu correo electrónico.', suggestion: '' };
     }
@@ -1462,12 +1393,10 @@ const authValidators = {
     if (raw.length > 190) {
       return { valid: false, value: raw, message: 'El correo electrónico es demasiado largo.', suggestion: '' };
     }
-
     const parts = raw.split('@');
     if (parts.length !== 2) {
       return { valid: false, value: raw, message: 'Formato de correo inválido (ej. nombre@empresa.ec).', suggestion: '' };
     }
-
     const [local, domain] = parts;
     if (!local || local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
       return { valid: false, value: raw, message: 'El usuario del correo electrónico no es válido.', suggestion: '' };
@@ -1478,7 +1407,6 @@ const authValidators = {
     if (!/^[^\s@<>()[\]\\,;:"']+@[^\s@<>()[\]\\,;:"']+\.[a-zA-Z]{2,24}$/.test(raw)) {
       return { valid: false, value: raw, message: 'Ingresa un correo electrónico válido (ej. correo@empresa.ec).', suggestion: '' };
     }
-
     if (!allowDisposable && DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
       return {
         valid: false,
@@ -1487,20 +1415,16 @@ const authValidators = {
         suggestion: ''
       };
     }
-
     const suggestedDomain = EMAIL_TYPO_MAP[domain] || '';
     const suggestion = suggestedDomain ? `${local}@${suggestedDomain}` : '';
-
     return { valid: true, value: raw, message: '', suggestion };
   },
-
   evaluatePassword(password, context = {}) {
     const pwd = String(password || '');
     const firstName = this.normalizeText(context.firstName || '').toLowerCase();
     const lastName = this.normalizeText(context.lastName || '').toLowerCase();
     const emailLocal = String(context.email || '').trim().toLowerCase().split('@')[0] || '';
     const pwdLower = pwd.toLowerCase();
-
     const minLength = pwd.length >= 8;
     const maxLength = pwd.length <= 72;
     const hasUpper = /[A-ZÁÉÍÓÚÑ]/.test(pwd);
@@ -1510,12 +1434,10 @@ const authValidators = {
     const noSpaces = !/\s/.test(pwd);
     const isRepeating = pwd.length > 0 && /^(.)\1+$/.test(pwd);
     const isCommon = COMMON_WEAK_PASSWORDS.has(pwdLower) || isRepeating;
-
     const containsFirst = firstName.length >= 3 && pwdLower.includes(firstName);
     const containsLast = lastName.length >= 3 && pwdLower.includes(lastName);
     const containsEmailLocal = emailLocal.length >= 3 && pwdLower.includes(emailLocal);
     const notPersonal = !containsFirst && !containsLast && !containsEmailLocal;
-
     let score = 0;
     if (minLength) score += 1;
     if (hasUpper && hasLower) score += 1;
@@ -1524,10 +1446,8 @@ const authValidators = {
     if (isCommon || !noSpaces || !notPersonal) {
       score = Math.min(score, 1);
     }
-
     const strengthLabels = ['Muy débil', 'Débil', 'Media', 'Fuerte', 'Muy fuerte'];
     const valid = minLength && maxLength && hasUpper && hasLower && hasNumber && noSpaces && !isCommon && notPersonal;
-
     let message = '';
     if (!pwd) {
       message = 'Ingresa una contraseña segura.';
@@ -1546,7 +1466,6 @@ const authValidators = {
     } else if (!notPersonal) {
       message = 'Por seguridad, la contraseña no debe contener tu nombre, apellido o usuario del correo.';
     }
-
     return {
       valid,
       score,
@@ -1565,21 +1484,18 @@ const authValidators = {
       message
     };
   },
-
   validateLoginForm({ email, password }) {
     const errors = {};
     const emailRes = this.validateEmail(email, { allowDisposable: true });
     if (!emailRes.valid) {
       errors.email = emailRes.message;
     }
-
     const pwd = String(password || '');
     if (!pwd) {
       errors.password = 'Ingresa tu contraseña.';
     } else if (pwd.length > 128) {
       errors.password = 'La contraseña excede la longitud máxima permitida.';
     }
-
     const firstInvalidField = errors.email ? 'email' : (errors.password ? 'password' : null);
     return {
       valid: Object.keys(errors).length === 0,
@@ -1592,46 +1508,35 @@ const authValidators = {
       }
     };
   },
-
   validateRegisterForm({ firstName, lastName, company, phone, email, password, confirmPassword, acceptTerms }) {
     const errors = {};
-
     const firstRes = this.validatePersonName(firstName, 'Nombre');
     if (!firstRes.valid) errors.firstName = firstRes.message;
-
     const lastRes = this.validatePersonName(lastName, 'Apellido');
     if (!lastRes.valid) errors.lastName = lastRes.message;
-
     const companyRes = this.validateCompany(company);
     if (!companyRes.valid) errors.company = companyRes.message;
-
     const phoneRes = this.validatePhone(phone);
     if (!phoneRes.valid) errors.phone = phoneRes.message;
-
     const emailRes = this.validateEmail(email, { allowDisposable: false });
     if (!emailRes.valid) errors.email = emailRes.message;
-
     const pwdEval = this.evaluatePassword(password, {
       firstName: firstRes.value,
       lastName: lastRes.value,
       email: emailRes.value
     });
     if (!pwdEval.valid) errors.password = pwdEval.message;
-
     const confirmStr = String(confirmPassword || '');
     if (!confirmStr) {
       errors.confirmPassword = 'Confirma tu contraseña.';
     } else if (String(password || '') !== confirmStr) {
       errors.confirmPassword = 'Las contraseñas no coinciden.';
     }
-
     if (acceptTerms === false) {
       errors.acceptTerms = 'Debes aceptar las políticas comerciales y términos de uso.';
     }
-
     const order = ['firstName', 'lastName', 'company', 'phone', 'email', 'password', 'confirmPassword', 'acceptTerms'];
     const firstInvalidField = order.find(k => Boolean(errors[k])) || null;
-
     return {
       valid: Object.keys(errors).length === 0,
       errors,
@@ -1648,10 +1553,6 @@ const authValidators = {
       }
     };
   },
-
-  // ==========================================
-  // DOCUMENTOS FISCALES ECUADOR (CÉDULA / RUC / PASAPORTE)
-  // ==========================================
   validateEcuadorCedula(raw) {
     const clean = String(raw || '').replace(/[\s-]/g, '').trim();
     if (!/^\d{10}$/.test(clean)) {
@@ -1678,7 +1579,6 @@ const authValidators = {
     }
     return { valid: true, value: clean, message: '' };
   },
-
   validateEcuadorRuc(raw) {
     const clean = String(raw || '').replace(/[\s-]/g, '').trim();
     if (!/^\d{13}$/.test(clean)) {
@@ -1689,8 +1589,6 @@ const authValidators = {
       return { valid: false, value: clean, message: 'Los dos primeros dígitos del RUC no corresponden a una provincia válida.' };
     }
     const third = parseInt(clean[2], 10);
-
-    // Persona natural (tercer dígito 0-5)
     if (third < 6) {
       const cedRes = this.validateEcuadorCedula(clean.slice(0, 10));
       if (!cedRes.valid) {
@@ -1701,8 +1599,6 @@ const authValidators = {
       }
       return { valid: true, value: clean, message: '' };
     }
-
-    // Entidad pública (tercer dígito 6)
     if (third === 6) {
       if (clean.slice(9) === '0000') {
         return { valid: false, value: clean, message: 'El establecimiento del RUC público no puede ser 0000.' };
@@ -1717,8 +1613,6 @@ const authValidators = {
       }
       return { valid: true, value: clean, message: '' };
     }
-
-    // Sociedad privada / extranjera (tercer dígito 9)
     if (third === 9) {
       if (clean.slice(10) === '000') {
         return { valid: false, value: clean, message: 'El establecimiento del RUC jurídico no puede ser 000.' };
@@ -1733,10 +1627,8 @@ const authValidators = {
       }
       return { valid: true, value: clean, message: '' };
     }
-
     return { valid: false, value: clean, message: 'El tercer dígito del RUC no es válido en Ecuador.' };
   },
-
   validateTaxDocument(docType, raw) {
     const type = String(docType || 'RUC').trim();
     const clean = String(raw || '').trim();
@@ -1749,14 +1641,12 @@ const authValidators = {
     if (type === 'RUC') {
       return this.validateEcuadorRuc(clean);
     }
-    // Pasaporte
     const upper = clean.toUpperCase();
     if (!/^[A-Z0-9-]{5,20}$/.test(upper)) {
       return { valid: false, value: upper, message: 'Ingresa un número de pasaporte válido (5 a 20 caracteres alfanuméricos).' };
     }
     return { valid: true, value: upper, message: '' };
   },
-
   validateRequiredText(raw, label, minLen = 2, maxLen = 200) {
     const clean = this.normalizeText(raw);
     if (!clean) {
@@ -1773,7 +1663,6 @@ const authValidators = {
     }
     return { valid: true, value: clean, message: '' };
   },
-
   validateFileAttachment(file, options = {}) {
     if (!file) return { valid: true, message: '' };
     const allowedExts = options.allowedExts || ['pdf', 'jpg', 'jpeg', 'png', 'webp'];
@@ -1794,20 +1683,6 @@ const authValidators = {
     return { valid: true, message: '' };
   }
 };
-
-
-// ==================== js/store.js ====================
-
-/**
- * ONFIRE - GESTOR DE ESTADO CENTRAL Y PERSISTENCIA (STORE)
- * Administra catálogo dinámico, pedidos, cotizaciones, clientes, configuración web (CMS) y autenticación.
- */
-
-
-
-
-
-// Claves de almacenamiento local
 const KEYS = {
   CONFIG: 'onfire_site_config_v2',
   PRODUCTS: 'onfire_products_v2',
@@ -1821,10 +1696,9 @@ const KEYS = {
   USERS: 'onfire_users_v2',
   AUTH: 'onfire_auth_v2',
   ACTIVITY: 'onfire_activity_v2',
-  MEDIA: 'onfire_media_v2'
+  MEDIA: 'onfire_media_v2',
+  TRAINING_REGS: 'onfire_training_regs_v2'
 };
-
-// Configuración inicial del sitio web (CMS)
 const DEFAULT_SITE_CONFIG = {
   version: 3,
   banner: {
@@ -1909,8 +1783,6 @@ const DEFAULT_SITE_CONFIG = {
     previewKey: "onfire-preview"
   }
 };
-
-// Pedidos demo pre-cargados
 const DEFAULT_ORDERS = [
   {
     orderNumber: "ONF-1024",
@@ -1984,8 +1856,6 @@ const DEFAULT_ORDERS = [
     total: 319.70
   }
 ];
-
-// Cotizaciones demo (Pipeline)
 const DEFAULT_QUOTES = [
   {
     code: "COT-2026-8812",
@@ -1997,7 +1867,7 @@ const DEFAULT_QUOTES = [
     requestType: "Extinción",
     solution: "Supresión por Aerosol Condensado DSPA",
     description: "Requerimos protección focalizada para 6 tableros eléctricos principales de distribución y 4 racks de servidores críticos sin utilizar agua ni tuberías.",
-    status: "En evaluación", // Nueva, Contactada, En evaluación, Preparando propuesta, Cotización enviada, Negociación, Ganada, Perdida
+    status: "En evaluación",
     stage: "evaluacion",
     assignedTo: "Ing. Especialista OnFire",
     estimatedValue: 4800,
@@ -2115,8 +1985,6 @@ const DEFAULT_QUOTES = [
     notes: []
   }
 ];
-
-// Clientes 360° demo
 const DEFAULT_CUSTOMERS = [
   {
     id: "CLI-001",
@@ -2187,15 +2055,13 @@ const DEFAULT_CUSTOMERS = [
     notes: "Interesados en extinción DSPA para tableros eléctricos de planta procesadora."
   }
 ];
-
-// Usuarios para autenticación demo
 const DEFAULT_USERS = [
   {
     id: "usr-admin",
     name: "Carlos Méndez",
     role: "ADMIN",
     email: "admin@onfire.ec",
-    password: "admin", // Demo simplificada
+    password: "admin",
     avatar: "CM",
     roleTitle: "Administrador General",
     status: "Activo",
@@ -2215,15 +2081,12 @@ const DEFAULT_USERS = [
     lastLogin: "20/10/2026 15:30"
   }
 ];
-
-// Registro de actividad
 const DEFAULT_ACTIVITY = [
   { id: "act-1", admin: "Carlos Méndez", action: "Publicó cambios en Página de Inicio (Hero)", date: "21/10/2026 07:10", ip: "190.152.14.88" },
   { id: "act-2", admin: "Sistema", action: "Nuevo pedido #ONF-1024 registrado por Roberto Alvarado", date: "20/10/2026 15:42", ip: "186.42.110.12" },
   { id: "act-3", admin: "Carlos Méndez", action: "Actualizó estado de cotización COT-2026-8809 a 'Ganada'", date: "20/10/2026 12:00", ip: "190.152.14.88" },
   { id: "act-4", admin: "Carlos Méndez", action: "Creó nueva capacitación técnica 'Supresión DSPA'", date: "19/10/2026 16:20", ip: "190.152.14.88" }
 ];
-
 class OnFireStore {
   constructor() {
     this.subscribers = [];
@@ -2239,6 +2102,7 @@ class OnFireStore {
       customers: [],
       users: [],
       trainings: null,
+      myTrainings: [],
       leads: [],
       messages: [],
       media: [],
@@ -2246,7 +2110,6 @@ class OnFireStore {
     };
     this.init();
   }
-
   async hydrateFromBackend() {
     if (!apiClient.isHttpProtocol()) {
       return false;
@@ -2271,6 +2134,7 @@ class OnFireStore {
           customers: Array.isArray(res.customers) ? res.customers : [],
           users: Array.isArray(res.users) ? res.users : [],
           trainings: Array.isArray(res.trainings) && res.trainings.length ? res.trainings : ONFIRE_DATA.trainings,
+          myTrainings: Array.isArray(res.myTrainings) ? res.myTrainings : [],
           leads: Array.isArray(res.leads) ? res.leads : [],
           messages: Array.isArray(res.messages) ? res.messages : [],
           media: Array.isArray(res.media) ? res.media : [],
@@ -2285,14 +2149,11 @@ class OnFireStore {
     }
     return false;
   }
-
   init() {
-    // Si no existen en localStorage, cargar los valores por defecto
     const existingCfg = this.load(KEYS.CONFIG);
     if (!existingCfg) {
       this.save(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
     } else if ((existingCfg.version || 2) < 3 && existingCfg.home && existingCfg.home.hero) {
-      // Migrar textos por defecto largos de v2 a v3 sin pisar ediciones personalizadas
       if (existingCfg.home.hero.title === "Tecnología y soluciones para una protección contra incendios más inteligente") {
         existingCfg.home.hero.title = DEFAULT_SITE_CONFIG.home.hero.title;
         existingCfg.home.hero.subtitle = DEFAULT_SITE_CONFIG.home.hero.subtitle;
@@ -2323,7 +2184,6 @@ class OnFireStore {
       this.save(KEYS.TRAININGS, ONFIRE_DATA.trainings);
     }
   }
-
   load(key, fallback = null) {
     try {
       const data = localStorage.getItem(key);
@@ -2333,7 +2193,6 @@ class OnFireStore {
       return fallback;
     }
   }
-
   save(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
@@ -2342,31 +2201,24 @@ class OnFireStore {
       console.warn(`Error al guardar clave ${key} en localStorage:`, e);
     }
   }
-
   subscribe(callback) {
     this.subscribers.push(callback);
     return () => {
       this.subscribers = this.subscribers.filter(fn => fn !== callback);
     };
   }
-
   notify(key, data) {
     this.subscribers.forEach(fn => {
       try { fn(key, data); } catch (err) { console.error('Error en suscriptor store:', err); }
     });
     window.dispatchEvent(new CustomEvent('onfire:store-updated', { detail: { key, data } }));
   }
-
-  // ==========================================
-  // CONFIGURACIÓN WEB (CMS)
-  // ==========================================
   getSiteConfig() {
     if (this.isBackendMode && this.memoryState.config) {
       return this.memoryState.config;
     }
     return this.load(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
   }
-
   saveSiteConfig(newConfig) {
     if (this.isBackendMode) {
       this.memoryState.config = newConfig;
@@ -2381,26 +2233,19 @@ class OnFireStore {
     this.logActivity("Actualizó la configuración web del sitio");
     return Promise.resolve(true);
   }
-
   getDefaultSiteConfig() {
     return JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
   }
-
-  // ==========================================
-  // PRODUCTOS
-  // ==========================================
   getProducts() {
     if (this.isBackendMode && Array.isArray(this.memoryState.products)) {
       return this.memoryState.products;
     }
     return this.load(KEYS.PRODUCTS, ONFIRE_DATA.products);
   }
-
   getProductById(id) {
     const products = this.getProducts();
     return products.find(p => p.id === id || p.slug === id) || null;
   }
-
   saveProduct(productData) {
     if (this.isBackendMode) {
       const products = [...this.getProducts()];
@@ -2415,7 +2260,6 @@ class OnFireStore {
       }
       this.memoryState.products = products;
       this.notify(KEYS.PRODUCTS, products);
-
       apiClient.post('products.php', { ...productData, isNew: idx === -1 })
         .then(res => {
           if (res && res.product) {
@@ -2425,15 +2269,12 @@ class OnFireStore {
         .catch(err => console.error('Error guardando producto:', err));
       return true;
     }
-
     let products = this.getProducts();
     const existingIndex = products.findIndex(p => p.id === productData.id);
-
     if (existingIndex > -1) {
       products[existingIndex] = { ...products[existingIndex], ...productData };
       this.logActivity(`Actualizó producto: ${productData.name}`);
     } else {
-      // Nuevo producto
       const newId = productData.id || 'prod-' + Date.now();
       const newProd = {
         id: newId,
@@ -2448,11 +2289,9 @@ class OnFireStore {
       products.unshift(newProd);
       this.logActivity(`Creó nuevo producto: ${newProd.name}`);
     }
-
     this.save(KEYS.PRODUCTS, products);
     return true;
   }
-
   deleteProduct(id) {
     if (this.isBackendMode) {
       this.memoryState.products = this.getProducts().filter(prod => prod.id !== id);
@@ -2462,7 +2301,6 @@ class OnFireStore {
         .catch(err => console.error('Error eliminando producto:', err));
       return true;
     }
-
     let products = this.getProducts();
     const p = products.find(prod => prod.id === id);
     products = products.filter(prod => prod.id !== id);
@@ -2470,17 +2308,12 @@ class OnFireStore {
     if (p) this.logActivity(`Eliminó producto: ${p.name}`);
     return true;
   }
-
-  // ==========================================
-  // PEDIDOS
-  // ==========================================
   getOrders() {
     if (this.isBackendMode) {
       return this.memoryState.orders || [];
     }
     return this.load(KEYS.ORDERS, DEFAULT_ORDERS);
   }
-
   async addOrder(order) {
     if (this.isBackendMode) {
       const res = await apiClient.post('orders.php', order);
@@ -2492,17 +2325,13 @@ class OnFireStore {
       await this.hydrateFromBackend();
       return true;
     }
-
     const orders = this.getOrders();
     orders.unshift(order);
     this.save(KEYS.ORDERS, orders);
     this.logActivity(`Nuevo pedido recibido: #${order.orderNumber} por $${order.total.toFixed(2)} USD`);
-
-    // Sincronizar / crear cliente si no existe
     this.syncCustomerFromOrder(order);
     return true;
   }
-
   updateOrderStatus(orderNumber, newStatus, newPaymentStatus = null) {
     if (this.isBackendMode) {
       const orders = [...(this.memoryState.orders || [])];
@@ -2518,7 +2347,6 @@ class OnFireStore {
         .catch(err => console.error('Error actualizando pedido:', err));
       return true;
     }
-
     const orders = this.getOrders();
     const idx = orders.findIndex(o => o.orderNumber === orderNumber);
     if (idx > -1) {
@@ -2530,17 +2358,12 @@ class OnFireStore {
     }
     return false;
   }
-
-  // ==========================================
-  // COTIZACIONES
-  // ==========================================
   getQuotes() {
     if (this.isBackendMode) {
       return this.memoryState.quotes || [];
     }
     return this.load(KEYS.QUOTES, DEFAULT_QUOTES);
   }
-
   addQuote(quote) {
     if (this.isBackendMode) {
       this.memoryState.quotes = [quote, ...(this.memoryState.quotes || [])];
@@ -2550,14 +2373,12 @@ class OnFireStore {
         .catch(err => console.error('Error guardando cotización:', err));
       return true;
     }
-
     const quotes = this.getQuotes();
     quotes.unshift(quote);
     this.save(KEYS.QUOTES, quotes);
     this.logActivity(`Nueva solicitud de cotización recibida: #${quote.code} (${quote.company})`);
     return true;
   }
-
   updateQuoteStatus(code, newStatus, newStage = null) {
     if (this.isBackendMode) {
       const quotes = [...(this.memoryState.quotes || [])];
@@ -2573,7 +2394,6 @@ class OnFireStore {
         .catch(err => console.error('Error actualizando cotización:', err));
       return true;
     }
-
     const quotes = this.getQuotes();
     const idx = quotes.findIndex(q => q.code === code);
     if (idx > -1) {
@@ -2585,7 +2405,6 @@ class OnFireStore {
     }
     return false;
   }
-
   addQuoteNote(code, noteText, author = "Admin") {
     if (this.isBackendMode) {
       const quotes = [...(this.memoryState.quotes || [])];
@@ -2601,7 +2420,6 @@ class OnFireStore {
         .catch(err => console.error('Error agregando nota:', err));
       return true;
     }
-
     const quotes = this.getQuotes();
     const idx = quotes.findIndex(q => q.code === code);
     if (idx > -1) {
@@ -2616,17 +2434,12 @@ class OnFireStore {
     }
     return false;
   }
-
-  // ==========================================
-  // CLIENTES
-  // ==========================================
   getCustomers() {
     if (this.isBackendMode) {
       return this.memoryState.customers || [];
     }
     return this.load(KEYS.CUSTOMERS, DEFAULT_CUSTOMERS);
   }
-
   async syncCustomersFromBackend() {
     if (!this.isBackendMode) return this.getCustomers();
     try {
@@ -2641,7 +2454,6 @@ class OnFireStore {
     }
     return this.getCustomers();
   }
-
   saveCustomer(custData) {
     if (this.isBackendMode) {
       const existing = [...(this.memoryState.customers || [])];
@@ -2664,12 +2476,10 @@ class OnFireStore {
     this.logActivity(`Registró cliente CRM: ${custData.name}`);
     return true;
   }
-
   syncCustomerFromOrder(order) {
     const customers = this.getCustomers();
     const email = order.customer.email.toLowerCase();
     const existing = customers.find(c => c.email.toLowerCase() === email);
-
     if (existing) {
       existing.ordersCount = (existing.ordersCount || 0) + 1;
       existing.totalSpent = (existing.totalSpent || 0) + (order.total || 0);
@@ -2693,20 +2503,14 @@ class OnFireStore {
         notes: "Registrado automáticamente a través de compra en línea."
       });
     }
-
     this.save(KEYS.CUSTOMERS, customers);
   }
-
-  // ==========================================
-  // CAPACITACIONES
-  // ==========================================
   getTrainings() {
     if (this.isBackendMode && Array.isArray(this.memoryState.trainings)) {
       return this.memoryState.trainings;
     }
     return this.load(KEYS.TRAININGS, ONFIRE_DATA.trainings);
   }
-
   saveTraining(trainingData) {
     if (this.isBackendMode) {
       apiClient.post('trainings.php', trainingData)
@@ -2730,7 +2534,6 @@ class OnFireStore {
       this.save(KEYS.TRAININGS, trainings);
     }
   }
-
   registerTraining(regData) {
     if (this.isBackendMode) {
       return apiClient.post('trainings.php?action=register', regData)
@@ -2746,6 +2549,11 @@ class OnFireStore {
     }
     const trainings = this.getTrainings();
     const idx = trainings.findIndex(t => t.id === regData.trainingId);
+    const regs = this.load(KEYS.TRAINING_REGS, []);
+    const cleanEmail = String(regData.email || '').trim().toLowerCase();
+    if (cleanEmail && regs.some(r => r.trainingId === regData.trainingId && String(r.email || '').toLowerCase() === cleanEmail)) {
+      return Promise.resolve({ success: false, field: 'email', message: 'Este correo ya está inscrito en esta capacitación.' });
+    }
     if (idx > -1) {
       if ((trainings[idx].statusType || 'open') !== 'open') {
         return Promise.resolve({ success: false, message: 'Las inscripciones para esta actividad no están abiertas.' });
@@ -2756,9 +2564,46 @@ class OnFireStore {
       trainings[idx].enrolled = (trainings[idx].enrolled || 0) + 1;
       this.save(KEYS.TRAININGS, trainings);
     }
+    regs.unshift({
+      ...regData,
+      email: cleanEmail,
+      registeredAt: new Date().toLocaleDateString('es-EC') + ' ' + new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })
+    });
+    this.save(KEYS.TRAINING_REGS, regs);
     return Promise.resolve({ success: true });
   }
-
+  getMyTrainings(email) {
+    if (this.isBackendMode) {
+      return Array.isArray(this.memoryState.myTrainings) ? this.memoryState.myTrainings : [];
+    }
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return [];
+    const regs = this.load(KEYS.TRAINING_REGS, []);
+    const allTr = this.getTrainings();
+    return regs
+      .filter(r => String(r.email || '').toLowerCase() === cleanEmail)
+      .map(r => {
+        const base = allTr.find(t => t.id === r.trainingId) || {};
+        return {
+          ...base,
+          id: r.trainingId,
+          title: base.title || r.trainingTitle || 'Capacitación OnFire',
+          date: base.date || 'Consultar fechas',
+          time: base.time || '',
+          modality: base.modality || 'Guayaquil',
+          duration: base.duration || '',
+          registeredAt: r.registeredAt || ''
+        };
+      });
+  }
+  protectedMediaUrl(path) {
+    const raw = String(path || '').trim();
+    if (!raw) return '#';
+    if (this.isBackendMode && /^uploads\/(receipts|quotes)\//.test(raw)) {
+      return `./api/media.php?action=download&path=${encodeURIComponent(raw)}`;
+    }
+    return this.safeUrl(raw, '#');
+  }
   async getTrainingRegistrations(trainingId) {
     if (this.isBackendMode) {
       const res = await apiClient.get(`trainings.php?action=registrations&trainingId=${encodeURIComponent(trainingId)}`);
@@ -2766,7 +2611,6 @@ class OnFireStore {
     }
     return [];
   }
-
   getArticles() {
     const cfg = this.getSiteConfig();
     if (cfg && Array.isArray(cfg.articles) && cfg.articles.length > 0) {
@@ -2774,7 +2618,6 @@ class OnFireStore {
     }
     return ONFIRE_DATA.articles || [];
   }
-
   saveArticle(article) {
     const cfg = JSON.parse(JSON.stringify(this.getSiteConfig()));
     const current = this.getArticles();
@@ -2791,7 +2634,6 @@ class OnFireStore {
     cfg.articles = [newArt, ...current];
     return this.saveSiteConfig(cfg);
   }
-
   async createUser(userData) {
     if (this.isBackendMode) {
       const res = await apiClient.post('users.php', userData);
@@ -2816,7 +2658,6 @@ class OnFireStore {
     this.save(KEYS.USERS, users);
     return { success: true, user: newUser };
   }
-
   async toggleUserStatus(userId, nextStatus) {
     if (this.isBackendMode) {
       const res = await apiClient.patch('users.php', { id: userId, status: nextStatus });
@@ -2831,7 +2672,6 @@ class OnFireStore {
     }
     return { success: true };
   }
-
   async updateProfile(profileData) {
     if (this.isBackendMode) {
       const res = await apiClient.post('auth.php?action=update_profile', profileData);
@@ -2850,7 +2690,6 @@ class OnFireStore {
     }
     return { success: true, user };
   }
-
   async changePassword(currentPassword, newPassword, confirmPassword) {
     if (this.isBackendMode || apiClient.isHttpProtocol()) {
       return apiClient.post('auth.php?action=change_password', { currentPassword, newPassword, confirmPassword })
@@ -2887,7 +2726,6 @@ class OnFireStore {
     this.logActivity('Cambió su contraseña personal', current.name);
     return { success: true, message: 'Tu contraseña se actualizó correctamente.' };
   }
-
   downloadCsv(filename, headers, rows) {
     const esc = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
     const csvLines = [headers.map(esc).join(',')].concat(rows.map(r => r.map(esc).join(',')));
@@ -2901,24 +2739,18 @@ class OnFireStore {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
-
-  // ==========================================
-  // LEADS, MENSAJES & MEDIOS (ARCHIVOS)
-  // ==========================================
   getLeads() {
     if (this.isBackendMode) {
       return this.memoryState.leads || [];
     }
     return this.load(KEYS.LEADS, []);
   }
-
   getMessages() {
     if (this.isBackendMode) {
       return this.memoryState.messages || [];
     }
     return this.load(KEYS.MESSAGES, []);
   }
-
   submitContactMessage(contactData) {
     if (this.isBackendMode) {
       return apiClient.post('leads.php', contactData)
@@ -2940,7 +2772,6 @@ class OnFireStore {
     this.save(KEYS.MESSAGES, msgs);
     return Promise.resolve({ success: true });
   }
-
   getMedia() {
     if (this.isBackendMode) {
       return this.memoryState.media || [];
@@ -2953,7 +2784,6 @@ class OnFireStore {
       { id: "m-5", name: "prod-pcd-100.svg", type: "SVG", size: "3.1 KB", path: "assets/images/prod-pcd-100.svg", folder: "assets" }
     ]);
   }
-
   async uploadFile(file, folder = 'media') {
     if (!file) return { success: false, error: 'Archivo vacío' };
     if (this.isBackendMode) {
@@ -2964,7 +2794,6 @@ class OnFireStore {
       }
       return res;
     }
-    // Fallback local en file:/// para demostración offline
     const fakeUrl = 'uploads/' + folder + '/' + file.name.replace(/\s+/g, '_');
     const localFile = {
       id: 'med-' + Date.now(),
@@ -2980,7 +2809,6 @@ class OnFireStore {
     this.save(KEYS.MEDIA, media);
     return { success: true, url: fakeUrl, file: localFile };
   }
-
   async deleteMedia(id) {
     if (this.isBackendMode) {
       await apiClient.del(`media.php?id=${encodeURIComponent(id)}`);
@@ -2992,17 +2820,12 @@ class OnFireStore {
     this.save(KEYS.MEDIA, media);
     return true;
   }
-
-  // ==========================================
-  // REGISTRO DE ACTIVIDAD
-  // ==========================================
   getActivity() {
     if (this.isBackendMode) {
       return this.memoryState.activity || [];
     }
     return this.load(KEYS.ACTIVITY, DEFAULT_ACTIVITY);
   }
-
   logActivity(actionText, adminName = null) {
     if (this.isBackendMode) {
       return;
@@ -3012,7 +2835,6 @@ class OnFireStore {
     const activity = this.getActivity();
     const now = new Date();
     const dateStr = now.toLocaleDateString('es-EC') + ' ' + now.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
-
     activity.unshift({
       id: "act-" + Date.now(),
       admin: admin,
@@ -3020,28 +2842,20 @@ class OnFireStore {
       date: dateStr,
       ip: "190.152.14.88"
     });
-
-    // Mantener los últimos 50 eventos
     this.save(KEYS.ACTIVITY, activity.slice(0, 50));
   }
-
-  // ==========================================
-  // AUTENTICACIÓN & SESIÓN
-  // ==========================================
   getUsers() {
     if (this.isBackendMode) {
       return this.memoryState.users || [];
     }
     return this.load(KEYS.USERS, DEFAULT_USERS);
   }
-
   getCurrentUser() {
     if (this.isBackendMode || apiClient.isHttpProtocol()) {
       return this.memoryState.user || null;
     }
     return this.load(KEYS.AUTH, null);
   }
-
   getGoogleSuite() {
     return this.memoryState.googleSuite || {
       googleClientId: this.getGoogleClientId(),
@@ -3050,32 +2864,26 @@ class OnFireStore {
       geminiEnabled: false
     };
   }
-
   getGoogleClientId() {
     const suite = this.memoryState.googleSuite;
     return (suite && suite.googleClientId) || (this.memoryState.authProviders && this.memoryState.authProviders.googleClientId) || '';
   }
-
   isMaintenanceActive() {
     const cfg = this.getSiteConfig();
     return Boolean(cfg && cfg.maintenance && cfg.maintenance.enabled);
   }
-
   hasMaintenanceBypass(queryParams = {}) {
     const user = this.getCurrentUser();
     if (user && user.role === 'ADMIN') {
       return true;
     }
-
     const cfg = this.getSiteConfig();
     const expectedKey = String((cfg && cfg.maintenance && cfg.maintenance.previewKey) || 'onfire-preview').trim();
     if (!expectedKey) return false;
-
     const searchPreview = typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search || '').get('preview')
       : null;
     const candidate = (queryParams && queryParams.preview) || searchPreview || '';
-
     try {
       if (candidate && candidate === expectedKey) {
         sessionStorage.setItem('onfire_preview_bypass', expectedKey);
@@ -3086,25 +2894,21 @@ class OnFireStore {
       return candidate === expectedKey;
     }
   }
-
   clearMaintenanceBypass() {
     try {
       sessionStorage.removeItem('onfire_preview_bypass');
     } catch (_) {}
   }
-
   initGoogleAnalytics() {
     const suite = this.getGoogleSuite();
     const id = String(suite.ga4MeasurementId || '').trim();
     if (!id || !/^G-[A-Z0-9]+$/i.test(id)) return;
     if (window._onfireGaInitializedId === id) return;
     window._onfireGaInitializedId = id;
-
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
     window.gtag('config', id, { send_page_view: false });
-
     if (!document.querySelector(`script[src*="googletagmanager.com/gtag/js?id=${id}"]`)) {
       const s = document.createElement('script');
       s.async = true;
@@ -3112,7 +2916,6 @@ class OnFireStore {
       document.head.appendChild(s);
     }
   }
-
   trackPageView(path = '/', title = '') {
     if (typeof window.gtag === 'function' && window._onfireGaInitializedId) {
       window.gtag('event', 'page_view', {
@@ -3122,13 +2925,11 @@ class OnFireStore {
       });
     }
   }
-
   trackEvent(eventName, params = {}) {
     if (typeof window.gtag === 'function' && window._onfireGaInitializedId) {
       window.gtag('event', eventName, params);
     }
   }
-
   loadGoogleMapsScript() {
     const apiKey = String(this.getGoogleSuite().googleMapsApiKey || '').trim();
     if (!apiKey) return Promise.resolve(false);
@@ -3136,7 +2937,6 @@ class OnFireStore {
       return Promise.resolve(true);
     }
     if (this._googleMapsPromise) return this._googleMapsPromise;
-
     this._googleMapsPromise = new Promise((resolve) => {
       const s = document.createElement('script');
       s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&language=es`;
@@ -3148,7 +2948,6 @@ class OnFireStore {
     });
     return this._googleMapsPromise;
   }
-
   async attachGooglePlacesAutocomplete(inputEl, onPlace = null) {
     if (!inputEl || inputEl.dataset.placesBound === '1') return;
     const hasGoogleKey = String(this.getGoogleSuite().googleMapsApiKey || '').trim() !== '';
@@ -3178,23 +2977,18 @@ class OnFireStore {
         return;
       }
     }
-
     this.attachFreeEcuadorAutocomplete(inputEl, onPlace);
   }
-
   attachFreeEcuadorAutocomplete(inputEl, onPlace = null) {
     if (!inputEl || inputEl.dataset.placesBound === '1') return;
     inputEl.dataset.placesBound = '1';
-
     const parent = inputEl.parentElement;
     if (parent && getComputedStyle(parent).position === 'static') {
       parent.style.position = 'relative';
     }
-
     const dropdown = document.createElement('div');
     dropdown.className = 'hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl bg-white border border-neutral-200 shadow-lg max-h-56 overflow-y-auto divide-y divide-neutral-100';
     parent.appendChild(dropdown);
-
     const localFallbacks = [
       { label: 'Av. Juan Tanca Marengo · Guayaquil · Guayas', address: 'Av. Juan Tanca Marengo', city: 'Guayaquil', province: 'Guayas' },
       { label: 'Parque Industrial Inmaconsa · Guayaquil · Guayas', address: 'Parque Industrial Inmaconsa', city: 'Guayaquil', province: 'Guayas' },
@@ -3206,10 +3000,8 @@ class OnFireStore {
       { label: 'Cuenca Centro / Parque Industrial · Cuenca · Azuay', address: 'Parque Industrial Cuenca', city: 'Cuenca', province: 'Azuay' },
       { label: 'Manta Puerto / Zona Franca · Manta · Manabí', address: 'Av. Malecón / Zona Industrial', city: 'Manta', province: 'Manabí' }
     ];
-
     let debounceTimer = null;
     const hide = () => dropdown.classList.add('hidden');
-
     const renderList = (items) => {
       if (!items || !items.length) {
         hide();
@@ -3238,7 +3030,6 @@ class OnFireStore {
       });
       dropdown.classList.remove('hidden');
     };
-
     inputEl.addEventListener('input', () => {
       const val = inputEl.value.trim();
       clearTimeout(debounceTimer);
@@ -3256,17 +3047,14 @@ class OnFireStore {
               return;
             }
           } catch (_) {
-            // Usar respaldo local si red temporal falla
           }
         }
         const localMatches = localFallbacks.filter(i => i.label.toLowerCase().includes(needle)).slice(0, 5);
         renderList(localMatches);
       }, 260);
     });
-
     inputEl.addEventListener('blur', () => setTimeout(hide, 180));
   }
-
   async askAiAssistant(message, history = []) {
     if (this.isBackendMode) {
       return apiClient.post('ai_assistant.php', { message, history });
@@ -3276,7 +3064,6 @@ class OnFireStore {
     const matches = products.filter(p =>
       q.split(/\s+/).some(w => w.length >= 3 && `${p.name} ${p.brand} ${p.category} ${p.shortDesc || ''}`.toLowerCase().includes(w))
     ).slice(0, 3);
-
     const lines = ['Orientación técnica OnFire Ecuador (EN 54 / NFPA 72 / DSPA):'];
     if (matches.length) {
       lines.push('\nEquipos recomendados del catálogo:');
@@ -3290,7 +3077,6 @@ class OnFireStore {
     lines.push('\nIndícanos m² del área y tipo de riesgo para preparar tu cotización técnica.');
     return { success: true, mode: 'local-catalog', reply: lines.join('\n') };
   }
-
   loadGoogleIdentityScript() {
     if (window.google && window.google.accounts && window.google.accounts.oauth2) {
       return Promise.resolve(true);
@@ -3314,12 +3100,10 @@ class OnFireStore {
           }
         }, 100);
       };
-
       if (existing) {
         waitForGsi();
         return;
       }
-
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
       script.async = true;
@@ -3333,7 +3117,6 @@ class OnFireStore {
     });
     return this._googleGsiPromise;
   }
-
   async loginWithGooglePopup() {
     if (!this.isBackendMode) {
       const demoEmail = 'cliente.google@onfire.ec';
@@ -3369,7 +3152,6 @@ class OnFireStore {
       this.logActivity(`Inicio de sesión demo con Google (${sessionUser.email})`, sessionUser.name);
       return { success: true, user: sessionUser };
     }
-
     const clientId = this.getGoogleClientId();
     if (!clientId) {
       return {
@@ -3378,13 +3160,11 @@ class OnFireStore {
         message: 'Google Sign-In aún no tiene Client ID configurado. Un administrador puede activarlo en Admin → Integraciones.'
       };
     }
-
     try {
       await this.loadGoogleIdentityScript();
     } catch (err) {
       return { success: false, message: err.message };
     }
-
     return new Promise((resolve) => {
       try {
         const tokenClient = window.google.accounts.oauth2.initTokenClient({
@@ -3420,11 +3200,9 @@ class OnFireStore {
       }
     });
   }
-
   login(email, password, remember = true) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const rawPassword = String(password || '');
-
     if (!cleanEmail || !rawPassword) {
       return Promise.resolve({
         success: false,
@@ -3432,7 +3210,6 @@ class OnFireStore {
         message: 'Ingresa tu correo electrónico y contraseña.'
       });
     }
-
     if (this.isBackendMode || apiClient.isHttpProtocol()) {
       return apiClient.post('auth.php?action=login', { email: cleanEmail, password: rawPassword, remember: !!remember })
         .then(async res => {
@@ -3449,41 +3226,34 @@ class OnFireStore {
           message: err.message || 'Credenciales inválidas.'
         }));
     }
-
     const users = this.getUsers();
     const found = users.find(u => u.email.toLowerCase() === cleanEmail);
-
     if (!found || found.password !== rawPassword) {
       return {
         success: false,
         message: 'Correo electrónico o contraseña incorrectos.'
       };
     }
-
     if ((found.status || 'Activo') !== 'Activo') {
       return {
         success: false,
         message: 'Tu cuenta se encuentra inactiva. Contacta soporte.'
       };
     }
-
-    // Crear sesión
     const sessionUser = {
       id: found.id,
       name: found.name,
       email: found.email,
-      role: found.role, // "ADMIN" o "CLIENTE"
+      role: found.role,
       roleTitle: found.roleTitle || (found.role === 'ADMIN' ? 'Administrador' : 'Cliente'),
       company: found.company || "OnFire",
       avatar: found.avatar || found.name.split(' ').map(n => n[0]).join('').slice(0, 2),
       loggedInAt: new Date().toISOString()
     };
-
     this.save(KEYS.AUTH, sessionUser);
     this.logActivity(`Inicio de sesión de ${sessionUser.name} (${sessionUser.role})`, sessionUser.name);
     return { success: true, user: sessionUser };
   }
-
   registerClient(clientData) {
     const check = authValidators.validateRegisterForm({
       firstName: clientData.firstName,
@@ -3495,7 +3265,6 @@ class OnFireStore {
       confirmPassword: clientData.confirmPassword ?? clientData.password,
       acceptTerms: clientData.acceptTerms !== false
     });
-
     if (!check.valid) {
       const firstErrMsg = check.firstInvalidField ? check.errors[check.firstInvalidField] : 'Revisa los datos ingresados.';
       return Promise.resolve({
@@ -3505,13 +3274,11 @@ class OnFireStore {
         message: firstErrMsg
       });
     }
-
     const payload = {
       ...check.normalized,
       confirmPassword: check.normalized.password,
       acceptTerms: clientData.acceptTerms !== false
     };
-
     if (this.isBackendMode || apiClient.isHttpProtocol()) {
       return apiClient.post('auth.php?action=register', payload)
         .then(async res => {
@@ -3527,10 +3294,8 @@ class OnFireStore {
           message: err.message || 'No se pudo completar el registro.'
         }));
     }
-
     const users = this.getUsers();
     const exists = users.find(u => u.email.toLowerCase() === payload.email);
-
     if (exists) {
       return {
         success: false,
@@ -3539,7 +3304,6 @@ class OnFireStore {
         message: "Este correo ya cuenta con una cuenta registrada."
       };
     }
-
     const newUser = {
       id: "usr-" + Date.now(),
       name: `${payload.firstName} ${payload.lastName}`.trim(),
@@ -3553,15 +3317,11 @@ class OnFireStore {
       status: "Activo",
       lastLogin: new Date().toLocaleDateString('es-EC')
     };
-
     users.push(newUser);
     this.save(KEYS.USERS, users);
-
-    // Auto login
     this.login(newUser.email, newUser.password);
     return { success: true, user: newUser };
   }
-
   requestPasswordReset(email) {
     const check = authValidators.validateEmail(email, { allowDisposable: true });
     if (!check.valid) {
@@ -3581,7 +3341,24 @@ class OnFireStore {
       message: `Si ${check.value} está registrado en OnFire, enviaremos instrucciones de recuperación a tu correo.`
     });
   }
-
+  completePasswordReset(email, token, password, confirmPassword) {
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
+      return apiClient.post('auth.php?action=reset_password', {
+        email,
+        token,
+        password,
+        confirmPassword
+      }).catch(err => ({
+        success: false,
+        field: err.payload?.field || null,
+        message: err.message || 'No se pudo restablecer la contraseña.'
+      }));
+    }
+    return Promise.resolve({
+      success: false,
+      message: 'El enlace de restablecimiento por correo solo aplica cuando está conectado al servidor web.'
+    });
+  }
   logout() {
     if (this.isBackendMode) {
       this.memoryState.user = null;
@@ -3595,7 +3372,6 @@ class OnFireStore {
       this.notify(KEYS.AUTH, null);
       return;
     }
-
     const user = this.getCurrentUser();
     if (user) {
       this.logActivity(`Cierre de sesión de ${user.name}`, user.name);
@@ -3603,10 +3379,6 @@ class OnFireStore {
     localStorage.removeItem(KEYS.AUTH);
     this.notify(KEYS.AUTH, null);
   }
-
-  // ==========================================
-  // UTILIDADES DE SEGURIDAD HTML / URL
-  // ==========================================
   escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -3616,7 +3388,6 @@ class OnFireStore {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
   }
-
   safeUrl(url, fallback = '#/') {
     if (!url || typeof url !== 'string') return fallback;
     const trimmed = url.trim();
@@ -3632,10 +3403,6 @@ class OnFireStore {
     }
     return fallback;
   }
-
-  // ==========================================
-  // RESET DEMO A VALORES DE FÁBRICA
-  // ==========================================
   resetToDefaults() {
     this.save(KEYS.CONFIG, DEFAULT_SITE_CONFIG);
     this.save(KEYS.PRODUCTS, ONFIRE_DATA.products);
@@ -3649,30 +3416,18 @@ class OnFireStore {
     return true;
   }
 }
-
 const store = new OnFireStore();
 if (typeof window !== 'undefined') {
   window.store = store;
 }
-
-
-// ==================== js/cart.js ====================
-
-/**
- * ONFIRE - GESTOR REACTIVO DE CARRITO DE COMPRAS
- * Manejo en frontend con persistencia en localStorage y sistema de suscripción/eventos
- */
-
 const STORAGE_KEY = 'onfire_cart_v1';
 const LAST_ORDER_KEY = 'onfire_last_order_v1';
 const QUOTE_LIST_KEY = 'onfire_quote_list_v1';
-
 class CartStore {
   constructor() {
     this.items = this.loadCart();
     this.listeners = [];
   }
-
   loadCart() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -3682,7 +3437,6 @@ class CartStore {
       return [];
     }
   }
-
   saveCart() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.items));
@@ -3691,15 +3445,12 @@ class CartStore {
     }
     this.notify();
   }
-
   subscribe(listener) {
     this.listeners.push(listener);
-    // Return unsubscribe function
     return () => {
       this.listeners = this.listeners.filter(l => l !== listener);
     };
   }
-
   notify() {
     this.listeners.forEach(fn => {
       try {
@@ -3708,24 +3459,19 @@ class CartStore {
         console.error('Error en suscriptor de carrito:', err);
       }
     });
-    // Also dispatch DOM event for components
     window.dispatchEvent(new CustomEvent('onfire:cart-updated', { detail: this.getState() }));
   }
-
   addItem(product, quantity = 1) {
     if (!product || product.type !== 'direct_sale') {
       return { success: false, reason: 'Este producto se gestiona bajo cotización.' };
     }
-
     const price = Number(product.price);
     if (!Number.isFinite(price) || price <= 0) {
       return { success: false, reason: 'Este producto no tiene un precio válido de venta directa.' };
     }
-
     const maxAllowed = (typeof product.stock === 'number' && product.stock > 0) ? Math.min(999, product.stock) : 999;
     const requested = Math.max(1, Math.min(999, parseInt(quantity, 10) || 1));
     const existingIndex = this.items.findIndex(item => item.id === product.id);
-
     if (existingIndex > -1) {
       const nextQty = Math.min(maxAllowed, this.items[existingIndex].quantity + requested);
       this.items[existingIndex].quantity = nextQty;
@@ -3743,15 +3489,12 @@ class CartStore {
         quantity: Math.min(maxAllowed, requested)
       });
     }
-
     this.saveCart();
     return { success: true, count: this.getCount() };
   }
-
   updateQuantity(productId, quantity) {
     const qty = parseInt(quantity, 10);
     const index = this.items.findIndex(item => item.id === productId);
-
     if (index > -1) {
       if (!Number.isFinite(qty) || qty <= 0) {
         this.items.splice(index, 1);
@@ -3762,45 +3505,34 @@ class CartStore {
       this.saveCart();
     }
   }
-
   removeItem(productId) {
     this.items = this.items.filter(item => item.id !== productId);
     this.saveCart();
   }
-
   clearCart() {
     this.items = [];
     this.saveCart();
   }
-
   getItems() {
     return [...this.items];
   }
-
   getCount() {
     return this.items.reduce((total, item) => total + item.quantity, 0);
   }
-
   getSubtotal() {
     return this.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   }
-
   getShippingCost(deliveryMethod = 'envio') {
     if (this.items.length === 0) return 0;
     if (deliveryMethod === 'retiro') return 0;
-    // Envío en Guayaquil / Ecuador: Gratis a partir de $200, sino $5.00 estándar
     return this.getSubtotal() >= 200 ? 0 : 5.00;
   }
-
   getTaxes() {
-    // Ecuador IVA 15% informativo o desglose comercial
     return this.getSubtotal() * 0.15;
   }
-
   getTotal(deliveryMethod = 'envio') {
     return this.getSubtotal() + this.getShippingCost(deliveryMethod) + this.getTaxes();
   }
-
   getState() {
     return {
       items: this.getItems(),
@@ -3811,7 +3543,6 @@ class CartStore {
       total: this.getTotal()
     };
   }
-
   saveOrder(orderDetails) {
     try {
       localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(orderDetails));
@@ -3819,7 +3550,6 @@ class CartStore {
       console.warn('Error al guardar último pedido:', e);
     }
   }
-
   getLastOrder() {
     try {
       const saved = localStorage.getItem(LAST_ORDER_KEY);
@@ -3829,18 +3559,12 @@ class CartStore {
     }
   }
 }
-
 const cartStore = new CartStore();
-
-/**
- * Store ligero para acumular varios productos "Bajo cotización" antes de enviar al formulario CRM.
- */
 class QuoteListStore {
   constructor() {
     this.items = this.load();
     this.listeners = [];
   }
-
   load() {
     try {
       const saved = localStorage.getItem(QUOTE_LIST_KEY);
@@ -3849,7 +3573,6 @@ class QuoteListStore {
       return [];
     }
   }
-
   save() {
     try {
       localStorage.setItem(QUOTE_LIST_KEY, JSON.stringify(this.items));
@@ -3858,30 +3581,24 @@ class QuoteListStore {
     }
     this.notify();
   }
-
   subscribe(listener) {
     this.listeners.push(listener);
     return () => {
       this.listeners = this.listeners.filter(l => l !== listener);
     };
   }
-
   notify() {
     this.listeners.forEach(fn => fn(this.getItems()));
   }
-
   getItems() {
     return [...this.items];
   }
-
   getCount() {
     return this.items.length;
   }
-
   hasItem(id) {
     return this.items.some(item => item.id === id);
   }
-
   addItem(product) {
     if (!product || this.hasItem(product.id)) return false;
     this.items.push({
@@ -3894,12 +3611,10 @@ class QuoteListStore {
     this.save();
     return true;
   }
-
   removeItem(id) {
     this.items = this.items.filter(item => item.id !== id);
     this.save();
   }
-
   toggleItem(product) {
     if (!product) return false;
     if (this.hasItem(product.id)) {
@@ -3909,29 +3624,68 @@ class QuoteListStore {
     this.addItem(product);
     return true;
   }
-
   clear() {
     this.items = [];
     this.save();
   }
 }
-
 const quoteListStore = new QuoteListStore();
-
-
-// ==================== js/components/toast.js ====================
-
-/**
- * ONFIRE - SISTEMA DE NOTIFICACIONES TOAST
- * Mensajes visuales no invasivos para confirmaciones, alertas y microinteracciones
- */
-
+const COMPARE_KEY = 'onfire_compare_v1';
+class CompareStore {
+  constructor() {
+    this.items = this.load();
+  }
+  load() {
+    try {
+      const saved = localStorage.getItem(COMPARE_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  save() {
+    try {
+      localStorage.setItem(COMPARE_KEY, JSON.stringify(this.items));
+    } catch (e) {  }
+  }
+  getItems() {
+    return [...this.items];
+  }
+  getCount() {
+    return this.items.length;
+  }
+  hasItem(id) {
+    return this.items.some(i => i.id === id);
+  }
+  toggleItem(product) {
+    if (!product) return { added: false, maxReached: false };
+    if (this.hasItem(product.id)) {
+      this.items = this.items.filter(i => i.id !== product.id);
+      this.save();
+      return { added: false, maxReached: false, count: this.items.length };
+    }
+    if (this.items.length >= 3) {
+      return { added: false, maxReached: true, count: this.items.length };
+    }
+    this.items.push(product);
+    this.save();
+    return { added: true, maxReached: false, count: this.items.length };
+  }
+  removeItem(id) {
+    this.items = this.items.filter(i => i.id !== id);
+    this.save();
+  }
+  clear() {
+    this.items = [];
+    this.save();
+  }
+}
+const compareStore = new CompareStore();
 class ToastService {
   constructor() {
     this.container = null;
     this.init();
   }
-
   init() {
     if (!document.body) {
       if (document.readyState === 'loading') {
@@ -3948,10 +3702,8 @@ class ToastService {
       this.container = document.getElementById('toast-container');
     }
   }
-
   show({ title, message, type = 'success', duration = 3500 }) {
     if (!this.container) this.init();
-
     const toast = document.createElement('div');
     toast.className = `pointer-events-auto transform transition-all duration-300 ease-out translate-y-4 opacity-0 flex items-start gap-3 p-4 rounded-xl border shadow-2xl backdrop-blur-md ${
       type === 'success'
@@ -3962,7 +3714,6 @@ class ToastService {
         ? 'bg-neutral-900/95 border-amber-500/40 text-neutral-100 shadow-amber-950/20'
         : 'bg-neutral-900/95 border-red-500/40 text-neutral-100 shadow-red-950/20'
     }`;
-
     const iconMap = {
       success: `<div class="p-1 rounded-lg bg-emerald-500/20 text-emerald-400">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
@@ -3977,7 +3728,6 @@ class ToastService {
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
       </div>`
     };
-
     toast.innerHTML = `
       ${iconMap[type] || iconMap.info}
       <div class="flex-1 min-w-0">
@@ -3988,23 +3738,17 @@ class ToastService {
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
     `;
-
     const closeBtn = toast.querySelector('button');
     closeBtn.addEventListener('click', () => this.dismiss(toast));
-
     this.container.appendChild(toast);
-
-    // Trigger enter animation
     requestAnimationFrame(() => {
       toast.classList.remove('translate-y-4', 'opacity-0');
       toast.classList.add('translate-y-0', 'opacity-100');
     });
-
     if (duration > 0) {
       setTimeout(() => this.dismiss(toast), duration);
     }
   }
-
   dismiss(toast) {
     if (!toast || !toast.parentNode) return;
     toast.classList.add('opacity-0', '-translate-y-2');
@@ -4013,20 +3757,7 @@ class ToastService {
     }, 300);
   }
 }
-
 const toast = new ToastService();
-
-
-// ==================== js/components/whatsapp.js ====================
-
-/**
- * ONFIRE - WIDGET INTERACTIVO DE WHATSAPP
- * Experiencia de atención directa elegante, no intrusiva y configurable
- */
-
-
-
-
 class WhatsAppWidget {
   constructor() {
     this.isOpen = false;
@@ -4034,7 +3765,6 @@ class WhatsAppWidget {
     this.phone = ONFIRE_DATA.company.phoneClean;
     this.init();
   }
-
   isEcuadorOfficeHours() {
     try {
       const now = new Date();
@@ -4053,7 +3783,6 @@ class WhatsAppWidget {
       return false;
     }
   }
-
   init() {
     if (!document.body) {
       if (document.readyState === 'loading') {
@@ -4062,7 +3791,6 @@ class WhatsAppWidget {
       return;
     }
     if (document.getElementById('onfire-whatsapp-widget')) return;
-
     const isOpenHours = this.isEcuadorOfficeHours();
     const statusBadgeClass = isOpenHours
       ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
@@ -4071,11 +3799,9 @@ class WhatsAppWidget {
     const subLabel = isOpenHours
       ? 'Guayaquil, Ecuador · Soporte y Ventas'
       : 'Guayaquil · Horario oficina L–V 08:30–17:30';
-
     const wrapper = document.createElement('div');
     wrapper.id = 'onfire-whatsapp-widget';
     wrapper.className = 'fixed bottom-6 right-6 z-40 select-none';
-
     wrapper.innerHTML = `
       <!-- Popup Chat Box -->
       <div id="wa-chat-box" class="hidden mb-4 w-80 sm:w-96 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-2xl overflow-hidden backdrop-blur-xl transition-all duration-300 transform scale-95 opacity-0 origin-bottom-right">
@@ -4100,7 +3826,6 @@ class WhatsAppWidget {
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
-
         <!-- Mode Switcher: WhatsApp Directo vs Asesor IA (Gemini) -->
         <div class="grid grid-cols-2 gap-1 p-1.5 bg-neutral-950 border-b border-neutral-800 text-[11px] font-semibold">
           <button type="button" id="widget-tab-wa" class="py-1.5 px-2.5 rounded-lg bg-neutral-800 text-white transition-colors">
@@ -4110,7 +3835,6 @@ class WhatsAppWidget {
             <span>Asesor Técnico IA</span>
           </button>
         </div>
-
         <!-- Panel 1: WhatsApp -->
         <div id="widget-panel-wa">
         <!-- Chat Body -->
@@ -4122,7 +3846,6 @@ class WhatsAppWidget {
               <p class="text-neutral-300">Selecciona el motivo de tu consulta para conectarte directamente con el especialista asignado en Guayaquil:</p>
             </div>
           </div>
-
           <!-- Options Chips -->
           <div class="space-y-1.5 pt-1">
             <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-500 px-1">¿Qué necesitas?</p>
@@ -4149,14 +3872,12 @@ class WhatsAppWidget {
               </button>
             </div>
           </div>
-
           <!-- Note input -->
           <div>
             <label class="block text-[11px] text-neutral-400 mb-1 px-1">Mensaje adicional (opcional):</label>
             <input type="text" id="wa-custom-msg" placeholder="Ej. Me interesa el detector Detnov DOD-220..." class="w-full text-xs px-3 py-2 rounded-lg bg-neutral-900 border border-neutral-800 text-white placeholder-neutral-500 focus:outline-none focus:border-red-500/60" />
           </div>
         </div>
-
         <!-- Footer Action -->
         <div class="p-3 bg-neutral-900/90 border-t border-neutral-800">
           <button id="wa-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-2 transition-all">
@@ -4165,7 +3886,6 @@ class WhatsAppWidget {
           </button>
         </div>
         </div>
-
         <!-- Panel 2: Asesor Técnico IA (Gemini) -->
         <div id="widget-panel-ai" class="hidden">
           <div id="ai-chat-thread" class="p-4 bg-neutral-950/70 space-y-3 h-[290px] overflow-y-auto text-xs select-text">
@@ -4179,7 +3899,6 @@ class WhatsAppWidget {
               <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-300 transition-colors" data-prompt="Qué detectores y central Detnov tienen disponibles">Equipos Detnov</button>
             </div>
           </div>
-
           <div class="p-3 bg-neutral-900/95 border-t border-neutral-800 space-y-2">
             <form id="ai-chat-form" class="flex items-center gap-2">
               <input type="text" id="ai-chat-input" placeholder="Escribe tu consulta técnica..." class="flex-1 text-xs px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-white placeholder-neutral-500 focus:outline-none focus:border-red-500/60" />
@@ -4196,7 +3915,6 @@ class WhatsAppWidget {
           </div>
         </div>
       </div>
-
       <!-- Floating Trigger Button (compact circular FAB to avoid covering hero/card copy) -->
       <button id="wa-toggle-btn" class="group relative w-14 h-14 flex items-center justify-center rounded-full bg-gradient-to-br from-neutral-900 to-neutral-950 border border-neutral-700/80 hover:border-emerald-500/60 shadow-2xl shadow-black/50 transition-all duration-300 hover:scale-105" aria-label="Abrir WhatsApp o Asesor Técnico OnFire" title="Atención WhatsApp / Asesor Técnico">
         <span class="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
@@ -4208,30 +3926,24 @@ class WhatsAppWidget {
         </div>
       </button>
     `;
-
     document.body.appendChild(wrapper);
     this.bindEvents();
     const initialPath = (window.location.hash.slice(1) || '/').split('?')[0];
     this.syncVisibility(initialPath);
   }
-
   syncVisibility(path = '') {
     const wrapper = document.getElementById('onfire-whatsapp-widget');
     if (!wrapper) return;
-
     const config = store.getSiteConfig();
     if (config?.whatsapp?.phone) {
       this.phone = String(config.whatsapp.phone).replace(/[^0-9]/g, '') || ONFIRE_DATA.company.phoneClean;
     }
-
     const isAdminRoute = path.startsWith('/admin');
     const isAuthScreen = path === '/login' || path === '/registro';
     const isMaintenanceScreen = store.isMaintenanceActive() && !store.hasMaintenanceBypass() && !isAdminRoute && path !== '/login';
     const isEnabled = config?.whatsapp?.enabled !== false;
     const isBuyingActionRoute = path.startsWith('/producto/') || path === '/checkout';
-
     const toggleBtn = document.getElementById('wa-toggle-btn');
-
     if (isAdminRoute || isAuthScreen || isMaintenanceScreen || !isEnabled) {
       wrapper.classList.add('hidden');
       this.isOpen = false;
@@ -4248,7 +3960,6 @@ class WhatsAppWidget {
       }
     }
   }
-
   bindEvents() {
     const toggleBtn = document.getElementById('wa-toggle-btn');
     const closeBtn = document.getElementById('wa-close-btn');
@@ -4256,7 +3967,6 @@ class WhatsAppWidget {
     const submitBtn = document.getElementById('wa-submit-btn');
     const customMsgInput = document.getElementById('wa-custom-msg');
     const topicChips = document.querySelectorAll('.wa-topic-chip');
-
     const toggleOpen = (open) => {
       this.isOpen = open !== undefined ? open : !this.isOpen;
       if (this.isOpen) {
@@ -4271,10 +3981,8 @@ class WhatsAppWidget {
         setTimeout(() => chatBox.classList.add('hidden'), 300);
       }
     };
-
     toggleBtn.addEventListener('click', () => toggleOpen());
     closeBtn.addEventListener('click', () => toggleOpen(false));
-
     topicChips.forEach(chip => {
       chip.addEventListener('click', () => {
         topicChips.forEach(c => {
@@ -4286,7 +3994,6 @@ class WhatsAppWidget {
         this.selectedOption = chip.getAttribute('data-topic');
       });
     });
-
     submitBtn.addEventListener('click', () => {
       const extra = customMsgInput.value.trim();
       let text = `Hola OnFire Ecuador, me comunico desde la página web. Motivo de mi consulta: *${this.selectedOption}*.`;
@@ -4298,8 +4005,6 @@ class WhatsAppWidget {
       window.open(url, '_blank');
       toggleOpen(false);
     });
-
-    // Tab switching & AI Assistant (Gemini + Catalog)
     const tabWa = document.getElementById('widget-tab-wa');
     const tabAi = document.getElementById('widget-tab-ai');
     const panelWa = document.getElementById('widget-panel-wa');
@@ -4310,7 +4015,6 @@ class WhatsAppWidget {
     const aiSendBtn = document.getElementById('ai-send-btn');
     const aiHandoffBtn = document.getElementById('ai-handoff-wa-btn');
     const aiHistory = [];
-
     const switchTab = (mode) => {
       if (!panelWa || !panelAi || !tabWa || !tabAi) return;
       if (mode === 'ai') {
@@ -4326,10 +4030,8 @@ class WhatsAppWidget {
         tabAi.className = 'py-1.5 px-2.5 rounded-lg text-neutral-400 hover:text-white transition-colors flex items-center justify-center gap-1.5';
       }
     };
-
     if (tabWa) tabWa.addEventListener('click', () => switchTab('wa'));
     if (tabAi) tabAi.addEventListener('click', () => switchTab('ai'));
-
     const formatAiReplyHtml = (rawText) => {
       const escaped = store.escapeHtml(String(rawText || ''));
       return escaped
@@ -4342,7 +4044,6 @@ class WhatsAppWidget {
         .replace(/#\/productos/g, '<a href="#/productos" class="text-red-400 underline hover:text-red-300 font-semibold">Ver catálogo</a>')
         .replace(/#\/contacto/g, '<a href="#/contacto" class="text-red-400 underline hover:text-red-300 font-semibold">Contacto</a>');
     };
-
     const appendBubble = (role, text) => {
       if (!aiThread) return;
       const div = document.createElement('div');
@@ -4357,14 +4058,12 @@ class WhatsAppWidget {
       aiThread.appendChild(div);
       aiThread.scrollTop = aiThread.scrollHeight;
     };
-
     const sendAiQuestion = async (questionText) => {
       const q = String(questionText || '').trim();
       if (!q) return;
       appendBubble('user', q);
       if (aiInput) aiInput.value = '';
       if (aiSendBtn) aiSendBtn.disabled = true;
-
       const loadingEl = document.createElement('div');
       loadingEl.className = 'text-[11px] text-neutral-400 italic px-1';
       loadingEl.textContent = 'Analizando recomendación técnica...';
@@ -4372,7 +4071,6 @@ class WhatsAppWidget {
         aiThread.appendChild(loadingEl);
         aiThread.scrollTop = aiThread.scrollHeight;
       }
-
       try {
         const res = await store.askAiAssistant(q, aiHistory);
         loadingEl.remove();
@@ -4386,20 +4084,17 @@ class WhatsAppWidget {
         if (aiSendBtn) aiSendBtn.disabled = false;
       }
     };
-
     if (aiForm) {
       aiForm.addEventListener('submit', (e) => {
         e.preventDefault();
         sendAiQuestion(aiInput ? aiInput.value : '');
       });
     }
-
     document.querySelectorAll('.ai-prompt-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         sendAiQuestion(chip.getAttribute('data-prompt'));
       });
     });
-
     if (aiHandoffBtn) {
       aiHandoffBtn.addEventListener('click', () => {
         const lastUserMsg = [...aiHistory].reverse().find(m => m.role === 'user')?.text || 'Asesoría técnica IA';
@@ -4408,8 +4103,6 @@ class WhatsAppWidget {
       });
     }
   }
-
-  // Helper method so any button on the site can trigger WhatsApp with preloaded context
   openWithTopic(topic, customDetail = '') {
     this.selectedOption = topic;
     const chatBox = document.getElementById('wa-chat-box');
@@ -4427,25 +4120,8 @@ class WhatsAppWidget {
     }
   }
 }
-
 const whatsappWidget = new WhatsAppWidget();
-
-
-// ==================== js/components/modals.js ====================
-
-/**
- * ONFIRE - SISTEMA DE MODALES Y DRAWERS INTERACTIVOS (Light / Slate Design)
- * Incluye: Ficha Técnica Oficial, Registro a Capacitación, Drawer de Carrito (con IVA 15%) y Búsqueda Rápida
- */
-
-
-
-
-
-
-
 const modals = {
-  // Convierte logo o imagen del producto a JPEG RGB incrustable en PDF (/DCTDecode)
   rasterizeImageForPdf(src, boxW = 320, boxH = 260, bgColor = '#f4f5f7', fallbackType = 'none') {
     return new Promise((resolve) => {
       const drawFallbackLogo = () => {
@@ -4456,13 +4132,11 @@ const modals = {
           const ctx = c.getContext('2d');
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, 160, 160);
-          // Escudo/circulo exterior estilo emblema OnFire
           ctx.lineWidth = 10;
           ctx.strokeStyle = '#111827';
           ctx.beginPath();
           ctx.arc(80, 82, 56, Math.PI * 0.72, Math.PI * 1.72);
           ctx.stroke();
-          // Llama principal roja/naranja
           ctx.fillStyle = '#dc2626';
           ctx.beginPath();
           ctx.moveTo(46, 86);
@@ -4489,19 +4163,16 @@ const modals = {
           resolve(null);
         }
       };
-
       if (!src) {
         if (fallbackType === 'logo') return drawFallbackLogo();
         return resolve(null);
       }
-
       const img = new Image();
       img.crossOrigin = 'anonymous';
       const timer = setTimeout(() => {
         if (fallbackType === 'logo') drawFallbackLogo();
         else resolve(null);
       }, 2500);
-
       img.onload = () => {
         clearTimeout(timer);
         try {
@@ -4511,7 +4182,6 @@ const modals = {
           const ctx = canvas.getContext('2d');
           ctx.fillStyle = bgColor;
           ctx.fillRect(0, 0, boxW, boxH);
-
           const natW = img.naturalWidth || img.width || boxW;
           const natH = img.naturalHeight || img.height || boxH;
           const pad = fallbackType === 'logo' ? 4 : 20;
@@ -4522,7 +4192,6 @@ const modals = {
           const drawH = natH * scale;
           const dx = (boxW - drawW) / 2;
           const dy = (boxH - drawH) / 2;
-
           ctx.drawImage(img, dx, dy, drawW, drawH);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
           const bin = atob(dataUrl.split(',')[1]);
@@ -4534,18 +4203,14 @@ const modals = {
           else resolve(null);
         }
       };
-
       img.onerror = () => {
         clearTimeout(timer);
         if (fallbackType === 'logo') drawFallbackLogo();
         else resolve(null);
       };
-
       img.src = src;
     });
   },
-
-  // Generador PDF 1.4 estilo hoja técnica industrial (Bosch / Detnov / Siemens) con logo y foto
   async buildTechSheetPdfBlob(product) {
     const cleanText = (val) => String(val || '')
       .replace(/[“”]/g, '"')
@@ -4554,7 +4219,6 @@ const modals = {
       .replace(/✓/g, '-')
       .replace(/\s+/g, ' ')
       .trim();
-
     const toWinAnsiBytes = (str) => {
       const s = cleanText(str);
       const out = [];
@@ -4573,13 +4237,11 @@ const modals = {
       }
       return out;
     };
-
     const strToAsciiBytes = (str) => {
       const bytes = new Uint8Array(str.length);
       for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i) & 0xFF;
       return bytes;
     };
-
     const concatBytes = (arrays) => {
       const total = arrays.reduce((sum, a) => sum + a.length, 0);
       const res = new Uint8Array(total);
@@ -4590,7 +4252,6 @@ const modals = {
       }
       return res;
     };
-
     const wrapText = (text, maxChars) => {
       const words = cleanText(text).split(' ').filter(Boolean);
       const lines = [];
@@ -4608,17 +4269,13 @@ const modals = {
       if (line) lines.push(line);
       return lines.length ? lines : [''];
     };
-
-    // Rasterizar logo OnFire e imagen del equipo en paralelo
     const [logoImg, prodImg] = await Promise.all([
       this.rasterizeImageForPdf('assets/images/logo-emblem.png', 160, 160, '#ffffff', 'logo'),
       this.rasterizeImageForPdf(product.thumbnail || 'assets/images/prod-dod-220.svg', 340, 260, '#f4f5f7', 'none')
     ]);
-
     const pagesCmds = [];
     let cmds = [];
     let y = 785;
-
     const pushPdfText = (x, posY, text, font = 'F1', size = 10, rgb = [0.09, 0.11, 0.14]) => {
       const textBytes = toWinAnsiBytes(text);
       const prefix = `BT /${font} ${size} Tf ${rgb[0]} ${rgb[1]} ${rgb[2]} rg 1 0 0 1 ${x} ${posY.toFixed(1)} Tm (`;
@@ -4629,17 +4286,11 @@ const modals = {
       for (let i = 0; i < suffix.length; i++) b[prefix.length + textBytes.length + i] = suffix.charCodeAt(i);
       cmds.push(b);
     };
-
     const pushAsciiCmd = (s) => cmds.push(strToAsciiBytes(s));
-
     const skuCode = (product.id || 'ONFIRE').toUpperCase();
-
     const startPage = (isFirst = false) => {
       cmds = [];
-      // Barra superior corporativa roja Bosch/OnFire
       pushAsciiCmd('0.86 0.15 0.15 rg 36 814 523 3.5 re f\n');
-
-      // Logo gráfico a la izquierda + Nombre de empresa
       if (logoImg) {
         pushAsciiCmd(`q 30 0 0 30 36 774 cm /ImLogo Do Q\n`);
       }
@@ -4647,25 +4298,19 @@ const modals = {
       pushPdfText(brandTextX, 791, 'ON', 'F2', 13, [0.05, 0.07, 0.10]);
       pushPdfText(brandTextX + 21, 791, 'FIRE', 'F2', 13, [0.86, 0.15, 0.15]);
       pushPdfText(brandTextX, 779, 'PROTECT  |  SISTEMAS CONTRA INCENDIOS', 'F1', 7.2, [0.42, 0.46, 0.52]);
-
-      // Bloque derecho estructurado estilo hoja técnica europea (Bosch/Detnov)
       pushAsciiCmd('0.96 0.97 0.98 rg 388 773 171 33 re f\n');
       pushAsciiCmd('0.86 0.88 0.91 RG 0.6 w 388 773 171 33 re S\n');
       pushPdfText(396, 794, 'FICHA T\u00c9CNICA OFICIAL', 'F2', 8, [0.06, 0.08, 0.11]);
       pushPdfText(396, 781, `REF: ${skuCode}`, 'F2', 8.5, [0.86, 0.15, 0.15]);
-
-      // Línea base del encabezado
       pushAsciiCmd('0.84 0.87 0.90 RG 0.8 w 36 765 m 559 765 l S\n');
       y = isFirst ? 746 : 744;
     };
-
     const ensureSpace = (needed) => {
       if (y - needed < 66) {
         pagesCmds.push(cmds);
         startPage(false);
       }
     };
-
     const drawSectionHeader = (label) => {
       ensureSpace(32);
       pushAsciiCmd(`0.86 0.15 0.15 rg 36 ${(y - 1).toFixed(1)} 3 10 re f\n`);
@@ -4674,35 +4319,27 @@ const modals = {
       pushAsciiCmd(`0.85 0.88 0.91 RG 0.7 w 36 ${y.toFixed(1)} m 559 ${y.toFixed(1)} l S\n`);
       y -= 14;
     };
-
     startPage(true);
-
-    // ZONA OVERVIEW: Imagen del equipo a la izquierda + Título/Descripción a la derecha
     const imgBoxW = 148;
     const imgBoxH = 116;
     const heroTopY = y + 8;
-
     if (prodImg) {
       pushAsciiCmd(`0.96 0.965 0.975 rg 36 ${(heroTopY - imgBoxH).toFixed(1)} ${imgBoxW} ${imgBoxH} re f\n`);
       pushAsciiCmd(`0.86 0.88 0.91 RG 0.6 w 36 ${(heroTopY - imgBoxH).toFixed(1)} ${imgBoxW} ${imgBoxH} re S\n`);
       pushAsciiCmd(`q ${(imgBoxW - 12)} 0 0 ${(imgBoxH - 12)} 42 ${(heroTopY - imgBoxH + 6).toFixed(1)} cm /ImProd Do Q\n`);
     }
-
     const infoX = prodImg ? 200 : 36;
     const titleMaxChars = prodImg ? 42 : 60;
     const descMaxChars = prodImg ? 64 : 94;
-
     let rightY = y;
     pushPdfText(infoX, rightY, `${(product.brand || 'OnFire').toUpperCase()}  |  ${product.categoryName || product.category || ''}`, 'F2', 8.5, [0.86, 0.15, 0.15]);
     rightY -= 18;
-
     const titleLines = wrapText(product.name || '', titleMaxChars);
     for (const tl of titleLines) {
       pushPdfText(infoX, rightY, tl, 'F2', 14.5, [0.05, 0.07, 0.10]);
       rightY -= 18;
     }
     rightY -= 2;
-
     const desc = product.description || product.shortDescription || '';
     if (desc) {
       const descLines = wrapText(desc, descMaxChars);
@@ -4711,8 +4348,6 @@ const modals = {
         rightY -= 12.2;
       }
     }
-
-    // Franja exclusivamente técnica (fabricante + normativa/aprobaciones)
     rightY -= 6;
     const certSpec = (product.specifications || []).find(s => /norma|aprobaci|certific/i.test(s.label || ''));
     const techSummary = certSpec
@@ -4728,10 +4363,7 @@ const modals = {
       rightY -= 11;
     }
     rightY -= 6;
-
     y = Math.min(heroTopY - imgBoxH - 22, rightY - 10);
-
-    // ZONA 2: CARACTERÍSTICAS PRINCIPALES (Grid modular de 2 columnas estilo Bosch/Siemens)
     const features = product.features || [];
     if (features.length > 0) {
       drawSectionHeader('CARACTER\u00cdSTICAS PRINCIPALES');
@@ -4741,15 +4373,12 @@ const modals = {
         const blockLines = Math.max(leftLines.length, rightLines.length);
         const blockH = blockLines * 11.5 + 5;
         ensureSpace(blockH);
-
-        // Cuadrito rojo indicador en columna izquierda
         pushAsciiCmd(`0.86 0.15 0.15 rg 38 ${(y + 1.5).toFixed(1)} 3.5 3.5 re f\n`);
         let ly = y;
         for (const ll of leftLines) {
           pushPdfText(47, ly, ll, 'F1', 8.5, [0.20, 0.24, 0.30]);
           ly -= 11.5;
         }
-
         if (rightLines.length > 0) {
           pushAsciiCmd(`0.86 0.15 0.15 rg 304 ${(y + 1.5).toFixed(1)} 3.5 3.5 re f\n`);
           let ry = y;
@@ -4762,26 +4391,20 @@ const modals = {
       }
       y -= 10;
     }
-
-    // ZONA 3: ESPECIFICACIONES TÉCNICAS CERTIFICADAS (Tabla de alta legibilidad con cabecera oscura)
     const specifications = product.specifications || [];
     if (specifications.length > 0) {
       drawSectionHeader('ESPECIFICACIONES T\u00c9CNICAS CERTIFICADAS');
-
-      // Cabecera de tabla
       ensureSpace(36);
       pushAsciiCmd(`0.07 0.09 0.13 rg 36 ${(y - 6).toFixed(1)} 523 18 re f\n`);
       pushPdfText(44, y, 'PAR\u00c1METRO', 'F2', 8, [1, 1, 1]);
       pushPdfText(224, y, 'ESPECIFICACI\u00d3N', 'F2', 8, [1, 1, 1]);
       y -= 20;
-
       specifications.forEach((spec, idx) => {
         const labelLines = wrapText(spec.label || '', 30);
         const valLines = wrapText(spec.value || '', 58);
         const rowLines = Math.max(labelLines.length, valLines.length);
         const rowH = rowLines * 12 + 7;
         ensureSpace(rowH + 4);
-
         if (idx % 2 === 0) {
           pushAsciiCmd(`0.965 0.97 0.98 rg 36 ${(y - rowH + 9).toFixed(1)} 523 ${rowH.toFixed(1)} re f\n`);
         }
@@ -4796,8 +4419,6 @@ const modals = {
       });
       y -= 10;
     }
-
-    // ZONA 4: APLICACIONES RECOMENDADAS
     const applications = product.applications || [];
     if (applications.length > 0) {
       drawSectionHeader('APLICACIONES RECOMENDADAS');
@@ -4811,10 +4432,7 @@ const modals = {
         }
       }
     }
-
     pagesCmds.push(cmds);
-
-    // Pie de página corporativo en todas las hojas
     const totalPages = pagesCmds.length;
     const finalizedStreams = pagesCmds.map((pageArr, pIdx) => {
       const fCmds = [...pageArr];
@@ -4835,28 +4453,21 @@ const modals = {
       fCmds.push(buildFooterText(522, 35, rightFooter, 'F1', 7.3));
       return concatBytes(fCmds);
     });
-
-    // Ensamblado de objetos PDF 1.4
-    // 1 Catalog, 2 Pages, 3 Helvetica, 4 Helvetica-Bold, optional 5 ImLogo, optional 6 ImProd, then Pages+Contents
     const objects = [];
     objects.push(strToAsciiBytes(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`));
-
     let nextObj = 5;
     let logoObjNum = null;
     let prodObjNum = null;
     if (logoImg) { logoObjNum = nextObj++; }
     if (prodImg) { prodObjNum = nextObj++; }
-
     const pageObjNums = [];
     for (let i = 0; i < finalizedStreams.length; i++) {
       pageObjNums.push(nextObj);
       nextObj += 2;
     }
-
     objects.push(strToAsciiBytes(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj\n`));
     objects.push(strToAsciiBytes(`3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n`));
     objects.push(strToAsciiBytes(`4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n`));
-
     if (logoImg) {
       objects.push(concatBytes([
         strToAsciiBytes(`${logoObjNum} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${logoImg.width} /Height ${logoImg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logoImg.bytes.length} >>\nstream\n`),
@@ -4871,12 +4482,10 @@ const modals = {
         strToAsciiBytes(`\nendstream\nendobj\n`)
       ]));
     }
-
     const xObjectEntries = [];
     if (logoObjNum) xObjectEntries.push(`/ImLogo ${logoObjNum} 0 R`);
     if (prodObjNum) xObjectEntries.push(`/ImProd ${prodObjNum} 0 R`);
     const xObjectDict = xObjectEntries.length ? `/XObject << ${xObjectEntries.join(' ')} >>` : '';
-
     for (let i = 0; i < finalizedStreams.length; i++) {
       const pNum = pageObjNums[i];
       const cNum = pNum + 1;
@@ -4888,18 +4497,15 @@ const modals = {
         strToAsciiBytes(`endstream\nendobj\n`)
       ]));
     }
-
     const header = strToAsciiBytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
     const chunks = [header];
     const offsets = [0];
     let byteOffset = header.length;
-
     for (const objBytes of objects) {
       offsets.push(byteOffset);
       chunks.push(objBytes);
       byteOffset += objBytes.length;
     }
-
     const xrefStart = byteOffset;
     let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
     for (let i = 1; i < offsets.length; i++) {
@@ -4907,10 +4513,8 @@ const modals = {
     }
     xref += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
     chunks.push(strToAsciiBytes(xref));
-
     return new Blob(chunks, { type: 'application/pdf' });
   },
-
   async downloadTechSheetPdf(product) {
     if (!product) return;
     if (product.datasheetUrl && (product.datasheetUrl.startsWith('uploads/') || product.datasheetUrl.startsWith('http'))) {
@@ -4924,7 +4528,6 @@ const modals = {
       a.remove();
       return;
     }
-
     const blob = await this.buildTechSheetPdfBlob(product);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -4934,15 +4537,12 @@ const modals = {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-
     toast.show({
       title: 'Ficha técnica descargada',
       message: `Se descargó Ficha-Tecnica-${(product.id || 'onfire').toUpperCase()}.pdf`,
       type: 'success'
     });
   },
-
-  // 1. FICHA TÉCNICA MODAL
   openTechSheet(product) {
     if (!product) return;
     const modalId = 'modal-tech-sheet';
@@ -4952,11 +4552,9 @@ const modals = {
       container.id = modalId;
       document.body.appendChild(container);
     }
-
     const features = product.features || [];
     const specifications = product.specifications || [];
     const applications = product.applications || [];
-
     container.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-950/60 backdrop-blur-sm transition-opacity duration-300';
     container.innerHTML = `
       <div class="relative w-full max-w-3xl max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
@@ -4985,7 +4583,6 @@ const modals = {
             </button>
           </div>
         </div>
-
         <!-- Sheet Content Body -->
         <div id="printable-tech-sheet" class="p-6 sm:p-8 overflow-y-auto space-y-5 text-neutral-700 text-xs sm:text-sm bg-white border-t-[3px] border-red-600">
           <div class="flex items-start justify-between pb-4 border-b border-neutral-200 gap-4">
@@ -5004,7 +4601,6 @@ const modals = {
               <span class="text-xs font-mono font-bold text-red-600 block">${store.escapeHtml((product.id || '').toUpperCase())}</span>
             </div>
           </div>
-
           <div class="print-hero-row grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div class="md:col-span-1 flex justify-center bg-[#f4f5f7] p-6 rounded-xl border border-neutral-200">
               <img src="${store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(product.name)}" class="max-h-40 w-auto object-contain" />
@@ -5019,7 +4615,6 @@ const modals = {
               <p class="text-neutral-600 text-xs sm:text-sm leading-relaxed">${store.escapeHtml(product.description)}</p>
             </div>
           </div>
-
           ${features.length > 0 ? `
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-900 pb-1.5 mb-3 border-b border-neutral-200 flex items-center gap-2">
@@ -5036,7 +4631,6 @@ const modals = {
               </ul>
             </div>
           ` : ''}
-
           ${specifications.length > 0 ? `
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-900 pb-1.5 mb-3 border-b border-neutral-200 flex items-center gap-2">
@@ -5063,7 +4657,6 @@ const modals = {
               </div>
             </div>
           ` : ''}
-
           ${applications.length > 0 ? `
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-900 pb-1.5 mb-2.5 border-b border-neutral-200 flex items-center gap-2">
@@ -5080,7 +4673,6 @@ const modals = {
               </ul>
             </div>
           ` : ''}
-
           <div class="pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] text-neutral-500 gap-2">
             <span>OnFire Protect Ecuador · ${store.escapeHtml(ONFIRE_DATA.company.location)}</span>
             <span>${store.escapeHtml(ONFIRE_DATA.company.email)} · ${store.escapeHtml(ONFIRE_DATA.company.phone)}</span>
@@ -5088,24 +4680,19 @@ const modals = {
         </div>
       </div>
     `;
-
     document.getElementById('tech-sheet-close-btn').addEventListener('click', () => {
       container.remove();
     });
     container.addEventListener('click', (e) => {
       if (e.target === container) container.remove();
     });
-
     document.getElementById('tech-sheet-download-btn').addEventListener('click', () => {
       this.downloadTechSheetPdf(product);
     });
-
     document.getElementById('tech-sheet-print-btn').addEventListener('click', () => {
       window.print();
     });
   },
-
-  // 2. MODAL DE INSCRIPCIÓN A CAPACITACIÓN
   openTrainingModal(training) {
     if (!training) return;
     const modalId = 'modal-training-reg';
@@ -5115,7 +4702,6 @@ const modals = {
       container.id = modalId;
       document.body.appendChild(container);
     }
-
     container.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-950/60 backdrop-blur-sm transition-opacity duration-300';
     container.innerHTML = `
       <div class="relative w-full max-w-lg max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
@@ -5134,7 +4720,6 @@ const modals = {
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
-
         <div id="training-modal-content" class="p-6 overflow-y-auto space-y-4">
           <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-orange-700 px-2 py-0.5 rounded bg-orange-50 border border-orange-200 inline-block">
@@ -5148,14 +4733,12 @@ const modals = {
               ${(training.instructor || training.speaker) ? `<span>👨‍🏫 ${store.escapeHtml(training.instructor || training.speaker)}</span>` : ''}
             </div>
           </div>
-
           ${training.formUrl ? `
             <a href="${store.safeUrl(training.formUrl, '#')}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-red-50/70 hover:bg-red-50 border border-red-200/80 text-xs text-red-700 font-semibold transition-colors">
               <span>También puedes registrarte en el formulario oficial de Google Forms</span>
               <span>↗</span>
             </a>
           ` : ''}
-
           <form id="training-reg-form" class="space-y-3.5" novalidate>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -5169,7 +4752,6 @@ const modals = {
                 <p data-tr-err="lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Institución</label>
@@ -5182,7 +4764,6 @@ const modals = {
                 <p data-tr-err="role" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
@@ -5195,7 +4776,6 @@ const modals = {
                 <p data-tr-err="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
             </div>
-
             <div>
               <label class="block text-xs font-semibold text-neutral-700 mb-1">¿Tiene experiencia previa con sistemas de detección y alarma contra incendios? *</label>
               <select name="experience" required class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500">
@@ -5204,7 +4784,6 @@ const modals = {
                 <option value="No">No tengo experiencia previa</option>
               </select>
             </div>
-
             <div class="pt-2">
               <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 flex items-center justify-center gap-2 transition-all">
                 <span>Registrar inscripción</span>
@@ -5218,13 +4797,11 @@ const modals = {
         </div>
       </div>
     `;
-
     const closeBtn = document.getElementById('training-modal-close');
     closeBtn.addEventListener('click', () => container.remove());
     container.addEventListener('click', (e) => {
       if (e.target === container) container.remove();
     });
-
     const form = document.getElementById('training-reg-form');
     const trSubmitBtn = form.querySelector('button[type="submit"]');
     const originalTrBtnHtml = trSubmitBtn ? trSubmitBtn.innerHTML : 'Registrar inscripción';
@@ -5240,18 +4817,15 @@ const modals = {
         err.classList.toggle('hidden', !msg);
       }
     };
-
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(form);
-
       const rFirst = authValidators.validatePersonName(formData.get('firstName'), 'Nombre');
       const rLast = authValidators.validatePersonName(formData.get('lastName'), 'Apellido');
       const rCompany = authValidators.validateCompany(formData.get('company'));
       const rRole = authValidators.validateRequiredText(formData.get('role'), 'tu cargo o especialidad', 2, 80);
       const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: false });
       const rPhone = authValidators.validatePhone(formData.get('phone'));
-
       const pairs = [['firstName', rFirst], ['lastName', rLast], ['company', rCompany], ['role', rRole], ['email', rEmail], ['phone', rPhone]];
       let firstBad = null;
       pairs.forEach(([k, res]) => {
@@ -5262,11 +4836,9 @@ const modals = {
         form.querySelector(`[name="${firstBad}"]`)?.focus();
         return;
       }
-
       const regCode = 'INS-2026-' + Math.floor(1000 + Math.random() * 9000);
       const exp = String(formData.get('experience') || '').trim();
       const combinedRole = exp ? `${rRole.value} (Exp: ${exp})`.slice(0, 120) : rRole.value.slice(0, 120);
-
       const leadData = {
         code: regCode,
         trainingId: training.id,
@@ -5280,12 +4852,10 @@ const modals = {
         phone: rPhone.value,
         dateSubmitted: new Date().toISOString()
       };
-
       if (trSubmitBtn) {
         trSubmitBtn.disabled = true;
         trSubmitBtn.textContent = 'Registrando cupo...';
       }
-
       if (window.store && typeof window.store.registerTraining === 'function') {
         try {
           const regRes = await window.store.registerTraining(leadData);
@@ -5315,7 +4885,6 @@ const modals = {
           return;
         }
       }
-
       const content = document.getElementById('training-modal-content');
       content.innerHTML = `
         <div class="text-center py-6 space-y-4">
@@ -5331,7 +4900,6 @@ const modals = {
               Gracias por registrarte, <strong>${store.escapeHtml(leadData.firstName)} ${store.escapeHtml(leadData.lastName)}</strong>. Hemos reservado tu cupo para la capacitación técnica de OnFire.
             </p>
           </div>
-
           <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-left text-xs space-y-2 max-w-md mx-auto">
             <div class="flex justify-between border-b border-neutral-200 pb-2">
               <span class="text-neutral-500">Actividad:</span>
@@ -5346,7 +4914,6 @@ const modals = {
               <span class="text-neutral-800">${store.escapeHtml(training.modality)}</span>
             </div>
           </div>
-
           <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
             <button id="training-done-btn" class="px-5 py-2.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-800 font-semibold text-xs transition-colors">
               Cerrar ventana
@@ -5357,7 +4924,6 @@ const modals = {
           </div>
         </div>
       `;
-
       document.getElementById('training-done-btn').addEventListener('click', () => container.remove());
       toast.show({
         title: 'Inscripción Confirmada',
@@ -5366,8 +4932,6 @@ const modals = {
       });
     });
   },
-
-  // 3. QUICK CART SIDE DRAWER (Light / Slate Design + IVA 15%)
   openCartDrawer() {
     const drawerId = 'cart-quick-drawer';
     let container = document.getElementById(drawerId);
@@ -5376,10 +4940,8 @@ const modals = {
       container.id = drawerId;
       document.body.appendChild(container);
     }
-
     const state = cartStore.getState();
     const items = state.items;
-
     container.className = 'fixed inset-0 z-50 flex justify-end bg-neutral-950/50 backdrop-blur-sm transition-opacity duration-300';
     container.innerHTML = `
       <div class="relative w-full max-w-md h-full bg-[#eef1f6] border-l border-neutral-200 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out translate-x-0 text-neutral-900">
@@ -5398,7 +4960,6 @@ const modals = {
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
-
         <!-- Items List -->
         <div class="flex-1 overflow-y-auto p-4 space-y-3">
           ${items.length === 0 ? `
@@ -5435,7 +4996,6 @@ const modals = {
             </div>
           `).join('')}
         </div>
-
         <!-- Drawer Footer Summary -->
         ${items.length > 0 ? `
           <div class="p-4 sm:p-5 bg-white border-t border-neutral-200 space-y-3.5">
@@ -5457,7 +5017,6 @@ const modals = {
                 <span class="text-red-600 text-base font-black">$${state.total.toFixed(2)} USD</span>
               </div>
             </div>
-
             <div class="grid grid-cols-2 gap-2.5 pt-1">
               <a href="#/carrito" id="drawer-view-cart-btn" class="py-2.5 px-3 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-800 font-bold text-xs text-center border border-neutral-200 transition-colors">
                 Ver Carrito
@@ -5470,13 +5029,11 @@ const modals = {
         ` : ''}
       </div>
     `;
-
     const closeBtn = document.getElementById('cart-drawer-close');
     closeBtn.addEventListener('click', () => container.remove());
     container.addEventListener('click', (e) => {
       if (e.target === container) container.remove();
     });
-
     container.querySelectorAll('.drawer-qty-dec').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -5487,7 +5044,6 @@ const modals = {
         }
       });
     });
-
     container.querySelectorAll('.drawer-qty-inc').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -5498,7 +5054,6 @@ const modals = {
         }
       });
     });
-
     container.querySelectorAll('.drawer-remove-item').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -5506,18 +5061,13 @@ const modals = {
         this.openCartDrawer();
       });
     });
-
     const viewCartBtn = document.getElementById('drawer-view-cart-btn');
     if (viewCartBtn) viewCartBtn.addEventListener('click', () => container.remove());
-
     const checkoutBtn = document.getElementById('drawer-checkout-btn');
     if (checkoutBtn) checkoutBtn.addEventListener('click', () => container.remove());
-
     const browseBtn = document.getElementById('drawer-browse-btn');
     if (browseBtn) browseBtn.addEventListener('click', () => container.remove());
   },
-
-  // 4. MODAL DE BÚSQUEDA RÁPIDA (Light Design + Catálogo en vivo)
   openSearchModal(initialQuery = '') {
     const modalId = 'modal-quick-search';
     let container = document.getElementById(modalId);
@@ -5526,7 +5076,6 @@ const modals = {
       container.id = modalId;
       document.body.appendChild(container);
     }
-
     container.className = 'fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-neutral-950/60 backdrop-blur-sm transition-opacity duration-300';
     container.innerHTML = `
       <div class="relative w-full max-w-xl bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-200 text-neutral-900">
@@ -5535,29 +5084,24 @@ const modals = {
           <input type="text" id="quick-search-input" value="${store.escapeHtml(initialQuery)}" placeholder="Buscar por modelo, marca o norma (Bosch, Jade Bird, DOD-220, DSPA, EN 54)..." autofocus class="flex-1 bg-transparent text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none" />
           <button id="quick-search-close" class="text-neutral-500 hover:text-neutral-900 p-1 rounded-lg hover:bg-neutral-200/70 text-xs font-semibold px-2">ESC</button>
         </div>
-
         <div id="quick-search-results" class="max-h-96 overflow-y-auto p-3 space-y-2 text-xs">
           <p class="text-neutral-400 text-center py-6">Escribe al menos 2 caracteres para buscar en el catálogo y soluciones...</p>
         </div>
       </div>
     `;
-
     const input = document.getElementById('quick-search-input');
     const resultsContainer = document.getElementById('quick-search-results');
     const closeBtn = document.getElementById('quick-search-close');
-
     closeBtn.addEventListener('click', () => container.remove());
     container.addEventListener('click', (e) => {
       if (e.target === container) container.remove();
     });
-
     const handleSearch = () => {
       const query = input.value.trim().toLowerCase();
       if (query.length < 2) {
         resultsContainer.innerHTML = `<p class="text-neutral-400 text-center py-6">Escribe al menos 2 caracteres para buscar en el catálogo y soluciones...</p>`;
         return;
       }
-
       const products = store.getProducts();
       const matchedProducts = products.filter(p =>
         (p.name || '').toLowerCase().includes(query) ||
@@ -5567,17 +5111,14 @@ const modals = {
         (p.shortDescription || p.shortDesc || p.description || '').toLowerCase().includes(query) ||
         (Array.isArray(p.specifications) && p.specifications.some(s => String(s.value || '').toLowerCase().includes(query)))
       );
-
       const matchedSolutions = ONFIRE_DATA.solutions.filter(s =>
         s.title.toLowerCase().includes(query) ||
         s.summary.toLowerCase().includes(query)
       );
-
       if (matchedProducts.length === 0 && matchedSolutions.length === 0) {
         resultsContainer.innerHTML = `<p class="text-neutral-400 text-center py-6">No se encontraron resultados para "${store.escapeHtml(query)}". Intenta con "Detnov", "DSPA", "humo" o "central".</p>`;
         return;
       }
-
       resultsContainer.innerHTML = `
         ${matchedProducts.length > 0 ? `
           <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Productos (${matchedProducts.length})</div>
@@ -5599,7 +5140,6 @@ const modals = {
             </a>
           `).join('')}
         ` : ''}
-
         ${matchedSolutions.length > 0 ? `
           <div class="px-2 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Soluciones Especializadas (${matchedSolutions.length})</div>
           ${matchedSolutions.map(s => `
@@ -5615,19 +5155,16 @@ const modals = {
           `).join('')}
         ` : ''}
       `;
-
       resultsContainer.querySelectorAll('.quick-search-item').forEach(link => {
         link.addEventListener('click', () => container.remove());
       });
     };
-
     input.addEventListener('input', handleSearch);
     if (initialQuery && initialQuery.trim().length >= 2) {
       handleSearch();
     }
     input.focus();
   },
-
   openInfoModal({ title, badge = 'Información Oficial', body = '' }) {
     const modalId = 'modal-legal-info';
     let container = document.getElementById(modalId);
@@ -5636,7 +5173,6 @@ const modals = {
       container.id = modalId;
       document.body.appendChild(container);
     }
-
     container.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-neutral-950/60 backdrop-blur-sm';
     container.innerHTML = `
       <div class="relative w-full max-w-md bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden text-neutral-900">
@@ -5659,35 +5195,163 @@ const modals = {
         </div>
       </div>
     `;
-
     const closeModal = () => container.remove();
     document.getElementById('info-modal-close')?.addEventListener('click', closeModal);
     document.getElementById('info-modal-ok')?.addEventListener('click', closeModal);
     container.addEventListener('click', (e) => {
       if (e.target === container) closeModal();
     });
+  },
+  openProductComparatorModal(products = [], onRemove = null) {
+    if (!Array.isArray(products) || products.length === 0) return;
+    const modalId = 'product-comparator-modal';
+    let container = document.getElementById(modalId);
+    if (!container) {
+      container = document.createElement('div');
+      container.id = modalId;
+      document.body.appendChild(container);
+    }
+    const specLabels = [];
+    products.forEach(p => {
+      (p.specifications || []).forEach(s => {
+        if (s && s.label && !specLabels.includes(s.label)) {
+          specLabels.push(s.label);
+        }
+      });
+    });
+    container.className = 'fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-neutral-950/65 backdrop-blur-sm';
+    container.innerHTML = `
+      <div class="relative w-full max-w-5xl max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-neutral-900">
+        <div class="px-5 py-4 bg-[#07090e] text-white flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-orange-400">Ingeniería OnFire</span>
+            <h3 class="text-base sm:text-lg font-extrabold">Comparativa Técnica de Equipos (${products.length}/3)</h3>
+          </div>
+          <button type="button" id="cmp-modal-close" class="w-9 h-9 rounded-lg flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="flex-1 overflow-auto p-4 sm:p-6">
+          <div class="min-w-[640px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-neutral-200 align-top">
+                  <th class="w-40 py-3 pr-4 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Equipo</th>
+                  ${products.map(p => `
+                    <th class="py-3 px-3 w-1/3">
+                      <div class="p-3 rounded-xl bg-[#f4f5f7] border border-neutral-200/80 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[10px] font-bold uppercase text-neutral-500">${store.escapeHtml(p.brand)}</span>
+                          <button type="button" class="cmp-remove-btn text-[10px] font-semibold text-neutral-400 hover:text-red-600 cursor-pointer" data-cmp-id="${p.id}">Quitar ✕</button>
+                        </div>
+                        <div class="h-24 flex items-center justify-center bg-white rounded-lg p-2">
+                          <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(p.name)}" class="max-h-20 w-auto object-contain" />
+                        </div>
+                        <a href="#/producto/${p.id}" class="cmp-link font-extrabold text-sm text-neutral-900 hover:text-red-600 block leading-snug">${store.escapeHtml(p.name)}</a>
+                      </div>
+                    </th>
+                  `).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500">Categoría</td>
+                  ${products.map(p => `<td class="py-3 px-3 font-medium text-neutral-800">${store.escapeHtml(p.categoryName || p.category)}</td>`).join('')}
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500">Modalidad / Precio</td>
+                  ${products.map(p => `
+                    <td class="py-3 px-3 font-extrabold ${p.type === 'direct_sale' ? 'text-neutral-950' : 'text-orange-600'}">
+                      ${p.type === 'direct_sale' && p.price != null ? `$${Number(p.price).toFixed(2)} USD` : 'Bajo cotización técnica'}
+                    </td>
+                  `).join('')}
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500">Disponibilidad</td>
+                  ${products.map(p => `<td class="py-3 px-3 text-neutral-700">${store.escapeHtml(p.availability || ((p.stock > 0 || p.inStock) ? 'Disponible' : 'Bajo pedido'))}</td>`).join('')}
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500 align-top">Resumen Técnico</td>
+                  ${products.map(p => `<td class="py-3 px-3 text-neutral-600 leading-relaxed align-top">${store.escapeHtml(p.shortDescription || p.shortDesc || p.description || '—')}</td>`).join('')}
+                </tr>
+                ${specLabels.slice(0, 6).map(lbl => `
+                  <tr>
+                    <td class="py-2.5 pr-4 font-bold text-neutral-500 align-top">${store.escapeHtml(lbl)}</td>
+                    ${products.map(p => {
+                      const found = (p.specifications || []).find(s => s && s.label === lbl);
+                      return `<td class="py-2.5 px-3 text-neutral-700 align-top">${found ? store.escapeHtml(found.value) : '—'}</td>`;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500 align-top">Características Clave</td>
+                  ${products.map(p => `
+                    <td class="py-3 px-3 align-top">
+                      <ul class="space-y-1 text-[11px] text-neutral-600">
+                        ${(p.features || []).slice(0, 4).map(f => `<li>• ${store.escapeHtml(f)}</li>`).join('') || '<li>—</li>'}
+                      </ul>
+                    </td>
+                  `).join('')}
+                </tr>
+                <tr>
+                  <td class="py-4 pr-4 font-bold text-neutral-500">Acción</td>
+                  ${products.map(p => `
+                    <td class="py-4 px-3">
+                      <div class="flex flex-col gap-2">
+                        ${p.type === 'direct_sale' ? `
+                          <button type="button" class="cmp-add-cart py-2 px-3 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-[11px] transition-colors cursor-pointer" data-id="${p.id}">Agregar al carrito</button>
+                        ` : `
+                          <a href="#/cotizacion?producto=${p.id}" class="cmp-link py-2 px-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-[11px] text-center">Solicitar cotización →</a>
+                        `}
+                        <a href="#/producto/${p.id}" class="cmp-link py-1.5 px-3 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold text-[11px] text-center">Ver ficha completa</a>
+                      </div>
+                    </td>
+                  `).join('')}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+    const close = () => container.remove();
+    document.getElementById('cmp-modal-close')?.addEventListener('click', close);
+    container.addEventListener('click', (e) => { if (e.target === container) close(); });
+    container.querySelectorAll('.cmp-link').forEach(a => a.addEventListener('click', close));
+    container.querySelectorAll('.cmp-remove-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-cmp-id');
+        const remaining = products.filter(p => p.id !== id);
+        if (typeof onRemove === 'function') onRemove(id);
+        if (remaining.length === 0) {
+          close();
+        } else {
+          this.openProductComparatorModal(remaining, onRemove);
+        }
+      });
+    });
+    container.querySelectorAll('.cmp-add-cart').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const prod = products.find(p => p.id === id);
+        if (prod) {
+          cartStore.addItem(prod, 1);
+          close();
+          this.openCartDrawer();
+        }
+      });
+    });
   }
 };
-
-
 // ==================== js/components/header.js ====================
-
 /**
  * ONFIRE - HEADER CORPORATIVO STICKY
  * Navegación completa, buscador, contador reactivo de carrito, CTA cotización y menú responsive
  */
-
-
-
-
-
 class HeaderComponent {
   constructor() {
     this.container = null;
     this.isScrolled = false;
     this.mobileOpen = false;
   }
-
   render(activeRoute = '/', overrideConfig = null) {
     const navItems = [
       { path: '/', label: 'Inicio' },
@@ -5698,11 +5362,9 @@ class HeaderComponent {
       { path: '/nosotros', label: 'Nosotros' },
       { path: '/contacto', label: 'Contacto' }
     ];
-
     const cartCount = cartStore.getCount();
     const config = (overrideConfig && overrideConfig.banner) ? overrideConfig : store.getSiteConfig();
     const user = store.getCurrentUser();
-
     return `
       <div id="top-nav-shell" class="fixed top-0 left-0 right-0 z-40">
         ${config.banner && config.banner.enabled ? `
@@ -5713,11 +5375,9 @@ class HeaderComponent {
             </a>
           </div>
         ` : ''}
-
         <header id="main-header" class="relative z-40 transition-all duration-300 ${this.isScrolled ? 'py-2.5 bg-[#07090e]/95 border-b border-white/[0.08] shadow-xl backdrop-blur-xl' : 'py-3 bg-[#07090e]/95 border-b border-white/[0.06] backdrop-blur-xl'}">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex items-center justify-between gap-4">
-            
             <!-- Logo OnFire -->
             <a href="#/" class="group flex items-center gap-2.5 select-none flex-shrink-0">
               <img src="assets/images/logo-emblem-dark.png" alt="OnFire Protect" class="w-10 h-10 object-contain shrink-0 group-hover:scale-105 transition-transform duration-300" />
@@ -5731,7 +5391,6 @@ class HeaderComponent {
                 </span>
               </div>
             </a>
-
             <!-- Desktop Navigation Links -->
             <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
               ${navItems.map(item => {
@@ -5748,14 +5407,12 @@ class HeaderComponent {
                 `;
               }).join('')}
             </nav>
-
             <!-- Right Actions Area -->
             <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
               <!-- Search Icon Trigger -->
               <button id="header-search-btn" class="w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-all" title="Buscar productos y soluciones">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
               </button>
-
               <!-- Cart Icon Trigger with Counter -->
               <button id="header-cart-btn" class="relative w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] transition-all" title="Ver carrito">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
@@ -5763,7 +5420,6 @@ class HeaderComponent {
                   ${cartCount}
                 </span>
               </button>
-
               <!-- User Auth / Admin Button -->
               ${user ? (
                 user.role === 'ADMIN' ? `
@@ -5781,13 +5437,11 @@ class HeaderComponent {
                   <span class="hidden sm:inline">Acceder</span>
                 </a>
               `}
-
               <!-- Highlighted CTA: Solicitar cotización -->
               <a href="#/cotizacion" class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-semibold text-xs whitespace-nowrap shadow-md shadow-red-950/30 transition-all duration-200 hover:brightness-110">
                 <span>Solicitar cotización</span>
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </a>
-
               <!-- Mobile Hamburger Toggle -->
               <button id="mobile-menu-toggle" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.1] transition-colors" aria-label="Menú principal">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
@@ -5795,7 +5449,6 @@ class HeaderComponent {
             </div>
           </div>
         </div>
-
         <!-- Mobile Drawer Menu -->
         <div id="mobile-drawer" class="lg:hidden hidden absolute inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
           <nav class="flex flex-col space-y-2">
@@ -5827,7 +5480,6 @@ class HeaderComponent {
       </div>
     `;
   }
-
   mount() {
     // Scroll listener for sticky header reduction
     window.addEventListener('scroll', () => {
@@ -5846,7 +5498,6 @@ class HeaderComponent {
         }
       }
     });
-
     // Cart Store Subscription for dynamic counter update
     cartStore.subscribe((state) => {
       const badge = document.getElementById('header-cart-count');
@@ -5864,23 +5515,19 @@ class HeaderComponent {
         }
       }
     });
-
     this.bindEvents();
   }
-
   bindEvents() {
     // Search button
     const searchBtn = document.getElementById('header-search-btn');
     if (searchBtn) {
       searchBtn.addEventListener('click', () => modals.openSearchModal());
     }
-
     // Cart button
     const cartBtn = document.getElementById('header-cart-btn');
     if (cartBtn) {
       cartBtn.addEventListener('click', () => modals.openCartDrawer());
     }
-
     // Mobile Hamburger
     const toggle = document.getElementById('mobile-menu-toggle');
     const drawer = document.getElementById('mobile-drawer');
@@ -5893,7 +5540,6 @@ class HeaderComponent {
           drawer.classList.add('hidden');
         }
       });
-
       drawer.querySelectorAll('.mobile-nav-link').forEach(link => {
         link.addEventListener('click', () => {
           this.mobileOpen = false;
@@ -5903,21 +5549,12 @@ class HeaderComponent {
     }
   }
 }
-
 const headerComponent = new HeaderComponent();
-
-
 // ==================== js/components/footer.js ====================
-
 /**
  * ONFIRE - FOOTER CORPORATIVO
  * Estructura completa, canales oficiales en Guayaquil, enlaces a soluciones y políticas
  */
-
-
-
-
-
 const LEGAL_TOPICS = {
   privacidad: {
     title: 'Políticas de Privacidad',
@@ -5940,7 +5577,6 @@ const LEGAL_TOPICS = {
     body: 'Equipos con respaldo oficial de fábrica contra defectos de manufactura. Para solicitar revisión técnica, diagnóstico o recambio comuníquese con nuestro equipo al correo soporte@onfireprotect.com.'
   }
 };
-
 class FooterComponent {
   render(overrideConfig = null) {
     const cfg = (overrideConfig && overrideConfig.company) ? overrideConfig : (store.getSiteConfig() || {});
@@ -5968,15 +5604,12 @@ class FooterComponent {
                   </a>
                 `).join('')}
               </div>` : '';
-
     return `
       <footer class="bg-neutral-950 border-t border-neutral-900 text-neutral-400 text-xs sm:text-sm relative overflow-hidden">
         <!-- Subtle Top Glow Gradient -->
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-red-500/50 to-transparent"></div>
-
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-neutral-900">
-            
             <!-- Brand & Info Column -->
             <div class="lg:col-span-2 space-y-4">
               <a href="#/" class="flex items-center gap-3">
@@ -5989,7 +5622,6 @@ class FooterComponent {
               <p class="text-neutral-400 text-xs leading-relaxed max-w-sm">
                 Productos, tecnología y soluciones para protección contra incendios. Conectamos equipamiento certificado, ingeniería aplicada y asesoría para empresas y proyectos.
               </p>
-              
               <!-- Location & Contact Badges -->
               <div class="space-y-2 pt-1 text-xs">
                 <div class="flex items-center gap-2 text-neutral-300">
@@ -6009,7 +5641,6 @@ class FooterComponent {
               </div>
               ${socialHtml}
             </div>
-
             <!-- Column: Productos -->
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Productos</h4>
@@ -6022,7 +5653,6 @@ class FooterComponent {
                 <li><a href="#/productos" class="text-red-400 hover:text-red-300 font-semibold transition-colors">Ver todo el catálogo →</a></li>
               </ul>
             </div>
-
             <!-- Column: Soluciones -->
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Soluciones</h4>
@@ -6035,7 +5665,6 @@ class FooterComponent {
                 <li><a href="#/servicios" class="hover:text-red-400 transition-colors">Soporte y comisionamiento</a></li>
               </ul>
             </div>
-
             <!-- Column: Empresa & Ayuda -->
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-white mb-4">OnFire</h4>
@@ -6049,7 +5678,6 @@ class FooterComponent {
               </ul>
             </div>
           </div>
-
           <!-- Bottom Bar -->
           <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
             <div>
@@ -6074,7 +5702,6 @@ class FooterComponent {
       </footer>
     `;
   }
-
   mount() {
     document.querySelectorAll('.footer-legal-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -6085,21 +5712,7 @@ class FooterComponent {
     });
   }
 }
-
 const footerComponent = new FooterComponent();
-
-
-// ==================== js/views/adminLayout.js ====================
-
-/**
- * ONFIRE - LAYOUT PRINCIPAL DEL DASHBOARD ADMINISTRATIVO
- * Diseño SaaS estilo Figma: Sidebar oscuro colapsable (expandido / rail de íconos),
- * submenú acordeón con línea guía para Sitio Web/CMS, drawer móvil y Topbar limpia.
- */
-
-
-
-
 const SVG_PATHS = {
   dashboard: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>',
   orders: '<path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>',
@@ -6149,14 +5762,11 @@ const SVG_PATHS = {
   menu: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>',
   logout: '<path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>'
 };
-
 function adminIcon(name, className = 'w-4 h-4') {
   const path = SVG_PATHS[name] || SVG_PATHS.dashboard;
   return `<svg class="${className} shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">${path}</svg>`;
 }
-
 const SIDEBAR_COLLAPSE_KEY = 'onfire_admin_sidebar_collapsed';
-
 const adminLayout = {
   isCollapsed() {
     try {
@@ -6165,14 +5775,12 @@ const adminLayout = {
       return false;
     }
   },
-
   render(contentHtml, activeSection = 'dashboard') {
     const user = store.getCurrentUser();
     const ordersCount = store.getOrders().length;
     const quotesCount = store.getQuotes().length;
     const recentNotifs = store.getActivity().slice(0, 3);
     const collapsed = this.isCollapsed();
-
     const webSubItems = [
       { id: 'configuracion-web', label: 'Configuración Web (CMS)', path: '/admin/configuracion-web' },
       { id: 'seo', label: 'SEO & Metadatos', path: '/admin/seo' },
@@ -6180,7 +5788,6 @@ const adminLayout = {
       { id: 'medios', label: 'Archivos & Medios', path: '/admin/medios' }
     ];
     const isWebGroupActive = webSubItems.some(s => s.id === activeSection);
-
     const primaryItems = [
       { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', path: '/admin' },
       { id: 'pedidos', label: 'Pedidos', icon: 'orders', path: '/admin/pedidos', badge: ordersCount > 0 ? String(ordersCount) : null },
@@ -6188,14 +5795,12 @@ const adminLayout = {
       { id: 'inventario', label: 'Inventario', icon: 'inventory', path: '/admin/inventario' },
       { id: 'cotizaciones', label: 'Cotizaciones', icon: 'quotes', path: '/admin/cotizaciones', badge: quotesCount > 0 ? String(quotesCount) : null, badgeAccent: true }
     ];
-
     const crmItems = [
       { id: 'clientes', label: 'Clientes', icon: 'customers', path: '/admin/clientes' },
       { id: 'leads', label: 'Contactos / Leads', icon: 'leads', path: '/admin/leads' },
       { id: 'mensajes', label: 'Mensajes', icon: 'messages', path: '/admin/mensajes' },
       { id: 'capacitaciones', label: 'Capacitaciones', icon: 'trainings', path: '/admin/capacitaciones' }
     ];
-
     const systemItems = [
       { id: 'integraciones', label: 'Integraciones', icon: 'integrations', path: '/admin/integraciones' },
       { id: 'reportes', label: 'Reportes', icon: 'reports', path: '/admin/reportes' },
@@ -6203,7 +5808,6 @@ const adminLayout = {
       { id: 'actividad', label: 'Actividad', icon: 'activity', path: '/admin/actividad' },
       { id: 'configuracion', label: 'Configuración', icon: 'settings', path: '/admin/configuracion' }
     ];
-
     const renderNavLink = (item) => {
       const isActive = activeSection === item.id;
       return `
@@ -6228,16 +5832,12 @@ const adminLayout = {
         </a>
       `;
     };
-
     return `
       <div class="min-h-screen bg-[#f4f6f9] text-neutral-900 flex flex-col lg:flex-row antialiased selection:bg-red-500 selection:text-white">
-
         <!-- Mobile Drawer Backdrop -->
         <div id="admin-mobile-backdrop" class="hidden fixed inset-0 bg-black/55 backdrop-blur-[1px] z-30 lg:hidden"></div>
-
         <!-- SIDEBAR IZQUIERDO (Figma Fazil-inspired: dark, collapsible icon rail, mobile slide-out drawer) -->
         <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 ${collapsed ? 'lg:w-[74px]' : 'lg:w-64'} bg-[#14161a] text-neutral-300 border-r border-white/[0.07] flex flex-col flex-shrink-0 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen transition-all duration-200">
-
           <!-- Brand Header + Collapse Toggle -->
           <div class="h-16 px-4 border-b border-white/[0.06] flex items-center ${collapsed ? 'lg:justify-center' : 'justify-between'} gap-2">
             <a href="#/admin" class="flex items-center gap-2.5 min-w-0 ${collapsed ? 'lg:hidden' : ''}">
@@ -6247,23 +5847,19 @@ const adminLayout = {
                 <span class="text-[10px] font-medium text-neutral-500 block mt-0.5">Consola Admin</span>
               </div>
             </a>
-
             <button id="admin-sidebar-collapse-btn" type="button" class="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] flex items-center justify-center text-neutral-300 hover:text-white transition-colors shrink-0" title="Colapsar / Expandir menú">
               ${adminIcon('menu', 'w-4 h-4')}
             </button>
           </div>
-
           <!-- Navigation Links -->
           <nav id="admin-nav-links" class="flex-1 overflow-y-auto px-3 py-3.5 space-y-4 text-xs">
             <div class="space-y-0.5">
               ${primaryItems.map(renderNavLink).join('')}
             </div>
-
             <div class="space-y-0.5">
               <span class="sidebar-label ${collapsed ? 'lg:hidden' : ''} text-[10px] font-semibold uppercase tracking-wider text-neutral-500 px-3 block pb-1">Clientes &amp; Formación</span>
               ${crmItems.map(renderNavLink).join('')}
             </div>
-
             <!-- Accordion Group: Sitio Web & CMS (Vertical Tree Connector) -->
             <div class="space-y-0.5">
               <span class="sidebar-label ${collapsed ? 'lg:hidden' : ''} text-[10px] font-semibold uppercase tracking-wider text-neutral-500 px-3 block pb-1">Sitio Web</span>
@@ -6280,7 +5876,6 @@ const adminLayout = {
                   ${adminIcon('chevron-down', 'w-3.5 h-3.5')}
                 </span>
               </button>
-
               <div id="admin-web-submenu" class="sidebar-label ${collapsed ? 'lg:hidden' : ''} ${isWebGroupActive ? '' : 'hidden'} ml-5 mt-1 pl-4 border-l border-white/15 space-y-1">
                 ${webSubItems.map(sub => {
                   const subActive = activeSection === sub.id;
@@ -6293,13 +5888,11 @@ const adminLayout = {
                 }).join('')}
               </div>
             </div>
-
             <div class="space-y-0.5">
               <span class="sidebar-label ${collapsed ? 'lg:hidden' : ''} text-[10px] font-semibold uppercase tracking-wider text-neutral-500 px-3 block pb-1">Sistema</span>
               ${systemItems.map(renderNavLink).join('')}
             </div>
           </nav>
-
           <!-- Sidebar Footer: User Profile & Logout -->
           <div class="p-3 border-t border-white/[0.06]">
             <div class="flex items-center ${collapsed ? 'lg:justify-center' : 'justify-between'} p-2 rounded-xl bg-white/[0.04] border border-white/[0.06]">
@@ -6318,38 +5911,32 @@ const adminLayout = {
             </div>
           </div>
         </aside>
-
         <!-- MAIN AREA -->
         <div class="flex-1 flex flex-col min-w-0 bg-[#f4f6f9]">
-
           <!-- TOPBAR ADMIN (Responsive) -->
           <header class="h-16 bg-white border-b border-neutral-200/80 px-4 sm:px-8 flex items-center justify-between gap-3 sticky top-0 z-20">
             <div class="flex items-center gap-2.5 flex-1 min-w-0">
               <button id="admin-mobile-open-btn" type="button" class="lg:hidden p-2 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-700 shrink-0" aria-label="Abrir menú">
                 ${adminIcon('menu', 'w-4 h-4')}
               </button>
-
               <!-- Global Search Bar -->
               <div class="flex-1 max-w-md relative hidden sm:block">
                 <input type="text" id="admin-global-search" placeholder="Buscar pedidos, cotizaciones, clientes, SKU..." class="w-full text-xs pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
                 <span class="text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2">${adminIcon('seo', 'w-4 h-4')}</span>
               </div>
             </div>
-
             <!-- Right Controls -->
             <div class="flex items-center gap-2 sm:gap-3 ml-auto">
               <a href="#/" target="_blank" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#f4f5f7] border border-neutral-200 text-neutral-700 hover:text-neutral-900 font-semibold text-xs inline-flex items-center gap-1.5 transition-colors">
                 ${adminIcon('globe', 'w-3.5 h-3.5 text-neutral-500')}
                 <span class="hidden sm:inline">Ver sitio</span>
               </a>
-
               <!-- Notifications Bell -->
               <div class="relative">
                 <button id="admin-notif-btn" class="p-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-600 hover:text-neutral-900 relative transition-colors" title="Notificaciones">
                   ${adminIcon('bell', 'w-4 h-4')}
                   <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500"></span>
                 </button>
-
                 <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-neutral-200 shadow-xl p-3 z-50 space-y-2">
                   <div class="flex items-center justify-between pb-2 border-b border-neutral-100 text-xs">
                     <span class="font-bold text-neutral-900">Notificaciones</span>
@@ -6369,14 +5956,12 @@ const adminLayout = {
                   </div>
                 </div>
               </div>
-
               <!-- Action: + Nuevo Dropdown -->
               <div class="relative">
                 <button id="admin-quick-add-btn" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs shadow-xs inline-flex items-center gap-1.5 transition-colors">
                   ${adminIcon('plus', 'w-3.5 h-3.5')}
                   <span>Nuevo</span>
                 </button>
-
                 <div id="admin-quick-add-menu" class="hidden absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-neutral-200 shadow-xl p-1.5 z-50 space-y-0.5 text-xs">
                   <a href="#/admin/productos?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
                     <span class="text-neutral-500">${adminIcon('products', 'w-4 h-4')}</span><span>Nuevo producto</span>
@@ -6397,40 +5982,33 @@ const adminLayout = {
               </div>
             </div>
           </header>
-
           <!-- MAIN CONTENT WRAPPER -->
           <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto text-neutral-900">
             ${contentHtml}
           </main>
-
         </div>
       </div>
     `;
   },
-
   mount() {
     const sidebar = document.getElementById('admin-sidebar');
     const backdrop = document.getElementById('admin-mobile-backdrop');
     const openMobileBtn = document.getElementById('admin-mobile-open-btn');
     const collapseBtn = document.getElementById('admin-sidebar-collapse-btn');
-
     const closeMobileDrawer = () => {
       if (!sidebar || !backdrop) return;
       sidebar.classList.add('-translate-x-full');
       sidebar.classList.remove('translate-x-0');
       backdrop.classList.add('hidden');
     };
-
     const openMobileDrawer = () => {
       if (!sidebar || !backdrop) return;
       sidebar.classList.remove('-translate-x-full');
       sidebar.classList.add('translate-x-0');
       backdrop.classList.remove('hidden');
     };
-
     if (openMobileBtn) openMobileBtn.addEventListener('click', openMobileDrawer);
     if (backdrop) backdrop.addEventListener('click', closeMobileDrawer);
-
     if (collapseBtn && sidebar) {
       collapseBtn.addEventListener('click', () => {
         if (window.innerWidth < 1024) {
@@ -6451,8 +6029,6 @@ const adminLayout = {
         });
       });
     }
-
-    // Accordion Sitio Web
     const webBtn = document.getElementById('admin-web-group-btn');
     const webSub = document.getElementById('admin-web-submenu');
     const webChev = document.getElementById('admin-web-chevron');
@@ -6466,8 +6042,6 @@ const adminLayout = {
         if (webChev) webChev.classList.toggle('rotate-180');
       });
     }
-
-    // Close mobile drawer when navigating
     if (sidebar) {
       sidebar.querySelectorAll('a[href^="#/admin"]').forEach(link => {
         link.addEventListener('click', () => {
@@ -6475,8 +6049,6 @@ const adminLayout = {
         });
       });
     }
-
-    // Notifications toggle
     const notifBtn = document.getElementById('admin-notif-btn');
     const notifDrop = document.getElementById('admin-notif-dropdown');
     if (notifBtn && notifDrop) {
@@ -6486,8 +6058,6 @@ const adminLayout = {
       });
       document.addEventListener('click', () => notifDrop.classList.add('hidden'));
     }
-
-    // + Nuevo menu toggle
     const addBtn = document.getElementById('admin-quick-add-btn');
     const addMenu = document.getElementById('admin-quick-add-menu');
     if (addBtn && addMenu) {
@@ -6497,8 +6067,6 @@ const adminLayout = {
       });
       document.addEventListener('click', () => addMenu.classList.add('hidden'));
     }
-
-    // Sidebar logout
     const logoutBtn = document.getElementById('admin-sidebar-logout');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', () => {
@@ -6511,8 +6079,6 @@ const adminLayout = {
         window.location.hash = '#/login';
       });
     }
-
-    // Global Search trigger
     const searchInput = document.getElementById('admin-global-search');
     if (searchInput) {
       searchInput.addEventListener('keydown', (e) => {
@@ -6526,26 +6092,8 @@ const adminLayout = {
     }
   }
 };
-
-
-// ==================== js/views/homeView.js ====================
-
-/**
- * ONFIRE - VISTA DE LA PÁGINA PRINCIPAL (HOME)
- * Diseño pulcro, arquitectura visual moderna (contraste Obsidian / Blanco),
- * jerarquía de tarjetas limpia e integración reactiva con CMS (Configuración Web).
- */
-
-
-
-
-
-
-
-
 const homeView = {
   productSlideIndex: 0,
-
   render(overrideConfig = null) {
     const config = (overrideConfig && overrideConfig.home) ? overrideConfig : store.getSiteConfig();
     const allProducts = store.getProducts();
@@ -6553,12 +6101,10 @@ const homeView = {
     const featuredProducts = featured.length >= 4
       ? featured.slice(0, 8)
       : [...featured, ...allProducts.filter(p => !p.featured)].slice(0, 8);
-
     const categories = ONFIRE_DATA.categories;
     const solutions = ONFIRE_DATA.solutions;
     const articles = store.getArticles().slice(0, 3);
     const trainings = store.getTrainings().slice(0, 3);
-
     const sectionRenderers = {
       hero: () => this.renderHero(config),
       benefits: () => this.renderBenefits(config),
@@ -6573,51 +6119,38 @@ const homeView = {
       faq: () => this.renderFaq(config),
       finalCta: () => this.renderFinalCta(config)
     };
-
     const sectionsOrder = config.home.sectionsOrder || [
       'hero', 'benefits', 'categories', 'products', 'solutions', 'whyUs', 'brands', 'quoteCta', 'trainings', 'articles', 'faq', 'finalCta'
     ];
-
     const visibility = config.home.sectionsVisibility || {};
-
     const renderedSections = sectionsOrder
       .filter(secKey => visibility[secKey] !== false && sectionRenderers[secKey])
       .map(secKey => sectionRenderers[secKey]())
       .join('\n');
-
     return `
       <div class="w-full overflow-x-hidden">
         ${renderedSections}
       </div>
     `;
   },
-
-  // ==========================================
-  // 1. HERO SECTION (Soft Slate + White Pedestal)
-  // ==========================================
   renderHero(config) {
     const hero = config.home.hero;
-
     return `
       <section class="bg-[#eef1f6] text-neutral-900 pt-32 pb-16 sm:pt-36 sm:pb-20 border-b border-neutral-200/70">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            
             <!-- Left Column: Crisp Editorial Copy & Unified Rounded-XL CTAs -->
             <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-neutral-200/90 text-[11px] font-semibold text-neutral-700 shadow-2xs mx-auto lg:mx-0">
                 <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
                 <span>Certificadores Bosch · Distribuidor Oficial Jade Bird</span>
               </div>
-
               <h1 class="text-3xl sm:text-5xl font-extrabold text-neutral-900 tracking-tight leading-[1.1] max-w-lg mx-auto lg:mx-0">
                 ${this.formatTitle(hero.title)}
               </h1>
-
               <p class="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-md mx-auto lg:mx-0 font-normal">
                 ${this.escape(hero.subtitle)}
               </p>
-
               <!-- 2 Clean Unified CTAs -->
               <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
                 <a href="${store.safeUrl(hero.ctaPrimaryUrl, '#/productos')}" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-red-600/20 transition-all duration-200 flex items-center justify-center gap-2">
@@ -6628,7 +6161,6 @@ const homeView = {
                   <span>${this.escape(hero.ctaSecondaryText || 'Solicitar cotización')}</span>
                 </a>
               </div>
-
               <!-- Quick Technical Search Bar -->
               <form id="hero-quick-search-form" class="pt-1 max-w-md mx-auto lg:mx-0">
                 <div class="flex items-center gap-2 p-1.5 rounded-xl bg-white border border-neutral-200/90 shadow-xs focus-within:border-red-500 transition-colors">
@@ -6640,12 +6172,10 @@ const homeView = {
                 </div>
               </form>
             </div>
-
             <!-- Right Column: Crisp Pure-White Product Pedestal -->
             <div class="lg:col-span-6">
               <div class="relative mx-auto max-w-md lg:max-w-lg rounded-3xl bg-white border border-neutral-200/80 shadow-sm aspect-[5/4] p-10 sm:p-12 flex items-center justify-center overflow-hidden">
                 <img src="${store.safeUrl(hero.image, 'assets/images/prod-dod-220.svg')}" alt="Equipo OnFire Protect" class="w-52 h-52 sm:w-64 sm:h-64 object-contain drop-shadow-xl transition-transform duration-500 hover:scale-105" />
-
                 <div class="absolute bottom-5 left-6 right-6 flex items-center justify-between text-[11px] text-neutral-500">
                   <span class="inline-flex items-center gap-1.5 font-semibold text-neutral-700">
                     <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
@@ -6655,9 +6185,7 @@ const homeView = {
                 </div>
               </div>
             </div>
-
           </div>
-
           <!-- 3-Way Buyer Intent Selector ("¿Qué necesitas resolver hoy?") -->
           <div class="mt-10 pt-8 border-t border-neutral-200/80">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -6673,7 +6201,6 @@ const homeView = {
                 </div>
                 <span class="text-neutral-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all font-bold shrink-0">→</span>
               </a>
-
               <button type="button" id="hero-intent-calc-btn" class="text-left group p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 hover:border-red-300 shadow-2xs hover:shadow-md transition-all flex items-start justify-between gap-3 cursor-pointer">
                 <div>
                   <span class="text-[10px] font-bold uppercase tracking-wider text-orange-600 block">Herramienta Gratuita</span>
@@ -6682,7 +6209,6 @@ const homeView = {
                 </div>
                 <span class="text-neutral-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all font-bold shrink-0">↓</span>
               </button>
-
               <a href="#/capacitaciones" class="group p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-2xs hover:shadow-md transition-all flex items-start justify-between gap-3">
                 <div>
                   <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">Academia OnFire</span>
@@ -6697,10 +6223,6 @@ const homeView = {
       </section>
     `;
   },
-
-  // ==========================================
-  // 2. BENEFICIOS (Minimalist Trust Bar - White)
-  // ==========================================
   renderBenefits(config) {
     const benefits = config.home.benefits || ONFIRE_DATA.benefits;
     const icons = [
@@ -6709,7 +6231,6 @@ const homeView = {
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 13l4 4L19 7"/></svg>`
     ];
-
     return `
       <section class="bg-white text-neutral-900 border-b border-neutral-200/70 py-10 sm:py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -6730,10 +6251,6 @@ const homeView = {
       </section>
     `;
   },
-
-  // ==========================================
-  // 3. CATEGORÍAS (Clean Bento Grid - White)
-  // ==========================================
   renderCategories(config, categories) {
     const catIcons = [
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
@@ -6743,7 +6260,6 @@ const homeView = {
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>`,
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>`
     ];
-
     return `
       <section class="bg-white text-neutral-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -6761,7 +6277,6 @@ const homeView = {
               <span class="group-hover:translate-x-1 transition-transform">→</span>
             </a>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             ${categories.map((cat, idx) => `
               <a href="#/productos?cat=${cat.id}" class="group p-6 rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 hover:shadow-lg hover:shadow-neutral-900/[0.04] transition-all duration-200 flex items-start gap-4">
@@ -6786,20 +6301,13 @@ const homeView = {
       </section>
     `;
   },
-
-  // ==========================================
-  // 4. PRODUCTOS DESTACADOS (Jerarquía Minimalista UI)
-  // Inspirado en tarjeta UI limpia: espacio blanco, foco visual y 1 CTA claro
-  // ==========================================
   renderProducts(config, featuredProducts) {
     this._featuredCache = featuredProducts;
     const totalSlides = Math.max(1, Math.ceil(featuredProducts.length / 4));
     if (this.productSlideIndex >= totalSlides) this.productSlideIndex = 0;
-
     return `
       <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
           <!-- Section Header + Clean Carousel Arrows -->
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -6810,7 +6318,6 @@ const homeView = {
                 ${this.escape(config.home.productsTitle || 'Productos destacados')}
               </h2>
             </div>
-
             <div class="flex items-center gap-3">
               ${totalSlides > 1 ? `
                 <div class="flex items-center gap-1.5 mr-2">
@@ -6827,19 +6334,15 @@ const homeView = {
               </a>
             </div>
           </div>
-
           <!-- 4-Column Clean Product Row -->
           <div id="home-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             ${this.renderProductCardsSlice(featuredProducts, this.productSlideIndex)}
           </div>
-
         </div>
       </section>
-
       ${this.renderProtectionCalculator()}
     `;
   },
-
   renderProtectionCalculator() {
     return `
       <section id="home-protection-calculator" class="scroll-mt-24 sm:scroll-mt-28 bg-[#07090e] text-white py-14 sm:py-20 relative overflow-hidden">
@@ -6857,7 +6360,6 @@ const homeView = {
               Estimación sin registro · Guayaquil, Ecuador
             </span>
           </div>
-
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <!-- Controls (6 cols) -->
             <div class="lg:col-span-6 p-6 sm:p-7 rounded-2xl bg-[#0f131a] border border-white/10 space-y-6 flex flex-col justify-between">
@@ -6883,7 +6385,6 @@ const homeView = {
                     </button>
                   </div>
                 </div>
-
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <label for="calc-size-range" id="calc-size-label" class="text-xs font-bold uppercase tracking-wider text-neutral-300">2. Superficie aproximada (m²)</label>
@@ -6898,12 +6399,10 @@ const homeView = {
                   </div>
                 </div>
               </div>
-
               <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] text-neutral-400 leading-relaxed">
                 <strong class="text-neutral-200">Nota técnica:</strong> Los resultados son una guía referencial de anteproyecto; el diseño definitivo depende de altura de losa, vigas, compartimentación y revisión de planos.
               </div>
             </div>
-
             <!-- Live Result Card (6 cols) -->
             <div class="lg:col-span-6 p-6 sm:p-7 rounded-2xl bg-white text-neutral-900 shadow-2xl flex flex-col justify-between space-y-5">
               <div class="space-y-4">
@@ -6914,16 +6413,13 @@ const homeView = {
                   </div>
                   <span id="calc-res-norm" class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 font-mono text-[10px] font-bold">NFPA 72 · NFPA 101</span>
                 </div>
-
                 <div id="calc-res-metrics" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <!-- Populated dynamically -->
                 </div>
-
                 <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200/80 text-xs text-neutral-600 leading-relaxed" id="calc-res-rec">
                   <!-- Populated dynamically -->
                 </div>
               </div>
-
               <div class="pt-2 flex flex-col sm:flex-row gap-3">
                 <a href="#/cotizacion" id="calc-to-quote-btn" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs text-center shadow-md shadow-red-600/20 transition-all">
                   Enviar cálculo a Cotización →
@@ -6938,15 +6434,12 @@ const homeView = {
       </section>
     `;
   },
-
   renderProductCardsSlice(featuredProducts, slideIndex) {
     const start = slideIndex * 4;
     const visible = featuredProducts.slice(start, start + 4);
-
     return visible.map(p => {
       const isAvailable = p.stock > 0 || p.inStock === true || p.availability === 'Disponible';
       const stockLabel = p.availability || (isAvailable ? 'Disponible' : 'Bajo pedido');
-
       return `
       <div class="group bg-white rounded-2xl p-4 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.06] transition-all duration-200 flex flex-col justify-between">
         <div>
@@ -6954,7 +6447,6 @@ const homeView = {
           <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
             <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${this.escape(p.name)}" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
           </a>
-
           <!-- Scannable Minimalist Details -->
           <div class="pt-4 space-y-1.5">
             <div class="flex items-center justify-between text-[11px]">
@@ -6963,11 +6455,9 @@ const homeView = {
                 ${this.escape(stockLabel)}
               </span>
             </div>
-
             <h3 class="text-[14px] font-bold text-neutral-900 group-hover:text-red-600 transition-colors leading-snug line-clamp-2 min-h-[2.4rem]">
               <a href="#/producto/${p.id}">${this.escape(p.name)}</a>
             </h3>
-
             <div class="pt-0.5 flex items-baseline justify-between">
               ${p.type === 'direct_sale' && p.price != null ? `
                 <span class="text-base font-extrabold text-neutral-900">$${Number(p.price).toFixed(2)} <span class="text-[11px] font-medium text-neutral-400">USD</span></span>
@@ -6980,7 +6470,6 @@ const homeView = {
             </div>
           </div>
         </div>
-
         <!-- 1 Clear Primary CTA -->
         <div class="pt-3.5">
           ${p.type === 'direct_sale' ? `
@@ -6996,10 +6485,6 @@ const homeView = {
       </div>
     `}).join('');
   },
-
-  // ==========================================
-  // 5. SOLUCIONES (Clean White Cards on Soft Slate)
-  // ==========================================
   renderSolutions(config, solutions) {
     const solIcons = [
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>`,
@@ -7009,11 +6494,9 @@ const homeView = {
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
     ];
-
     return `
       <section class="bg-white text-neutral-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div class="max-w-2xl">
               <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">
@@ -7030,7 +6513,6 @@ const homeView = {
               Explorar soluciones →
             </a>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             ${solutions.map((sol, idx) => `
               <div class="group p-7 rounded-2xl bg-[#f5f7fa] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 hover:shadow-lg hover:shadow-neutral-900/[0.04] transition-all duration-200 flex flex-col justify-between">
@@ -7056,21 +6538,15 @@ const homeView = {
               </div>
             `).join('')}
           </div>
-
         </div>
       </section>
     `;
   },
-
-  // ==========================================
-  // 6. ¿POR QUÉ ONFIRE? (Split Editorial Limpio)
-  // ==========================================
   renderWhyUs(config) {
     return `
       <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            
             <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
               <span class="text-xs font-bold uppercase tracking-widest text-red-600 block">
                 Confianza &amp; Respaldo
@@ -7088,7 +6564,6 @@ const homeView = {
                 </a>
               </div>
             </div>
-
             <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-neutral-200/80 shadow-xs divide-y divide-neutral-100">
               ${ONFIRE_DATA.whyChooseUs.map((item, idx) => `
                 <div class="py-4 first:pt-0 last:pb-0 flex items-start gap-5 group">
@@ -7106,16 +6581,11 @@ const homeView = {
                 </div>
               `).join('')}
             </div>
-
           </div>
         </div>
       </section>
     `;
   },
-
-  // ==========================================
-  // 7. MARCAS (Clean Partner Strip)
-  // ==========================================
   renderBrands(config) {
     return `
       <section class="bg-white text-neutral-900 py-14 sm:py-16 border-y border-neutral-100">
@@ -7131,7 +6601,6 @@ const homeView = {
               Fabricantes internacionales líderes en detección temprana, alarma y supresión contra incendios.
             </p>
           </div>
-
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
             ${ONFIRE_DATA.brands.map(brand => `
               <div class="group rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 px-4 py-4 flex flex-col items-center justify-center text-center transition-all hover:shadow-xs min-h-[96px]">
@@ -7148,15 +6617,10 @@ const homeView = {
       </section>
     `;
   },
-
-  // ==========================================
-  // 8. CTA DE COTIZACIÓN (Obsidian Full-Bleed Contrast)
-  // ==========================================
   renderQuoteCta(config) {
     return `
       <section class="relative bg-[#07090e] text-white py-20 sm:py-24 overflow-hidden">
         <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-red-600/12 rounded-full blur-3xl pointer-events-none"></div>
-
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-8 space-y-3 text-center lg:text-left">
             <span class="text-[11px] font-bold uppercase tracking-widest text-red-500">Atención Personalizada</span>
@@ -7167,7 +6631,6 @@ const homeView = {
               ${this.escape(config.home.quoteCtaText || 'Cuéntanos qué necesitas y nuestro equipo evaluará planos, compatibilidad de lazos y selección óptima de tecnología.')}
             </p>
           </div>
-
           <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-center">
             <a href="#/cotizacion" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-lg shadow-red-950/40 transition-all">
               Solicitar cotización
@@ -7181,10 +6644,6 @@ const homeView = {
       </section>
     `;
   },
-
-  // ==========================================
-  // 9. CAPACITACIONES (Clean White Surface)
-  // ==========================================
   renderTrainings(config, trainings) {
     return `
       <section class="bg-white text-neutral-900 py-14 sm:py-20">
@@ -7198,7 +6657,6 @@ const homeView = {
               Ver todas las capacitaciones →
             </a>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             ${trainings.map(t => {
               const localTr = ONFIRE_DATA.trainings.find(x => x.id === t.id) || {};
@@ -7216,7 +6674,6 @@ const homeView = {
                   <h3 class="text-base font-bold text-neutral-900 mb-2 leading-snug">${this.escape(merged.title)}</h3>
                   <p class="text-xs text-neutral-500 line-clamp-2 leading-relaxed mb-6">${this.escape(merged.summary)}</p>
                 </div>
-
                 <div class="pt-4 border-t border-neutral-200/60 flex items-center justify-between gap-2">
                   <span class="text-xs font-bold text-neutral-900">${this.escape(costLabel)}</span>
                   <button class="open-training-modal-btn px-4 py-2 rounded-full bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors shrink-0" data-id="${merged.id}">
@@ -7230,7 +6687,6 @@ const homeView = {
       </section>
     `;
   },
-
   // ==========================================
   // 10. ARTÍCULOS TÉCNICOS (Soft Slate Surface)
   // ==========================================
@@ -7244,7 +6700,6 @@ const homeView = {
               <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">Contenido técnico</h2>
             </div>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
             ${articles.map(art => `
               <article class="group flex flex-col justify-between p-6 rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 hover:shadow-md transition-all">
@@ -7269,7 +6724,6 @@ const homeView = {
       </section>
     `;
   },
-
   // ==========================================
   // 11. FAQ (Minimalist Hairline Accordion)
   // ==========================================
@@ -7281,7 +6735,6 @@ const homeView = {
             <span class="text-xs font-bold uppercase tracking-widest text-red-600 block mb-2">Resolución de Dudas</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">Preguntas frecuentes</h2>
           </div>
-
           <div class="divide-y divide-neutral-200 border-t border-b border-neutral-200" id="home-faq-accordion">
             ${ONFIRE_DATA.faqs.map((faq, idx) => `
               <div class="faq-item">
@@ -7299,7 +6752,6 @@ const homeView = {
       </section>
     `;
   },
-
   // ==========================================
   // 12. CTA FINAL (Clean Obsidian Transition)
   // ==========================================
@@ -7307,7 +6759,6 @@ const homeView = {
     return `
       <section class="bg-[#07090e] text-white py-20 sm:py-28 relative overflow-hidden">
         <div class="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_50%_100%,rgba(239,68,68,0.16),transparent)] pointer-events-none"></div>
-
         <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
             ${this.escape(config.home.finalCtaTitle || 'Protege hoy lo que has construido')}
@@ -7327,7 +6778,6 @@ const homeView = {
       </section>
     `;
   },
-
   bindProductAddEvents() {
     document.querySelectorAll('.add-to-cart-quick').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -7347,15 +6797,12 @@ const homeView = {
       });
     });
   },
-
   mount() {
     this.bindProductAddEvents();
-
     // Product Carousel Prev / Next controls
     const prevBtn = document.getElementById('home-prod-prev');
     const nextBtn = document.getElementById('home-prod-next');
     const grid = document.getElementById('home-products-grid');
-
     if (prevBtn && nextBtn && grid && this._featuredCache) {
       const totalSlides = Math.max(1, Math.ceil(this._featuredCache.length / 4));
       prevBtn.addEventListener('click', () => {
@@ -7369,7 +6816,6 @@ const homeView = {
         this.bindProductAddEvents();
       });
     }
-
     // Hero quick search form
     const heroSearchForm = document.getElementById('hero-quick-search-form');
     const heroSearchInput = document.getElementById('hero-quick-search-input');
@@ -7379,7 +6825,6 @@ const homeView = {
         modals.openSearchModal(heroSearchInput.value.trim());
       });
     }
-
     // Intent strip scroll to calculator
     const intentCalcBtn = document.getElementById('hero-intent-calc-btn');
     if (intentCalcBtn) {
@@ -7387,10 +6832,8 @@ const homeView = {
         document.getElementById('home-protection-calculator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
-
     // Interactive Protection Calculator state & wiring
     this.mountCalculator();
-
     // Hero advisor button triggers WhatsApp widget
     const advisorBtn = document.getElementById('hero-advisor-btn');
     if (advisorBtn) {
@@ -7398,7 +6841,6 @@ const homeView = {
         whatsappWidget.openWithTopic('Necesito asesoría técnica', 'Hola, me comunico desde la sección principal de OnFire.');
       });
     }
-
     // CTA WhatsApp button
     const ctaWaBtn = document.getElementById('cta-whatsapp-btn');
     if (ctaWaBtn) {
@@ -7406,7 +6848,6 @@ const homeView = {
         whatsappWidget.openWithTopic('Solicitar cotización', 'Hola, tengo un requerimiento para cotizar un proyecto.');
       });
     }
-
     // Training modal triggers
     document.querySelectorAll('.open-training-modal-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -7415,7 +6856,6 @@ const homeView = {
         if (training) modals.openTrainingModal(training);
       });
     });
-
     // Clean Technical Article Modal (replaces native browser alert)
     document.querySelectorAll('.open-article-modal-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -7424,7 +6864,6 @@ const homeView = {
         if (art) this.openArticleReaderModal(art);
       });
     });
-
     // FAQ Accordion logic
     const faqContainer = document.getElementById('home-faq-accordion');
     if (faqContainer) {
@@ -7433,7 +6872,6 @@ const homeView = {
         const trigger = item.querySelector('.faq-trigger');
         const content = item.querySelector('.faq-content');
         const icon = item.querySelector('.faq-icon');
-
         trigger.addEventListener('click', () => {
           const isOpen = !content.classList.contains('hidden');
           items.forEach(i => {
@@ -7448,7 +6886,6 @@ const homeView = {
       });
     }
   },
-
   computeProtectionEstimate(space, size) {
     const val = Math.max(1, Number(size) || 1);
     if (space === 'tablero') {
@@ -7517,15 +6954,12 @@ const homeView = {
       summaryText: `Cálculo orientativo Oficina/Local (${val} m²): ${detectors} detectores DOD-220, ${stations} pulsadores, ${sirens} sirenas y panel ${panel}.`
     };
   },
-
   mountCalculator() {
     const spaceBtns = document.querySelectorAll('.calc-space-btn');
     const range = document.getElementById('calc-size-range');
     if (!range || spaceBtns.length === 0) return;
-
     let activeSpace = 'oficina';
     let lastEstimate = null;
-
     const configureRange = (space) => {
       const labelEl = document.getElementById('calc-size-label');
       const ticksEl = document.getElementById('calc-size-ticks');
@@ -7549,7 +6983,6 @@ const homeView = {
         }
       }
     };
-
     const renderResult = () => {
       const est = this.computeProtectionEstimate(activeSpace, range.value);
       lastEstimate = est;
@@ -7559,7 +6992,6 @@ const homeView = {
       const metrics = document.getElementById('calc-res-metrics');
       const rec = document.getElementById('calc-res-rec');
       const quoteLink = document.getElementById('calc-to-quote-btn');
-
       if (badge) badge.textContent = est.unitLabel;
       if (title) title.textContent = est.title;
       if (norm) norm.textContent = est.norm;
@@ -7574,7 +7006,6 @@ const homeView = {
         `).join('');
       }
     };
-
     spaceBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         activeSpace = btn.getAttribute('data-space') || 'oficina';
@@ -7586,9 +7017,7 @@ const homeView = {
         renderResult();
       });
     });
-
     range.addEventListener('input', renderResult);
-
     const waBtn = document.getElementById('calc-to-wa-btn');
     if (waBtn) {
       waBtn.addEventListener('click', () => {
@@ -7597,10 +7026,8 @@ const homeView = {
         }
       });
     }
-
     renderResult();
   },
-
   openArticleReaderModal(art) {
     let modal = document.getElementById('onfire-article-modal');
     if (!modal) {
@@ -7630,7 +7057,6 @@ const homeView = {
     modal.querySelector('#article-cta-link').addEventListener('click', close);
     modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
   },
-
   formatTitle(titleStr) {
     if (!titleStr) return '';
     if (titleStr.includes('más inteligente')) {
@@ -7645,45 +7071,26 @@ const homeView = {
     }
     return this.escape(titleStr);
   },
-
   escape(str) {
     return store.escapeHtml(str);
   }
 };
-
-
-// ==================== js/views/productsView.js ====================
-
-/**
- * ONFIRE - VISTA DE CATÁLOGO / TIENDA (/productos)
- * Encabezado Obsidian armonizado + barra lateral fija de filtros (desktop) + cajón colapsable (móvil/tablet)
- */
-
-
-
-
-
-
-
 const productsView = {
   state: {
     category: 'all',
     brand: 'all',
-    type: 'all', // direct_sale, quote, all
+    type: 'all',
     search: '',
-    sortBy: 'featured' // featured, price_asc, price_desc, name
+    sortBy: 'featured'
   },
   mobileFiltersOpen: false,
-
   render(params = {}) {
     if (params.cat) {
       this.state.category = params.cat;
     }
-
     const allProducts = store.getProducts();
     const categories = ONFIRE_DATA.categories;
     const brandNames = Array.from(new Set(allProducts.map(p => p.brand).filter(Boolean))).sort();
-
     const countByCategory = (catId) => allProducts.filter(p => p.category === catId).length;
     const countByType = (t) => t === 'all' ? allProducts.length : allProducts.filter(p => p.type === t).length;
     const activeFiltersCount =
@@ -7691,9 +7098,7 @@ const productsView = {
       (this.state.brand !== 'all' ? 1 : 0) +
       (this.state.type !== 'all' ? 1 : 0) +
       (this.state.search ? 1 : 0);
-
     const mobileStickyTop = (store.getSiteConfig()?.banner?.enabled) ? 'top-[90px]' : 'top-[62px]';
-
     return `
       <div>
         <!-- Compact Obsidian Page Header (armonizado con Soluciones/Servicios) -->
@@ -7719,8 +7124,10 @@ const productsView = {
             </div>
           </div>
         </section>
-        <div id="quote-list-bar" class="hidden"></div>
-
+        <div id="catalog-floating-dock" class="fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 flex flex-col gap-2.5 pointer-events-none">
+          <div id="compare-bar" class="hidden pointer-events-auto"></div>
+          <div id="quote-list-bar" class="hidden pointer-events-auto"></div>
+        </div>
         <!-- Mobile & Tablet Compact Filter Toolbar (< lg) -->
         <section class="lg:hidden bg-white text-neutral-900 border-b border-neutral-200/80 sticky ${mobileStickyTop} z-20">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-3">
@@ -7741,7 +7148,6 @@ const productsView = {
                 <option value="name" ${this.state.sortBy === 'name' ? 'selected' : ''}>Nombre (A-Z)</option>
               </select>
             </div>
-
             <!-- Collapsible Mobile Filters Drawer -->
             <div id="mobile-filters-drawer" class="${this.mobileFiltersOpen ? 'block' : 'hidden'} pt-3 border-t border-neutral-100 space-y-3 text-xs">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -7773,17 +7179,17 @@ const productsView = {
             </div>
           </div>
         </section>
-        <div id="quote-list-bar" class="hidden"></div>
-
+        <div id="catalog-floating-dock" class="fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 flex flex-col gap-2.5 pointer-events-none">
+          <div id="compare-bar" class="hidden pointer-events-auto"></div>
+          <div id="quote-list-bar" class="hidden pointer-events-auto"></div>
+        </div>
         <!-- Main Workspace (#eef1f6 Soft Slate): Sticky Left Sidebar + Clean Product Grid -->
         <section class="bg-[#eef1f6] text-neutral-900 py-8 sm:py-10 min-h-[60vh]">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-
               <!-- Left Sticky Faceted Sidebar (Desktop lg+) -->
               <aside class="hidden lg:block lg:col-span-3 lg:sticky lg:top-28 space-y-4">
                 <div class="bg-white rounded-2xl border border-neutral-200/80 p-4 shadow-xs space-y-4">
-
                   <!-- Search -->
                   <div>
                     <label for="catalog-search-input" class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1.5">
@@ -7795,7 +7201,6 @@ const productsView = {
                       <button type="button" id="clear-search-btn" class="${this.state.search ? '' : 'hidden'} absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-900 text-xs">✕</button>
                     </div>
                   </div>
-
                   <!-- Modalidad Comercial -->
                   <div class="pt-3.5 border-t border-neutral-100 space-y-1.5">
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400">Modalidad</span>
@@ -7814,7 +7219,6 @@ const productsView = {
                       </button>
                     </div>
                   </div>
-
                   <!-- Categorías -->
                   <div class="pt-3.5 border-t border-neutral-100 space-y-1.5">
                     <span class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400">Categorías</span>
@@ -7831,7 +7235,6 @@ const productsView = {
                       `).join('')}
                     </div>
                   </div>
-
                   <!-- Marca -->
                   <div class="pt-3.5 border-t border-neutral-100 space-y-1.5">
                     <label for="catalog-brand-select" class="block text-[11px] font-bold uppercase tracking-wider text-neutral-400">Marca</label>
@@ -7842,7 +7245,6 @@ const productsView = {
                       `).join('')}
                     </select>
                   </div>
-
                   <div id="sidebar-reset-wrap" class="${activeFiltersCount > 0 ? 'pt-3 border-t border-neutral-100' : 'hidden'}">
                     <button type="button" class="catalog-clear-all w-full py-2 px-3 rounded-xl bg-[#f5f7fa] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold transition-colors">
                       Restablecer filtros
@@ -7850,7 +7252,6 @@ const productsView = {
                   </div>
                 </div>
               </aside>
-
               <!-- Right Product Column (9 cols desktop / full width mobile) -->
               <div class="lg:col-span-9 space-y-4">
                 ${Array.isArray(ONFIRE_DATA.kits) && ONFIRE_DATA.kits.length > 0 ? `
@@ -7895,7 +7296,6 @@ const productsView = {
                     </div>
                   </div>
                 ` : ''}
-
                 <!-- Clean Counter & Sort Bar -->
                 <div class="bg-white rounded-2xl border border-neutral-200/80 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs text-xs">
                   <div id="catalog-counter" class="text-neutral-600 font-medium">
@@ -7911,24 +7311,23 @@ const productsView = {
                     </select>
                   </div>
                 </div>
-
                 <!-- Calm Responsive Product Grid -->
                 <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   <!-- Populated by renderGrid() -->
                 </div>
               </div>
-
             </div>
           </div>
         </section>
-        <div id="quote-list-bar" class="hidden"></div>
+        <div id="catalog-floating-dock" class="fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 flex flex-col gap-2.5 pointer-events-none">
+          <div id="compare-bar" class="hidden pointer-events-auto"></div>
+          <div id="quote-list-bar" class="hidden pointer-events-auto"></div>
+        </div>
       </div>
     `;
   },
-
   getFilteredProducts() {
     let list = [...store.getProducts()];
-
     if (this.state.search) {
       const q = this.state.search.toLowerCase();
       list = list.filter(p =>
@@ -7938,19 +7337,15 @@ const productsView = {
         (p.shortDescription || '').toLowerCase().includes(q)
       );
     }
-
     if (this.state.category !== 'all') {
       list = list.filter(p => p.category === this.state.category);
     }
-
     if (this.state.brand !== 'all') {
       list = list.filter(p => (p.brand || '').toLowerCase() === this.state.brand.toLowerCase());
     }
-
     if (this.state.type !== 'all') {
       list = list.filter(p => p.type === this.state.type);
     }
-
     if (this.state.sortBy === 'price_asc') {
       list.sort((a, b) => (a.price || 999999) - (b.price || 999999));
     } else if (this.state.sortBy === 'price_desc') {
@@ -7960,34 +7355,28 @@ const productsView = {
     } else {
       list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     }
-
     return list;
   },
-
   syncFilterControls() {
     const activeFiltersCount =
       (this.state.category !== 'all' ? 1 : 0) +
       (this.state.brand !== 'all' ? 1 : 0) +
       (this.state.type !== 'all' ? 1 : 0) +
       (this.state.search ? 1 : 0);
-
     const mobileCount = document.getElementById('mobile-filters-count');
     if (mobileCount) {
       mobileCount.textContent = String(activeFiltersCount);
       mobileCount.classList.toggle('hidden', activeFiltersCount === 0);
       mobileCount.classList.toggle('inline-flex', activeFiltersCount > 0);
     }
-
     const sidebarReset = document.getElementById('sidebar-reset-wrap');
     if (sidebarReset) {
       sidebarReset.classList.toggle('hidden', activeFiltersCount === 0);
     }
-
     const clearSearchBtn = document.getElementById('clear-search-btn');
     if (clearSearchBtn) {
       clearSearchBtn.classList.toggle('hidden', !this.state.search);
     }
-
     document.querySelectorAll('.cat-sidebar-btn').forEach(btn => {
       const cat = btn.getAttribute('data-cat');
       const isActive = this.state.category === cat;
@@ -7995,7 +7384,6 @@ const productsView = {
         isActive ? 'text-red-600 font-bold bg-red-50/70' : 'text-neutral-700 hover:bg-[#f5f7fa]'
       }`;
     });
-
     document.querySelectorAll('.type-filter-btn').forEach(btn => {
       const val = btn.getAttribute('data-type');
       const isActive = this.state.type === val;
@@ -8013,28 +7401,22 @@ const productsView = {
         }`;
       }
     });
-
     document.querySelectorAll('.catalog-clear-all').forEach(btn => {
       if (!btn.closest('#sidebar-reset-wrap')) {
         btn.classList.toggle('hidden', activeFiltersCount === 0);
       }
     });
   },
-
   renderGrid() {
     const grid = document.getElementById('catalog-grid');
     const counter = document.getElementById('catalog-counter');
     if (!grid) return;
-
     this.syncFilterControls();
-
     const filtered = this.getFilteredProducts();
     const total = store.getProducts().length;
-
     if (counter) {
       counter.innerHTML = `Mostrando <strong class="text-neutral-900">${filtered.length}</strong> de <strong class="text-neutral-900">${total}</strong> productos`;
     }
-
     if (filtered.length === 0) {
       grid.className = 'col-span-full';
       grid.innerHTML = `
@@ -8049,14 +7431,12 @@ const productsView = {
           </button>
         </div>
       `;
-
       const resetBtn = document.getElementById('reset-filters-btn');
       if (resetBtn) {
         resetBtn.addEventListener('click', () => this.resetAllFilters());
       }
       return;
     }
-
     grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5';
     grid.innerHTML = filtered.map(p => {
       const isAvailable = p.stock > 0 || p.inStock === true || p.availability === 'Disponible';
@@ -8065,9 +7445,8 @@ const productsView = {
       const safeBrand = store.escapeHtml(p.brand);
       const safeDesc = store.escapeHtml(p.shortDescription || '');
       const safeStock = store.escapeHtml(stockLabel);
-
       const inQuoteList = p.type === 'quote' && quoteListStore.hasItem(p.id);
-
+      const inCompare = compareStore.hasItem(p.id);
     return `
       <div class="group bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.05] transition-all duration-200 flex flex-col justify-between">
         <div>
@@ -8075,7 +7454,6 @@ const productsView = {
           <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
             <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${safeName}" loading="lazy" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
           </a>
-
           <!-- Calm 4-Signal Hierarchy (sin estrellas falsas) -->
           <div class="pt-4 space-y-1.5">
             <div class="flex items-center justify-between text-xs">
@@ -8085,30 +7463,31 @@ const productsView = {
                 ${safeStock}
               </span>
             </div>
-
             <h3 class="text-[15px] font-bold text-neutral-900 group-hover:text-red-600 transition-colors leading-snug line-clamp-2 min-h-[2.5rem]">
               <a href="#/producto/${p.id}">${safeName}</a>
             </h3>
-
             ${safeDesc ? `
               <p class="text-xs text-neutral-500 leading-relaxed line-clamp-1">
                 ${safeDesc}
               </p>
             ` : ''}
-
-            <div class="pt-2 flex items-baseline justify-between">
+            <div class="pt-2 flex items-baseline justify-between gap-2">
               ${p.type === 'direct_sale' && p.price != null ? `
                 <span class="text-lg font-extrabold text-neutral-950 tabular-nums">$${Number(p.price).toFixed(2)} <span class="text-[11px] font-medium text-neutral-400">USD</span></span>
               ` : `
                 <span class="text-xs font-bold text-neutral-700">Bajo cotización</span>
               `}
-              <a href="#/producto/${p.id}" class="text-xs font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
-                Ver ficha →
-              </a>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-compare-id="${p.id}" class="toggle-compare-btn px-2 py-0.5 rounded-md border text-[10px] font-bold transition-colors cursor-pointer ${inCompare ? 'bg-neutral-900 border-neutral-900 text-white' : 'bg-white border-neutral-200 text-neutral-500 hover:text-neutral-900 hover:border-neutral-400'}" title="Comparar hasta 3 equipos">
+                  ${inCompare ? '✓ Comparar' : '⚖ Comparar'}
+                </button>
+                <a href="#/producto/${p.id}" class="text-xs font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
+                  Ver ficha →
+                </a>
+              </div>
             </div>
           </div>
         </div>
-
         <!-- 1 Clear Primary CTA -->
         <div class="pt-3.5">
           ${p.type === 'direct_sale' ? `
@@ -8128,7 +7507,6 @@ const productsView = {
         </div>
       </div>
     `}).join('');
-
     grid.querySelectorAll('.add-to-cart-quick').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -8146,7 +7524,6 @@ const productsView = {
         }
       });
     });
-
     grid.querySelectorAll('.toggle-quote-list-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -8157,10 +7534,70 @@ const productsView = {
         quoteListStore.toggleItem(prod);
         this.renderGrid();
         this.renderQuoteListBar();
+        this.renderCompareBar();
+      });
+    });
+    grid.querySelectorAll('.toggle-compare-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-compare-id');
+        const prod = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
+        if (!prod) return;
+        const res = compareStore.toggleItem(prod);
+        if (res.maxReached) {
+          toast.show({
+            title: 'Máximo 3 equipos',
+            message: 'Quita un equipo de la comparativa antes de agregar otro.',
+            type: 'warning'
+          });
+          return;
+        }
+        this.renderGrid();
+        this.renderCompareBar();
       });
     });
   },
-
+  renderCompareBar() {
+    const bar = document.getElementById('compare-bar');
+    if (!bar) return;
+    const items = compareStore.getItems();
+    if (items.length === 0) {
+      bar.className = 'hidden';
+      bar.innerHTML = '';
+      return;
+    }
+    bar.className = 'pointer-events-auto bg-white/95 backdrop-blur-md text-neutral-900 rounded-2xl border border-neutral-300 shadow-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3';
+    bar.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-neutral-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">${items.length}/3</span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-neutral-900 truncate">Comparador técnico</p>
+          <p class="text-[11px] text-neutral-500 truncate">${items.map(i => store.escapeHtml(i.name)).join(' · ')}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="clear-compare-bar-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer">
+          Limpiar
+        </button>
+        <button type="button" id="open-compare-modal-btn" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-bold transition-colors whitespace-nowrap cursor-pointer">
+          Comparar equipos →
+        </button>
+      </div>
+    `;
+    document.getElementById('clear-compare-bar-btn')?.addEventListener('click', () => {
+      compareStore.clear();
+      this.renderCompareBar();
+      this.renderGrid();
+    });
+    document.getElementById('open-compare-modal-btn')?.addEventListener('click', () => {
+      modals.openProductComparatorModal(compareStore.getItems(), (removedId) => {
+        compareStore.removeItem(removedId);
+        this.renderCompareBar();
+        this.renderGrid();
+      });
+    });
+  },
   renderQuoteListBar() {
     const bar = document.getElementById('quote-list-bar');
     if (!bar) return;
@@ -8170,8 +7607,7 @@ const productsView = {
       bar.innerHTML = '';
       return;
     }
-
-    bar.className = 'fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 bg-[#0d0f13]/95 backdrop-blur-md text-white rounded-2xl border border-white/10 shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+    bar.className = 'pointer-events-auto bg-[#0d0f13]/95 backdrop-blur-md text-white rounded-2xl border border-white/10 shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3';
     bar.innerHTML = `
       <div class="flex items-center gap-3 min-w-0">
         <span class="w-7 h-7 rounded-lg bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">${items.length}</span>
@@ -8189,17 +7625,16 @@ const productsView = {
         </a>
       </div>
     `;
-
     const clearBtn = document.getElementById('clear-quote-list-bar-btn');
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
         quoteListStore.clear();
         this.renderQuoteListBar();
+        this.renderCompareBar();
         this.renderGrid();
       });
     }
   },
-
   resetAllFilters() {
     this.state = { category: 'all', brand: 'all', type: 'all', search: '', sortBy: 'featured' };
     const deskSearch = document.getElementById('catalog-search-input');
@@ -8218,15 +7653,13 @@ const productsView = {
     if (mobSortSel) mobSortSel.value = 'featured';
     this.renderGrid();
   },
-
   updateUI() {
     this.renderGrid();
   },
-
   mount() {
     this.renderGrid();
     this.renderQuoteListBar();
-
+    this.renderCompareBar();
     const searchInput = document.getElementById('catalog-search-input');
     const mobSearchInput = document.getElementById('mobile-catalog-search');
     const syncSearch = (val) => {
@@ -8235,15 +7668,12 @@ const productsView = {
       if (mobSearchInput && mobSearchInput.value !== val) mobSearchInput.value = val;
       this.renderGrid();
     };
-
     if (searchInput) searchInput.addEventListener('input', () => syncSearch(searchInput.value));
     if (mobSearchInput) mobSearchInput.addEventListener('input', () => syncSearch(mobSearchInput.value));
-
     const clearSearchBtn = document.getElementById('clear-search-btn');
     if (clearSearchBtn) {
       clearSearchBtn.addEventListener('click', () => syncSearch(''));
     }
-
     // Sidebar Category buttons
     document.querySelectorAll('.cat-sidebar-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -8253,7 +7683,6 @@ const productsView = {
         this.renderGrid();
       });
     });
-
     // Mobile Category select
     const mobCatSel = document.getElementById('mobile-cat-select');
     if (mobCatSel) {
@@ -8262,7 +7691,6 @@ const productsView = {
         this.renderGrid();
       });
     }
-
     // Brand selects (Desktop & Mobile)
     const brandSel = document.getElementById('catalog-brand-select');
     const mobBrandSel = document.getElementById('mobile-brand-select');
@@ -8274,7 +7702,6 @@ const productsView = {
     };
     if (brandSel) brandSel.addEventListener('change', () => syncBrand(brandSel.value));
     if (mobBrandSel) mobBrandSel.addEventListener('change', () => syncBrand(mobBrandSel.value));
-
     // Sort selects (Desktop & Mobile)
     const sortSel = document.getElementById('catalog-sort-select');
     const mobSortSel = document.getElementById('mobile-catalog-sort');
@@ -8286,7 +7713,6 @@ const productsView = {
     };
     if (sortSel) sortSel.addEventListener('change', () => syncSort(sortSel.value));
     if (mobSortSel) mobSortSel.addEventListener('change', () => syncSort(mobSortSel.value));
-
     // Modalidad buttons (Desktop & Mobile)
     document.querySelectorAll('.type-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -8294,7 +7720,6 @@ const productsView = {
         this.renderGrid();
       });
     });
-
     // Mobile drawer toggle
     const mobToggle = document.getElementById('mobile-filters-toggle');
     const mobDrawer = document.getElementById('mobile-filters-drawer');
@@ -8304,12 +7729,10 @@ const productsView = {
         mobDrawer.classList.toggle('hidden', !this.mobileFiltersOpen);
       });
     }
-
     // Reset all buttons
     document.querySelectorAll('.catalog-clear-all').forEach(btn => {
       btn.addEventListener('click', () => this.resetAllFilters());
     });
-
     // Reference Kits 1-click Add to Cart
     document.querySelectorAll('.add-kit-cart-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -8336,43 +7759,28 @@ const productsView = {
     });
   }
 };
-
-
 // ==================== js/views/productDetailView.js ====================
-
 /**
  * ONFIRE - FICHA DE PRODUCTO PREMIUM (/producto/:id)
  * Lectura guiada sin traslapes, botones lado a lado en rounded-xl,
  * señales B2B reales (SRI, entrega, garantía) y pestañas técnicas ordenadas.
  */
-
-
-
-
-
-
-
-
 const productDetailView = {
   currentQty: 1,
   activeDetailTab: 'specs', // 'specs', 'features', 'desc'
-
   render(params = {}) {
     const productId = params.id;
     const product = store.getProductById(productId) || ONFIRE_DATA.products.find(p => p.id === productId || p.slug === productId) || store.getProducts()[0];
     this.currentQty = 1;
-
     const related = store.getProducts()
       .filter(p => p.id !== product.id && (p.category === product.category || p.brand === product.brand))
       .slice(0, 4);
-
     const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : [product.thumbnail || 'assets/images/prod-dod-220.svg'];
     const features = product.features || [];
     const applications = product.applications || [];
     const specifications = product.specifications || [];
     const isAvailable = product.stock > 0 || product.inStock === true || product.availability === 'Disponible';
     const stockLabel = product.availability || (isAvailable ? 'Disponible' : 'Bajo pedido');
-
     // Default active tab cleanly to whichever section exists first
     if (specifications.length > 0) {
       this.activeDetailTab = 'specs';
@@ -8381,17 +7789,14 @@ const productDetailView = {
     } else {
       this.activeDetailTab = 'desc';
     }
-
     const tabs = [];
     if (specifications.length > 0) tabs.push({ id: 'specs', label: 'Especificaciones Técnicas' });
     if (features.length > 0 || applications.length > 0) tabs.push({ id: 'features', label: 'Características y Aplicaciones' });
     if (product.description) tabs.push({ id: 'desc', label: 'Descripción General' });
-
     const safeName = store.escapeHtml(product.name);
     const safeBrand = store.escapeHtml(product.brand);
     const safeCat = store.escapeHtml(product.categoryName || product.category);
     const safeThumb = store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg');
-
     return `
       <div>
         <!-- Slim Obsidian Breadcrumb Header -->
@@ -8408,18 +7813,15 @@ const productDetailView = {
             </nav>
           </div>
         </section>
-
         <!-- Main White Product Showcase -->
         <section class="bg-white text-neutral-900 py-10 sm:py-14">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-
               <!-- Left Column: Visual Gallery (6 cols) -->
               <div class="lg:col-span-6 space-y-3.5">
                 <div class="rounded-3xl bg-[#f4f5f7] border border-neutral-200/70 p-6 sm:p-10 flex items-center justify-center min-h-[280px] sm:min-h-[360px]">
                   <img id="main-product-img" src="${safeThumb}" alt="${safeName}" class="max-h-60 sm:max-h-72 w-auto object-contain drop-shadow-xl transition-all duration-300" />
                 </div>
-
                 ${gallery.length > 1 ? `
                   <div class="flex items-center gap-3 overflow-x-auto pb-1">
                     <button type="button" class="gallery-thumb-btn active p-2 rounded-xl bg-[#f4f5f7] border-2 border-red-600 transition-all flex-shrink-0" data-src="${safeThumb}">
@@ -8433,7 +7835,6 @@ const productDetailView = {
                   </div>
                 ` : ''}
               </div>
-
               <!-- Right Column: Clean Step-by-Step Commercial Box (6 cols) -->
               <div class="lg:col-span-6 space-y-5">
                 <div>
@@ -8450,7 +7851,6 @@ const productDetailView = {
                     ${store.escapeHtml(product.shortDescription || product.description || '')}
                   </p>
                 </div>
-
                 <!-- Pricing & Unobstructed Buying Card -->
                 <div class="p-5 sm:p-6 rounded-2xl bg-[#f5f7fa] border border-neutral-200/80 space-y-4">
                   <div class="flex flex-wrap items-start justify-between gap-3">
@@ -8476,7 +7876,6 @@ const productDetailView = {
                       <span class="text-[11px] text-neutral-500 mt-0.5 block">Guayaquil 24–48h · Envíos Ecuador</span>
                     </div>
                   </div>
-
                   ${product.type === 'direct_sale' ? `
                     <div class="space-y-4 pt-4 border-t border-neutral-200/80">
                       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -8490,7 +7889,6 @@ const productDetailView = {
                         </div>
                         <span class="text-[11px] text-neutral-500">Descuentos por volumen</span>
                       </div>
-
                       <!-- Side-by-side Primary Actions (rounded-xl, zero overlap) -->
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <button type="button" id="add-to-cart-main-btn" class="w-full py-3.5 px-4 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
@@ -8520,7 +7918,6 @@ const productDetailView = {
                       </button>
                     </div>
                   `}
-
                   <!-- Integrated Support & Datasheet Utility Links -->
                   <div class="pt-2 border-t border-neutral-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <button type="button" id="product-whatsapp-btn" class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-semibold transition-colors cursor-pointer">
@@ -8538,7 +7935,6 @@ const productDetailView = {
                     </div>
                   </div>
                 </div>
-
                 <!-- 3-Column Commercial Assurance Strip -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                   <div class="p-3 rounded-xl bg-white border border-neutral-200">
@@ -8554,7 +7950,6 @@ const productDetailView = {
                     <span class="text-neutral-500 text-[11px]">Normativa NFPA / EN 54</span>
                   </div>
                 </div>
-
                 ${(() => {
                   const localProd = ONFIRE_DATA.products.find(x => x.id === product.id);
                   const compat = product.compatibleWith || (localProd && localProd.compatibleWith) || (product.brand === 'Detnov' ? 'Lazos analógicos y centrales Detnov serie CAD-150' : '');
@@ -8566,16 +7961,13 @@ const productDetailView = {
                   ` : '';
                 })()}
               </div>
-
             </div>
           </div>
         </section>
-
         <!-- Progressive Disclosure Technical Tabs (#eef1f6 Soft Slate) -->
         ${tabs.length > 0 ? `
           <section class="bg-[#eef1f6] text-neutral-900 py-10 sm:py-14 border-y border-neutral-200/70">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-
               <!-- Responsive Tab Headers -->
               <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-1">
                 ${tabs.map(t => `
@@ -8588,7 +7980,6 @@ const productDetailView = {
                   </button>
                 `).join('')}
               </div>
-
               <!-- Tab Panels -->
               <div class="bg-white rounded-2xl border border-neutral-200/80 p-5 sm:p-8 shadow-xs">
                 ${specifications.length > 0 ? `
@@ -8608,7 +7999,6 @@ const productDetailView = {
                     </div>
                   </div>
                 ` : ''}
-
                 ${(features.length > 0 || applications.length > 0) ? `
                   <div data-pdp-panel="features" class="${this.activeDetailTab === 'features' ? 'block' : 'hidden'} grid grid-cols-1 md:grid-cols-2 gap-8">
                     ${features.length > 0 ? `
@@ -8636,7 +8026,6 @@ const productDetailView = {
                     ` : ''}
                   </div>
                 ` : ''}
-
                 ${product.description ? `
                   <div data-pdp-panel="desc" class="${this.activeDetailTab === 'desc' ? 'block' : 'hidden'} space-y-3">
                     <h3 class="text-xs font-bold uppercase tracking-widest text-red-600">Descripción General</h3>
@@ -8644,11 +8033,9 @@ const productDetailView = {
                   </div>
                 ` : ''}
               </div>
-
             </div>
           </section>
         ` : ''}
-
         <!-- Obsidian Advisor Strip -->
         <section class="bg-[#07090e] text-white py-12 sm:py-14">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -8663,7 +8050,6 @@ const productDetailView = {
             </button>
           </div>
         </section>
-
         <!-- Related Products -->
         ${related.length > 0 ? `
           <section class="bg-white text-neutral-900 py-14 sm:py-16">
@@ -8698,11 +8084,9 @@ const productDetailView = {
       </div>
     `;
   },
-
   mount(params = {}) {
     const productId = params.id;
     const product = store.getProductById(productId) || ONFIRE_DATA.products.find(p => p.id === productId || p.slug === productId) || store.getProducts()[0];
-
     const mainImg = document.getElementById('main-product-img');
     const thumbBtns = document.querySelectorAll('.gallery-thumb-btn');
     thumbBtns.forEach(btn => {
@@ -8715,7 +8099,6 @@ const productDetailView = {
         if (mainImg) mainImg.src = newSrc;
       });
     });
-
     // Progressive Technical Tabs
     const tabBtns = document.querySelectorAll('.pdp-tab-btn');
     const tabPanels = document.querySelectorAll('[data-pdp-panel]');
@@ -8736,11 +8119,9 @@ const productDetailView = {
         });
       });
     });
-
     const qtyMinus = document.getElementById('qty-minus-btn');
     const qtyPlus = document.getElementById('qty-plus-btn');
     const qtyDisplay = document.getElementById('qty-display');
-
     if (qtyMinus && qtyPlus && qtyDisplay) {
       qtyMinus.addEventListener('click', () => {
         if (this.currentQty > 1) {
@@ -8753,7 +8134,6 @@ const productDetailView = {
         qtyDisplay.textContent = this.currentQty;
       });
     }
-
     const addCartBtn = document.getElementById('add-to-cart-main-btn');
     if (addCartBtn) {
       addCartBtn.addEventListener('click', () => {
@@ -8766,7 +8146,6 @@ const productDetailView = {
         });
       });
     }
-
     const buyNowBtn = document.getElementById('buy-now-btn');
     if (buyNowBtn) {
       buyNowBtn.addEventListener('click', () => {
@@ -8774,21 +8153,18 @@ const productDetailView = {
         window.location.hash = '#/checkout';
       });
     }
-
     const waBtn = document.getElementById('product-whatsapp-btn');
     if (waBtn) {
       waBtn.addEventListener('click', () => {
         whatsappWidget.openWithTopic('Comprar un producto', `Hola, deseo consultar sobre el equipo: ${product.name} (${product.brand}).`);
       });
     }
-
     const advBtn = document.getElementById('product-advisor-btn');
     if (advBtn) {
       advBtn.addEventListener('click', () => {
         whatsappWidget.openWithTopic('Solicitar cotización', `Hola, requiero asesoría y cotización para el producto: ${product.name}.`);
       });
     }
-
     const pdpQuoteListBtn = document.getElementById('pdp-toggle-quote-list-btn');
     if (pdpQuoteListBtn) {
       pdpQuoteListBtn.addEventListener('click', () => {
@@ -8805,21 +8181,18 @@ const productDetailView = {
         });
       });
     }
-
     const calloutAdvBtn = document.getElementById('callout-advisor-btn');
     if (calloutAdvBtn) {
       calloutAdvBtn.addEventListener('click', () => {
         whatsappWidget.openWithTopic('Necesito asesoría técnica', `Hola, necesito orientación técnica para la selección de: ${product.name}.`);
       });
     }
-
     const techBtn = document.getElementById('open-tech-sheet-btn');
     if (techBtn) {
       techBtn.addEventListener('click', () => {
         modals.downloadTechSheetPdf(product);
       });
     }
-
     const previewSheetBtn = document.getElementById('preview-tech-sheet-btn');
     if (previewSheetBtn) {
       previewSheetBtn.addEventListener('click', () => {
@@ -8828,22 +8201,14 @@ const productDetailView = {
     }
   }
 };
-
-
 // ==================== js/views/solutionsView.js ====================
-
 /**
  * ONFIRE - VISTA DE SOLUCIONES TÉCNICAS (/soluciones)
  * Enfoque de ingeniería y consultoría con contraste Obsidian / Blanco / Slate
  */
-
-
-
-
 const solutionsView = {
   render() {
     const solutions = ONFIRE_DATA.solutions;
-
     return `
       <div>
         <!-- Full-Width Clean Obsidian Page Header -->
@@ -8869,17 +8234,14 @@ const solutionsView = {
             </div>
           </div>
         </section>
-
         <!-- Alternating Clean White & Soft Slate Solution Blocks -->
         ${solutions.map((sol, index) => {
           const related = ONFIRE_DATA.products.filter(p => sol.relatedProducts && sol.relatedProducts.includes(p.id));
           const isAlt = index % 2 === 1;
-
           return `
             <section id="${sol.id}" class="${isAlt ? 'bg-[#eef1f6] border-y border-neutral-200/70' : 'bg-white'} text-neutral-900 py-16 sm:py-20">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                  
                   <!-- Left Details -->
                   <div class="lg:col-span-7 space-y-5">
                     <div class="flex items-center gap-3">
@@ -8888,15 +8250,12 @@ const solutionsView = {
                       </span>
                       <span class="text-xs font-medium text-neutral-500">${sol.tagline}</span>
                     </div>
-
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
                       ${sol.title}
                     </h2>
-
                     <p class="text-sm text-neutral-600 leading-relaxed">
                       ${sol.description}
                     </p>
-
                     <!-- Key Engineering Benefits -->
                     <div class="space-y-2.5 pt-2">
                       <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Ventajas Técnicas</h4>
@@ -8909,7 +8268,6 @@ const solutionsView = {
                         `).join('')}
                       </div>
                     </div>
-
                     <!-- Applications -->
                     <div class="pt-2">
                       <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400 mb-2.5">Aplicaciones Habituales</h4>
@@ -8920,7 +8278,6 @@ const solutionsView = {
                       </div>
                     </div>
                   </div>
-
                   <!-- Right Related Tech Card -->
                   <div class="lg:col-span-5">
                     <div class="p-6 rounded-2xl ${isAlt ? 'bg-white' : 'bg-[#f5f7fa]'} border border-neutral-200/80 shadow-xs space-y-4">
@@ -8928,7 +8285,6 @@ const solutionsView = {
                         <h4 class="text-xs font-bold uppercase tracking-widest text-red-600">Tecnología Vinculada</h4>
                         <span class="text-[11px] text-neutral-400 font-medium">Componentes clave</span>
                       </div>
-
                       <div class="space-y-2.5">
                         ${related.map(prod => `
                           <a href="#/producto/${prod.id}" class="flex items-center gap-3.5 p-3 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200/80 hover:border-neutral-300 transition-all group">
@@ -8942,7 +8298,6 @@ const solutionsView = {
                           </a>
                         `).join('')}
                       </div>
-
                       <div class="pt-3 border-t border-neutral-200/70 flex flex-col gap-2">
                         <a href="#/cotizacion?solucion=${sol.id}" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs text-center transition-colors">
                           Solicitar cotización para esta solución
@@ -8953,13 +8308,11 @@ const solutionsView = {
                       </div>
                     </div>
                   </div>
-
                 </div>
               </div>
             </section>
           `;
         }).join('')}
-
         <!-- Bottom Assistance Callout (Obsidian) -->
         <section class="bg-[#07090e] text-white py-16 sm:py-20">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -8977,7 +8330,6 @@ const solutionsView = {
       </div>
     `;
   },
-
   mount() {
     const heroAdv = document.getElementById('solutions-hero-advisor');
     if (heroAdv) {
@@ -8985,7 +8337,6 @@ const solutionsView = {
         whatsappWidget.openWithTopic('Necesito asesoría técnica', 'Hola, deseo asesoría técnica para un proyecto contra incendios.');
       });
     }
-
     document.querySelectorAll('.sol-advisor-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const title = btn.getAttribute('data-sol');
@@ -8994,28 +8345,17 @@ const solutionsView = {
     });
   }
 };
-
-
 // ==================== js/views/quoteView.js ====================
-
 /**
  * ONFIRE - VISTA DE SOLICITUD DE COTIZACIÓN (/cotizacion)
  * Diseño pulcro Obsidian / Blanco / Slate conectado al Pipeline Kanban
  */
-
-
-
-
-
-
-
 const quoteView = {
   render(params = {}) {
     let preselectedType = 'Proyecto';
     let defaultNotes = '';
     const quoteListItems = quoteListStore.getItems();
     const hasQuoteList = (params.quotelist === '1' || (!params.calc && !params.kit && !params.solucion && !params.producto)) && quoteListItems.length > 0;
-
     if (params.calc) {
       preselectedType = 'Proyecto';
       defaultNotes = decodeURIComponent(params.calc);
@@ -9040,7 +8380,6 @@ const quoteView = {
       const lines = quoteListItems.map((i, idx) => `${idx + 1}. ${i.name} (${i.brand})`);
       defaultNotes = `Cotización para lista de equipos seleccionados:\n${lines.join('\n')}\n\nDetalles adicionales del proyecto: `;
     }
-
     return `
       <div>
         <!-- Full-Width Clean Obsidian Header -->
@@ -9056,17 +8395,14 @@ const quoteView = {
             </p>
           </div>
         </section>
-
         <!-- Clean Cool-Gray Form Section -->
         <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-16">
           <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" id="quote-flow-container">
             <form id="quote-request-form" class="p-6 sm:p-10 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-8" novalidate>
-              
               <div class="space-y-4">
                 <h3 class="text-xs font-bold uppercase tracking-widest text-red-600 border-b border-neutral-100 pb-2.5">
                   1. Datos de Contacto Corporativo
                 </h3>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
@@ -9079,7 +8415,6 @@ const quoteView = {
                     <p data-err-for="lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Social *</label>
@@ -9092,7 +8427,6 @@ const quoteView = {
                     <p data-err-for="city" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
@@ -9106,12 +8440,10 @@ const quoteView = {
                   </div>
                 </div>
               </div>
-
               <div class="space-y-4">
                 <h3 class="text-xs font-bold uppercase tracking-widest text-red-600 border-b border-neutral-100 pb-2.5">
                   2. Especificación del Requerimiento
                 </h3>
-
                 ${hasQuoteList ? `
                   <div id="quote-list-preview-box" class="p-4 rounded-xl bg-orange-50/70 border border-orange-200/80 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
@@ -9128,7 +8460,6 @@ const quoteView = {
                     </div>
                   </div>
                 ` : ''}
-
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-2">Tipo de requerimiento *</label>
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -9140,13 +8471,11 @@ const quoteView = {
                     `).join('')}
                   </div>
                 </div>
-
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Describe brevemente lo que necesitas *</label>
                   <textarea name="description" rows="4" maxlength="2500" required placeholder="Ej. Requerimos cotizar un sistema de detección direccionable para una nave industrial de 1.200 m²..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed">${defaultNotes}</textarea>
                   <p data-err-for="description" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
-
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar plano, fotografía o documento técnico (Opcional)</label>
                   <div id="file-dropzone" class="p-6 rounded-2xl border-2 border-dashed border-neutral-300 hover:border-red-500 bg-[#f8fafc] text-center transition-colors cursor-pointer group">
@@ -9164,7 +8493,6 @@ const quoteView = {
                     <button type="button" id="remove-file-btn" class="text-neutral-500 hover:text-red-600 text-xs">Eliminar</button>
                   </div>
                 </div>
-
                 <div class="pt-1">
                   <label class="flex items-center gap-2.5 cursor-pointer">
                     <input type="checkbox" name="preferWhatsapp" value="yes" checked class="w-4 h-4 rounded text-red-600 focus:ring-0 border-neutral-300" />
@@ -9172,7 +8500,6 @@ const quoteView = {
                   </label>
                 </div>
               </div>
-
               <div class="pt-4 border-t border-neutral-100">
                 <button type="submit" id="submit-quote-btn" class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
                   <span>Enviar solicitud</span>
@@ -9182,14 +8509,12 @@ const quoteView = {
                   Un asesor técnico de OnFire Guayaquil revisará tu información en menos de 24 horas laborables.
                 </p>
               </div>
-
             </form>
           </div>
         </section>
       </div>
     `;
   },
-
   mount() {
     const dropzone = document.getElementById('file-dropzone');
     const fileInput = document.getElementById('quote-file-input');
@@ -9198,7 +8523,6 @@ const quoteView = {
     const fileNameText = document.getElementById('file-name-text');
     const removeFileBtn = document.getElementById('remove-file-btn');
     let attachedFile = null;
-
     const handleFileSelect = (file) => {
       const check = authValidators.validateFileAttachment(file, { allowedExts: ['pdf', 'jpg', 'jpeg', 'png', 'webp'], maxMb: 10 });
       if (!check.valid) {
@@ -9219,7 +8543,6 @@ const quoteView = {
       if (fileNameText) fileNameText.textContent = `${attachedFile.name} (${Math.max(1, Math.round(attachedFile.size / 1024))} KB)`;
       fileIndicator?.classList.remove('hidden');
     };
-
     if (dropzone && fileInput) {
       dropzone.addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', (e) => {
@@ -9241,7 +8564,6 @@ const quoteView = {
         if (f) handleFileSelect(f);
       });
     }
-
     if (removeFileBtn) {
       removeFileBtn.addEventListener('click', () => {
         attachedFile = null;
@@ -9250,7 +8572,6 @@ const quoteView = {
         if (fileErr) fileErr.classList.add('hidden');
       });
     }
-
     const form = document.getElementById('quote-request-form');
     const submitBtn = document.getElementById('submit-quote-btn');
     const container = document.getElementById('quote-flow-container');
@@ -9268,7 +8589,6 @@ const quoteView = {
       if (em && !em.value && currentUser.email) em.value = currentUser.email;
       if (ph && !ph.value && currentUser.phone) ph.value = currentUser.phone;
     }
-
     const setErr = (name, msg = '') => {
       const inp = form?.querySelector(`[name="${name}"]`);
       const err = form?.querySelector(`[data-err-for="${name}"]`);
@@ -9281,20 +8601,17 @@ const quoteView = {
         err.classList.toggle('hidden', !msg);
       }
     };
-
     const quoteCityInput = document.querySelector('#quote-request-form input[name="city"]');
     if (quoteCityInput) {
       store.attachGooglePlacesAutocomplete(quoteCityInput, ({ city, address }) => {
         if (city || address) quoteCityInput.value = city || address;
       });
     }
-
     if (form) {
       const originalSubmitHtml = submitBtn ? submitBtn.innerHTML : 'Enviar solicitud';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
-
         const rFirst = authValidators.validatePersonName(formData.get('firstName'), 'Nombre');
         const rLast = authValidators.validatePersonName(formData.get('lastName'), 'Apellido');
         const rCompany = authValidators.validateRequiredText(formData.get('company'), 'la empresa o razón social', 2, 120);
@@ -9302,7 +8619,6 @@ const quoteView = {
         const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: true });
         const rPhone = authValidators.validatePhone(formData.get('phone'));
         const rDesc = authValidators.validateRequiredText(formData.get('description'), 'la descripción del requerimiento', 8, 2500);
-
         const checks = [
           ['firstName', rFirst], ['lastName', rLast], ['company', rCompany],
           ['city', rCity], ['email', rEmail], ['phone', rPhone], ['description', rDesc]
@@ -9312,7 +8628,6 @@ const quoteView = {
           setErr(k, res.valid ? '' : res.message);
           if (!res.valid && !firstBad) firstBad = k;
         });
-
         if (firstBad) {
           form.querySelector(`[name="${firstBad}"]`)?.focus();
           toast.show({
@@ -9322,7 +8637,6 @@ const quoteView = {
           });
           return;
         }
-
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.innerHTML = `
@@ -9330,7 +8644,6 @@ const quoteView = {
             <span>Enviando solicitud...</span>
           `;
         }
-
         let uploadedAttachmentUrl = null;
         if (attachedFile) {
           try {
@@ -9351,10 +8664,8 @@ const quoteView = {
             return;
           }
         }
-
         setTimeout(() => {
           const quoteCode = 'COT-2026-' + Math.floor(1000 + Math.random() * 9000);
-
           const crmQuoteData = {
             hs_lead_id: quoteCode,
             firstname: rFirst.value,
@@ -9373,9 +8684,7 @@ const quoteView = {
             lead_source: 'Website Quote Form - Guayaquil',
             submitted_at: new Date().toISOString()
           };
-
           console.log('[HubSpot CRM Integration Payload Prepared]:', crmQuoteData);
-
           store.addQuote({
             code: quoteCode,
             date: new Date().toLocaleDateString('es-EC') + ' ' + new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }),
@@ -9397,13 +8706,11 @@ const quoteView = {
             stage: "nueva",
             notes: [{ author: "Web Inbound", text: "Registrado a través del formulario de cotización.", date: new Date().toLocaleDateString('es-EC') }]
           });
-
           container.innerHTML = `
             <div class="p-8 sm:p-12 rounded-2xl bg-white border border-neutral-200 text-center space-y-6 shadow-xs animate-in fade-in duration-300">
               <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                 <svg class="w-8 h-8 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
               </div>
-
               <div class="space-y-2">
                 <span class="inline-block px-3.5 py-1 rounded-full bg-orange-50 text-orange-600 font-mono text-xs font-bold">
                   Código de Solicitud #${quoteCode}
@@ -9413,7 +8720,6 @@ const quoteView = {
                   Gracias por contactarnos, <strong>${crmQuoteData.firstname} ${crmQuoteData.lastname}</strong>. Hemos recibido correctamente tu información y requerimiento comercial.
                 </p>
               </div>
-
               <div class="p-5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-left text-xs space-y-2.5 max-w-md mx-auto">
                 <div class="flex justify-between border-b border-neutral-200 pb-2">
                   <span class="text-neutral-500">Empresa:</span>
@@ -9428,7 +8734,6 @@ const quoteView = {
                   <span class="text-emerald-600 font-semibold">${crmQuoteData.prefer_whatsapp ? 'WhatsApp directo' : 'Correo electrónico'}</span>
                 </div>
               </div>
-
               <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="#/" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs transition-colors">
                   Volver al inicio
@@ -9440,7 +8745,6 @@ const quoteView = {
               </div>
             </div>
           `;
-
           toast.show({
             title: 'Solicitud enviada con éxito',
             message: `Registramos tu solicitud #${quoteCode}. Nos comunicaremos a la brevedad.`,
@@ -9453,24 +8757,17 @@ const quoteView = {
             source: 'quote_form',
             request_type: crmQuoteData.requirement_type || 'Proyecto'
           });
-
           window.scrollTo({ top: 120, behavior: 'smooth' });
         }, 1200);
       });
     }
   }
 };
-
-
 // ==================== js/views/servicesView.js ====================
-
 /**
  * ONFIRE - VISTA DE SERVICIOS (/servicios)
  * Pilares de servicio con arquitectura limpia Obsidian / Blanco / Slate
  */
-
-
-
 const servicesView = {
   render() {
     const services = ONFIRE_DATA.services;
@@ -9482,7 +8779,6 @@ const servicesView = {
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`,
       `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>`
     ];
-
     return `
       <div>
         <!-- Full-Width Obsidian Header -->
@@ -9498,7 +8794,6 @@ const servicesView = {
             </p>
           </div>
         </section>
-
         <!-- Clean Cool-Gray Services Grid -->
         <section class="bg-[#eef1f6] text-neutral-900 py-16 sm:py-20">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -9513,7 +8808,6 @@ const servicesView = {
                       <h3 class="text-xl font-extrabold text-neutral-900 mb-2">${srv.title}</h3>
                       <p class="text-sm text-neutral-600 leading-relaxed">${srv.description}</p>
                     </div>
-
                     <div class="space-y-2.5 pt-2">
                       <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Alcance del servicio</h4>
                       <ul class="space-y-2 text-xs text-neutral-700">
@@ -9526,7 +8820,6 @@ const servicesView = {
                       </ul>
                     </div>
                   </div>
-
                   <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
                     <a href="#/contacto" class="text-xs font-bold text-neutral-900 hover:text-red-600 transition-colors flex items-center gap-1.5">
                       <span>Solicitar información</span>
@@ -9541,7 +8834,6 @@ const servicesView = {
             </div>
           </div>
         </section>
-
         <!-- Obsidian Assistance Strip -->
         <section class="bg-[#07090e] text-white py-16">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -9557,22 +8849,8 @@ const servicesView = {
       </div>
     `;
   },
-
   mount() {}
 };
-
-
-// ==================== js/views/trainingsView.js ====================
-
-/**
- * ONFIRE - VISTA DE CAPACITACIONES Y WEBINARS (/capacitaciones)
- * Recorrido 3 completo con arquitectura limpia Obsidian / Blanco / Slate
- */
-
-
-
-
-
 function getMergedTrainings() {
   const dynamic = store.getTrainings();
   const baseList = (Array.isArray(dynamic) && dynamic.length > 0) ? dynamic : ONFIRE_DATA.trainings;
@@ -9587,11 +8865,9 @@ function getMergedTrainings() {
     };
   });
 }
-
 const trainingsView = {
   render() {
     const trainings = getMergedTrainings();
-
     return `
       <div>
         <!-- Full-Width Clean Obsidian Header -->
@@ -9606,7 +8882,6 @@ const trainingsView = {
             </p>
           </div>
         </section>
-
         <!-- Clean Cool-Gray Trainings Grid -->
         <section class="bg-[#eef1f6] text-neutral-900 py-16 sm:py-20">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -9614,11 +8889,9 @@ const trainingsView = {
               <h2 class="text-xl font-extrabold text-neutral-900 tracking-tight">Actividades Programadas</h2>
               <span class="text-xs text-neutral-500 font-medium">Modalidades presencial en Guayaquil y virtual en vivo</span>
             </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               ${trainings.map(tr => `
                 <div class="rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-md transition-all p-6 sm:p-7 flex flex-col justify-between space-y-6">
-                  
                   <div class="space-y-4">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full ${
@@ -9630,9 +8903,7 @@ const trainingsView = {
                       </span>
                       <span class="text-xs text-neutral-400 font-semibold">${tr.duration}</span>
                     </div>
-
                     <h3 class="text-lg font-extrabold text-neutral-900 leading-snug">${tr.title}</h3>
-
                     <div class="p-3.5 rounded-xl bg-[#f5f7fa] border border-neutral-200/70 text-xs space-y-1.5 text-neutral-700">
                       <div><strong class="text-neutral-900">Fecha:</strong> ${store.escapeHtml(tr.date)}</div>
                       <div><strong class="text-neutral-900">Horario:</strong> ${store.escapeHtml(tr.time)}</div>
@@ -9640,9 +8911,7 @@ const trainingsView = {
                       ${(tr.instructor || tr.speaker) ? `<div><strong class="text-neutral-900">Instructor:</strong> ${store.escapeHtml(tr.instructor || tr.speaker)}</div>` : ''}
                       ${tr.cost ? `<div><strong class="text-neutral-900">Inversión:</strong> ${store.escapeHtml(tr.cost)}</div>` : ''}
                     </div>
-
                     <p class="text-xs text-neutral-600 leading-relaxed">${tr.summary}</p>
-
                     <div class="space-y-2 pt-1">
                       <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Temario clave</h4>
                       <ul class="space-y-1.5 text-xs text-neutral-700">
@@ -9654,12 +8923,10 @@ const trainingsView = {
                         `).join('')}
                       </ul>
                     </div>
-
                     <div class="pt-1 text-[11px] text-neutral-500">
                       <strong class="text-neutral-700">Dirigido a:</strong> ${tr.targetAudience}
                     </div>
                   </div>
-
                   <div class="pt-4 border-t border-neutral-100 space-y-2.5">
                     ${tr.statusType === 'open' ? `
                       <button class="register-training-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2" data-id="${tr.id}">
@@ -9684,11 +8951,9 @@ const trainingsView = {
                       </a>
                     ` : ''}
                   </div>
-
                 </div>
               `).join('')}
             </div>
-
             ${Array.isArray(ONFIRE_DATA.testimonials) && ONFIRE_DATA.testimonials.length > 0 ? `
               <div class="pt-6 space-y-4">
                 <div class="flex items-center justify-between gap-2">
@@ -9715,7 +8980,6 @@ const trainingsView = {
             ` : ''}
           </div>
         </section>
-
         <!-- Obsidian Corporate Banner -->
         <section class="bg-[#07090e] text-white py-16">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -9733,7 +8997,6 @@ const trainingsView = {
       </div>
     `;
   },
-
   mount() {
     const trainings = getMergedTrainings();
     document.querySelectorAll('.register-training-btn').forEach(btn => {
@@ -9745,26 +9008,12 @@ const trainingsView = {
     });
   }
 };
-
-
-// ==================== js/views/aboutView.js ====================
-
-/**
- * ONFIRE - VISTA QUIÉNES SOMOS (/nosotros)
- * Carta de presentación corporativa B2B con fotografía editorial real,
- * respaldo normativo, capacidades técnicas y alianzas de fabricantes.
- */
-
-
-
-
 const aboutView = {
   render() {
     const company = { ...ONFIRE_DATA.company, ...(store.getSiteConfig()?.company || {}) };
     const companyLoc = company.location || ONFIRE_DATA.company.location;
     const companyHours = company.hours || ONFIRE_DATA.company.hours;
     const brands = ONFIRE_DATA.brands;
-
     const capabilities = [
       {
         num: '01',
@@ -9791,7 +9040,6 @@ const aboutView = {
         icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`
       }
     ];
-
     const values = [
       { num: '01', title: 'Seguridad', desc: 'La protección de vidas humanas y activos críticos rige cada selección técnica.' },
       { num: '02', title: 'Prevención', desc: 'Detección temprana y planificación para mitigar emergencias antes de escalar.' },
@@ -9799,7 +9047,6 @@ const aboutView = {
       { num: '04', title: 'Servicio', desc: 'Soporte técnico ágil, transparente y atención directa desde Guayaquil.' },
       { num: '05', title: 'Confianza', desc: 'Especificaciones reales, trazabilidad documental y respaldo comprobado.' }
     ];
-
     return `
       <div>
         <!-- 1. Split Obsidian Corporate Hero with Architectural Photography -->
@@ -9827,7 +9074,6 @@ const aboutView = {
                   </a>
                 </div>
               </div>
-
               <div class="lg:col-span-6">
                 <div class="rounded-2xl overflow-hidden border border-white/10 bg-[#0f131a] shadow-2xl">
                   <img src="assets/images/about-engineering.jpg" alt="Infraestructura técnica y almacenamiento de equipos OnFire Protect" class="w-full aspect-[16/10] object-cover" />
@@ -9836,7 +9082,6 @@ const aboutView = {
             </div>
           </div>
         </section>
-
         <!-- 2. Grounded Corporate Proof Strip (facts only) -->
         <section class="bg-white text-neutral-900 border-b border-neutral-200/80">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -9864,12 +9109,10 @@ const aboutView = {
             </div>
           </div>
         </section>
-
         <!-- 3. Narrative & Field Engineering Photography Split -->
         <section class="bg-white text-neutral-900 py-14 sm:py-20">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-
               <!-- Documentary Testing Photo (5 cols) -->
               <div class="lg:col-span-5 space-y-3">
                 <div class="rounded-2xl overflow-hidden border border-neutral-200/80 shadow-sm bg-[#f5f7fa]">
@@ -9879,7 +9122,6 @@ const aboutView = {
                   Soporte en selección de centrales direccionables, verificación de lazos y dimensionamiento de sistemas de supresión.
                 </p>
               </div>
-
               <!-- Editorial Narrative (7 cols) -->
               <div class="lg:col-span-7 space-y-6">
                 <div class="space-y-3">
@@ -9889,7 +9131,6 @@ const aboutView = {
                     En OnFire Protect contamos con más de una década integrando equipamiento contra incendios, seguridad electrónica y asesoría normativa en Ecuador. Como centro de capacitación autorizado Bosch y vendedor oficial Jade Bird —liderado en formación técnica por el Ing. Paúl Chávez—, conectamos a integradores, contratistas y empresas con tecnología certificada y soporte directo.
                   </p>
                 </div>
-
                 <div class="p-6 sm:p-7 rounded-2xl bg-[#f5f7fa] border border-neutral-200/80 space-y-2.5">
                   <span class="text-xs font-bold uppercase tracking-widest text-orange-600 block">Metodología Técnica</span>
                   <h3 class="text-lg font-extrabold text-neutral-900">Nuestro enfoque</h3>
@@ -9897,7 +9138,6 @@ const aboutView = {
                     Cada instalación exige criterio técnico bajo estándares NFPA 72, 2001 y 101 y EN 54. Por ello combinamos suministro multimarcas, programación de centrales AVENAR y direccionables, sistemas de extinción limpia (FM-200, FK 5-1-12, CO₂, DSPA), puertas cortafuego e integración con CCTV, accesos y BMS.
                   </p>
                 </div>
-
                 ${Array.isArray(ONFIRE_DATA.testimonials) && ONFIRE_DATA.testimonials[0] ? `
                   <blockquote class="p-5 sm:p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-2">
                     <p class="text-xs text-neutral-600 italic leading-relaxed">
@@ -9909,11 +9149,9 @@ const aboutView = {
                   </blockquote>
                 ` : ''}
               </div>
-
             </div>
           </div>
         </section>
-
         <!-- 4. Qué hacemos (Soft Slate Surface) -->
         <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/70">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
@@ -9927,7 +9165,6 @@ const aboutView = {
                 Ver servicios especializados →
               </a>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               ${capabilities.map(cap => `
                 <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs">
@@ -9944,11 +9181,9 @@ const aboutView = {
             </div>
           </div>
         </section>
-
         <!-- 5. Certified Brands + Corporate Values (White Surface) -->
         <section class="bg-white text-neutral-900 py-14 sm:py-20">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-
             <!-- Partner Ecosystem Strip -->
             <div class="space-y-6">
               <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -9960,7 +9195,6 @@ const aboutView = {
                   Trabajamos con fabricantes internacionales reconocidos en detección temprana, alarma direccionable y supresión automática.
                 </p>
               </div>
-
               <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
                 ${brands.map(b => `
                   <div class="rounded-xl bg-[#f8fafc] border border-neutral-200/70 px-4 py-4 flex flex-col items-center justify-center text-center min-h-[84px]">
@@ -9974,14 +9208,12 @@ const aboutView = {
                 `).join('')}
               </div>
             </div>
-
             <!-- Corporate Values Architectural Row -->
             <div class="space-y-6 pt-4 border-t border-neutral-100">
               <div class="max-w-xl space-y-1.5">
                 <span class="text-xs font-bold uppercase tracking-widest text-red-600 block">Cultura Empresarial</span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight">Nuestros Valores</h2>
               </div>
-
               <div class="rounded-2xl border border-neutral-200/80 bg-[#fafbfc] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200/80">
                 ${values.map(v => `
                   <div class="p-6 space-y-2">
@@ -9992,10 +9224,8 @@ const aboutView = {
                 `).join('')}
               </div>
             </div>
-
           </div>
         </section>
-
         <!-- 6. Location & Contact Callout (Obsidian) -->
         <section class="bg-[#07090e] text-white py-14 sm:py-16">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -10019,26 +9249,10 @@ const aboutView = {
       </div>
     `;
   },
-
   mount() {}
 };
-
-
-// ==================== js/views/contactView.js ====================
-
-/**
- * ONFIRE - VISTA DE CONTACTO COMERCIAL (/contacto)
- * Diseño pulcro Obsidian / Blanco / Slate con canales directos en Guayaquil
- */
-
-
-
-
-
-
 const contactView = {
   selectedReason: 'Cotizaciones',
-
   render() {
     const reasons = [
       { id: 'compras', name: 'Compras', desc: 'Disponibilidad y venta directa de equipos' },
@@ -10046,7 +9260,6 @@ const contactView = {
       { id: 'soporte', name: 'Soporte', desc: 'Consultas técnicas y programación' },
       { id: 'capacitaciones', name: 'Capacitaciones', desc: 'Webinars, cursos y certificaciones' }
     ];
-
     return `
       <div>
         <!-- Full-Width Obsidian Header -->
@@ -10062,15 +9275,12 @@ const contactView = {
             </p>
           </div>
         </section>
-
         <!-- Clean Cool-Gray Body -->
         <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-16">
           <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
             <!-- Contact Form (7 cols) -->
             <div class="lg:col-span-7" id="contact-form-container">
               <form id="general-contact-form" class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-5" novalidate>
-                
                 <div>
                   <label class="block text-xs font-bold text-neutral-700 mb-2">Motivo de contacto *</label>
                   <div class="grid grid-cols-2 gap-2.5">
@@ -10082,7 +9292,6 @@ const contactView = {
                     `).join('')}
                   </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
@@ -10095,7 +9304,6 @@ const contactView = {
                     <p data-err-for="company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
@@ -10108,13 +9316,11 @@ const contactView = {
                     <p data-err-for="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
-
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Mensaje o Requerimiento *</label>
                   <textarea name="message" rows="4" maxlength="2000" required placeholder="Escribe aquí tu consulta comercial o técnica..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed"></textarea>
                   <p data-err-for="message" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
-
                 <div class="pt-1">
                   <button type="submit" id="contact-submit-btn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
                     <span>Enviar mensaje</span>
@@ -10123,7 +9329,6 @@ const contactView = {
                 </div>
               </form>
             </div>
-
             <!-- Direct Channels & WhatsApp Card (5 cols) -->
             <div class="lg:col-span-5 space-y-6">
               <div class="p-6 rounded-2xl bg-white border border-emerald-200 shadow-xs space-y-4">
@@ -10143,12 +9348,10 @@ const contactView = {
                   Iniciar conversación por WhatsApp
                 </a>
               </div>
-
               <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4 text-xs">
                 <h3 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400 pb-2 border-b border-neutral-100">
                   Información Institucional
                 </h3>
-
                 <div class="space-y-3.5">
                   <div>
                     <span class="font-bold text-neutral-900 block">Ubicación Central</span>
@@ -10164,7 +9367,6 @@ const contactView = {
                   </div>
                 </div>
               </div>
-
               <!-- Google Maps Guayaquil Card -->
               <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -10187,16 +9389,13 @@ const contactView = {
                 </div>
               </div>
             </div>
-
           </div>
         </section>
       </div>
     `;
   },
-
   mount() {
     this.selectedReason = 'Cotizaciones';
-
     const reasonBtns = document.querySelectorAll('.contact-reason-btn');
     reasonBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -10207,11 +9406,9 @@ const contactView = {
         this.selectedReason = btn.getAttribute('data-reason');
       });
     });
-
     const form = document.getElementById('general-contact-form');
     const container = document.getElementById('contact-form-container');
     const submitBtn = document.getElementById('contact-submit-btn');
-
     const setErr = (name, msg = '') => {
       const inp = form?.querySelector(`[name="${name}"]`);
       const err = form?.querySelector(`[data-err-for="${name}"]`);
@@ -10224,36 +9421,30 @@ const contactView = {
         err.classList.toggle('hidden', !msg);
       }
     };
-
     if (form) {
       const originalBtnHtml = submitBtn ? submitBtn.innerHTML : 'Enviar mensaje';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
-
         const rName = authValidators.validatePersonName(formData.get('name'), 'Nombre completo');
         const rComp = authValidators.validateCompany(formData.get('company'));
         const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: true });
         const rPhone = authValidators.validatePhone(formData.get('phone'));
         const rMsg = authValidators.validateRequiredText(formData.get('message'), 'tu mensaje o requerimiento', 8, 2000);
-
         const list = [['name', rName], ['company', rComp], ['email', rEmail], ['phone', rPhone], ['message', rMsg]];
         let firstBad = null;
         list.forEach(([k, res]) => {
           setErr(k, res.valid ? '' : res.message);
           if (!res.valid && !firstBad) firstBad = k;
         });
-
         if (firstBad) {
           form.querySelector(`[name="${firstBad}"]`)?.focus();
           return;
         }
-
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.textContent = 'Enviando mensaje...';
         }
-
         const contactData = {
           kind: 'message',
           reason: this.selectedReason,
@@ -10264,7 +9455,6 @@ const contactView = {
           message: rMsg.value,
           submittedAt: new Date().toISOString()
         };
-
         try {
           await store.submitContactMessage(contactData);
           store.trackEvent('generate_lead', { source: 'contact_form', reason: this.selectedReason });
@@ -10280,7 +9470,6 @@ const contactView = {
           }
           return;
         }
-
         container.innerHTML = `
           <div class="p-8 sm:p-10 rounded-2xl bg-white border border-neutral-200 text-center space-y-4 shadow-xs animate-in fade-in">
             <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
@@ -10297,7 +9486,6 @@ const contactView = {
             </div>
           </div>
         `;
-
         document.getElementById('contact-reset-btn')?.addEventListener('click', () => {
           const root = document.getElementById('view-content');
           if (root) {
@@ -10305,7 +9493,6 @@ const contactView = {
             this.mount();
           }
         });
-
         toast.show({
           title: 'Mensaje recibido',
           message: 'Gracias por escribirnos. Nos pondremos en contacto pronto.',
@@ -10315,23 +9502,10 @@ const contactView = {
     }
   }
 };
-
-
-// ==================== js/views/cartView.js ====================
-
-/**
- * ONFIRE - VISTA COMPLETA DEL CARRITO DE COMPRAS (/carrito)
- * Diseño pulcro Obsidian / Blanco / Slate
- */
-
-
-
-
 const cartView = {
   render() {
     const state = cartStore.getState();
     const items = state.items;
-
     return `
       <div>
         <!-- Obsidian Header Bar -->
@@ -10348,7 +9522,6 @@ const cartView = {
             </a>
           </div>
         </section>
-
         <!-- Clean Cool-Gray Body -->
         <section class="bg-[#eef1f6] text-neutral-900 py-14 min-h-[55vh]">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -10369,7 +9542,6 @@ const cartView = {
               </div>
             ` : `
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                
                 <div class="lg:col-span-8 space-y-4">
                   <div class="rounded-2xl bg-white border border-neutral-200/80 overflow-hidden shadow-xs">
                     <div class="p-4 bg-[#f8fafc] border-b border-neutral-200/80 text-xs font-bold text-neutral-500 uppercase tracking-wider grid grid-cols-12 gap-4">
@@ -10377,7 +9549,6 @@ const cartView = {
                       <div class="col-span-3 sm:col-span-3 text-center">Cantidad</div>
                       <div class="col-span-3 sm:col-span-2 text-right">Subtotal</div>
                     </div>
-
                     <div class="divide-y divide-neutral-100">
                       ${items.map(item => `
                         <div class="p-4 sm:p-5 flex flex-col sm:grid sm:grid-cols-12 gap-4 items-center">
@@ -10394,7 +9565,6 @@ const cartView = {
                               </button>
                             </div>
                           </div>
-
                           <div class="col-span-3 sm:col-span-3 flex sm:justify-center items-center gap-2 w-full sm:w-auto">
                             <div class="flex items-center border border-neutral-200 rounded-xl overflow-hidden bg-[#f8fafc]">
                               <button class="cart-qty-dec px-3 py-1.5 text-xs text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 font-bold" data-id="${item.id}">-</button>
@@ -10405,7 +9575,6 @@ const cartView = {
                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
                           </div>
-
                           <div class="col-span-3 sm:col-span-2 text-right w-full sm:w-auto">
                             <span class="text-sm sm:text-base font-extrabold text-neutral-900">$${(item.price * item.quantity).toFixed(2)}</span>
                           </div>
@@ -10413,40 +9582,33 @@ const cartView = {
                       `).join('')}
                     </div>
                   </div>
-
                   <div class="p-4 rounded-xl bg-white border border-neutral-200/80 text-xs text-neutral-600 flex flex-wrap items-center justify-between gap-3">
                     <span>✓ Garantía oficial contra defectos de fábrica</span>
                     <span>✓ Facturación comercial con RUC / Cédula</span>
                   </div>
                 </div>
-
                 <div class="lg:col-span-4 rounded-2xl bg-white border border-neutral-200/80 p-6 space-y-5 sticky top-28 shadow-xs">
                   <h3 class="text-base font-extrabold text-neutral-900 pb-3 border-b border-neutral-100">
                     Resumen del Pedido
                   </h3>
-
                   <div class="space-y-3 text-xs">
                     <div class="flex justify-between text-neutral-500">
                       <span>Subtotal productos (${state.count}):</span>
                       <span class="text-neutral-900 font-semibold">$${state.subtotal.toFixed(2)} USD</span>
                     </div>
-
                     <div class="flex justify-between text-neutral-500">
                       <span>Entrega (Guayaquil / Ecuador):</span>
                       <span class="text-emerald-600 font-semibold">${state.shipping === 0 ? 'Gratis' : '$' + state.shipping.toFixed(2) + ' USD'}</span>
                     </div>
-
                     <div class="flex justify-between text-neutral-500">
                       <span>IVA estimado (15% Ecuador):</span>
                       <span class="text-neutral-800 font-semibold">$${state.taxes.toFixed(2)} USD</span>
                     </div>
-
                     <div class="pt-3 border-t border-neutral-100 flex justify-between items-baseline">
                       <span class="text-sm font-bold text-neutral-900">Total a Pagar:</span>
                       <span class="text-2xl font-extrabold text-red-600">$${state.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
                     </div>
                   </div>
-
                   <div class="space-y-2.5 pt-2">
                     <a href="#/checkout" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-md shadow-red-600/20 flex items-center justify-center gap-2 transition-all">
                       <span>Finalizar compra</span>
@@ -10457,7 +9619,6 @@ const cartView = {
                     </a>
                   </div>
                 </div>
-
               </div>
             `}
           </div>
@@ -10465,10 +9626,8 @@ const cartView = {
       </div>
     `;
   },
-
   mount() {
     const items = cartStore.getItems();
-
     const refreshView = () => {
       const content = document.getElementById('view-content');
       if (content) {
@@ -10476,7 +9635,6 @@ const cartView = {
         this.mount();
       }
     };
-
     document.querySelectorAll('.cart-qty-inc').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -10487,7 +9645,6 @@ const cartView = {
         }
       });
     });
-
     document.querySelectorAll('.cart-qty-dec').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -10498,7 +9655,6 @@ const cartView = {
         }
       });
     });
-
     document.querySelectorAll('.cart-remove-item').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -10513,27 +9669,10 @@ const cartView = {
     });
   }
 };
-
-
-// ==================== js/views/checkoutView.js ====================
-
-/**
- * ONFIRE - VISTA DE CHECKOUT (/checkout)
- * Flujo por pasos con arquitectura limpia Obsidian / Blanco / Slate
- */
-
-
-
-
-
-
-
-
 const checkoutView = {
   render() {
     const state = cartStore.getState();
     const items = state.items;
-
     if (items.length === 0) {
       return `
         <div>
@@ -10554,7 +9693,6 @@ const checkoutView = {
         </div>
       `;
     }
-
     return `
       <div>
         <!-- Obsidian Header -->
@@ -10571,15 +9709,12 @@ const checkoutView = {
             </a>
           </div>
         </section>
-
         <!-- Clean Cool-Gray Body -->
         <section class="bg-[#eef1f6] text-neutral-900 py-12 sm:py-16">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <form id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" novalidate>
-              
               <!-- Main Checkout Form Steps (8 cols) -->
               <div class="lg:col-span-8 space-y-6">
-                
                 <!-- Step 1 -->
                 <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
                   <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
@@ -10589,7 +9724,6 @@ const checkoutView = {
                       <p class="text-[11px] text-neutral-500">Datos para notificación del estado del pedido y comisionamiento</p>
                     </div>
                   </div>
-
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
@@ -10602,7 +9736,6 @@ const checkoutView = {
                       <p data-err-for="lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                   </div>
-
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
@@ -10615,14 +9748,12 @@ const checkoutView = {
                       <p data-err-for="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                   </div>
-
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Comercial (Opcional)</label>
                     <input type="text" name="company" maxlength="120" placeholder="Ej. Constructora del Pacífico S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
                     <p data-err-for="company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
-
                 <!-- Step 2 -->
                 <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
                   <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
@@ -10632,7 +9763,6 @@ const checkoutView = {
                       <p class="text-[11px] text-neutral-500">Despacho en Guayaquil y cobertura a nivel nacional</p>
                     </div>
                   </div>
-
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label class="delivery-radio-card p-4 rounded-xl border border-red-600 bg-red-50/50 cursor-pointer flex items-start gap-3">
                       <input type="radio" name="deliveryMethod" value="envio" checked class="mt-0.5 text-red-600 focus:ring-0" />
@@ -10649,7 +9779,6 @@ const checkoutView = {
                       </div>
                     </label>
                   </div>
-
                   <div id="shipping-fields" class="space-y-4 pt-2">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
@@ -10669,20 +9798,17 @@ const checkoutView = {
                         <p data-err-for="city" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                       </div>
                     </div>
-
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Dirección Principal *</label>
                       <input type="text" name="address" maxlength="200" required placeholder="Av. Principal y calle secundaria, Edificio / Bodega" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
                       <p data-err-for="address" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
-
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Referencia de Entrega</label>
                       <input type="text" name="reference" placeholder="Frente al parque empresarial, portón negro..." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
                     </div>
                   </div>
                 </div>
-
                 <!-- Step 3 -->
                 <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
                   <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
@@ -10692,7 +9818,6 @@ const checkoutView = {
                       <p class="text-[11px] text-neutral-500">Información fiscal para tu factura comercial (RUC, Cédula o Pasaporte)</p>
                     </div>
                   </div>
-
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Tipo de Documento *</label>
@@ -10708,14 +9833,12 @@ const checkoutView = {
                       <p data-err-for="taxId" class="hidden mt-1 text-[11px] font-medium"></p>
                     </div>
                   </div>
-
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Razón Social o Nombre Completo *</label>
                     <input type="text" name="taxName" maxlength="120" required placeholder="Nombre de la empresa o persona natural" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
                     <p data-err-for="taxName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
-
                 <!-- Step 4 -->
                 <div class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
                   <div class="flex items-center gap-3 pb-3 border-b border-neutral-100">
@@ -10725,7 +9848,6 @@ const checkoutView = {
                       <p class="text-[11px] text-neutral-500">Transferencia bancaria directa con validación comercial</p>
                     </div>
                   </div>
-
                   <div id="bank-payment-panel" class="space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
                     <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1.5">
                       <span class="text-neutral-900 font-bold block">Transferencia Bancaria Directa</span>
@@ -10741,15 +9863,12 @@ const checkoutView = {
                     </div>
                   </div>
                 </div>
-
               </div>
-
               <!-- Order Summary Sidebar (4 cols) -->
               <div class="lg:col-span-4 rounded-2xl bg-white border border-neutral-200/80 p-6 space-y-5 sticky top-28 shadow-xs">
                 <h3 class="text-base font-extrabold text-neutral-900 pb-3 border-b border-neutral-100">
                   Resumen del Pedido
                 </h3>
-
                 <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
                   ${items.map(item => `
                     <div class="flex items-center gap-3 text-xs">
@@ -10762,7 +9881,6 @@ const checkoutView = {
                     </div>
                   `).join('')}
                 </div>
-
                 <div class="space-y-2.5 pt-3 border-t border-neutral-100 text-xs">
                   <div class="flex justify-between text-neutral-500">
                     <span>Subtotal:</span>
@@ -10781,7 +9899,6 @@ const checkoutView = {
                     <span id="checkout-total-amount" class="text-2xl font-extrabold text-red-600">$${state.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
                   </div>
                 </div>
-
                 <div class="pt-2">
                   <button type="submit" id="submit-checkout-btn" class="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-sm text-center shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
                     <span>Confirmar pedido</span>
@@ -10792,24 +9909,20 @@ const checkoutView = {
                   </p>
                 </div>
               </div>
-
             </form>
           </div>
         </section>
       </div>
     `;
   },
-
   mount() {
     const paymentMethod = 'Transferencia Bancaria Directa';
-
     const stateOnMount = cartStore.getState();
     store.trackEvent('begin_checkout', {
       currency: 'USD',
       value: Number(stateOnMount.total || 0),
       items_count: (stateOnMount.items || []).length
     });
-
     const addressInput = document.querySelector('#checkout-form input[name="address"]');
     const cityInput = document.querySelector('#checkout-form input[name="city"]');
     const provinceSelect = document.querySelector('#checkout-form select[name="province"]');
@@ -10825,12 +9938,10 @@ const checkoutView = {
         }
       });
     }
-
     const cardTab = document.getElementById('tab-payment-card');
     const bankTab = document.getElementById('tab-payment-bank');
     const cardPanel = document.getElementById('card-payment-panel');
     const bankPanel = document.getElementById('bank-payment-panel');
-
     if (cardTab && bankTab && cardPanel && bankPanel) {
       cardTab.addEventListener('click', () => {
         paymentMethod = 'Tarjeta de Crédito / Débito';
@@ -10839,7 +9950,6 @@ const checkoutView = {
         cardPanel.classList.remove('hidden');
         bankPanel.classList.add('hidden');
       });
-
       bankTab.addEventListener('click', () => {
         paymentMethod = 'Transferencia Bancaria Directa';
         bankTab.className = 'payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all';
@@ -10848,13 +9958,11 @@ const checkoutView = {
         cardPanel.classList.add('hidden');
       });
     }
-
     const form = document.getElementById('checkout-form');
     const submitBtn = document.getElementById('submit-checkout-btn');
     const shippingFieldsBox = document.getElementById('shipping-fields');
     const receiptInputEl = document.getElementById('checkout-receipt-file');
     const receiptErrEl = document.getElementById('chk-receipt-error');
-
     const setFieldErr = (name, msg = '', okMsg = '') => {
       const input = form?.querySelector(`[name="${name}"]`);
       const errEl = form?.querySelector(`[data-err-for="${name}"]`);
@@ -10875,8 +9983,6 @@ const checkoutView = {
         }
       }
     };
-
-    // Prellenar datos del usuario autenticado si están disponibles
     const currentUser = store.getCurrentUser();
     if (form && currentUser) {
       const nameParts = String(currentUser.name || '').trim().split(/\s+/);
@@ -10891,8 +9997,6 @@ const checkoutView = {
       if (ph && !ph.value && currentUser.phone) ph.value = currentUser.phone;
       if (co && !co.value && currentUser.company && currentUser.company !== 'Particular') co.value = currentUser.company;
     }
-
-    // Alternar Envío vs Retiro en Oficina dinámicamente y recalcular totales en resumen
     const updateDeliveryUI = () => {
       const selected = form?.querySelector('input[name="deliveryMethod"]:checked')?.value || 'envio';
       const isPickup = selected === 'retiro';
@@ -10910,8 +10014,6 @@ const checkoutView = {
       if (totalEl) totalEl.innerHTML = `$${totalAmt.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span>`;
     };
     form?.querySelectorAll('input[name="deliveryMethod"]').forEach(r => r.addEventListener('change', updateDeliveryUI));
-
-    // Validación en vivo de RUC / Cédula / Pasaporte
     const taxTypeEl = form?.querySelector('[name="taxDocType"]');
     const taxIdEl = form?.querySelector('[name="taxId"]');
     const checkTaxLive = () => {
@@ -10923,8 +10025,6 @@ const checkoutView = {
     taxIdEl?.addEventListener('blur', () => { if (taxIdEl.value.trim()) checkTaxLive(); });
     taxIdEl?.addEventListener('input', () => { if (taxIdEl.value.trim().length >= 10) checkTaxLive(); else setFieldErr('taxId', ''); });
     taxTypeEl?.addEventListener('change', () => { if (taxIdEl?.value.trim()) checkTaxLive(); });
-
-    // Validación inmediata del comprobante de pago al seleccionar archivo
     receiptInputEl?.addEventListener('change', () => {
       const f = receiptInputEl.files?.[0];
       const check = authValidators.validateFileAttachment(f, { allowedExts: ['jpg', 'jpeg', 'png', 'webp', 'pdf'], maxMb: 10 });
@@ -10939,14 +10039,12 @@ const checkoutView = {
         receiptErrEl.classList.add('hidden');
       }
     });
-
     if (form) {
       const originalSubmitHtml = submitBtn ? submitBtn.innerHTML : 'Confirmar pedido';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
         const deliveryMethod = formData.get('deliveryMethod') === 'retiro' ? 'retiro' : 'envio';
-
         const rFirst = authValidators.validatePersonName(formData.get('firstName'), 'Nombre');
         const rLast = authValidators.validatePersonName(formData.get('lastName'), 'Apellido');
         const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: true });
@@ -10960,7 +10058,6 @@ const checkoutView = {
           : { valid: true, value: 'Retiro en Oficina C.C. San Antonio Local 29', message: '' };
         const rTaxId = authValidators.validateTaxDocument(formData.get('taxDocType'), formData.get('taxId'));
         const rTaxName = authValidators.validateRequiredText(formData.get('taxName'), 'la razón social o nombre', 2, 120);
-
         const checks = [
           ['firstName', rFirst], ['lastName', rLast], ['email', rEmail], ['phone', rPhone],
           ['company', rCompany], ['city', rCity], ['address', rAddress], ['taxId', rTaxId], ['taxName', rTaxName]
@@ -10970,7 +10067,6 @@ const checkoutView = {
           setFieldErr(k, res.valid ? '' : res.message);
           if (!res.valid && !firstInvalid) firstInvalid = k;
         });
-
         const receiptFile = receiptInputEl?.files?.[0] || null;
         const receiptCheck = authValidators.validateFileAttachment(receiptFile, { allowedExts: ['jpg', 'jpeg', 'png', 'webp', 'pdf'], maxMb: 10 });
         if (!receiptCheck.valid) {
@@ -10980,7 +10076,6 @@ const checkoutView = {
           }
           if (!firstInvalid) firstInvalid = 'receipt';
         }
-
         if (firstInvalid) {
           form.querySelector(`[name="${firstInvalid}"]`)?.focus();
           toast.show({
@@ -10990,7 +10085,6 @@ const checkoutView = {
           });
           return;
         }
-
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.innerHTML = `
@@ -10998,7 +10092,6 @@ const checkoutView = {
             <span>Procesando pedido...</span>
           `;
         }
-
         let receiptUrl = null;
         if (receiptFile) {
           try {
@@ -11017,13 +10110,11 @@ const checkoutView = {
             return;
           }
         }
-
         const items = cartStore.getItems();
         const subtotal = cartStore.getSubtotal();
         const shippingCost = cartStore.getShippingCost(deliveryMethod);
         const taxes = cartStore.getTaxes();
         const total = cartStore.getTotal(deliveryMethod);
-
         const baseOrderData = {
           customer: {
             firstName: rFirst.value,
@@ -11052,8 +10143,6 @@ const checkoutView = {
           taxes,
           total
         };
-
-        // Si eligió Tarjeta y PayPhone está configurado en Hostinger, redirigir a la pasarela oficial
         if (store.isBackendMode && paymentMethod.toLowerCase().includes('tarjeta')) {
           try {
             const ppStatus = await apiClient.get('payphone.php?action=public_status');
@@ -11078,7 +10167,6 @@ const checkoutView = {
             return;
           }
         }
-
         setTimeout(async () => {
           const orderNumber = 'ONF-' + Math.floor(1000 + Math.random() * 9000);
           const orderData = {
@@ -11086,7 +10174,6 @@ const checkoutView = {
             date: new Date().toLocaleDateString('es-EC', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
             ...baseOrderData
           };
-
           const ok = await store.addOrder(orderData);
           if (!ok) {
             if (submitBtn) {
@@ -11102,28 +10189,12 @@ const checkoutView = {
             value: Number(orderData.total || 0)
           });
           cartStore.clearCart();
-
           window.location.hash = '#/confirmacion';
         }, 400);
       });
     }
   }
 };
-
-
-// ==================== js/views/confirmationView.js ====================
-
-/**
- * ONFIRE - VISTA DE CONFIRMACIÓN DE COMPRA (/confirmacion)
- * Diseño pulcro Obsidian / Blanco / Slate
- */
-
-
-
-
-
-
-
 const confirmationView = {
   render() {
     const order = cartStore.getLastOrder() || {
@@ -11140,7 +10211,6 @@ const confirmationView = {
       taxes: 20.55,
       total: 162.55
     };
-
     return `
       <div>
         <section class="bg-[#07090e] text-white pt-28 pb-10">
@@ -11148,15 +10218,12 @@ const confirmationView = {
             <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Confirmación de Pedido</span>
           </div>
         </section>
-
         <section class="bg-[#eef1f6] text-neutral-900 py-12 sm:py-16">
           <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            
             <div class="p-8 sm:p-10 rounded-2xl bg-white border border-neutral-200/80 shadow-xs text-center space-y-4">
               <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                 <svg class="w-8 h-8 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
               </div>
-
               <div class="space-y-2">
                 <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-xs font-bold">
                   Pedido #${order.orderNumber}
@@ -11168,7 +10235,6 @@ const confirmationView = {
                   Gracias por comprar en OnFire. Hemos recibido correctamente tu pedido y nuestro equipo en Guayaquil está procesando el despacho.
                 </p>
               </div>
-
               <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="#/productos" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs transition-colors">
                   Seguir comprando
@@ -11179,7 +10245,6 @@ const confirmationView = {
                 </a>
               </div>
             </div>
-
             <div class="rounded-2xl bg-white border border-neutral-200/80 p-6 sm:p-8 space-y-6 shadow-xs">
               <div class="flex items-center justify-between pb-4 border-b border-neutral-100">
                 <div>
@@ -11190,7 +10255,6 @@ const confirmationView = {
                   ${order.paymentMethod}
                 </span>
               </div>
-
               <div class="space-y-3">
                 <h4 class="text-[11px] font-bold uppercase tracking-widest text-neutral-400">Equipos Comprados</h4>
                 <div class="divide-y divide-neutral-100">
@@ -11205,7 +10269,6 @@ const confirmationView = {
                   `).join('')}
                 </div>
               </div>
-
               <div class="pt-4 border-t border-neutral-100 space-y-2 text-xs">
                 <div class="flex justify-between text-neutral-500">
                   <span>Subtotal:</span>
@@ -11224,7 +10287,6 @@ const confirmationView = {
                   <span class="text-2xl font-extrabold text-red-600">$${order.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
                 </div>
               </div>
-
               <div class="pt-4 border-t border-neutral-100 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200/80 space-y-1">
                   <span class="text-[10px] uppercase font-bold text-neutral-400 block">Cliente</span>
@@ -11239,22 +10301,17 @@ const confirmationView = {
                   <p class="text-neutral-500 text-[11px]">${order.shipping.reference || 'Sin referencia adicional'}</p>
                 </div>
               </div>
-
             </div>
-
           </div>
         </section>
       </div>
     `;
   },
-
   async mount(params = {}) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-
     const searchParams = new URLSearchParams(window.location.search);
     const ppId = params.id || searchParams.get('id');
     const clientTxId = params.clientTransactionId || searchParams.get('clientTransactionId');
-
     if (store.isBackendMode && ppId && clientTxId) {
       try {
         const res = await apiClient.post('payphone.php?action=confirm', {
@@ -11289,21 +10346,6 @@ const confirmationView = {
     }
   }
 };
-
-
-// ==================== js/views/loginView.js ====================
-
-/**
- * ONFIRE - VISTA DE INICIO DE SESIÓN (/login)
- * Diseño Split Card moderno (Formulario blanco pulcro + Panel visual OnFire)
- */
-
-
-
-
-
-
-
 function renderGoogleAuthBlock(buttonId = 'google-auth-btn', buttonText = 'Continuar con Google', dividerText = 'o ingresa con tu correo') {
   return `
     <div class="space-y-4">
@@ -11316,7 +10358,6 @@ function renderGoogleAuthBlock(buttonId = 'google-auth-btn', buttonText = 'Conti
         </svg>
         <span>${buttonText}</span>
       </button>
-
       <div class="relative flex items-center justify-center">
         <div class="w-full border-t border-neutral-200/90"></div>
         <span class="px-3 bg-white text-[11px] font-medium text-neutral-400 whitespace-nowrap">${dividerText}</span>
@@ -11325,7 +10366,6 @@ function renderGoogleAuthBlock(buttonId = 'google-auth-btn', buttonText = 'Conti
     </div>
   `;
 }
-
 function mountGoogleAuthButton(buttonId = 'google-auth-btn', onSuccess = null) {
   const btn = document.getElementById(buttonId);
   if (!btn) return;
@@ -11359,13 +10399,11 @@ function mountGoogleAuthButton(buttonId = 'google-auth-btn', onSuccess = null) {
     }
   });
 }
-
 const loginView = {
   render(params = {}) {
     return `
       <div class="min-h-screen bg-[#eef1f6] py-10 sm:py-16 px-4 sm:px-6 flex items-center justify-center">
         <div class="w-full max-w-5xl rounded-3xl bg-white border border-neutral-200/80 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-
           <!-- Left Column: Clean White Login Form -->
           <div class="lg:col-span-6 p-7 sm:p-11 flex flex-col justify-between space-y-6">
             <div class="space-y-6">
@@ -11381,7 +10419,6 @@ const loginView = {
                   ← Volver al sitio
                 </a>
               </div>
-
               <div class="space-y-1.5 pt-2">
                 <h1 class="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
                   Iniciar sesión
@@ -11390,22 +10427,18 @@ const loginView = {
                   Accede a tu cuenta para gestionar pedidos, cotizaciones y capacitaciones.
                 </p>
               </div>
-
               ${renderGoogleAuthBlock('login-google-btn', 'Continuar con Google', 'o ingresa con tu correo')}
-
               <form id="login-form" class="space-y-4" novalidate>
                 <div id="login-form-alert" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5" role="alert">
                   <svg class="w-4 h-4 shrink-0 mt-0.5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"/></svg>
                   <span id="login-form-alert-text" class="leading-relaxed font-medium"></span>
                 </div>
-
                 <div>
                   <label for="login-email" class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico</label>
                   <input type="email" id="login-email" autocomplete="email" maxlength="190" required placeholder="correo@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
                   <p id="login-email-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
                   <button type="button" id="login-email-suggestion" class="hidden mt-1.5 text-[11px] font-semibold text-orange-600 hover:text-orange-700 underline underline-offset-2 cursor-pointer"></button>
                 </div>
-
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
                     <label for="login-password" class="block text-xs font-semibold text-neutral-700">Contraseña</label>
@@ -11425,20 +10458,17 @@ const loginView = {
                   </p>
                   <p id="login-password-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
                 </div>
-
                 <div class="flex items-center justify-between text-xs pt-0.5">
                   <label class="flex items-center gap-2 cursor-pointer text-neutral-600">
                     <input type="checkbox" id="login-remember" checked class="w-4 h-4 rounded text-red-600 bg-white border-neutral-300 focus:ring-0" />
                     <span>Recordarme en este equipo</span>
                   </label>
                 </div>
-
                 <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
                   <span>Iniciar sesión</span>
                   <span class="text-sm">→</span>
                 </button>
               </form>
-
               ${!apiClient.isHttpProtocol() && !store.isBackendMode ? `
                 <!-- Quick Demo Shortcuts (Solo ejecución local file://, nunca en web http/https) -->
                 <div class="pt-4 border-t border-neutral-100 space-y-2">
@@ -11458,7 +10488,6 @@ const loginView = {
                 </div>
               ` : ''}
             </div>
-
             <div class="text-center text-xs text-neutral-500 pt-4 border-t border-neutral-100">
               ¿No tienes una cuenta aún?
               <a href="#/registro" class="font-bold text-red-600 hover:text-red-700 transition-colors ml-1">
@@ -11466,7 +10495,6 @@ const loginView = {
               </a>
             </div>
           </div>
-
           <!-- Right Column: Visual Showcase Panel -->
           <div class="lg:col-span-6 bg-[#f6f8fb] border-t lg:border-t-0 lg:border-l border-neutral-200/80 p-8 sm:p-11 flex flex-col justify-between items-center text-center relative overflow-hidden">
             <div class="space-y-2 max-w-sm relative z-10 pt-2">
@@ -11477,7 +10505,6 @@ const loginView = {
                 Control centralizado para tus pedidos en línea, cotizaciones de ingeniería y certificaciones técnicas.
               </p>
             </div>
-
             <!-- Clean White Pedestal Illustration -->
             <div class="my-6 w-full max-w-xs rounded-3xl bg-white border border-neutral-200/80 shadow-sm p-8 flex flex-col items-center justify-center space-y-3 relative z-10">
               <img src="assets/images/prod-dod-220.svg" alt="Tecnología OnFire" class="w-40 h-40 object-contain drop-shadow-lg" />
@@ -11489,7 +10516,6 @@ const loginView = {
                 <span class="font-mono text-neutral-400">EN 54 · NFPA 72</span>
               </div>
             </div>
-
             <div class="grid grid-cols-3 gap-2.5 w-full max-w-sm text-[11px] relative z-10">
               <div class="p-2.5 rounded-xl bg-white border border-neutral-200/80">
                 <span class="font-bold text-neutral-900 block">Pedidos</span>
@@ -11505,12 +10531,10 @@ const loginView = {
               </div>
             </div>
           </div>
-
         </div>
       </div>
     `;
   },
-
   mount(params = {}) {
     const redirect = params.redirect || '';
     const form = document.getElementById('login-form');
@@ -11524,10 +10548,8 @@ const loginView = {
     const formAlertEl = document.getElementById('login-form-alert');
     const formAlertTextEl = document.getElementById('login-form-alert-text');
     const submitBtn = document.getElementById('login-submit-btn');
-
     const REMEMBER_EMAIL_KEY = 'onfire_remembered_email';
     let cooldownTimer = null;
-
     const setFieldState = (input, errEl, message = '') => {
       if (!input || !errEl) return;
       if (message) {
@@ -11544,7 +10566,6 @@ const loginView = {
         errEl.classList.add('hidden');
       }
     };
-
     const showFormAlert = (msg = '') => {
       if (!formAlertEl || !formAlertTextEl) return;
       if (!msg) {
@@ -11555,15 +10576,12 @@ const loginView = {
       formAlertTextEl.textContent = msg;
       formAlertEl.classList.remove('hidden');
     };
-
-    // Cargar correo recordado si el usuario activó "Recordarme" previamente
     try {
       const rememberedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
       if (rememberedEmail && emailInput && !emailInput.value) {
         emailInput.value = rememberedEmail;
       }
-    } catch (e) { /* ignore storage errors */ }
-
+    } catch (e) {  }
     const handleSuccess = (user) => {
       try {
         if (rememberCheckbox && rememberCheckbox.checked && emailInput?.value.trim()) {
@@ -11571,24 +10589,19 @@ const loginView = {
         } else if (rememberCheckbox && !rememberCheckbox.checked) {
           localStorage.removeItem(REMEMBER_EMAIL_KEY);
         }
-      } catch (e) { /* ignore storage errors */ }
-
+      } catch (e) {  }
       toast.show({
         title: `¡Bienvenido, ${user.name}!`,
         message: user.role === 'ADMIN' ? 'Sesión iniciada en el Panel Administrativo.' : 'Accediendo a Mi Cuenta.',
         type: 'success'
       });
-
       if (user.role === 'ADMIN') {
         window.location.hash = redirect && redirect.startsWith('/admin') ? '#' + redirect : '#/admin';
       } else {
         window.location.hash = '#/cuenta';
       }
     };
-
     mountGoogleAuthButton('login-google-btn', (user) => handleSuccess(user));
-
-    // Toggle mostrar/ocultar contraseña
     const togglePwdBtn = document.getElementById('toggle-login-password');
     if (togglePwdBtn && passwordInput) {
       togglePwdBtn.addEventListener('click', () => {
@@ -11599,8 +10612,6 @@ const loginView = {
         togglePwdBtn.querySelector('.eye-closed')?.classList.toggle('hidden', !show);
       });
     }
-
-    // Detector de Bloq Mayús
     if (passwordInput && capsWarningEl) {
       const checkCaps = (ev) => {
         if (typeof ev.getModifierState === 'function') {
@@ -11611,8 +10622,6 @@ const loginView = {
       passwordInput.addEventListener('keyup', checkCaps);
       passwordInput.addEventListener('blur', () => capsWarningEl.classList.add('hidden'));
     }
-
-    // Validación en tiempo real del correo + sugerencia de dominio tipográfico
     const validateEmailLive = (showErrorOnEmpty = false) => {
       const raw = emailInput ? emailInput.value : '';
       if (!raw.trim() && !showErrorOnEmpty) {
@@ -11633,7 +10642,6 @@ const loginView = {
       }
       return res.valid;
     };
-
     if (emailSuggestionBtn && emailInput) {
       emailSuggestionBtn.addEventListener('click', () => {
         const sug = emailSuggestionBtn.dataset.suggestion;
@@ -11644,7 +10652,6 @@ const loginView = {
         }
       });
     }
-
     if (emailInput) {
       emailInput.addEventListener('blur', () => validateEmailLive(Boolean(emailInput.value.trim())));
       emailInput.addEventListener('input', () => {
@@ -11663,7 +10670,6 @@ const loginView = {
         }
       });
     }
-
     if (passwordInput) {
       passwordInput.addEventListener('input', () => {
         showFormAlert('');
@@ -11672,7 +10678,6 @@ const loginView = {
         }
       });
     }
-
     const startRateLimitCountdown = (seconds) => {
       if (cooldownTimer) clearInterval(cooldownTimer);
       let remaining = Math.max(1, Number(seconds) || 60);
@@ -11696,34 +10701,27 @@ const loginView = {
         }
       }, 1000);
     };
-
     if (form) {
       const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         showFormAlert('');
-
         const check = authValidators.validateLoginForm({
           email: emailInput?.value || '',
           password: passwordInput?.value || ''
         });
-
         setFieldState(emailInput, emailErrorEl, check.errors.email || '');
         setFieldState(passwordInput, passwordErrorEl, check.errors.password || '');
-
         if (!check.valid) {
           if (check.firstInvalidField === 'email') emailInput?.focus();
           else if (check.firstInvalidField === 'password') passwordInput?.focus();
           return;
         }
-
         if (emailInput) emailInput.value = check.normalized.email;
-
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span><span>Verificando acceso...</span>`;
         }
-
         let lockedOut = false;
         try {
           const remember = rememberCheckbox ? rememberCheckbox.checked : true;
@@ -11748,8 +10746,6 @@ const loginView = {
         }
       });
     }
-
-    // Quick demo buttons (solo modo local file://, bloqueado bajo http/https)
     if (!apiClient.isHttpProtocol() && !store.isBackendMode) {
       const demoAdminBtn = document.getElementById('demo-admin-login-btn');
       if (demoAdminBtn) {
@@ -11758,7 +10754,6 @@ const loginView = {
           if (res.success) handleSuccess(res.user);
         });
       }
-
       const demoClientBtn = document.getElementById('demo-client-login-btn');
       if (demoClientBtn) {
         demoClientBtn.addEventListener('click', async () => {
@@ -11767,15 +10762,12 @@ const loginView = {
         });
       }
     }
-
-    // Modal profesional de recuperación de contraseña (reemplaza browser prompt)
     const forgotBtn = document.getElementById('forgot-password-btn');
     if (forgotBtn) {
       forgotBtn.addEventListener('click', () => {
         const initialEmail = emailInput?.value.trim() || '';
         const existing = document.getElementById('forgot-password-modal');
         if (existing) existing.remove();
-
         const modal = document.createElement('div');
         modal.id = 'forgot-password-modal';
         modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-sm';
@@ -11790,16 +10782,13 @@ const loginView = {
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
             </div>
-
             <form id="forgot-password-form" class="space-y-4" novalidate>
               <div>
                 <label for="forgot-email-input" class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico *</label>
                 <input type="email" id="forgot-email-input" value="${store.escapeHtml(initialEmail)}" placeholder="nombre@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
                 <p id="forgot-email-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
               </div>
-
               <div id="forgot-result-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs leading-relaxed"></div>
-
               <div class="flex flex-col sm:flex-row gap-2.5">
                 <button type="submit" id="forgot-submit-btn" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs cursor-pointer">
                   Enviar solicitud
@@ -11812,19 +10801,16 @@ const loginView = {
           </div>
         `;
         document.body.appendChild(modal);
-
         const closeModal = () => modal.remove();
         document.getElementById('close-forgot-modal')?.addEventListener('click', closeModal);
         modal.addEventListener('click', (ev) => {
           if (ev.target === modal) closeModal();
         });
-
         const fpForm = document.getElementById('forgot-password-form');
         const fpInput = document.getElementById('forgot-email-input');
         const fpErr = document.getElementById('forgot-email-error');
         const fpResult = document.getElementById('forgot-result-box');
         const fpSubmit = document.getElementById('forgot-submit-btn');
-
         fpInput?.focus();
         fpForm?.addEventListener('submit', async (ev) => {
           ev.preventDefault();
@@ -11863,28 +10849,101 @@ const loginView = {
         });
       });
     }
+    if (params.reset_token && params.email) {
+      const existingReset = document.getElementById('reset-password-modal');
+      if (existingReset) existingReset.remove();
+      const resetModal = document.createElement('div');
+      resetModal.id = 'reset-password-modal';
+      resetModal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-sm';
+      resetModal.innerHTML = `
+        <div class="w-full max-w-md rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 sm:p-7 space-y-5 text-neutral-900">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-black text-neutral-900">Nueva contraseña</h3>
+              <p class="text-xs text-neutral-500 mt-1">Cuenta: <strong class="text-neutral-800">${store.escapeHtml(params.email)}</strong></p>
+            </div>
+            <button type="button" id="close-reset-modal" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 cursor-pointer">✕</button>
+          </div>
+          <form id="reset-password-form" class="space-y-4" novalidate>
+            <div id="reset-form-alert" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+            <div>
+              <label for="reset-new-pwd" class="block text-xs font-semibold text-neutral-700 mb-1">Nueva contraseña *</label>
+              <input type="password" id="reset-new-pwd" maxlength="72" placeholder="Mín. 8 caracteres seguros" class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+              <p id="reset-pwd-error" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+            </div>
+            <div>
+              <label for="reset-confirm-pwd" class="block text-xs font-semibold text-neutral-700 mb-1">Confirmar contraseña *</label>
+              <input type="password" id="reset-confirm-pwd" maxlength="72" placeholder="Repite la nueva contraseña" class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+              <p id="reset-confirm-error" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+            </div>
+            <p class="text-[11px] text-neutral-500">Incluye al menos 8 caracteres, una mayúscula, una minúscula y un número, sin espacios.</p>
+            <button type="submit" id="reset-submit-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs cursor-pointer">
+              Guardar nueva contraseña
+            </button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(resetModal);
+      document.getElementById('close-reset-modal')?.addEventListener('click', () => {
+        resetModal.remove();
+        window.location.hash = '#/login';
+      });
+      const rForm = document.getElementById('reset-password-form');
+      const rPwd = document.getElementById('reset-new-pwd');
+      const rConf = document.getElementById('reset-confirm-pwd');
+      const rErr = document.getElementById('reset-pwd-error');
+      const rConfErr = document.getElementById('reset-confirm-error');
+      const rAlert = document.getElementById('reset-form-alert');
+      const rBtn = document.getElementById('reset-submit-btn');
+      rPwd?.focus();
+      rForm?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (rAlert) rAlert.classList.add('hidden');
+        const pwdVal = rPwd?.value || '';
+        const confVal = rConf?.value || '';
+        const evalRes = authValidators.evaluatePassword(pwdVal, { email: params.email });
+        if (rErr) {
+          rErr.textContent = evalRes.valid ? '' : evalRes.message;
+          rErr.classList.toggle('hidden', evalRes.valid);
+        }
+        if (rConfErr) {
+          const match = pwdVal === confVal && confVal !== '';
+          rConfErr.textContent = match ? '' : 'Las contraseñas no coinciden.';
+          rConfErr.classList.toggle('hidden', match);
+        }
+        if (!evalRes.valid || pwdVal !== confVal) return;
+        if (rBtn) {
+          rBtn.disabled = true;
+          rBtn.textContent = 'Guardando...';
+        }
+        try {
+          const resp = await store.completePasswordReset(params.email, params.reset_token, pwdVal, confVal);
+          if (resp.success) {
+            resetModal.remove();
+            if (emailInput) emailInput.value = params.email;
+            toast.show({ title: 'Contraseña actualizada', message: resp.message, type: 'success' });
+            window.location.hash = '#/login';
+          } else {
+            if (rAlert) {
+              rAlert.textContent = resp.message || 'No se pudo restablecer la contraseña.';
+              rAlert.classList.remove('hidden');
+            }
+          }
+        } finally {
+          if (rBtn) {
+            rBtn.disabled = false;
+            rBtn.textContent = 'Guardar nueva contraseña';
+          }
+        }
+      });
+    }
   }
 };
-
-
-// ==================== js/views/registerView.js ====================
-
-/**
- * ONFIRE - VISTA DE REGISTRO DE CLIENTES (/registro)
- * Diseño Split Card moderno coherente con Login y Portal Cliente
- */
-
-
-
-
-
-
 const registerView = {
   render() {
     return `
       <div class="min-h-screen bg-[#eef1f6] py-10 sm:py-16 px-4 sm:px-6 flex items-center justify-center">
         <div class="w-full max-w-5xl rounded-3xl bg-white border border-neutral-200/80 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-
           <!-- Left Column: Form -->
           <div class="lg:col-span-7 p-7 sm:p-11 space-y-6">
             <div class="flex items-center justify-between">
@@ -11899,7 +10958,6 @@ const registerView = {
                 ← Volver al sitio
               </a>
             </div>
-
             <div class="space-y-1">
               <h1 class="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
                 Crear Cuenta en OnFire
@@ -11908,9 +10966,7 @@ const registerView = {
                 Gestiona tus compras directas, cotizaciones de proyecto y capacitaciones en un solo lugar.
               </p>
             </div>
-
             ${renderGoogleAuthBlock('register-google-btn', 'Registrarse con Google', 'o completa tus datos')}
-
             <form id="register-form" class="space-y-4" novalidate>
               <div id="register-form-alert" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5" role="alert">
                 <svg class="w-4 h-4 shrink-0 mt-0.5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"/></svg>
@@ -11919,7 +10975,6 @@ const registerView = {
                   <a href="#/login" id="register-existing-login-link" class="hidden inline-block font-bold text-red-700 underline underline-offset-2">Iniciar sesión con esta cuenta →</a>
                 </div>
               </div>
-
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label for="register-first-name" class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
@@ -11932,7 +10987,6 @@ const registerView = {
                   <p id="err-lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
               </div>
-
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label for="register-company" class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Comercial</label>
@@ -11945,14 +10999,12 @@ const registerView = {
                   <p id="err-phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
               </div>
-
               <div>
                 <label for="register-email" class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico *</label>
                 <input type="email" id="register-email" name="email" autocomplete="email" maxlength="190" required placeholder="fernando@empresa.ec" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
                 <p id="err-email" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 <button type="button" id="reg-email-suggestion" class="hidden mt-1 text-[11px] font-semibold text-orange-600 hover:text-orange-700 underline underline-offset-2 cursor-pointer"></button>
               </div>
-
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label for="register-password" class="block text-xs font-semibold text-neutral-700 mb-1">Contraseña *</label>
@@ -11977,7 +11029,6 @@ const registerView = {
                   <p id="err-confirmPassword" class="hidden mt-1 text-[11px] font-medium"></p>
                 </div>
               </div>
-
               <!-- Medidor de Seguridad y Lista de Requisitos en Vivo -->
               <div id="reg-password-security-box" class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200/80 space-y-2.5">
                 <div class="flex items-center justify-between text-[11px]">
@@ -11998,7 +11049,6 @@ const registerView = {
                   <div id="chk-safe" class="text-neutral-500 flex items-center gap-1.5"><span>○</span><span>Sin espacios ni datos personales</span></div>
                 </div>
               </div>
-
               <div class="pt-1 space-y-1">
                 <label class="flex items-start gap-2.5 cursor-pointer text-xs text-neutral-600">
                   <input type="checkbox" id="register-terms" name="acceptTerms" required class="mt-0.5 w-4 h-4 rounded text-red-600 bg-white border-neutral-300 focus:ring-0" />
@@ -12006,12 +11056,10 @@ const registerView = {
                 </label>
                 <p id="err-acceptTerms" class="hidden text-[11px] font-medium text-red-600 pl-6"></p>
               </div>
-
               <button type="submit" id="register-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
                 <span>Crear cuenta y continuar →</span>
               </button>
             </form>
-
             <div class="text-center text-xs text-neutral-500 pt-3 border-t border-neutral-100">
               ¿Ya tienes cuenta?
               <a href="#/login" class="font-bold text-red-600 hover:text-red-700 transition-colors ml-1">
@@ -12019,7 +11067,6 @@ const registerView = {
               </a>
             </div>
           </div>
-
           <!-- Right Column: Visual Benefits Panel -->
           <div class="lg:col-span-5 bg-[#f6f8fb] border-t lg:border-t-0 lg:border-l border-neutral-200/80 p-8 sm:p-10 flex flex-col justify-center space-y-5">
             <div class="space-y-3 text-xs">
@@ -12045,7 +11092,6 @@ const registerView = {
                 </div>
               </div>
             </div>
-
             <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 flex items-center gap-3">
               <img src="assets/images/prod-cad-150-mini.svg" alt="Central Detnov" class="w-14 h-14 object-contain" />
               <div class="text-xs">
@@ -12054,12 +11100,10 @@ const registerView = {
               </div>
             </div>
           </div>
-
         </div>
       </div>
     `;
   },
-
   mount() {
     mountGoogleAuthButton('register-google-btn', (user, isNew) => {
       toast.show({
@@ -12069,10 +11113,8 @@ const registerView = {
       });
       window.location.hash = user.role === 'ADMIN' ? '#/admin' : '#/cuenta';
     });
-
     const form = document.getElementById('register-form');
     if (!form) return;
-
     const fields = {
       firstName: document.getElementById('register-first-name'),
       lastName: document.getElementById('register-last-name'),
@@ -12083,7 +11125,6 @@ const registerView = {
       confirmPassword: document.getElementById('register-confirm-password'),
       acceptTerms: document.getElementById('register-terms')
     };
-
     const errEls = {
       firstName: document.getElementById('err-firstName'),
       lastName: document.getElementById('err-lastName'),
@@ -12094,21 +11135,17 @@ const registerView = {
       confirmPassword: document.getElementById('err-confirmPassword'),
       acceptTerms: document.getElementById('err-acceptTerms')
     };
-
     const formAlert = document.getElementById('register-form-alert');
     const formAlertText = document.getElementById('register-form-alert-text');
     const existingLoginLink = document.getElementById('register-existing-login-link');
     const emailSuggestionBtn = document.getElementById('reg-email-suggestion');
     const capsWarning = document.getElementById('reg-capslock-warning');
     const submitBtn = document.getElementById('register-submit-btn');
-
     const touched = new Set();
-
     const setInputStatus = (key, message = '', okText = '') => {
       const input = fields[key];
       const errEl = errEls[key];
       if (!errEl) return;
-
       if (input && input.type !== 'checkbox') {
         input.classList.remove('border-neutral-200', 'border-red-500', 'border-emerald-500', 'bg-red-50/40');
         if (message) {
@@ -12119,7 +11156,6 @@ const registerView = {
           input.classList.add(okText ? 'border-emerald-500' : 'border-neutral-200');
         }
       }
-
       if (message) {
         errEl.className = 'mt-1 text-[11px] font-medium text-red-600';
         errEl.textContent = message;
@@ -12131,7 +11167,6 @@ const registerView = {
         errEl.textContent = '';
       }
     };
-
     const showAlert = (msg = '', showExistingLink = false) => {
       if (!formAlert || !formAlertText) return;
       if (!msg) {
@@ -12144,7 +11179,6 @@ const registerView = {
       existingLoginLink?.classList.toggle('hidden', !showExistingLink);
       formAlert.classList.remove('hidden');
     };
-
     const updateChecklistItem = (id, passed, hasInput) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -12160,7 +11194,6 @@ const registerView = {
         if (icon) icon.textContent = '✕';
       }
     };
-
     const updatePasswordSecurityUI = () => {
       const pwd = fields.password?.value || '';
       const evalRes = authValidators.evaluatePassword(pwd, {
@@ -12168,12 +11201,10 @@ const registerView = {
         lastName: fields.lastName?.value || '',
         email: fields.email?.value || ''
       });
-
       const labelEl = document.getElementById('reg-pwd-strength-label');
       const barsEl = document.getElementById('reg-pwd-strength-bars');
       const labelColors = ['text-red-600', 'text-orange-600', 'text-amber-600', 'text-emerald-600', 'text-emerald-700'];
       const barColors = ['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-emerald-500', 'bg-emerald-600'];
-
       if (labelEl) {
         labelEl.textContent = evalRes.strengthLabel;
         labelEl.className = `font-bold ${pwd ? labelColors[evalRes.score] : 'text-neutral-500'}`;
@@ -12183,16 +11214,13 @@ const registerView = {
           bar.className = `h-1.5 rounded-full transition-colors ${pwd && idx < evalRes.score ? barColors[evalRes.score] : 'bg-neutral-200'}`;
         });
       }
-
       const hasInput = pwd.length > 0;
       updateChecklistItem('chk-minLength', evalRes.checks.minLength && evalRes.checks.maxLength, hasInput);
       updateChecklistItem('chk-case', evalRes.checks.hasUpper && evalRes.checks.hasLower, hasInput);
       updateChecklistItem('chk-number', evalRes.checks.hasNumber, hasInput);
       updateChecklistItem('chk-safe', evalRes.checks.noSpaces && evalRes.checks.notCommon && evalRes.checks.notPersonal, hasInput);
-
       return evalRes;
     };
-
     const validateSingleField = (key) => {
       switch (key) {
         case 'firstName': {
@@ -12257,8 +11285,6 @@ const registerView = {
           return true;
       }
     };
-
-    // Eye toggles
     const bindToggle = (btnId, inputEl, showLabel, hideLabel) => {
       const btn = document.getElementById(btnId);
       if (!btn || !inputEl) return;
@@ -12272,8 +11298,6 @@ const registerView = {
     };
     bindToggle('toggle-reg-password', fields.password, 'Mostrar contraseña', 'Ocultar contraseña');
     bindToggle('toggle-reg-confirm', fields.confirmPassword, 'Mostrar confirmación', 'Ocultar confirmación');
-
-    // CapsLock detector en campos de contraseña
     [fields.password, fields.confirmPassword].forEach(el => {
       if (!el || !capsWarning) return;
       const checkCaps = (ev) => {
@@ -12285,8 +11309,6 @@ const registerView = {
       el.addEventListener('keyup', checkCaps);
       el.addEventListener('blur', () => capsWarning.classList.add('hidden'));
     });
-
-    // Sugerencia de typo en correo
     emailSuggestionBtn?.addEventListener('click', () => {
       const sug = emailSuggestionBtn.dataset.suggestion;
       if (sug && fields.email) {
@@ -12296,12 +11318,9 @@ const registerView = {
         emailSuggestionBtn.classList.add('hidden');
       }
     });
-
-    // Eventos blur & input en todos los campos
     ['firstName', 'lastName', 'company', 'phone', 'email', 'password', 'confirmPassword'].forEach(key => {
       const input = fields[key];
       if (!input) return;
-
       input.addEventListener('blur', () => {
         if (key === 'company' && !input.value.trim()) {
           setInputStatus('company', '');
@@ -12312,7 +11331,6 @@ const registerView = {
           validateSingleField(key);
         }
       });
-
       input.addEventListener('input', () => {
         showAlert('');
         if (key === 'password') {
@@ -12349,18 +11367,14 @@ const registerView = {
         if (touched.has(key)) validateSingleField(key);
       });
     });
-
     fields.acceptTerms?.addEventListener('change', () => {
       touched.add('acceptTerms');
       validateSingleField('acceptTerms');
     });
-
     const originalSubmitHtml = submitBtn ? submitBtn.innerHTML : '';
-
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       showAlert('');
-
       const check = authValidators.validateRegisterForm({
         firstName: fields.firstName?.value || '',
         lastName: fields.lastName?.value || '',
@@ -12371,7 +11385,6 @@ const registerView = {
         confirmPassword: fields.confirmPassword?.value || '',
         acceptTerms: Boolean(fields.acceptTerms?.checked)
       });
-
       ['firstName', 'lastName', 'company', 'phone', 'email', 'password', 'confirmPassword', 'acceptTerms'].forEach(k => {
         touched.add(k);
         if (check.errors[k]) {
@@ -12381,32 +11394,26 @@ const registerView = {
         }
       });
       updatePasswordSecurityUI();
-
       if (!check.valid) {
         const firstEl = check.firstInvalidField ? fields[check.firstInvalidField] : null;
         firstEl?.focus();
         showAlert(check.firstInvalidField ? check.errors[check.firstInvalidField] : 'Revisa los campos señalados.');
         return;
       }
-
-      // Sincronizar valores normalizados
       if (fields.firstName) fields.firstName.value = check.normalized.firstName;
       if (fields.lastName) fields.lastName.value = check.normalized.lastName;
       if (fields.phone) fields.phone.value = check.normalized.phone;
       if (fields.email) fields.email.value = check.normalized.email;
-
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span><span>Creando tu cuenta...</span>`;
       }
-
       try {
         const res = await store.registerClient({
           ...check.normalized,
           confirmPassword: fields.confirmPassword?.value || '',
           acceptTerms: Boolean(fields.acceptTerms?.checked)
         });
-
         if (res.success) {
           toast.show({
             title: '¡Cuenta creada exitosamente!',
@@ -12430,25 +11437,10 @@ const registerView = {
     });
   }
 };
-
-
-// ==================== js/views/customerPortalView.js ====================
-
-/**
- * ONFIRE - PORTAL DE CLIENTE (/cuenta)
- * Diseño Light SaaS pulcro consistente con la plataforma OnFire
- */
-
-
-
-
-
 const customerPortalView = {
-  currentTab: 'resumen', // resumen, pedidos, cotizaciones, capacitaciones, perfil
-
+  currentTab: 'resumen',
   render(params = {}) {
     const user = store.getCurrentUser();
-
     if (!user) {
       return `
         <div class="min-h-screen bg-[#eef1f6] flex items-center justify-center px-4">
@@ -12465,32 +11457,23 @@ const customerPortalView = {
         </div>
       `;
     }
-
     if (params.tab) {
       this.currentTab = params.tab;
     }
-
     const allOrders = store.getOrders();
     const allQuotes = store.getQuotes();
     const allTrainings = store.getTrainings();
-
-    // En producción (backend), bootstrap.php ya filtra estrictamente por el usuario autenticado
     const myOrders = store.isBackendMode
       ? allOrders
       : (user.role === 'ADMIN'
           ? allOrders
           : allOrders.filter(o => o.customer && o.customer.email && o.customer.email.toLowerCase() === user.email.toLowerCase()));
-
     const myQuotes = store.isBackendMode
       ? allQuotes
       : (user.role === 'ADMIN'
           ? allQuotes
           : allQuotes.filter(q => q.email && q.email.toLowerCase() === user.email.toLowerCase()));
-
-    const myTrainings = store.isBackendMode
-      ? []
-      : allTrainings.slice(0, 2);
-
+    const myTrainings = store.getMyTrainings(user.email);
     return `
       <div class="min-h-screen bg-[#eef1f6] text-neutral-900">
         <!-- Top Portal Header Bar -->
@@ -12507,7 +11490,6 @@ const customerPortalView = {
               <span class="hidden sm:inline-block text-xs text-neutral-300">|</span>
               <span class="hidden sm:inline-block text-xs font-bold text-neutral-500">Mi Cuenta</span>
             </div>
-
             <div class="flex items-center gap-2.5">
               <a href="#/productos" class="px-3.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 text-neutral-700 font-semibold text-xs transition-colors">
                 Ver tienda ↗
@@ -12523,9 +11505,7 @@ const customerPortalView = {
             </div>
           </div>
         </header>
-
         <div class="py-8 sm:py-10 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-
           <!-- Welcome White Card -->
           <div class="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="flex items-center gap-4">
@@ -12546,14 +11526,12 @@ const customerPortalView = {
                 </p>
               </div>
             </div>
-
             <div class="flex items-center gap-2.5">
               <a href="#/cotizacion" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm transition-all">
                 + Solicitar cotización
               </a>
             </div>
           </div>
-
           <!-- Navigation Tabs Pill Bar -->
           <div class="p-1.5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center gap-1.5 overflow-x-auto text-xs whitespace-nowrap">
             <button class="client-tab-btn px-4 py-2.5 rounded-xl font-bold transition-all ${this.currentTab === 'resumen' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900 hover:bg-[#f4f5f7]'}" data-tab="resumen">
@@ -12572,20 +11550,16 @@ const customerPortalView = {
               ⚙️ Mis Datos / Perfil
             </button>
           </div>
-
           <!-- Tab Contents -->
           <div id="client-tab-content">
             ${this.renderTabContent(this.currentTab, { user, myOrders, myQuotes, myTrainings })}
           </div>
-
         </div>
       </div>
     `;
   },
-
   renderTabContent(tab, data) {
     const { user, myOrders, myQuotes, myTrainings } = data;
-
     if (tab === 'pedidos') {
       return `
         <div class="space-y-4">
@@ -12593,7 +11567,6 @@ const customerPortalView = {
             <h3 class="text-lg font-black text-neutral-900">Historial de Pedidos Realizados</h3>
             <a href="#/productos" class="text-xs font-bold text-red-600 hover:text-red-700">Ir a la tienda →</a>
           </div>
-
           <div class="rounded-2xl bg-white border border-neutral-200/80 overflow-hidden shadow-xs">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
@@ -12648,7 +11621,6 @@ const customerPortalView = {
         </div>
       `;
     }
-
     if (tab === 'cotizaciones') {
       return `
         <div class="space-y-4">
@@ -12656,7 +11628,6 @@ const customerPortalView = {
             <h3 class="text-lg font-black text-neutral-900">Mis Solicitudes de Cotización</h3>
             <a href="#/cotizacion" class="text-xs font-bold text-red-600 hover:text-red-700">+ Nueva cotización</a>
           </div>
-
           ${myQuotes.length > 0 ? `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${myQuotes.map(q => `
@@ -12690,7 +11661,6 @@ const customerPortalView = {
         </div>
       `;
     }
-
     if (tab === 'capacitaciones') {
       return `
         <div class="space-y-4">
@@ -12728,7 +11698,6 @@ const customerPortalView = {
         </div>
       `;
     }
-
     if (tab === 'perfil') {
       return `
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
@@ -12747,7 +11716,6 @@ const customerPortalView = {
                   <p id="err-prof-company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
               </div>
-
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico</label>
@@ -12759,7 +11727,6 @@ const customerPortalView = {
                   <p id="err-prof-phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
               </div>
-
               <div class="pt-2">
                 <button type="submit" id="save-profile-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm cursor-pointer">
                   Guardar cambios de perfil
@@ -12767,7 +11734,6 @@ const customerPortalView = {
               </div>
             </form>
           </div>
-
           <div class="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
             <h3 class="text-lg font-black text-neutral-900 border-b border-neutral-100 pb-3">Seguridad de la Cuenta</h3>
             <form id="client-password-form" class="space-y-4" novalidate>
@@ -12799,8 +11765,6 @@ const customerPortalView = {
         </div>
       `;
     }
-
-    // Default: Resumen
     return `
       <div class="space-y-6">
         <!-- Metric Cards -->
@@ -12814,7 +11778,6 @@ const customerPortalView = {
               🛒
             </div>
           </div>
-
           <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between">
             <div>
               <span class="text-[11px] font-bold text-neutral-400 block uppercase tracking-wider">Cotizaciones</span>
@@ -12824,7 +11787,6 @@ const customerPortalView = {
               📋
             </div>
           </div>
-
           <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between">
             <div>
               <span class="text-[11px] font-bold text-neutral-400 block uppercase tracking-wider">Capacitaciones</span>
@@ -12835,7 +11797,6 @@ const customerPortalView = {
             </div>
           </div>
         </div>
-
         <!-- Recent Activity Summary Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Recent Orders -->
@@ -12862,7 +11823,6 @@ const customerPortalView = {
               `}
             </div>
           </div>
-
           <!-- Recent Quotes -->
           <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-neutral-100">
@@ -12891,12 +11851,9 @@ const customerPortalView = {
       </div>
     `;
   },
-
   mount(params = {}) {
     const user = store.getCurrentUser();
     if (!user) return;
-
-    // Tab buttons
     document.querySelectorAll('.client-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.getAttribute('data-tab');
@@ -12908,8 +11865,6 @@ const customerPortalView = {
         }
       });
     });
-
-    // Logout button
     const logoutBtn = document.getElementById('client-logout-btn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', () => {
@@ -12922,8 +11877,6 @@ const customerPortalView = {
         window.location.hash = '#/';
       });
     }
-
-    // Profile form with validation
     const profForm = document.getElementById('client-profile-form');
     if (profForm) {
       profForm.addEventListener('submit', async (e) => {
@@ -12931,11 +11884,9 @@ const customerPortalView = {
         const nameInput = document.getElementById('prof-name');
         const compInput = document.getElementById('prof-company');
         const phoneInput = document.getElementById('prof-phone');
-
         const rName = authValidators.validatePersonName(nameInput?.value, 'Nombre completo');
         const rComp = authValidators.validateCompany(compInput?.value);
         const rPhone = (phoneInput?.value || '').trim() ? authValidators.validatePhone(phoneInput?.value) : { valid: true, value: '', message: '' };
-
         const showProfErr = (elId, msg) => {
           const el = document.getElementById(elId);
           if (el) {
@@ -12946,9 +11897,7 @@ const customerPortalView = {
         showProfErr('err-prof-name', rName.valid ? '' : rName.message);
         showProfErr('err-prof-company', rComp.valid ? '' : rComp.message);
         showProfErr('err-prof-phone', rPhone.valid ? '' : rPhone.message);
-
         if (!rName.valid || !rComp.valid || !rPhone.valid) return;
-
         try {
           await store.updateProfile({ name: rName.value, company: rComp.value || 'Particular', phone: rPhone.value });
           toast.show({
@@ -12965,8 +11914,6 @@ const customerPortalView = {
         }
       });
     }
-
-    // Password change form
     const pwdForm = document.getElementById('client-password-form');
     if (pwdForm) {
       pwdForm.addEventListener('submit', async (e) => {
@@ -12981,19 +11928,15 @@ const customerPortalView = {
             el.classList.toggle('hidden', !msg);
           }
         };
-
         const cur = curEl?.value || '';
         const nxt = newEl?.value || '';
         const cnf = confEl?.value || '';
         const parts = String(user.name || '').split(/\s+/);
         const evalRes = authValidators.evaluatePassword(nxt, { firstName: parts[0] || '', lastName: parts[1] || '', email: user.email });
-
         showPwdErr('err-pwd-current', cur ? '' : 'Ingresa tu contraseña actual.');
         showPwdErr('err-pwd-new', evalRes.valid ? '' : evalRes.message);
         showPwdErr('err-pwd-confirm', cnf === nxt ? '' : 'Las nuevas contraseñas no coinciden.');
-
         if (!cur || !evalRes.valid || cnf !== nxt) return;
-
         const saveBtn = document.getElementById('save-password-btn');
         if (saveBtn) saveBtn.disabled = true;
         try {
@@ -13012,8 +11955,6 @@ const customerPortalView = {
         }
       });
     }
-
-    // Order detail modal (replaces native browser alert)
     document.querySelectorAll('.view-order-detail-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const orderNum = btn.getAttribute('data-order');
@@ -13056,21 +11997,8 @@ const customerPortalView = {
     });
   }
 };
-
-
-// ==================== js/views/adminDashboardView.js ====================
-
-/**
- * ONFIRE - RESUMEN EJECUTIVO / DASHBOARD PRINCIPAL (/admin)
- * Diseño SaaS Claro (tarjetas blancas sobre fondo Slate) manteniendo Sidebar oscuro
- */
-
-
-
-
 const adminDashboardView = {
   selectedPeriod: '30d',
-
   render() {
     const user = store.getCurrentUser();
     const firstName = user && user.name ? user.name.split(' ')[0] : 'Administrador';
@@ -13081,7 +12009,6 @@ const adminDashboardView = {
     const leads = store.getLeads();
     const messages = store.getMessages();
     const activity = store.getActivity().slice(0, 5);
-
     const totalSales = orders
       .filter(o => o.status !== 'Cancelado')
       .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
@@ -13089,14 +12016,12 @@ const adminDashboardView = {
     const pendingQuotes = quotes.filter(q => q.status !== 'Ganada' && q.status !== 'Perdida').length;
     const totalEnrolled = trainings.reduce((acc, t) => acc + (Number(t.enrolled) || 0), 0);
     const totalLeadsCount = leads.length + messages.length;
-
     const stageNueva = quotes.filter(q => (q.stage || 'nueva') === 'nueva').length;
     const stageContactada = quotes.filter(q => q.stage === 'contactada').length;
     const stageEvaluacion = quotes.filter(q => q.stage === 'evaluacion').length;
     const stagePropuesta = quotes.filter(q => q.stage === 'propuesta' || q.stage === 'negociacion').length;
     const wonQuotes = quotes.filter(q => q.stage === 'ganada');
     const wonTotal = wonQuotes.reduce((acc, q) => acc + (Number(q.estimatedValue) || 0), 0);
-
     const isDemoLocal = !store.isBackendMode;
     const chartBars = isDemoLocal
       ? [
@@ -13113,10 +12038,8 @@ const adminDashboardView = {
           val: Math.max(18, Math.min(100, Math.round(((Number(o.total) || 0) / Math.max(totalSales, 1)) * 100))),
           amount: `$${(Number(o.total) || 0).toFixed(0)}`
         }));
-
     const innerHtml = `
       <div class="space-y-8">
-        
         <!-- Header & Top Highlight CTA -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-200/80">
           <div>
@@ -13131,7 +12054,6 @@ const adminDashboardView = {
               Este es el estado operativo y comercial actual de OnFire Guayaquil.
             </p>
           </div>
-
           <!-- Highlight Action: EDITAR PÁGINA WEB -->
           <div class="flex items-center gap-3">
             <a href="#/admin/configuracion-web" class="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs shadow-xs transition-colors inline-flex items-center gap-2">
@@ -13141,10 +12063,8 @@ const adminDashboardView = {
             </a>
           </div>
         </div>
-
         <!-- 6 KPI CARDS -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
-          
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Ventas</span>
             <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
@@ -13152,42 +12072,34 @@ const adminDashboardView = {
               <span class="font-semibold text-neutral-700">${orders.length}</span> pedidos totales
             </span>
           </div>
-
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Pedidos</span>
             <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${orders.length}</div>
             <span class="text-[11px] text-neutral-500 font-medium">${preparingOrders} por despachar</span>
           </div>
-
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Cotizaciones</span>
             <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${pendingQuotes}</div>
             <span class="text-[11px] text-neutral-500 font-medium">Pipeline activo</span>
           </div>
-
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Consultas</span>
             <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${totalLeadsCount}</div>
             <span class="text-[11px] text-neutral-500 font-medium">Leads y mensajes</span>
           </div>
-
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Clientes</span>
             <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${customers.length}</div>
             <span class="text-[11px] text-neutral-500 font-medium">B2B &amp; Online</span>
           </div>
-
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Inscritos Curso</span>
             <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">${totalEnrolled}</div>
             <span class="text-[11px] text-neutral-500 font-medium">${trainings.length} programas</span>
           </div>
-
         </div>
-
         <!-- VENTAS CHART & PIPELINE GRID -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
           <!-- Sales Graph Card (7 cols) -->
           <div class="lg:col-span-7 p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100">
@@ -13202,7 +12114,6 @@ const adminDashboardView = {
                 <button class="dash-chart-btn px-2.5 py-1 rounded-lg ${this.selectedPeriod === '12m' ? 'bg-white text-neutral-900 font-bold shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}" data-period="12m">12 meses</button>
               </div>
             </div>
-
             ${chartBars.length > 0 ? `
               <div class="h-56 flex items-end justify-between gap-2 pt-6 px-2">
                 ${chartBars.map(bar => `
@@ -13221,7 +12132,6 @@ const adminDashboardView = {
               </div>
             `}
           </div>
-
           <!-- Pipeline Summary Card (5 cols) -->
           <div class="lg:col-span-5 p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
@@ -13231,7 +12141,6 @@ const adminDashboardView = {
               </div>
               <a href="#/admin/cotizaciones" class="text-xs font-bold text-red-600 hover:text-red-700">Ver Kanban →</a>
             </div>
-
             <div class="space-y-2.5 text-xs">
               <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
                 <span class="flex items-center gap-2 text-neutral-700 font-medium">
@@ -13239,28 +12148,24 @@ const adminDashboardView = {
                 </span>
                 <span class="font-bold text-neutral-900">${stageNueva}</span>
               </div>
-
               <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
                 <span class="flex items-center gap-2 text-neutral-700 font-medium">
                   <span class="w-2 h-2 rounded-full bg-cyan-500"></span> Contactadas
                 </span>
                 <span class="font-bold text-neutral-900">${stageContactada}</span>
               </div>
-
               <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
                 <span class="flex items-center gap-2 text-neutral-700 font-medium">
                   <span class="w-2 h-2 rounded-full bg-orange-500"></span> En evaluación técnica
                 </span>
                 <span class="font-bold text-neutral-900">${stageEvaluacion}</span>
               </div>
-
               <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
                 <span class="flex items-center gap-2 text-neutral-700 font-medium">
                   <span class="w-2 h-2 rounded-full bg-purple-500"></span> Cotización enviada / Negociación
                 </span>
                 <span class="font-bold text-neutral-900">${stagePropuesta}</span>
               </div>
-
               <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
                 <span class="flex items-center gap-2 text-emerald-800 font-medium">
                   <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ganadas / Aprobadas
@@ -13269,19 +12174,15 @@ const adminDashboardView = {
               </div>
             </div>
           </div>
-
         </div>
-
         <!-- PEDIDOS RECIENTES & ACTIVIDAD AUDITADA -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
           <!-- Recent Orders Table (8 cols) -->
           <div class="lg:col-span-8 p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
               <h3 class="text-sm font-bold text-neutral-900">Pedidos Recientes</h3>
               <a href="#/admin/pedidos" class="text-xs font-bold text-neutral-500 hover:text-neutral-900">Ver todos los pedidos →</a>
             </div>
-
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead class="text-[10px] uppercase font-bold text-neutral-400 border-b border-neutral-200">
@@ -13322,14 +12223,12 @@ const adminDashboardView = {
               </table>
             </div>
           </div>
-
           <!-- Recent Activity Log (4 cols) -->
           <div class="lg:col-span-4 p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
               <h3 class="text-sm font-bold text-neutral-900">Actividad Reciente</h3>
               <a href="#/admin/actividad" class="text-xs font-bold text-neutral-500 hover:text-neutral-900">Auditoría →</a>
             </div>
-
             <div class="space-y-2.5">
               ${activity.map(act => `
                 <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 space-y-1 text-xs">
@@ -13342,9 +12241,7 @@ const adminDashboardView = {
               `).join('')}
             </div>
           </div>
-
         </div>
-
         <!-- QUICK ACTION SHORTCUTS (Figma Action Tiles) -->
         <div class="p-5 sm:p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3.5">
           <div class="flex items-center justify-between">
@@ -13399,16 +12296,12 @@ const adminDashboardView = {
             </a>
           </div>
         </div>
-
       </div>
     `;
-
     return adminLayout.render(innerHtml, 'dashboard');
   },
-
   mount() {
     adminLayout.mount();
-
     document.querySelectorAll('.dash-chart-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const period = btn.getAttribute('data-period');
@@ -13422,35 +12315,14 @@ const adminDashboardView = {
     });
   }
 };
-
-
-// ==================== js/views/adminWebConfigView.js ====================
-
-/**
- * ONFIRE - CONFIGURACIÓN WEB (CMS VISUAL EN VIVO)
- * Permite editar secciones, textos, botones, banner superior, orden, beneficios e identidad
- * con vista previa real a escala y pantalla completa antes de publicar en producción.
- */
-
-
-
-
-
-
-
-
-
 const CMS_DRAFT_KEY = 'onfire_cms_draft_v1';
-
 const adminWebConfigView = {
-  activeTab: 'hero', // 'hero', 'sections', 'banner', 'whatsapp', 'company', 'benefits', 'content'
-  previewDevice: 'desktop', // 'desktop', 'tablet', 'mobile'
+  activeTab: 'hero',
+  previewDevice: 'desktop',
   draftConfig: null,
-
   cloneConfig(cfg) {
     return JSON.parse(JSON.stringify(cfg || {}));
   },
-
   normalizeDraft(rawCfg) {
     const base = store.getDefaultSiteConfig();
     const cfg = this.cloneConfig(rawCfg || base);
@@ -13468,7 +12340,6 @@ const adminWebConfigView = {
       : this.cloneConfig(base.home.benefits);
     return cfg;
   },
-
   loadInitialDraft(forceLive = false) {
     if (!forceLive) {
       try {
@@ -13477,25 +12348,21 @@ const adminWebConfigView = {
           return this.normalizeDraft(JSON.parse(savedDraft));
         }
       } catch (e) {
-        // Ignorar borrador corrupto
       }
     }
     return this.normalizeDraft(store.getSiteConfig());
   },
-
   persistDraft() {
     if (!this.draftConfig) return;
     try {
       localStorage.setItem(CMS_DRAFT_KEY, JSON.stringify(this.draftConfig));
     } catch (e) {}
   },
-
   clearSavedDraft() {
     try {
       localStorage.removeItem(CMS_DRAFT_KEY);
     } catch (e) {}
   },
-
   hasPendingDraftChanges() {
     if (!this.draftConfig) return false;
     try {
@@ -13506,18 +12373,15 @@ const adminWebConfigView = {
       return false;
     }
   },
-
   render() {
     if (!this.draftConfig) {
       this.draftConfig = this.loadInitialDraft(false);
     } else {
       this.draftConfig = this.normalizeDraft(this.draftConfig);
     }
-
     const config = this.draftConfig;
     const hasUnsaved = this.hasPendingDraftChanges();
     const benefitsCount = (config.home.benefits || []).length;
-
     const sectionsList = [
       { id: 'hero', name: 'Hero Principal', icon: 'web', desc: 'Título, subtítulo, CTAs e imagen' },
       { id: 'sections', name: 'Orden y Visibilidad', icon: 'inventory', desc: 'Reordenar y activar/desactivar' },
@@ -13527,17 +12391,14 @@ const adminWebConfigView = {
       { id: 'content', name: 'Títulos de Secciones', icon: 'edit', desc: 'Catálogo, Soluciones, CTAs' },
       { id: 'company', name: 'Identidad y Contacto', icon: 'building', desc: 'Dirección, teléfonos y horario' }
     ];
-
     const previewWidthMap = {
       desktop: { w: 1280, zoom: 0.31, label: 'ESCRITORIO (1280px)' },
       tablet: { w: 768, zoom: 0.50, label: 'TABLET (768px)' },
       mobile: { w: 375, zoom: 0.90, label: 'MÓVIL (375px)' }
     };
     const devSpec = previewWidthMap[this.previewDevice] || previewWidthMap.desktop;
-
     const contentHtml = `
       <div class="space-y-6">
-
         <!-- Top Toolbar Header -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white border border-neutral-200/80 p-4 sm:p-5 rounded-2xl shadow-xs">
           <div class="flex items-center gap-3">
@@ -13556,7 +12417,6 @@ const adminWebConfigView = {
               <p class="text-xs text-neutral-500">Previsualiza los cambios en la web real antes de publicarlos.</p>
             </div>
           </div>
-
           <!-- Action Buttons -->
           <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <button id="cms-reset-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 text-xs font-semibold border border-neutral-200 transition-colors inline-flex items-center gap-1.5" title="Restablecer textos y orden originales">
@@ -13577,10 +12437,8 @@ const adminWebConfigView = {
             </a>
           </div>
         </div>
-
         <!-- 3-Column CMS Workspace -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
           <!-- COL 1: SECTIONS TREE & SELECTOR (3 cols) -->
           <div class="lg:col-span-3 space-y-4">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-xs">
@@ -13606,7 +12464,6 @@ const adminWebConfigView = {
                 `).join('')}
               </div>
             </div>
-
             <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 text-neutral-600 text-xs space-y-2 shadow-xs">
               <div class="flex items-center gap-2 text-neutral-900 font-bold">
                 <span class="text-red-600">${adminIcon('shield', 'w-4 h-4')}</span>
@@ -13617,18 +12474,15 @@ const adminWebConfigView = {
               </p>
             </div>
           </div>
-
           <!-- COL 2: LIVE RESPONSIVE REAL PREVIEW (5 cols) -->
           <div class="lg:col-span-5 space-y-3">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-3 shadow-xs flex flex-col">
-
               <!-- Preview Toolbar -->
               <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100 text-xs">
                 <div class="flex items-center gap-2">
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                   <span class="font-bold text-neutral-900">Vista Previa Real</span>
                 </div>
-
                 <div class="flex items-center gap-2">
                   <button type="button" id="cms-fullscreen-preview-btn" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white border border-neutral-200 text-[11px] font-semibold transition-colors">
                     Pantalla completa
@@ -13646,7 +12500,6 @@ const adminWebConfigView = {
                   </div>
                 </div>
               </div>
-
               <!-- Real Scaled Viewport Frame -->
               <div id="cms-preview-scroll" class="py-3 px-2 flex justify-center bg-[#e9edf3] rounded-xl mt-3 h-[540px] overflow-x-auto overflow-y-auto">
                 <div id="cms-preview-frame" class="transition-all duration-200 bg-white shadow-md overflow-hidden self-start ${
@@ -13659,14 +12512,12 @@ const adminWebConfigView = {
                   ${this.renderLivePreviewContent(config)}
                 </div>
               </div>
-
               <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
                 <span>Modo: <strong class="text-neutral-800">${devSpec.label}</strong></span>
                 <span class="text-emerald-600 font-mono font-semibold">Vista previa del borrador</span>
               </div>
             </div>
           </div>
-
           <!-- COL 3: PROPERTY INSPECTOR & FORM (4 cols) -->
           <div class="lg:col-span-4 space-y-4">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
@@ -13679,26 +12530,20 @@ const adminWebConfigView = {
                   ${this.activeTab.toUpperCase()}
                 </span>
               </div>
-
               <form id="cms-inspector-form" class="space-y-4 text-xs" onsubmit="return false;">
                 ${this.renderInspectorFields(this.activeTab, config)}
               </form>
             </div>
           </div>
-
         </div>
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'configuracion-web');
   },
-
   renderInspectorFields(tab, config) {
     const heroImg = (config.home.hero && config.home.hero.image) || 'assets/images/prod-dod-220.svg';
     const companyLoc = config.company.location || config.company.address || ONFIRE_DATA.company.location;
     const companyHours = config.company.hours || config.company.schedule || ONFIRE_DATA.company.hours;
-
     switch (tab) {
       case 'hero':
         return `
@@ -13707,12 +12552,10 @@ const adminWebConfigView = {
               <label class="block font-semibold text-neutral-700 mb-1">Título Principal del Hero</label>
               <textarea id="field-hero-title" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs">${this.escapeHtml(config.home.hero.title)}</textarea>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Subtítulo / Texto Descriptivo</label>
               <textarea id="field-hero-subtitle" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs">${this.escapeHtml(config.home.hero.subtitle)}</textarea>
             </div>
-
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block font-semibold text-neutral-700 mb-1">Botón 1 (Texto)</label>
@@ -13723,7 +12566,6 @@ const adminWebConfigView = {
                 <input type="text" id="field-hero-cta1-url" value="${this.escapeHtml(config.home.hero.ctaPrimaryUrl)}" class="w-full px-2.5 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
               </div>
             </div>
-
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block font-semibold text-neutral-700 mb-1">Botón 2 (Texto)</label>
@@ -13734,12 +12576,10 @@ const adminWebConfigView = {
                 <input type="text" id="field-hero-cta2-url" value="${this.escapeHtml(config.home.hero.ctaSecondaryUrl)}" class="w-full px-2.5 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
               </div>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Estado de Monitor (Pedestal Derecho)</label>
               <input type="text" id="field-hero-status" value="${this.escapeHtml(config.home.hero.systemStatus)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto Hero</label>
               <select id="field-hero-image" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
@@ -13756,7 +12596,6 @@ const adminWebConfigView = {
             </div>
           </div>
         `;
-
       case 'sections':
         const namesMap = {
           hero: 'Hero Principal',
@@ -13772,7 +12611,6 @@ const adminWebConfigView = {
           faq: 'Preguntas Frecuentes',
           finalCta: 'Llamado a la Acción Final'
         };
-
         return `
           <div class="space-y-3">
             <p class="text-neutral-500 text-[11px] leading-relaxed">
@@ -13788,7 +12626,6 @@ const adminWebConfigView = {
                       <span class="text-neutral-400 font-mono text-[10px] w-4">${idx + 1}.</span>
                       <span class="font-medium text-neutral-900 truncate ${!isVisible ? 'line-through text-neutral-400' : ''}">${name}</span>
                     </div>
-
                     <div class="flex items-center gap-1.5 flex-shrink-0">
                       <button type="button" data-move-up="${secKey}" class="px-1.5 py-1 rounded bg-white border border-neutral-200 hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 disabled:opacity-30" title="Subir" ${idx === 0 ? 'disabled' : ''}>
                         ▲
@@ -13807,7 +12644,6 @@ const adminWebConfigView = {
             </div>
           </div>
         `;
-
       case 'banner':
         return `
           <div class="space-y-3.5">
@@ -13821,17 +12657,14 @@ const adminWebConfigView = {
                 <div class="w-9 h-5 bg-neutral-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-600"></div>
               </label>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Texto del Mensaje</label>
               <textarea id="field-banner-text" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(config.banner.text)}</textarea>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Enlace de Destino</label>
               <input type="text" id="field-banner-link" value="${this.escapeHtml(config.banner.link)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Estilo de Color</label>
               <select id="field-banner-color" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
@@ -13843,7 +12676,6 @@ const adminWebConfigView = {
             </div>
           </div>
         `;
-
       case 'whatsapp':
         return `
           <div class="space-y-3.5">
@@ -13857,20 +12689,17 @@ const adminWebConfigView = {
                 <div class="w-9 h-5 bg-neutral-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
               </label>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Número Telefónico (Formato Internacional)</label>
               <input type="text" id="field-wa-phone" value="${this.escapeHtml(config.whatsapp.phone)}" placeholder="593989921290" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
               <p class="text-[10px] text-neutral-500 mt-1">Ecuador: código 593 sin signo más ni espacios.</p>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Mensaje de Saludo Inicial</label>
               <textarea id="field-wa-greeting" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(config.whatsapp.greeting)}</textarea>
             </div>
           </div>
         `;
-
       case 'benefits':
         return `
           <div class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1">
@@ -13890,7 +12719,6 @@ const adminWebConfigView = {
             `).join('')}
           </div>
         `;
-
       case 'content':
         return `
           <div class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1">
@@ -13898,49 +12726,40 @@ const adminWebConfigView = {
               <label class="block font-semibold text-neutral-700 mb-1">Título Sección Categorías</label>
               <input type="text" id="field-cat-title" value="${this.escapeHtml(config.home.categoriesTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Título Productos Destacados</label>
               <input type="text" id="field-prod-title" value="${this.escapeHtml(config.home.productsTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Título Soluciones Empresariales</label>
               <input type="text" id="field-sol-title" value="${this.escapeHtml(config.home.solutionsTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Título ¿Por qué OnFire?</label>
               <input type="text" id="field-why-title" value="${this.escapeHtml(config.home.whyUsTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Título Marcas y Tecnologías</label>
               <input type="text" id="field-brands-title" value="${this.escapeHtml(config.home.brandsTitle || 'Marcas y tecnologías')}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Título CTA Cotización</label>
               <input type="text" id="field-quotecta-title" value="${this.escapeHtml(config.home.quoteCtaTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Texto CTA Cotización</label>
               <textarea id="field-quotecta-text" rows="2" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(config.home.quoteCtaText)}</textarea>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Título Llamado a la Acción Final</label>
               <input type="text" id="field-finalcta-title" value="${this.escapeHtml(config.home.finalCtaTitle)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Texto Llamado a la Acción Final</label>
               <textarea id="field-finalcta-text" rows="2" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">${this.escapeHtml(config.home.finalCtaText)}</textarea>
             </div>
           </div>
         `;
-
       case 'company':
         return `
           <div class="space-y-3.5">
@@ -13948,50 +12767,39 @@ const adminWebConfigView = {
               <label class="block font-semibold text-neutral-700 mb-1">Nombre / Razón Social</label>
               <input type="text" id="field-comp-legal" value="${this.escapeHtml(config.company.legalName || config.company.name || 'OnFire Protect Ecuador')}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">RUC (Ecuador)</label>
               <input type="text" id="field-comp-ruc" value="${this.escapeHtml(config.company.ruc || '')}" placeholder="Ej. 0990000000001" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Dirección Matriz</label>
               <input type="text" id="field-comp-addr" value="${this.escapeHtml(companyLoc)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Teléfono Principal</label>
               <input type="text" id="field-comp-phone" value="${this.escapeHtml(config.company.phone || ONFIRE_DATA.company.phone)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico</label>
               <input type="text" id="field-comp-email" value="${this.escapeHtml(config.company.email || ONFIRE_DATA.company.email)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Horario de Atención</label>
               <input type="text" id="field-comp-sched" value="${this.escapeHtml(companyHours)}" class="w-full px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs" />
             </div>
           </div>
         `;
-
       default:
         return `<p class="text-neutral-500">Selecciona una sección de la izquierda.</p>`;
     }
   },
-
   renderLivePreviewContent(config) {
-    // Render real header (without fixed positioning escaping container) + real Home + real Footer
     const rawHeader = headerComponent.render('/', config)
       .replace(/class="fixed top-0 left-0 right-0 z-50 /g, 'class="relative z-10 ')
       .replace(/id="main-header" class="fixed [^"]+"/g, 'id="preview-main-header" class="relative z-10 py-3.5 bg-[#07090e] border-b border-white/[0.06]"');
-
     const rawHome = homeView.render(config)
       .replace(/pt-32 pb-16 sm:pt-36 sm:pb-20/g, 'pt-14 pb-16 sm:pt-16 sm:pb-20');
-
     const rawFooter = footerComponent.render(config);
-
     return `
       <div class="pointer-events-none select-none bg-[#07090e] relative">
         ${rawHeader}
@@ -14006,18 +12814,14 @@ const adminWebConfigView = {
       </div>
     `;
   },
-
   openFullscreenPreviewModal() {
     this.syncInputsToDraft();
     const cfg = this.draftConfig;
-
     let modal = document.getElementById('cms-fullscreen-preview-modal');
     if (modal) modal.remove();
-
     modal = document.createElement('div');
     modal.id = 'cms-fullscreen-preview-modal';
     modal.className = 'fixed inset-0 z-[100] bg-white overflow-y-auto';
-
     modal.innerHTML = `
       <div class="sticky top-0 z-[110] bg-neutral-950 text-white border-b border-white/15 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
         <div class="flex items-center gap-3 text-xs">
@@ -14039,12 +12843,9 @@ const adminWebConfigView = {
         ${this.renderLivePreviewContent(cfg)}
       </div>
     `;
-
     document.body.appendChild(modal);
-
     const closeBtn = document.getElementById('cms-fs-close-btn');
     if (closeBtn) closeBtn.addEventListener('click', () => modal.remove());
-
     const fsPublishBtn = document.getElementById('cms-fs-publish-btn');
     if (fsPublishBtn) {
       fsPublishBtn.addEventListener('click', async () => {
@@ -14054,12 +12855,10 @@ const adminWebConfigView = {
       });
     }
   },
-
   async publishDraftChanges() {
     this.syncInputsToDraft();
     const publishBtn = document.getElementById('cms-publish-btn');
     if (publishBtn) publishBtn.disabled = true;
-
     try {
       await store.saveSiteConfig(this.cloneConfig(this.draftConfig));
       this.clearSavedDraft();
@@ -14080,7 +12879,6 @@ const adminWebConfigView = {
       if (publishBtn) publishBtn.disabled = false;
     }
   },
-
   updateDirtyBadge() {
     const badge = document.getElementById('cms-dirty-badge');
     if (!badge) return;
@@ -14092,11 +12890,8 @@ const adminWebConfigView = {
       badge.classList.remove('inline-flex');
     }
   },
-
   mount() {
     adminLayout.mount();
-
-    // Tabs navigation
     document.querySelectorAll('.cms-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         this.syncInputsToDraft();
@@ -14104,29 +12899,18 @@ const adminWebConfigView = {
         this.refreshInspectorAndPreview();
       });
     });
-
-    // Device switchers
     const devDesktop = document.getElementById('prev-device-desktop');
     const devTablet = document.getElementById('prev-device-tablet');
     const devMobile = document.getElementById('prev-device-mobile');
-
     if (devDesktop) devDesktop.addEventListener('click', () => { this.syncInputsToDraft(); this.previewDevice = 'desktop'; this.refreshInspectorAndPreview(); });
     if (devTablet) devTablet.addEventListener('click', () => { this.syncInputsToDraft(); this.previewDevice = 'tablet'; this.refreshInspectorAndPreview(); });
     if (devMobile) devMobile.addEventListener('click', () => { this.syncInputsToDraft(); this.previewDevice = 'mobile'; this.refreshInspectorAndPreview(); });
-
-    // Fullscreen Preview button
     const fsBtn = document.getElementById('cms-fullscreen-preview-btn');
     if (fsBtn) {
       fsBtn.addEventListener('click', () => this.openFullscreenPreviewModal());
     }
-
-    // Live preview update on typing
     this.bindLiveFormInputs();
-
-    // Reorder & visibility handlers
     this.bindSectionsControls();
-
-    // Action: Save Draft
     const saveDraftBtn = document.getElementById('cms-save-draft-btn');
     if (saveDraftBtn) {
       saveDraftBtn.addEventListener('click', () => {
@@ -14140,14 +12924,10 @@ const adminWebConfigView = {
         });
       });
     }
-
-    // Action: Publish changes
     const publishBtn = document.getElementById('cms-publish-btn');
     if (publishBtn) {
       publishBtn.addEventListener('click', () => this.publishDraftChanges());
     }
-
-    // Action: Reset to defaults (preserves maintenance and googleSuite settings)
     const resetBtn = document.getElementById('cms-reset-btn');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
@@ -14169,11 +12949,9 @@ const adminWebConfigView = {
       });
     }
   },
-
   bindLiveFormInputs() {
     const form = document.getElementById('cms-inspector-form');
     if (!form) return;
-
     form.querySelectorAll('input:not([type="file"]), textarea, select').forEach(input => {
       input.addEventListener('input', () => {
         this.syncInputsToDraft();
@@ -14184,7 +12962,6 @@ const adminWebConfigView = {
         this.updatePreviewOnly();
       });
     });
-
     const heroFileInput = document.getElementById('field-hero-image-file');
     if (heroFileInput) {
       heroFileInput.addEventListener('change', async (e) => {
@@ -14208,60 +12985,39 @@ const adminWebConfigView = {
       });
     }
   },
-
   syncInputsToDraft() {
     const config = this.draftConfig;
     if (!config) return;
-
-    // Hero fields
     const title = document.getElementById('field-hero-title');
     if (title) config.home.hero.title = title.value;
-
     const subtitle = document.getElementById('field-hero-subtitle');
     if (subtitle) config.home.hero.subtitle = subtitle.value;
-
     const cta1Text = document.getElementById('field-hero-cta1-text');
     if (cta1Text) config.home.hero.ctaPrimaryText = cta1Text.value;
-
     const cta1Url = document.getElementById('field-hero-cta1-url');
     if (cta1Url) config.home.hero.ctaPrimaryUrl = cta1Url.value;
-
     const cta2Text = document.getElementById('field-hero-cta2-text');
     if (cta2Text) config.home.hero.ctaSecondaryText = cta2Text.value;
-
     const cta2Url = document.getElementById('field-hero-cta2-url');
     if (cta2Url) config.home.hero.ctaSecondaryUrl = cta2Url.value;
-
     const status = document.getElementById('field-hero-status');
     if (status) config.home.hero.systemStatus = status.value;
-
     const image = document.getElementById('field-hero-image');
     if (image) config.home.hero.image = image.value;
-
-    // Banner fields
     const bannerEnabled = document.getElementById('field-banner-enabled');
     if (bannerEnabled) config.banner.enabled = bannerEnabled.checked;
-
     const bannerText = document.getElementById('field-banner-text');
     if (bannerText) config.banner.text = bannerText.value;
-
     const bannerLink = document.getElementById('field-banner-link');
     if (bannerLink) config.banner.link = bannerLink.value;
-
     const bannerColor = document.getElementById('field-banner-color');
     if (bannerColor) config.banner.color = bannerColor.value;
-
-    // WhatsApp fields
     const waEnabled = document.getElementById('field-wa-enabled');
     if (waEnabled) config.whatsapp.enabled = waEnabled.checked;
-
     const waPhone = document.getElementById('field-wa-phone');
     if (waPhone) config.whatsapp.phone = waPhone.value;
-
     const waGreeting = document.getElementById('field-wa-greeting');
     if (waGreeting) config.whatsapp.greeting = waGreeting.value;
-
-    // Benefits
     document.querySelectorAll('[data-benefit-title]').forEach(input => {
       const idx = parseInt(input.getAttribute('data-benefit-title'), 10);
       if (config.home.benefits[idx]) config.home.benefits[idx].title = input.value;
@@ -14270,70 +13026,50 @@ const adminWebConfigView = {
       const idx = parseInt(input.getAttribute('data-benefit-desc'), 10);
       if (config.home.benefits[idx]) config.home.benefits[idx].description = input.value;
     });
-
-    // Content titles
     const catTitle = document.getElementById('field-cat-title');
     if (catTitle) config.home.categoriesTitle = catTitle.value;
-
     const prodTitle = document.getElementById('field-prod-title');
     if (prodTitle) config.home.productsTitle = prodTitle.value;
-
     const solTitle = document.getElementById('field-sol-title');
     if (solTitle) config.home.solutionsTitle = solTitle.value;
-
     const whyTitle = document.getElementById('field-why-title');
     if (whyTitle) config.home.whyUsTitle = whyTitle.value;
-
     const brandsTitle = document.getElementById('field-brands-title');
     if (brandsTitle) config.home.brandsTitle = brandsTitle.value;
-
     const quoteTitle = document.getElementById('field-quotecta-title');
     if (quoteTitle) config.home.quoteCtaTitle = quoteTitle.value;
-
     const quoteText = document.getElementById('field-quotecta-text');
     if (quoteText) config.home.quoteCtaText = quoteText.value;
-
     const finalTitle = document.getElementById('field-finalcta-title');
     if (finalTitle) config.home.finalCtaTitle = finalTitle.value;
-
     const finalText = document.getElementById('field-finalcta-text');
     if (finalText) config.home.finalCtaText = finalText.value;
-
-    // Company (sincroniza location/hours usados en sitio y footer)
     const compLegal = document.getElementById('field-comp-legal');
     if (compLegal) {
       config.company.legalName = compLegal.value;
       config.company.name = compLegal.value || config.company.name;
     }
-
     const compRuc = document.getElementById('field-comp-ruc');
     if (compRuc) config.company.ruc = compRuc.value;
-
     const compAddr = document.getElementById('field-comp-addr');
     if (compAddr) {
       config.company.location = compAddr.value;
       config.company.address = compAddr.value;
     }
-
     const compPhone = document.getElementById('field-comp-phone');
     if (compPhone) config.company.phone = compPhone.value;
-
     const compEmail = document.getElementById('field-comp-email');
     if (compEmail) config.company.email = compEmail.value;
-
     const compSched = document.getElementById('field-comp-sched');
     if (compSched) {
       config.company.hours = compSched.value;
       config.company.schedule = compSched.value;
     }
-
     this.persistDraft();
   },
-
   bindSectionsControls() {
     const config = this.draftConfig;
     if (!config) return;
-
     document.querySelectorAll('[data-move-up]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-move-up');
@@ -14347,7 +13083,6 @@ const adminWebConfigView = {
         }
       });
     });
-
     document.querySelectorAll('[data-move-down]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-move-down');
@@ -14361,7 +13096,6 @@ const adminWebConfigView = {
         }
       });
     });
-
     document.querySelectorAll('[data-sec-vis]').forEach(chk => {
       chk.addEventListener('change', () => {
         const key = chk.getAttribute('data-sec-vis');
@@ -14372,7 +13106,6 @@ const adminWebConfigView = {
       });
     });
   },
-
   updatePreviewOnly() {
     const frame = document.getElementById('cms-preview-frame');
     if (frame) {
@@ -14380,7 +13113,6 @@ const adminWebConfigView = {
     }
     this.updateDirtyBadge();
   },
-
   refreshInspectorAndPreview() {
     const appRoot = document.getElementById('app-root');
     if (appRoot) {
@@ -14388,61 +13120,38 @@ const adminWebConfigView = {
       this.mount();
     }
   },
-
   escapeHtml(str) {
     return store.escapeHtml(str);
   }
 };
-
-
-// ==================== js/views/adminProductsView.js ====================
-
-/**
- * ONFIRE - GESTIÓN DE PRODUCTOS (ADMIN)
- * Catálogo completo, filtrado por marcas/categorías, control de precios/stock y modal de alta/edición
- */
-
-
-
-
-
-
 const adminProductsView = {
   currentFilterCategory: 'all',
   searchQuery: '',
-
   render() {
     const products = store.getProducts();
-
-    // Check URL params for action=new or search=...
     const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
     if (urlParams.has('search')) {
       this.searchQuery = urlParams.get('search');
     }
-
-    // Filter
     const filtered = products.filter(p => {
-      const matchCat = this.currentFilterCategory === 'all' || 
+      const matchCat = this.currentFilterCategory === 'all' ||
         p.category === this.currentFilterCategory ||
         (p.categoryName && p.categoryName.toLowerCase().includes(this.currentFilterCategory.toLowerCase()));
-      const matchSearch = !this.searchQuery || 
+      const matchSearch = !this.searchQuery ||
         p.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
         (p.sku && p.sku.toLowerCase().includes(this.searchQuery.toLowerCase())) ||
         (p.id && p.id.toLowerCase().includes(this.searchQuery.toLowerCase())) ||
         (p.brand && p.brand.toLowerCase().includes(this.searchQuery.toLowerCase()));
       return matchCat && matchSearch;
     });
-
     const contentHtml = `
       <div class="space-y-6">
-        
         <!-- Header & Action Row -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Catálogo de Productos</h1>
             <p class="text-xs text-neutral-500">Administra equipamiento certificado, precios en dólares (Ecuador) y niveles de inventario.</p>
           </div>
-
           <div class="flex items-center gap-2">
             <button id="btn-export-products" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
@@ -14453,14 +13162,12 @@ const adminProductsView = {
             </button>
           </div>
         </div>
-
         <!-- Filter & Search Toolbar -->
         <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
           <div class="w-full md:w-80 relative">
             <input type="text" id="products-search-input" value="${this.searchQuery}" placeholder="Buscar por SKU, nombre, modelo..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
             <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </div>
-
           <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <span class="text-neutral-500 text-[11px] font-semibold">Categoría:</span>
             <select id="products-category-filter" class="px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-800 focus:outline-none focus:bg-white focus:border-red-500">
@@ -14471,7 +13178,6 @@ const adminProductsView = {
             </select>
           </div>
         </div>
-
         <!-- Products Table -->
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
@@ -14499,7 +13205,6 @@ const adminProductsView = {
                   const stock = p.stock !== undefined ? p.stock : 24;
                   const isLow = stock > 0 && stock <= 5;
                   const isOut = stock === 0;
-
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors group">
                       <td class="px-4 py-3">
@@ -14555,13 +13260,11 @@ const adminProductsView = {
               </tbody>
             </table>
           </div>
-
           <div class="p-4 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
             <span>Mostrando ${filtered.length} de ${products.length} productos registrados</span>
             <span class="text-[11px]">Moneda oficial: Dólares Americanos (USD)</span>
           </div>
         </div>
-
         <!-- Product Modal Container (Hidden) -->
         <div id="product-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
           <div class="w-full max-w-xl rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
@@ -14569,21 +13272,17 @@ const adminProductsView = {
               <h3 id="modal-product-title" class="text-base font-bold text-neutral-900">Nuevo Producto</h3>
               <button id="modal-product-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
             </div>
-
             <form id="product-form" class="space-y-4 text-xs">
               <input type="hidden" id="prod-id" />
-
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="sm:col-span-2">
                   <label class="block font-semibold text-neutral-700 mb-1">Nombre del Producto / Equipo *</label>
                   <input type="text" id="prod-name" required placeholder="Ej: Detector Térmico Analógico DTD-210" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
                 </div>
-
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">SKU / Código *</label>
                   <input type="text" id="prod-sku" required placeholder="DET-DTD210" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
                 </div>
-
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">Marca *</label>
                   <select id="prod-brand" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
@@ -14594,24 +13293,20 @@ const adminProductsView = {
                     <option value="Kidde">Kidde</option>
                   </select>
                 </div>
-
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">Categoría *</label>
                   <select id="prod-category" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
                     ${ONFIRE_DATA.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
                   </select>
                 </div>
-
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">Precio Unitario ($ USD) *</label>
                   <input type="number" step="0.01" id="prod-price" required placeholder="65.00" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
                 </div>
-
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">Stock Inicial *</label>
                   <input type="number" id="prod-stock" required value="20" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
                 </div>
-
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto (Preset o Subir)</label>
                   <select id="prod-img" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
@@ -14625,7 +13320,6 @@ const adminProductsView = {
                   <input type="text" id="prod-img-custom" placeholder="O ruta/URL subida (ej: uploads/products/...)" class="w-full mt-1.5 px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-[11px]" />
                   <input type="file" id="prod-img-file" accept=".jpg,.jpeg,.png,.webp,.svg" class="w-full mt-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-500" />
                 </div>
-
                 <div class="sm:col-span-2">
                   <label class="block font-semibold text-neutral-700 mb-1">Ficha Técnica PDF (Opcional)</label>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -14633,18 +13327,15 @@ const adminProductsView = {
                     <input type="file" id="prod-datasheet-file" accept=".pdf" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-red-600 file:text-white file:font-semibold text-neutral-500" />
                   </div>
                 </div>
-
                 <div class="sm:col-span-2">
                   <label class="block font-semibold text-neutral-700 mb-1">Descripción Técnica Breve</label>
                   <textarea id="prod-desc" rows="3" placeholder="Dispositivo certificado bajo normativa EN54..." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs"></textarea>
                 </div>
-
                 <div class="sm:col-span-2 flex items-center gap-2">
                   <input type="checkbox" id="prod-featured" class="rounded border-neutral-300 text-red-600 focus:ring-0" />
                   <label for="prod-featured" class="text-neutral-700 font-semibold cursor-pointer">Destacar en la página de inicio (Home)</label>
                 </div>
               </div>
-
               <div class="pt-4 border-t border-neutral-100 flex items-center justify-end gap-2">
                 <button type="button" id="modal-cancel-btn" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold text-xs">
                   Cancelar
@@ -14656,23 +13347,16 @@ const adminProductsView = {
             </form>
           </div>
         </div>
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'productos');
   },
-
   mount() {
     adminLayout.mount();
-
-    // Check if opened with action=new
     const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
     if (urlParams.get('action') === 'new') {
       this.openProductModal();
     }
-
-    // Search input
     const searchInput = document.getElementById('products-search-input');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
@@ -14680,8 +13364,6 @@ const adminProductsView = {
         this.reload();
       });
     }
-
-    // Category filter
     const catFilter = document.getElementById('products-category-filter');
     if (catFilter) {
       catFilter.addEventListener('change', (e) => {
@@ -14689,14 +13371,10 @@ const adminProductsView = {
         this.reload();
       });
     }
-
-    // New product button
     const newBtn = document.getElementById('btn-new-product');
     if (newBtn) {
       newBtn.addEventListener('click', () => this.openProductModal());
     }
-
-    // Export CSV
     const exportBtn = document.getElementById('btn-export-products');
     if (exportBtn) {
       exportBtn.addEventListener('click', () => {
@@ -14713,8 +13391,6 @@ const adminProductsView = {
         });
       });
     }
-
-    // Edit product buttons
     document.querySelectorAll('[data-edit-prod]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-edit-prod');
@@ -14722,8 +13398,6 @@ const adminProductsView = {
         if (prod) this.openProductModal(prod);
       });
     });
-
-    // Delete product buttons
     document.querySelectorAll('[data-delete-prod]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-delete-prod');
@@ -14739,17 +13413,13 @@ const adminProductsView = {
         }
       });
     });
-
-    // Modal close & form submission
     const modalBackdrop = document.getElementById('product-modal-backdrop');
     const modalClose = document.getElementById('modal-product-close');
     const modalCancel = document.getElementById('modal-cancel-btn');
     const form = document.getElementById('product-form');
-
     const closeModal = () => modalBackdrop && modalBackdrop.classList.add('hidden');
     if (modalClose) modalClose.addEventListener('click', closeModal);
     if (modalCancel) modalCancel.addEventListener('click', closeModal);
-
     if (form) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -14767,7 +13437,6 @@ const adminProductsView = {
         const dsFileInput = document.getElementById('prod-datasheet-file');
         const desc = document.getElementById('prod-desc').value;
         const featured = document.getElementById('prod-featured').checked;
-
         let finalImg = imgCustom || imgPreset;
         if (imgFileInput && imgFileInput.files && imgFileInput.files[0]) {
           try {
@@ -14778,7 +13447,6 @@ const adminProductsView = {
             return;
           }
         }
-
         let finalDatasheet = dsUrlInput?.value.trim() || '';
         if (dsFileInput && dsFileInput.files && dsFileInput.files[0]) {
           try {
@@ -14789,12 +13457,10 @@ const adminProductsView = {
             return;
           }
         }
-
         const catObj = ONFIRE_DATA.categories.find(c => c.id === category || c.name === category);
         const rawPrice = document.getElementById('prod-price').value;
         const parsedPrice = rawPrice !== '' ? parseFloat(rawPrice) : null;
         const finalPrice = (parsedPrice !== null && !Number.isNaN(parsedPrice) && parsedPrice > 0) ? parsedPrice : null;
-
         const prodData = {
           name,
           sku,
@@ -14809,25 +13475,20 @@ const adminProductsView = {
           description: desc,
           featured
         };
-
         if (id) {
           prodData.id = id;
         }
-
         store.saveProduct(prodData);
         closeModal();
-
         toast.show({
           title: id ? "Producto actualizado" : "Producto creado",
           message: `El producto '${name}' ha sido guardado exitosamente.`,
           type: "success"
         });
-
         this.reload();
       });
     }
   },
-
   openProductModal(prod = null) {
     const backdrop = document.getElementById('product-modal-backdrop');
     const title = document.getElementById('modal-product-title');
@@ -14845,11 +13506,9 @@ const adminProductsView = {
     const dsFileInput = document.getElementById('prod-datasheet-file');
     const descInput = document.getElementById('prod-desc');
     const featInput = document.getElementById('prod-featured');
-
     if (!backdrop) return;
     if (imgFileInput) imgFileInput.value = '';
     if (dsFileInput) dsFileInput.value = '';
-
     if (prod) {
       title.textContent = `Editar Producto: ${prod.name}`;
       idInput.value = prod.id;
@@ -14882,10 +13541,8 @@ const adminProductsView = {
       descInput.value = 'Equipo certificado para protección contra incendios en Guayaquil.';
       featInput.checked = false;
     }
-
     backdrop.classList.remove('hidden');
   },
-
   reload() {
     const app = document.getElementById('app');
     if (app) {
@@ -14894,24 +13551,10 @@ const adminProductsView = {
     }
   }
 };
-
-
-// ==================== js/views/adminQuotesView.js ====================
-
-/**
- * ONFIRE - GESTIÓN DE COTIZACIONES Y PIPELINE KANBAN (ADMIN)
- * Tablero comercial interactivo, seguimiento de oportunidades y detalles con WhatsApp
- */
-
-
-
-
-
 const adminQuotesView = {
-  viewMode: 'kanban', // 'kanban' o 'table'
+  viewMode: 'kanban',
   searchQuery: '',
   activeQuote: null,
-
   stages: [
     { id: 'nueva', label: '1. Nueva Solicitud', color: 'border-amber-200 bg-amber-50 text-amber-700' },
     { id: 'evaluacion', label: '2. Evaluación Técnica', color: 'border-blue-200 bg-blue-50 text-blue-700' },
@@ -14920,10 +13563,8 @@ const adminQuotesView = {
     { id: 'ganada', label: '5. Ganada / Aprobada', color: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
     { id: 'declinada', label: '6. Declinada', color: 'border-red-200 bg-red-50 text-red-700' }
   ],
-
   render() {
     const quotes = store.getQuotes();
-
     const filtered = quotes.filter(q => {
       if (!this.searchQuery) return true;
       const s = this.searchQuery.toLowerCase();
@@ -14934,17 +13575,14 @@ const adminQuotesView = {
         clientName.toLowerCase().includes(s) ||
         reqText.toLowerCase().includes(s);
     });
-
     const totalValue = quotes.reduce((acc, q) => acc + (q.estimatedValue || 0), 0);
     const wonQuotesCount = quotes.filter(q => q.stage === 'ganada').length;
     const closedQuotesCount = quotes.filter(q => q.stage === 'ganada' || q.stage === 'declinada').length;
     const closeRate = closedQuotesCount > 0
       ? Math.round((wonQuotesCount / closedQuotesCount) * 1000) / 10
       : (quotes.length > 0 ? Math.round((wonQuotesCount / quotes.length) * 1000) / 10 : 0);
-
     const contentHtml = `
       <div class="space-y-6">
-        
         <!-- Header & Action Row -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -14956,7 +13594,6 @@ const adminQuotesView = {
             </div>
             <p class="text-xs text-neutral-500">Embudo comercial para proyectos contra incendios y venta técnica en Guayaquil.</p>
           </div>
-
           <div class="flex items-center gap-2">
             <div class="flex items-center bg-white border border-neutral-200 p-1 rounded-xl text-xs shadow-xs">
               <button id="btn-view-kanban" class="px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 transition-all ${this.viewMode === 'kanban' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
@@ -14968,13 +13605,11 @@ const adminQuotesView = {
                 <span>Tabla</span>
               </button>
             </div>
-
             <button id="btn-new-quote" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
               <span>+ Nueva Cotización</span>
             </button>
           </div>
         </div>
-
         <!-- Summary KPI Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
@@ -14998,7 +13633,6 @@ const adminQuotesView = {
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">${closeRate}%</span>
           </div>
         </div>
-
         <!-- Filter / Search input -->
         <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between gap-3 text-xs">
           <div class="w-full sm:w-80 relative">
@@ -15007,33 +13641,26 @@ const adminQuotesView = {
           </div>
           <span class="text-neutral-500 text-[11px] hidden sm:block">Haz clic en la tarjeta o flecha para avanzar de etapa comercial</span>
         </div>
-
         <!-- VIEW MODE CONTENT -->
         ${this.viewMode === 'kanban' ? this.renderKanbanView(filtered) : this.renderTableView(filtered)}
-
         <!-- Quote Detail / Edit Modal -->
         <div id="quote-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
           <div id="quote-modal-content" class="w-full max-w-2xl rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
             <!-- Modal loaded dynamically -->
           </div>
         </div>
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'cotizaciones');
   },
-
   renderKanbanView(quotes) {
     return `
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-start overflow-x-auto pb-4">
         ${this.stages.map(st => {
           const stageQuotes = quotes.filter(q => (q.stage || 'nueva') === st.id);
           const stageTotal = stageQuotes.reduce((acc, q) => acc + (q.estimatedValue || 0), 0);
-
           return `
             <div class="rounded-2xl bg-[#f8fafc] border border-neutral-200/90 flex flex-col min-h-[460px]">
-              
               <!-- Column Header -->
               <div class="p-3 border-b border-neutral-200/80 flex items-center justify-between bg-white rounded-t-2xl">
                 <div>
@@ -15044,7 +13671,6 @@ const adminQuotesView = {
                   ${stageQuotes.length}
                 </span>
               </div>
-
               <!-- Cards Container -->
               <div class="p-2.5 space-y-2.5 flex-1 overflow-y-auto max-h-[600px]">
                 ${stageQuotes.length === 0 ? `
@@ -15055,23 +13681,19 @@ const adminQuotesView = {
                   const clientName = q.client || q.contact || 'Contacto Registrado';
                   const reqText = q.description || q.solution || q.requirement || 'Sistema de detección y extinción';
                   const phoneClean = (q.phone || '0987654321').replace(/[^0-9]/g, '');
-
                   return `
                   <div data-quote-card="${q.code}" class="p-3 rounded-xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs space-y-2.5 cursor-pointer hover:shadow-md transition-all group">
                     <div class="flex items-center justify-between text-[11px]">
                       <span class="font-mono font-bold text-orange-600">#${q.code}</span>
                       <span class="text-neutral-400 text-[10px]">${(q.date || '').split(' ')[0]}</span>
                     </div>
-
                     <div>
                       <h4 class="text-xs font-bold text-neutral-900 group-hover:text-red-600 transition-colors line-clamp-1">${q.company}</h4>
                       <p class="text-[10px] text-neutral-500 line-clamp-1">${clientName} · ${q.city || 'Guayaquil'}</p>
                     </div>
-
                     <div class="p-2 rounded-lg bg-[#f4f5f7] text-[10px] text-neutral-600 line-clamp-2">
                       ${reqText}
                     </div>
-
                     <div class="flex items-center justify-between pt-2 border-t border-neutral-100 text-[11px]">
                       <span class="font-bold text-neutral-900 font-mono">$${(q.estimatedValue || 0).toLocaleString('en-US')}</span>
                       <div class="flex items-center gap-1">
@@ -15087,14 +13709,12 @@ const adminQuotesView = {
                   `;
                 }).join('')}
               </div>
-
             </div>
           `;
         }).join('')}
       </div>
     `;
   },
-
   renderTableView(quotes) {
     return `
       <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
@@ -15157,17 +13777,13 @@ const adminQuotesView = {
       </div>
     `;
   },
-
   mount() {
     adminLayout.mount();
-
     // Mode switchers
     const btnKanban = document.getElementById('btn-view-kanban');
     const btnTable = document.getElementById('btn-view-table');
-
     if (btnKanban) btnKanban.addEventListener('click', () => { this.viewMode = 'kanban'; this.reload(); });
     if (btnTable) btnTable.addEventListener('click', () => { this.viewMode = 'table'; this.reload(); });
-
     // Search input
     const searchInput = document.getElementById('quotes-search-input');
     if (searchInput) {
@@ -15176,7 +13792,6 @@ const adminQuotesView = {
         this.reload();
       });
     }
-
     // Advance Stage button in Kanban cards
     document.querySelectorAll('[data-advance-quote]').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -15185,7 +13800,6 @@ const adminQuotesView = {
         this.advanceQuoteStage(code);
       });
     });
-
     // Card click -> Open Detail Modal
     document.querySelectorAll('[data-quote-card]').forEach(card => {
       card.addEventListener('click', () => {
@@ -15195,7 +13809,6 @@ const adminQuotesView = {
         if (found) this.openQuoteModal(found);
       });
     });
-
     // New quote quick button
     const newBtn = document.getElementById('btn-new-quote');
     if (newBtn) {
@@ -15233,16 +13846,13 @@ const adminQuotesView = {
       }
     }
   },
-
   advanceQuoteStage(code) {
     const quotes = store.getQuotes();
     const q = quotes.find(item => item.code === code);
     if (!q) return;
-
     const currentIdx = this.stages.findIndex(st => st.id === (q.stage || 'nueva'));
     const nextIdx = (currentIdx + 1) % this.stages.length;
     const nextStage = this.stages[nextIdx];
-
     store.updateQuoteStatus(code, nextStage.label, nextStage.id);
     toast.show({
       title: "Etapa actualizada",
@@ -15251,12 +13861,10 @@ const adminQuotesView = {
     });
     this.reload();
   },
-
   openQuoteModal(q) {
     const backdrop = document.getElementById('quote-modal-backdrop');
     const container = document.getElementById('quote-modal-content');
     if (!backdrop || !container) return;
-
     container.innerHTML = `
       <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
         <div>
@@ -15265,7 +13873,6 @@ const adminQuotesView = {
         </div>
         <button id="modal-quote-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
       </div>
-
       <div class="grid grid-cols-2 gap-4 text-xs">
         <div>
           <span class="text-neutral-400 block">Contacto:</span>
@@ -15291,12 +13898,11 @@ const adminQuotesView = {
           ${q.attachmentName ? `
             <div class="mt-2 flex items-center justify-between p-2.5 rounded-xl bg-white border border-neutral-200">
               <span class="text-[11px] text-neutral-700 font-medium truncate inline-flex items-center gap-1.5">${adminIcon('paperclip', 'w-3.5 h-3.5 text-neutral-500')} ${store.escapeHtml(q.attachmentName)}</span>
-              ${q.attachmentUrl ? `<a href="${store.safeUrl(q.attachmentUrl, '#')}" target="_blank" class="text-[11px] font-bold text-red-600 hover:underline flex-shrink-0 ml-2">Descargar archivo ↗</a>` : '<span class="text-[10px] text-neutral-400">Adjunto local</span>'}
+              ${q.attachmentUrl ? `<a href="${store.protectedMediaUrl(q.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-red-600 hover:underline flex-shrink-0 ml-2">Descargar archivo ↗</a>` : '<span class="text-[10px] text-neutral-400">Adjunto local</span>'}
             </div>
           ` : ''}
         </div>
       </div>
-
       <!-- Stage Selector -->
       <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
         <span class="font-bold text-neutral-900">Etapa comercial:</span>
@@ -15306,7 +13912,6 @@ const adminQuotesView = {
           `).join('')}
         </select>
       </div>
-
       <!-- Notes Timeline -->
       <div class="space-y-2 text-xs">
         <span class="font-bold text-neutral-900 block">Bitácora de Seguimiento &amp; Notas:</span>
@@ -15321,7 +13926,6 @@ const adminQuotesView = {
             </div>
           `).join('')}
         </div>
-
         <!-- Add note input -->
         <div class="flex gap-2 pt-2">
           <input type="text" id="modal-new-note" placeholder="Agregar nota de seguimiento..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
@@ -15330,7 +13934,6 @@ const adminQuotesView = {
           </button>
         </div>
       </div>
-
       <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
         <a href="https://wa.me/${q.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.contact || q.client || 'Cliente')},%20te%20escribimos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5">
           ${adminIcon('chat', 'w-3.5 h-3.5')}
@@ -15341,15 +13944,12 @@ const adminQuotesView = {
         </button>
       </div>
     `;
-
     backdrop.classList.remove('hidden');
-
     // Close listener
     const closeBtn = document.getElementById('modal-quote-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
     }
-
     // Save stage change
     const stageSelect = document.getElementById('modal-stage-select');
     const saveBtn = document.getElementById('modal-save-quote-btn');
@@ -15367,7 +13967,6 @@ const adminQuotesView = {
         this.reload();
       });
     }
-
     // Add note
     const noteBtn = document.getElementById('modal-add-note-btn');
     const noteInput = document.getElementById('modal-new-note');
@@ -15384,7 +13983,6 @@ const adminQuotesView = {
       });
     }
   },
-
   reload() {
     const app = document.getElementById('app');
     if (app) {
@@ -15393,27 +13991,16 @@ const adminQuotesView = {
     }
   }
 };
-
-
 // ==================== js/views/adminOrdersView.js ====================
-
 /**
  * ONFIRE - GESTIÓN DE PEDIDOS Y FACTURACIÓN (ADMIN)
  * Seguimiento de órdenes online, estados de despacho, comprobantes SRI y detalle de clientes
  */
-
-
-
-
-
-
 const adminOrdersView = {
   currentStatusFilter: 'all',
   searchQuery: '',
-
   render() {
     const orders = store.getOrders();
-
     const filtered = orders.filter(o => {
       const matchStatus = this.currentStatusFilter === 'all' || o.status === this.currentStatusFilter;
       const matchSearch = !this.searchQuery ||
@@ -15423,12 +14010,9 @@ const adminOrdersView = {
         (o.customer.company && o.customer.company.toLowerCase().includes(this.searchQuery.toLowerCase()));
       return matchStatus && matchSearch;
     });
-
     const totalSales = orders.reduce((acc, o) => acc + (o.total || 0), 0);
-
     const contentHtml = `
       <div class="space-y-6">
-        
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -15440,7 +14024,6 @@ const adminOrdersView = {
             </div>
             <p class="text-xs text-neutral-500">Control de compras en línea, despachos en Guayaquil / nivel nacional y facturación SRI.</p>
           </div>
-
           <div class="flex items-center gap-2">
             <button id="btn-export-orders" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
@@ -15448,7 +14031,6 @@ const adminOrdersView = {
             </button>
           </div>
         </div>
-
         <!-- KPI Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
@@ -15474,14 +14056,12 @@ const adminOrdersView = {
             </span>
           </div>
         </div>
-
         <!-- Filter & Search Toolbar -->
         <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
           <div class="w-full md:w-80 relative">
             <input type="text" id="orders-search-input" value="${this.searchQuery}" placeholder="Buscar por # pedido, cliente, empresa..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
             <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </div>
-
           <div class="flex items-center gap-1.5 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200 text-xs overflow-x-auto w-full md:w-auto">
             ${['all', 'Preparando', 'Enviado', 'Entregado'].map(st => `
               <button data-order-status-filter="${st}" class="px-3 py-1.5 rounded-lg font-bold transition-all ${
@@ -15494,7 +14074,6 @@ const adminOrdersView = {
             `).join('')}
           </div>
         </div>
-
         <!-- Orders Table -->
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
@@ -15519,7 +14098,6 @@ const adminOrdersView = {
                     'Entregado': 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     'Cancelado': 'bg-red-50 text-red-700 border-red-200'
                   };
-
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors">
                       <td class="px-4 py-3 font-mono font-bold text-red-600">
@@ -15559,23 +14137,18 @@ const adminOrdersView = {
             </table>
           </div>
         </div>
-
         <!-- Order Detail Modal -->
         <div id="order-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
           <div id="order-modal-content" class="w-full max-w-xl rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
             <!-- Dynamic Modal Content -->
           </div>
         </div>
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'pedidos');
   },
-
   mount() {
     adminLayout.mount();
-
     // Status filter buttons
     document.querySelectorAll('[data-order-status-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -15583,7 +14156,6 @@ const adminOrdersView = {
         this.reload();
       });
     });
-
     // Search input
     const search = document.getElementById('orders-search-input');
     if (search) {
@@ -15592,7 +14164,6 @@ const adminOrdersView = {
         this.reload();
       });
     }
-
     // View Order Detail
     document.querySelectorAll('[data-view-order]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -15602,7 +14173,6 @@ const adminOrdersView = {
         if (found) this.openOrderDetailModal(found);
       });
     });
-
     // Export button
     const exportBtn = document.getElementById('btn-export-orders');
     if (exportBtn) {
@@ -15632,12 +14202,10 @@ const adminOrdersView = {
       });
     }
   },
-
   openOrderDetailModal(o) {
     const backdrop = document.getElementById('order-modal-backdrop');
     const container = document.getElementById('order-modal-content');
     if (!backdrop || !container) return;
-
     container.innerHTML = `
       <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
         <div>
@@ -15646,7 +14214,6 @@ const adminOrdersView = {
         </div>
         <button id="modal-order-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
       </div>
-
       <!-- Order Status Changer -->
       <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
         <div>
@@ -15660,7 +14227,6 @@ const adminOrdersView = {
           <option value="Cancelado" ${o.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
         </select>
       </div>
-
       <!-- Products in Order -->
       <div class="space-y-2 text-xs">
         <span class="font-bold text-neutral-900 block">Equipos Comprados:</span>
@@ -15676,7 +14242,6 @@ const adminOrdersView = {
           `).join('')}
         </div>
       </div>
-
       <!-- Financial Totals -->
       <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs space-y-1">
         <div class="flex justify-between text-neutral-500">
@@ -15692,7 +14257,6 @@ const adminOrdersView = {
           <span class="text-emerald-600 font-mono">$${(o.total || 0).toFixed(2)} USD</span>
         </div>
       </div>
-
       <!-- Customer & Shipping Data -->
       <div class="grid grid-cols-2 gap-3 text-xs">
         <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200">
@@ -15706,7 +14270,6 @@ const adminOrdersView = {
           <p class="text-neutral-500 text-[11px] line-clamp-2">${o.shipping.address || 'Retiro en Bodega'}</p>
         </div>
       </div>
-
       <div class="pt-4 border-t border-neutral-100 flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2">
           <button id="modal-print-invoice" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold inline-flex items-center gap-1.5">
@@ -15714,7 +14277,7 @@ const adminOrdersView = {
             <span>Ver Factura SRI</span>
           </button>
           ${o.receiptUrl ? `
-            <a href="${store.safeUrl(o.receiptUrl, '#')}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+            <a href="${store.protectedMediaUrl(o.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
               ${adminIcon('paperclip', 'w-3.5 h-3.5')}
               <span>Ver Comprobante</span>
             </a>
@@ -15725,12 +14288,9 @@ const adminOrdersView = {
         </button>
       </div>
     `;
-
     backdrop.classList.remove('hidden');
-
     const closeBtn = document.getElementById('modal-order-close');
     if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
-
     const saveBtn = document.getElementById('modal-save-order-status');
     const select = document.getElementById('modal-order-status-select');
     if (saveBtn && select) {
@@ -15745,7 +14305,6 @@ const adminOrdersView = {
         this.reload();
       });
     }
-
     const printBtn = document.getElementById('modal-print-invoice');
     if (printBtn) {
       printBtn.addEventListener('click', async () => {
@@ -15771,7 +14330,6 @@ const adminOrdersView = {
       });
     }
   },
-
   openSriRidePreview(data) {
     const { order, company, sri, xml } = data;
     const esc = (s) => store.escapeHtml(String(s || ''));
@@ -15780,7 +14338,6 @@ const adminOrdersView = {
       toast.show({ title: "Ventana bloqueada", message: "Permite ventanas emergentes para ver el RIDE SRI.", type: "info" });
       return;
     }
-
     const itemsRows = (order.items || []).map(i => `
       <tr>
         <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-family:monospace;">${esc(i.id)}</td>
@@ -15790,7 +14347,6 @@ const adminOrdersView = {
         <td style="padding:8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:bold;">$${(Number(i.price || 0) * Number(i.quantity || 1)).toFixed(2)}</td>
       </tr>
     `).join('');
-
     const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>RIDE SRI ${esc(sri.sequential)}</title>
       <style>
         body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:24px;color:#111827;font-size:12px;}
@@ -15849,12 +14405,10 @@ const adminOrdersView = {
           a.click();
         });
       </script></body></html>`;
-
     win.document.open();
     win.document.write(html);
     win.document.close();
   },
-
   reload() {
     const app = document.getElementById('app');
     if (app) {
@@ -15863,26 +14417,11 @@ const adminOrdersView = {
     }
   }
 };
-
-
-// ==================== js/views/adminCustomersView.js ====================
-
-/**
- * ONFIRE - GESTIÓN DE CLIENTES 360° (ADMIN)
- * Directorio de clientes corporativos, historial de compras, cotizaciones y perfiles de cuenta
- */
-
-
-
-
-
 const adminCustomersView = {
   searchQuery: '',
   _skipNextSync: false,
-
   render() {
     const customers = store.getCustomers();
-
     const filtered = customers.filter(c => {
       if (!this.searchQuery) return true;
       const s = this.searchQuery.toLowerCase();
@@ -15891,10 +14430,8 @@ const adminCustomersView = {
         c.email.toLowerCase().includes(s) ||
         c.city.toLowerCase().includes(s);
     });
-
     const contentHtml = `
       <div class="space-y-6">
-        
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -15906,7 +14443,6 @@ const adminCustomersView = {
             </div>
             <p class="text-xs text-neutral-500">Visión 360° de empresas compradoras, instaladores certificados y clientes finales.</p>
           </div>
-
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-sync-customers-crm" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs" title="Sincronizar contactos en tiempo real con HubSpot CRM">
               ${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500')}
@@ -15921,7 +14457,6 @@ const adminCustomersView = {
             </button>
           </div>
         </div>
-
         <!-- Search Bar -->
         <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between gap-3 text-xs">
           <div class="w-full sm:w-80 relative">
@@ -15930,7 +14465,6 @@ const adminCustomersView = {
           </div>
           <span class="text-neutral-500 text-[11px] hidden sm:block">Total acumulado: $${customers.reduce((a,c) => a + (c.totalSpent||0), 0).toLocaleString('en-US')} USD</span>
         </div>
-
         <!-- Table -->
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
@@ -15992,23 +14526,18 @@ const adminCustomersView = {
             </table>
           </div>
         </div>
-
         <!-- Customer Modal Backdrop -->
         <div id="customer-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
           <div id="customer-modal-content" class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
             <!-- Modal loaded dynamically -->
           </div>
         </div>
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'clientes');
   },
-
   mount() {
     adminLayout.mount();
-
     const shouldAutoSync = store.isBackendMode && !this._skipNextSync;
     this._skipNextSync = false;
     if (shouldAutoSync) {
@@ -16020,8 +14549,6 @@ const adminCustomersView = {
         }
       });
     }
-
-    // Manual real-time CRM sync
     const syncBtn = document.getElementById('btn-sync-customers-crm');
     if (syncBtn) {
       syncBtn.addEventListener('click', async () => {
@@ -16037,8 +14564,6 @@ const adminCustomersView = {
         syncBtn.innerHTML = origHtml;
       });
     }
-
-    // Search
     const search = document.getElementById('customers-search-input');
     if (search) {
       search.addEventListener('input', (e) => {
@@ -16046,8 +14571,6 @@ const adminCustomersView = {
         this.reload(true);
       });
     }
-
-    // Customer View Modal
     document.querySelectorAll('[data-customer-view]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-customer-view');
@@ -16056,8 +14579,6 @@ const adminCustomersView = {
         if (found) this.openCustomerModal(found);
       });
     });
-
-    // New Customer
     const newBtn = document.getElementById('btn-new-customer');
     if (newBtn) {
       newBtn.addEventListener('click', () => {
@@ -16096,8 +14617,6 @@ const adminCustomersView = {
         setTimeout(() => newBtn.click(), 50);
       }
     }
-
-    // Export contacts
     const expBtn = document.getElementById('btn-export-customers');
     if (expBtn) {
       expBtn.addEventListener('click', () => {
@@ -16111,12 +14630,10 @@ const adminCustomersView = {
       });
     }
   },
-
   openCustomerModal(c) {
     const backdrop = document.getElementById('customer-modal-backdrop');
     const container = document.getElementById('customer-modal-content');
     if (!backdrop || !container) return;
-
     container.innerHTML = `
       <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
         <div>
@@ -16125,7 +14642,6 @@ const adminCustomersView = {
         </div>
         <button id="modal-cust-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
       </div>
-
       <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 grid grid-cols-2 gap-3 text-xs">
         <div>
           <span class="text-neutral-400 block">Empresa:</span>
@@ -16144,7 +14660,6 @@ const adminCustomersView = {
           <span class="text-neutral-900 font-semibold">${c.phone}</span>
         </div>
       </div>
-
       <!-- Financial Summary -->
       <div class="grid grid-cols-3 gap-2 text-center text-xs">
         <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200">
@@ -16160,12 +14675,10 @@ const adminCustomersView = {
           <span class="text-base font-bold text-neutral-900 tabular-nums">$${(c.totalSpent || 0).toFixed(2)}</span>
         </div>
       </div>
-
       <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
         <span class="text-neutral-500 font-bold block mb-1">Notas Comerciales:</span>
         <p class="text-neutral-700 leading-relaxed">${c.notes || 'Sin observaciones registradas.'}</p>
       </div>
-
       <div class="pt-3 border-t border-neutral-100 flex items-center justify-between">
         <a href="https://wa.me/${c.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(c.name)},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5">
           ${adminIcon('chat', 'w-3.5 h-3.5')}
@@ -16176,15 +14689,12 @@ const adminCustomersView = {
         </button>
       </div>
     `;
-
     backdrop.classList.remove('hidden');
-
     const closeBtn = document.getElementById('modal-cust-close');
     const doneBtn = document.getElementById('modal-cust-done');
     if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
     if (doneBtn) doneBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
   },
-
   reload(skipSync = false) {
     this._skipNextSync = skipSync;
     const app = document.getElementById('app');
@@ -16194,25 +14704,10 @@ const adminCustomersView = {
     }
   }
 };
-
-
-// ==================== js/views/adminInventoryView.js ====================
-
-/**
- * ONFIRE - GESTIÓN DE INVENTARIO Y BODEGAS (ADMIN)
- * Control de stock en Guayaquil / Bodega Daule, alertas de existencias mínimas y ajustes rápidos
- */
-
-
-
-
-
 const adminInventoryView = {
-  currentWarehouse: 'all', // 'all', 'gye', 'daule'
-
+  currentWarehouse: 'all',
   render() {
     const products = store.getProducts();
-
     const lowStock = products.filter(p => (p.stock || 20) <= 5);
     const totalUnits = products.reduce((acc, p) => {
       const s = p.stock !== undefined ? p.stock : 20;
@@ -16227,10 +14722,8 @@ const adminInventoryView = {
       const unitCount = this.currentWarehouse === 'gye' ? gye : this.currentWarehouse === 'daule' ? daule : s;
       return acc + (unitCount * (p.price != null ? p.price : 120));
     }, 0);
-
     const contentHtml = `
       <div class="space-y-6">
-        
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -16242,7 +14735,6 @@ const adminInventoryView = {
             </div>
             <p class="text-xs text-neutral-500">Control de existencias físicas para proyectos y reposición inmediata de equipamiento contra incendios.</p>
           </div>
-
           <div class="flex items-center gap-2">
             <button id="btn-sync-inventory" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
               ${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500')}
@@ -16250,7 +14742,6 @@ const adminInventoryView = {
             </button>
           </div>
         </div>
-
         <!-- KPI Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
@@ -16270,7 +14761,6 @@ const adminInventoryView = {
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">2 Bodegas</span>
           </div>
         </div>
-
         <!-- Warehouse Tabs -->
         <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-neutral-200/80 text-xs w-fit shadow-xs">
           <button data-wh="all" class="wh-tab px-3.5 py-1.5 rounded-xl font-bold transition-all ${this.currentWarehouse === 'all' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
@@ -16285,7 +14775,6 @@ const adminInventoryView = {
             <span>Bodega Parque Logístico Daule</span>
           </button>
         </div>
-
         <!-- Inventory Table -->
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
@@ -16308,7 +14797,6 @@ const adminInventoryView = {
                   const gyeStock = Math.ceil(stockTotal * 0.65);
                   const dauleStock = stockTotal - gyeStock;
                   const activeStock = this.currentWarehouse === 'gye' ? gyeStock : this.currentWarehouse === 'daule' ? dauleStock : stockTotal;
-
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors">
                       <td class="px-4 py-3 font-mono font-bold text-neutral-700">
@@ -16346,25 +14834,18 @@ const adminInventoryView = {
             </table>
           </div>
         </div>
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'inventario');
   },
-
   mount() {
     adminLayout.mount();
-
-    // Warehouse tab switchers
     document.querySelectorAll('.wh-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         this.currentWarehouse = btn.getAttribute('data-wh');
         this.reload();
       });
     });
-
-    // Stock adjust buttons
     document.querySelectorAll('[data-adjust-stock]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-adjust-stock');
@@ -16384,8 +14865,6 @@ const adminInventoryView = {
         }
       });
     });
-
-    // Sync button
     const syncBtn = document.getElementById('btn-sync-inventory');
     if (syncBtn) {
       syncBtn.addEventListener('click', () => {
@@ -16397,7 +14876,6 @@ const adminInventoryView = {
       });
     }
   },
-
   reload() {
     const app = document.getElementById('app');
     if (app) {
@@ -16406,26 +14884,11 @@ const adminInventoryView = {
     }
   }
 };
-
-
-// ==================== js/views/adminTrainingsView.js ====================
-
-/**
- * ONFIRE - GESTIÓN DE CAPACITACIONES TÉCNICAS (ADMIN)
- * Administración de cursos y jornadas, inscritos reales y edición
- */
-
-
-
-
-
 const adminTrainingsView = {
   render() {
     const trainings = store.getTrainings();
-
     const contentHtml = `
       <div class="space-y-6">
-        
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -16437,14 +14900,12 @@ const adminTrainingsView = {
             </div>
             <p class="text-xs text-neutral-500">Jornadas técnicas presenciales en Guayaquil y talleres online para ingenieros e instaladores.</p>
           </div>
-
           <div class="flex items-center gap-2">
             <button id="btn-new-training" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
               + Nueva Jornada
             </button>
           </div>
         </div>
-
         <!-- Trainings Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           ${trainings.map(t => {
@@ -16460,11 +14921,9 @@ const adminTrainingsView = {
                     </span>
                     <span class="text-xs font-mono font-bold text-emerald-600">${store.escapeHtml(priceLabel)}</span>
                   </div>
-
                   <h3 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(t.title)}</h3>
                   <p class="text-xs text-neutral-500 line-clamp-2">${store.escapeHtml(t.summary || t.description || t.targetAudience || 'Formación técnica especializada para profesionales.')}</p>
                 </div>
-
                 <div class="pt-3 border-t border-neutral-100 space-y-2 text-xs">
                   <div class="flex justify-between text-neutral-500">
                     <span>Fecha:</span>
@@ -16487,32 +14946,24 @@ const adminTrainingsView = {
             `;
           }).join('')}
         </div>
-
         <!-- Training Modal Backdrop -->
         <div id="training-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
           <div id="training-modal-content" class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900">
             <!-- Modal Content -->
           </div>
         </div>
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'capacitaciones');
   },
-
   mount() {
     adminLayout.mount();
-
-    // View attendees
     document.querySelectorAll('[data-view-attendees]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-view-attendees');
         this.openAttendeesModal(id);
       });
     });
-
-    // Edit training
     document.querySelectorAll('[data-edit-training]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-edit-training');
@@ -16527,8 +14978,6 @@ const adminTrainingsView = {
         this.reload();
       });
     });
-
-    // New Training
     const newBtn = document.getElementById('btn-new-training');
     if (newBtn) {
       newBtn.addEventListener('click', () => {
@@ -16558,12 +15007,10 @@ const adminTrainingsView = {
       }
     }
   },
-
   async openAttendeesModal(trainingId) {
     const backdrop = document.getElementById('training-modal-backdrop');
     const container = document.getElementById('training-modal-content');
     if (!backdrop || !container) return;
-
     let attendees = [];
     if (store.isBackendMode) {
       try {
@@ -16572,7 +15019,6 @@ const adminTrainingsView = {
         attendees = [];
       }
     }
-
     container.innerHTML = `
       <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
         <div>
@@ -16581,7 +15027,6 @@ const adminTrainingsView = {
         </div>
         <button id="modal-train-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
       </div>
-
       <div class="space-y-2 max-h-60 overflow-y-auto text-xs">
         ${attendees.length > 0 ? attendees.map(a => `
           <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between gap-2">
@@ -16599,7 +15044,6 @@ const adminTrainingsView = {
           </div>
         `}
       </div>
-
       <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs">
         <button id="btn-export-attendees" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold inline-flex items-center gap-1.5">
           ${adminIcon('download', 'w-3.5 h-3.5')}
@@ -16610,13 +15054,10 @@ const adminTrainingsView = {
         </button>
       </div>
     `;
-
     backdrop.classList.remove('hidden');
-
     const closeBtn = document.getElementById('modal-train-close');
     const doneBtn = document.getElementById('modal-train-done');
     const expBtn = document.getElementById('btn-export-attendees');
-
     if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
     if (doneBtn) doneBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
     if (expBtn) expBtn.addEventListener('click', () => {
@@ -16628,7 +15069,6 @@ const adminTrainingsView = {
       toast.show({ title: "Asistencia descargada", message: "Archivo CSV exportado correctamente.", type: "success" });
     });
   },
-
   reload() {
     const app = document.getElementById('app');
     if (app) {
@@ -16637,27 +15077,11 @@ const adminTrainingsView = {
     }
   }
 };
-
-
-// ==================== js/views/adminIntegrationsView.js ====================
-
-/**
- * ONFIRE - CENTRO DE INTEGRACIONES (ADMIN)
- * Conexión nativa con HubSpot CRM, WhatsApp Cloud API, SRI Facturación Electrónica y PayPhone
- */
-
-
-
-
-
-
-
 const adminIntegrationsView = {
   render() {
     const quotesCount = store.getQuotes().length;
     const contentHtml = `
       <div class="space-y-6">
-        
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -16669,16 +15093,13 @@ const adminIntegrationsView = {
             </div>
             <p class="text-xs text-neutral-500">APIs externas, sincronización automática de oportunidades comerciales y facturación tributaria.</p>
           </div>
-
           <button id="btn-sync-all-integrations" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs shadow-xs inline-flex items-center gap-2 transition-colors">
             ${adminIcon('refresh', 'w-3.5 h-3.5')}
             <span>Sincronizar Todo</span>
           </button>
         </div>
-
         <!-- Integrations Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
           <!-- 1. HUBSPOT CRM -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2">
@@ -16701,7 +15122,6 @@ const adminIntegrationsView = {
                 <span>Configurar</span>
               </button>
             </div>
-
             <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
               <div class="flex justify-between text-neutral-500">
                 <span>Estado de API:</span>
@@ -16720,7 +15140,6 @@ const adminIntegrationsView = {
                 <span id="hubspot-last-sync" class="text-neutral-700 font-mono">—</span>
               </div>
             </div>
-
             <!-- Panel de configuración Token HubSpot -->
             <form id="hubspot-config-form" class="hidden p-3.5 rounded-xl bg-orange-50/60 border border-orange-200/80 space-y-3">
               <div class="text-[11px] text-neutral-700 leading-relaxed">
@@ -16742,7 +15161,6 @@ const adminIntegrationsView = {
                 </button>
               </div>
             </form>
-
             <!-- HubSpot Sync Action & Live Terminal Output -->
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -16752,13 +15170,11 @@ const adminIntegrationsView = {
                 </button>
                 <span class="text-[10px] text-neutral-500">${quotesCount} cotizaciones registradas</span>
               </div>
-
               <!-- Terminal Log (Kept dark console for high contrast) -->
               <div id="hubspot-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-36 overflow-y-auto hidden">
               </div>
             </div>
           </div>
-
           <!-- 2. WHATSAPP BUSINESS CLOUD API -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2">
@@ -16781,7 +15197,6 @@ const adminIntegrationsView = {
                 <span>Configurar</span>
               </button>
             </div>
-
             <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
               <div class="flex justify-between items-center gap-2 text-neutral-500">
                 <span class="shrink-0">Estado Meta Cloud:</span>
@@ -16803,7 +15218,6 @@ const adminIntegrationsView = {
                 <span id="wa-template-quality" class="text-neutral-700 font-mono text-[11px]">hello_world · Pendiente</span>
               </div>
             </div>
-
             <!-- Formulario configuración Meta Cloud API -->
             <form id="wa-config-form" class="hidden p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
               <div class="text-[11px] text-neutral-700 leading-relaxed">
@@ -16847,7 +15261,6 @@ const adminIntegrationsView = {
                 </button>
               </div>
             </form>
-
             <!-- Prueba real de envío Meta API + acceso rápido wa.me -->
             <div class="space-y-2">
               <div class="flex items-center gap-2 flex-wrap">
@@ -16863,7 +15276,6 @@ const adminIntegrationsView = {
               <div id="wa-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-32 overflow-y-auto hidden"></div>
             </div>
           </div>
-
           <!-- 3. SRI FACTURACIÓN ELECTRÓNICA ECUADOR -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2">
@@ -16886,7 +15298,6 @@ const adminIntegrationsView = {
                 <span>Configurar</span>
               </button>
             </div>
-
             <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
               <div class="flex justify-between text-neutral-500">
                 <span>Web Services SRI:</span>
@@ -16905,7 +15316,6 @@ const adminIntegrationsView = {
                 <span id="sri-last-check" class="text-neutral-700 font-mono">—</span>
               </div>
             </div>
-
             <!-- Panel configuración SRI -->
             <form id="sri-config-form" class="hidden p-3.5 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-2.5">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -16949,7 +15359,6 @@ const adminIntegrationsView = {
                 </button>
               </div>
             </form>
-
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <button id="btn-check-sri" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-blue-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
@@ -16961,7 +15370,6 @@ const adminIntegrationsView = {
               <div id="sri-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-28 overflow-y-auto hidden"></div>
             </div>
           </div>
-
           <!-- 4. PASARELA DE PAGOS PAYPHONE -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
             <div class="flex items-start justify-between gap-2">
@@ -16984,7 +15392,6 @@ const adminIntegrationsView = {
                 <span>Configurar</span>
               </button>
             </div>
-
             <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
               <div class="flex justify-between text-neutral-500">
                 <span>Estado de API:</span>
@@ -17003,7 +15410,6 @@ const adminIntegrationsView = {
                 <span class="text-neutral-700 font-medium">Configurada en PayPhone</span>
               </div>
             </div>
-
             <!-- Panel configuración PayPhone -->
             <form id="pp-config-form" class="hidden p-3.5 rounded-xl bg-red-50/60 border border-red-200/80 space-y-2.5">
               <div class="text-[11px] text-neutral-700 leading-relaxed">
@@ -17029,7 +15435,6 @@ const adminIntegrationsView = {
                 </button>
               </div>
             </form>
-
             <div class="space-y-2">
               <button id="btn-test-payphone" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
                 ${adminIcon('credit-card', 'w-3.5 h-3.5')}
@@ -17038,7 +15443,6 @@ const adminIntegrationsView = {
               <div id="pp-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-28 overflow-y-auto hidden"></div>
             </div>
           </div>
-
           <!-- 5. GOOGLE CLOUD SUITE (OAuth + Gemini IA + GA4 + Maps) -->
           <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs md:col-span-2">
             <div class="flex items-start justify-between gap-2">
@@ -17071,7 +15475,6 @@ const adminIntegrationsView = {
                 </button>
               </div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
               <div>
                 <span class="text-neutral-500 block text-[11px]">Google Sign-In:</span>
@@ -17094,7 +15497,6 @@ const adminIntegrationsView = {
                 <span id="google-maps-preview" class="text-neutral-500 font-mono text-[10px] block truncate" title="Origen OAuth autorizado">Origen: <span id="google-origin-label">https://onfireprotect.com</span></span>
               </div>
             </div>
-
             <form id="google-config-form" autocomplete="off" class="hidden p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
               <div class="text-[11px] text-neutral-600 leading-relaxed">
                 Todo pertenece a tu proyecto <strong>OnFire Protect</strong> en Google Cloud Console (Origen autorizado: <code class="px-1 py-0.5 rounded bg-white border border-neutral-200 font-mono text-[10px]" id="google-origin-hint">https://onfireprotect.com</code>). Deja un campo secreto vacío si no deseas sobrescribirlo.
@@ -17125,19 +15527,13 @@ const adminIntegrationsView = {
             </form>
             <div id="google-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-24 overflow-y-auto hidden"></div>
           </div>
-
         </div>
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'integraciones');
   },
-
   mount() {
     adminLayout.mount();
-
-    // HubSpot Status, Config & Real Sync
     const statusBadge = document.getElementById('hubspot-status-badge');
     const apiStatusEl = document.getElementById('hubspot-api-status');
     const portalLabelEl = document.getElementById('hubspot-portal-label');
@@ -17150,16 +15546,13 @@ const adminIntegrationsView = {
     const saveHubspotBtn = document.getElementById('btn-save-hubspot');
     const syncHubspotBtn = document.getElementById('btn-sync-hubspot');
     const logBox = document.getElementById('hubspot-log-box');
-
     const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
     const applyHubspotStatus = (st) => {
       if (!st) return;
       if (portalLabelEl && st.portalId) portalLabelEl.textContent = st.portalId;
       if (portalInput && st.portalId) portalInput.value = st.portalId;
       if (tokenPreviewEl) tokenPreviewEl.textContent = st.configured ? (st.tokenPreview || 'Configurado') : 'Sin configurar';
       if (lastSyncEl) lastSyncEl.textContent = st.lastSync || 'Nunca';
-
       if (statusBadge && apiStatusEl) {
         if (st.connected) {
           statusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -17180,13 +15573,11 @@ const adminIntegrationsView = {
         }
       }
     };
-
     if (toggleCfgBtn && cfgForm) {
       toggleCfgBtn.addEventListener('click', () => {
         cfgForm.classList.toggle('hidden');
       });
     }
-
     if (store.isBackendMode) {
       apiClient.get('hubspot.php?action=status')
         .then(applyHubspotStatus)
@@ -17194,7 +15585,6 @@ const adminIntegrationsView = {
           if (apiStatusEl) apiStatusEl.textContent = 'No disponible';
         });
     }
-
     if (cfgForm && saveHubspotBtn) {
       cfgForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -17224,14 +15614,12 @@ const adminIntegrationsView = {
         }
       });
     }
-
     if (syncHubspotBtn && logBox) {
       syncHubspotBtn.addEventListener('click', async () => {
         syncHubspotBtn.disabled = true;
         syncHubspotBtn.innerHTML = `<span>⏳ Sincronizando con HubSpot...</span>`;
         logBox.classList.remove('hidden');
         logBox.innerHTML = `<div class="text-neutral-400">&gt; Enviando registros a api.hubapi.com...</div>`;
-
         if (!store.isBackendMode) {
           setTimeout(() => {
             syncHubspotBtn.disabled = false;
@@ -17240,7 +15628,6 @@ const adminIntegrationsView = {
           }, 600);
           return;
         }
-
         try {
           const res = await apiClient.post('hubspot.php?action=sync', {});
           const lines = Array.isArray(res.logs) ? res.logs : [];
@@ -17264,8 +15651,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
-    // Sync all
     const syncAllBtn = document.getElementById('btn-sync-all-integrations');
     if (syncAllBtn) {
       syncAllBtn.addEventListener('click', () => {
@@ -17280,8 +15665,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
-    // WhatsApp Business Cloud API Status, Config & Real Test
     const waStatusBadge = document.getElementById('wa-status-badge');
     const waDisplayPhone = document.getElementById('wa-display-phone');
     const waApiStatus = document.getElementById('wa-api-status');
@@ -17303,7 +15686,6 @@ const adminIntegrationsView = {
     const sendWaApiBtn = document.getElementById('btn-send-wa-api');
     const waLogBox = document.getElementById('wa-log-box');
     const waTest = document.getElementById('btn-test-whatsapp');
-
     const applyWhatsappStatus = (st) => {
       if (!st) return;
       if (waDisplayPhone && st.displayPhone) {
@@ -17318,7 +15700,6 @@ const adminIntegrationsView = {
       if (waTplInput && st.templateName) waTplInput.value = st.templateName;
       if (waLangInput && st.templateLang) waLangInput.value = st.templateLang;
       if (waAdminPhoneInput && st.adminNotifyPhone) waAdminPhoneInput.value = st.adminNotifyPhone;
-
       if (waStatusBadge && waApiStatus) {
         if (st.connected) {
           waStatusBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -17338,18 +15719,15 @@ const adminIntegrationsView = {
         }
       }
     };
-
     if (toggleWaCfgBtn && waCfgForm) {
       toggleWaCfgBtn.addEventListener('click', () => waCfgForm.classList.toggle('hidden'));
     }
-
     if (copyWaWebhookBtn && waWebhookUrlEl) {
       copyWaWebhookBtn.addEventListener('click', () => {
         navigator.clipboard?.writeText(waWebhookUrlEl.textContent.trim());
         toast.show({ title: 'Copiado', message: 'URL del Webhook copiada al portapapeles.', type: 'success' });
       });
     }
-
     if (store.isBackendMode) {
       apiClient.get('whatsapp.php?action=status')
         .then(applyWhatsappStatus)
@@ -17357,7 +15735,6 @@ const adminIntegrationsView = {
           if (waApiStatus) waApiStatus.textContent = 'No disponible';
         });
     }
-
     if (waCfgForm && saveWaBtn) {
       waCfgForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -17394,7 +15771,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
     if (sendWaApiBtn && waLogBox) {
       sendWaApiBtn.addEventListener('click', async () => {
         const to = waTestPhoneInput ? waTestPhoneInput.value.trim() : '';
@@ -17427,7 +15803,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
     if (waTest) {
       waTest.addEventListener('click', () => {
         const cfg = store.getSiteConfig();
@@ -17435,8 +15810,6 @@ const adminIntegrationsView = {
         window.open(`https://wa.me/${phone}?text=Prueba%20de%20integraci%C3%B3n%20OnFire%20Guayaquil`, '_blank');
       });
     }
-
-    // SRI Facturación Electrónica (Real SOAP/WSDL Status & Config)
     const sriEnvBadge = document.getElementById('sri-env-badge');
     const sriCompanySub = document.getElementById('sri-company-subtitle');
     const sriWsStatus = document.getElementById('sri-ws-status');
@@ -17454,7 +15827,6 @@ const adminIntegrationsView = {
     const saveSriBtn = document.getElementById('btn-save-sri');
     const sriBtn = document.getElementById('btn-check-sri');
     const sriLogBox = document.getElementById('sri-log-box');
-
     const applySriStatus = (st) => {
       if (!st) return;
       if (sriEnvBadge) {
@@ -17484,17 +15856,14 @@ const adminIntegrationsView = {
       if (sriProviderInput && st.signatureProvider) sriProviderInput.value = st.signatureProvider;
       if (sriExpiryInput && st.signatureExpiry) sriExpiryInput.value = st.signatureExpiry;
     };
-
     if (toggleSriCfgBtn && sriCfgForm) {
       toggleSriCfgBtn.addEventListener('click', () => sriCfgForm.classList.toggle('hidden'));
     }
-
     if (store.isBackendMode) {
       apiClient.get('sri.php?action=status')
         .then(applySriStatus)
         .catch(() => { if (sriWsStatus) sriWsStatus.textContent = 'No disponible'; });
     }
-
     if (sriCfgForm && saveSriBtn) {
       sriCfgForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -17524,7 +15893,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
     if (sriBtn && sriLogBox) {
       sriBtn.addEventListener('click', async () => {
         sriLogBox.classList.remove('hidden');
@@ -17555,8 +15923,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
-    // PayPhone & Tarjetas (Real Config & Token Verification)
     const ppStatusBadge = document.getElementById('pp-status-badge');
     const ppApiStatus = document.getElementById('pp-api-status');
     const ppModeLabel = document.getElementById('pp-mode-label');
@@ -17569,7 +15935,6 @@ const adminIntegrationsView = {
     const savePpBtn = document.getElementById('btn-save-pp');
     const ppBtn = document.getElementById('btn-test-payphone');
     const ppLogBox = document.getElementById('pp-log-box');
-
     const applyPayphoneStatus = (st) => {
       if (!st) return;
       if (ppModeLabel) ppModeLabel.textContent = st.mode === 'production' ? 'Producción (Cobro real)' : 'Sandbox / Pruebas';
@@ -17597,17 +15962,14 @@ const adminIntegrationsView = {
         }
       }
     };
-
     if (togglePpCfgBtn && ppCfgForm) {
       togglePpCfgBtn.addEventListener('click', () => ppCfgForm.classList.toggle('hidden'));
     }
-
     if (store.isBackendMode) {
       apiClient.get('payphone.php?action=status')
         .then(applyPayphoneStatus)
         .catch(() => { if (ppApiStatus) ppApiStatus.textContent = 'No disponible'; });
     }
-
     if (ppCfgForm && savePpBtn) {
       ppCfgForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -17636,7 +15998,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
     if (ppBtn && ppLogBox) {
       ppBtn.addEventListener('click', async () => {
         ppLogBox.classList.remove('hidden');
@@ -17668,8 +16029,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
-    // Google Cloud Suite Status, Config & Gemini Test
     const googleBadge = document.getElementById('google-status-badge');
     const googleApiStatus = document.getElementById('google-api-status');
     const googlePreview = document.getElementById('google-clientid-preview');
@@ -17689,19 +16048,16 @@ const adminIntegrationsView = {
     const googleGeminiInput = document.getElementById('google-gemini-input');
     const googleMapsInput = document.getElementById('google-maps-input');
     const saveGoogleBtn = document.getElementById('btn-save-google');
-
     const currentOrigin = (window.location.origin && window.location.origin !== 'null')
       ? window.location.origin
       : 'https://onfireprotect.com';
     if (googleOriginLabel) googleOriginLabel.textContent = currentOrigin;
     if (googleOriginHint) googleOriginHint.textContent = currentOrigin;
-
     const applyGoogleStatus = (st) => {
       if (!st) return;
       if (googlePreview) googlePreview.textContent = st.configured ? (st.clientIdPreview || 'Configurado') : 'Sin configurar';
       if (googleInput && st.clientId) googleInput.value = st.clientId;
       if (googleGa4Input && st.ga4MeasurementId) googleGa4Input.value = st.ga4MeasurementId;
-
       if (googleGeminiStatus && googleGeminiPreview) {
         googleGeminiStatus.textContent = st.geminiConfigured ? '● Gemini IA Activo' : 'Respaldo Catálogo';
         googleGeminiStatus.className = st.geminiConfigured ? 'text-emerald-600 font-semibold' : 'text-neutral-900 font-semibold';
@@ -17721,7 +16077,6 @@ const adminIntegrationsView = {
         googleMapsStatus.textContent = st.mapsConfigured ? '● Places Google Activo' : '● Activo (Gratuito)';
         googleMapsStatus.className = 'text-emerald-600 font-semibold';
       }
-
       if (googleBadge && googleApiStatus) {
         if (st.connected) {
           googleBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -17736,7 +16091,6 @@ const adminIntegrationsView = {
         }
       }
     };
-
     if (toggleGoogleBtn && googleForm) {
       toggleGoogleBtn.addEventListener('click', () => {
         googleForm.classList.toggle('hidden');
@@ -17746,7 +16100,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
     if (store.isBackendMode) {
       apiClient.get('google.php?action=status')
         .then(applyGoogleStatus)
@@ -17754,7 +16107,6 @@ const adminIntegrationsView = {
           if (googleApiStatus) googleApiStatus.textContent = 'No disponible';
         });
     }
-
     if (testGeminiBtn && googleLogBox) {
       testGeminiBtn.addEventListener('click', async () => {
         googleLogBox.classList.remove('hidden');
@@ -17776,7 +16128,6 @@ const adminIntegrationsView = {
         }
       });
     }
-
     if (googleForm && saveGoogleBtn) {
       googleForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -17814,19 +16165,6 @@ const adminIntegrationsView = {
     }
   }
 };
-
-
-// ==================== js/views/adminSettingsView.js ====================
-
-/**
- * ONFIRE - CONFIGURACIÓN GENERAL DEL SISTEMA (ADMIN)
- * Parámetros fiscales, impuestos SRI, notificaciones y mantenimiento
- */
-
-
-
-
-
 const adminSettingsView = {
   render() {
     const config = store.getSiteConfig();
@@ -17840,10 +16178,8 @@ const adminSettingsView = {
     };
     const originBase = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://onfireprotect.com';
     const previewUrl = `${originBase}/?preview=${encodeURIComponent(maintenance.previewKey || 'onfire-preview')}`;
-
     const contentHtml = `
       <div class="space-y-6 max-w-4xl">
-        
         <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -17854,7 +16190,6 @@ const adminSettingsView = {
             Guardar Configuración
           </button>
         </div>
-
         <!-- 0. Maintenance Mode & Admin Preview -->
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
           <div class="flex items-center justify-between gap-3 pb-3 border-b border-neutral-100">
@@ -17869,7 +16204,6 @@ const adminSettingsView = {
               ${maintenance.enabled ? 'Mantenimiento Activo' : 'Sitio Público'}
             </span>
           </div>
-
           <label class="flex items-center justify-between p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 cursor-pointer">
             <div>
               <span class="font-bold text-neutral-900 text-xs block">Activar pantalla de mantenimiento para visitantes públicos</span>
@@ -17877,7 +16211,6 @@ const adminSettingsView = {
             </div>
             <input type="checkbox" id="set-maint-enabled" ${maintenance.enabled ? 'checked' : ''} class="w-4 h-4 rounded border-neutral-300 text-red-600 focus:ring-0" />
           </label>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Título en Pantalla de Mantenimiento</label>
@@ -17892,7 +16225,6 @@ const adminSettingsView = {
               <textarea id="set-maint-message" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500">${store.escapeHtml(maintenance.message || '')}</textarea>
             </div>
           </div>
-
           <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <span class="text-[10px] font-bold uppercase text-neutral-400 block">Enlace privado para probar sin iniciar sesión Admin (ej. móvil / incógnito):</span>
@@ -17904,49 +16236,41 @@ const adminSettingsView = {
             </button>
           </div>
         </div>
-
         <!-- 1. Fiscal and Commercial Parameters -->
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
           <div class="flex items-center gap-2.5 pb-3 border-b border-neutral-100">
             <span class="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center">${adminIcon('building', 'w-4 h-4')}</span>
             <h2 class="text-sm font-bold text-neutral-900">Parámetros Comerciales &amp; SRI</h2>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Razón Social</label>
               <input type="text" id="set-legal-name" value="${store.escapeHtml(config.company.legalName || config.company.name || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">RUC Registrado</label>
               <input type="text" id="set-ruc" value="${store.escapeHtml(config.company.ruc || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Moneda Oficial de Transacción</label>
               <input type="text" disabled value="USD - Dólar Estadounidense ($)" class="w-full px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-500 text-xs cursor-not-allowed" />
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Tarifa General del IVA (Ecuador)</label>
               <input type="text" disabled value="15% IVA (Ley Orgánica SRI)" class="w-full px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-500 text-xs cursor-not-allowed" />
             </div>
-
             <div class="sm:col-span-2">
               <label class="block font-semibold text-neutral-700 mb-1">Dirección Matriz</label>
               <input type="text" id="set-address" value="${store.escapeHtml(config.company.address || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
             </div>
           </div>
         </div>
-
         <!-- 2. Notifications & Alerts -->
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
           <div class="flex items-center gap-2.5 pb-3 border-b border-neutral-100">
             <span class="w-7 h-7 rounded-lg bg-neutral-100 border border-neutral-200/70 text-neutral-700 flex items-center justify-center">${adminIcon('bell', 'w-4 h-4')}</span>
             <h2 class="text-sm font-bold text-neutral-900">Notificaciones y Alertas Automáticas</h2>
           </div>
-
           <div class="space-y-3 text-xs">
             <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
               <div>
@@ -17955,7 +16279,6 @@ const adminSettingsView = {
               </div>
               <input type="checkbox" id="set-alert-order" ${notifications.newOrder !== false ? 'checked' : ''} class="rounded border-neutral-300 text-red-600 focus:ring-0" />
             </label>
-
             <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
               <div>
                 <span class="font-bold text-neutral-900 block">Alerta de nueva cotización entrante</span>
@@ -17963,7 +16286,6 @@ const adminSettingsView = {
               </div>
               <input type="checkbox" id="set-alert-quote" ${notifications.newQuote !== false ? 'checked' : ''} class="rounded border-neutral-300 text-red-600 focus:ring-0" />
             </label>
-
             <label class="flex items-center justify-between p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 cursor-pointer">
               <div>
                 <span class="font-bold text-neutral-900 block">Alerta de stock crítico</span>
@@ -17973,7 +16295,6 @@ const adminSettingsView = {
             </label>
           </div>
         </div>
-
         ${store.isBackendMode ? `
           <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs">
             <h2 class="text-sm font-bold text-neutral-900">Sincronización con Servidor MySQL (Hostinger)</h2>
@@ -18004,21 +16325,16 @@ const adminSettingsView = {
             </div>
           </div>
         `}
-
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'configuracion');
   },
-
   mount() {
     adminLayout.mount();
-
     const maintKeyInput = document.getElementById('set-maint-key');
     const maintUrlEl = document.getElementById('maint-preview-url');
     const copyPrevBtn = document.getElementById('btn-copy-preview-url');
     const originBase = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://onfireprotect.com';
-
     if (maintKeyInput && maintUrlEl) {
       maintKeyInput.addEventListener('input', () => {
         const keyVal = maintKeyInput.value.trim() || 'onfire-preview';
@@ -18035,7 +16351,6 @@ const adminSettingsView = {
         }
       });
     }
-
     const saveBtn = document.getElementById('btn-save-settings');
     if (saveBtn) {
       saveBtn.addEventListener('click', () => {
@@ -18070,7 +16385,6 @@ const adminSettingsView = {
         });
       });
     }
-
     const syncBtn = document.getElementById('btn-sync-mysql');
     if (syncBtn) {
       syncBtn.addEventListener('click', async () => {
@@ -18080,7 +16394,6 @@ const adminSettingsView = {
         if (app) { app.innerHTML = this.render(); this.mount(); }
       });
     }
-
     const resetBtn = document.getElementById('btn-reset-demo-data');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
@@ -18099,22 +16412,6 @@ const adminSettingsView = {
     }
   }
 };
-
-
-// ==================== js/views/adminMiscViews.js ====================
-
-/**
- * ONFIRE - VISTAS COMPLEMENTARIAS DEL PANEL ADMINISTRATIVO (Modo Claro SaaS)
- * Interfaces para Leads, Mensajes, Blog/Contenido, Medios, SEO, Reportes, Usuarios y Registro de Actividad.
- */
-
-
-
-
-
-// ==========================================
-// 1. LEADS Y CONTACTOS
-// ==========================================
 const adminLeadsView = {
   render() {
     const storeLeads = store.getLeads();
@@ -18125,7 +16422,6 @@ const adminLeadsView = {
           { id: "LED-102", date: "20/10/2026", name: "Arq. Mónica Cevallos", company: "Inmobiliaria Samborondón", email: "mcevallos@isamborondon.ec", phone: "0981234567", topic: "Asesoría para edificio de 14 pisos", source: "Botón WhatsApp Hero", status: "Contactado" },
           { id: "LED-103", date: "19/10/2026", name: "Carlos Quintana", company: "Industrias Lácteas Toni", email: "cquintana@toni.ec", phone: "0993456781", topic: "Detección por aspiración para cámaras frías", source: "Página de Soluciones", status: "En Proceso" }
         ]);
-
     const contentHtml = `
       <div class="space-y-6">
         <div class="flex items-center justify-between">
@@ -18138,7 +16434,6 @@ const adminLeadsView = {
             <span>Exportar Leads</span>
           </button>
         </div>
-
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -18184,7 +16479,6 @@ const adminLeadsView = {
         </div>
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'leads');
   },
   mount() {
@@ -18201,10 +16495,6 @@ const adminLeadsView = {
     });
   }
 };
-
-// ==========================================
-// 2. MENSAJES Y BUZÓN
-// ==========================================
 const adminMessagesView = {
   render() {
     const storeMsgs = store.getMessages();
@@ -18215,14 +16505,12 @@ const adminMessagesView = {
           { id: "MSG-02", from: "Lcda. Sonia Hurtado", email: "shurtado@hospital.gob.ec", subject: "Certificados de homologación para hospital en Guayaquil", date: "Ayer, 16:20 PM", unread: false },
           { id: "MSG-03", from: "Téc. Manuel Guamán", email: "manuel@seguridadtotal.ec", subject: "Próximas fechas para taller de extinción por aerosol", date: "18 Oct 2026", unread: false }
         ]);
-
     const contentHtml = `
       <div class="space-y-6">
         <div>
           <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Buzón de Mensajes</h1>
           <p class="text-xs text-neutral-500">Consultas directas recibidas desde la página de contacto de OnFire.</p>
         </div>
-
         <div class="space-y-3">
           ${msgs.length > 0 ? msgs.map(m => `
             <div class="p-4 rounded-2xl bg-white border ${m.unread ? 'border-red-300' : 'border-neutral-200/80'} flex items-center justify-between gap-4 transition-all hover:border-neutral-300 shadow-xs">
@@ -18237,7 +16525,6 @@ const adminMessagesView = {
                   ${m.message ? `<p class="text-[11px] text-neutral-400 truncate mt-0.5">${store.escapeHtml(m.message)}</p>` : ''}
                 </div>
               </div>
-
               <div class="flex items-center gap-3 flex-shrink-0">
                 <span class="text-[11px] text-neutral-400 font-mono">${store.escapeHtml(m.date)}</span>
               </div>
@@ -18250,21 +16537,15 @@ const adminMessagesView = {
         </div>
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'mensajes');
   },
   mount() {
     adminLayout.mount();
   }
 };
-
-// ==========================================
-// 3. BLOG / CONTENIDO TÉCNICO
-// ==========================================
 const adminContentView = {
   render() {
     const articles = store.getArticles();
-
     const contentHtml = `
       <div class="space-y-6">
         <div class="flex items-center justify-between">
@@ -18276,7 +16557,6 @@ const adminContentView = {
             + Redactar Artículo
           </button>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           ${articles.map(a => `
             <div class="p-5 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs flex flex-col justify-between">
@@ -18293,7 +16573,6 @@ const adminContentView = {
         </div>
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'contenido');
   },
   mount() {
@@ -18318,14 +16597,9 @@ const adminContentView = {
     }
   }
 };
-
-// ==========================================
-// 4. BIBLIOTECA DE MEDIOS Y ARCHIVOS
-// ==========================================
 const adminMediaView = {
   render() {
     const mediaFiles = store.getMedia();
-
     const contentHtml = `
       <div class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -18341,7 +16615,6 @@ const adminMediaView = {
             </button>
           </div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           ${mediaFiles.map(m => {
             const isPdf = (m.type || '').toUpperCase() === 'PDF' || (m.path || '').toLowerCase().endsWith('.pdf');
@@ -18373,14 +16646,12 @@ const adminMediaView = {
         </div>
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'medios');
   },
   mount() {
     adminLayout.mount();
     const btn = document.getElementById('btn-upload-media');
     const fileInput = document.getElementById('media-upload-input');
-
     if (btn && fileInput) {
       btn.addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', async (e) => {
@@ -18410,7 +16681,6 @@ const adminMediaView = {
         }
       });
     }
-
     document.querySelectorAll('[data-copy-media]').forEach(copyBtn => {
       copyBtn.addEventListener('click', () => {
         const path = copyBtn.getAttribute('data-copy-media');
@@ -18420,7 +16690,6 @@ const adminMediaView = {
         toast.show({ title: "Ruta copiada", message: path, type: "info" });
       });
     });
-
     document.querySelectorAll('[data-delete-media]').forEach(delBtn => {
       delBtn.addEventListener('click', async () => {
         const id = delBtn.getAttribute('data-delete-media');
@@ -18440,10 +16709,6 @@ const adminMediaView = {
     });
   }
 };
-
-// ==========================================
-// 5. SEO Y METADATOS
-// ==========================================
 const adminSeoView = {
   render() {
     const config = store.getSiteConfig();
@@ -18452,14 +16717,12 @@ const adminSeoView = {
       description: "Protección y sistemas contra incendios en Guayaquil, Ecuador. Equipos certificados Detnov, Securiton, DSPA, asesoría técnica y capacitaciones para empresas.",
       keywords: "sistemas contra incendios Guayaquil, detectores Detnov Ecuador, centrales direccionables, supresion DSPA, NFPA 72 Ecuador"
     };
-
     const contentHtml = `
       <div class="space-y-6 max-w-3xl">
         <div>
           <h1 class="text-xl sm:text-2xl font-black text-neutral-900">SEO &amp; Posicionamiento en Google</h1>
           <p class="text-xs text-neutral-500">Optimización de palabras clave para búsquedas orgánicas en Guayaquil y Ecuador.</p>
         </div>
-
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
           <div class="space-y-3 text-xs">
             <div>
@@ -18467,19 +16730,16 @@ const adminSeoView = {
               <input type="text" id="seo-title" value="${store.escapeHtml(seo.title)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
               <span class="text-[10px] text-neutral-500">60 - 70 caracteres recomendados</span>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Meta Descripción (Snippet Google)</label>
               <textarea id="seo-desc" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500">${store.escapeHtml(seo.description)}</textarea>
               <span class="text-[10px] text-neutral-500">150 - 160 caracteres recomendados</span>
             </div>
-
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Palabras Clave Principales (Keywords)</label>
               <input type="text" id="seo-keywords" value="${store.escapeHtml(seo.keywords)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:outline-none focus:border-red-500" />
             </div>
           </div>
-
           <!-- Google SERP Card Preview -->
           <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1">
             <span class="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block mb-1">Vista Previa en Google Ecuador</span>
@@ -18493,7 +16753,6 @@ const adminSeoView = {
               ${store.escapeHtml(seo.description)}
             </p>
           </div>
-
           <!-- Technical SEO & Indexability Status -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px]">
             <a href="sitemap.xml" target="_blank" class="p-3 rounded-xl bg-[#f8fafc] hover:bg-neutral-100 border border-neutral-200 transition-colors">
@@ -18509,7 +16768,6 @@ const adminSeoView = {
               <span class="text-emerald-600 font-semibold">Activo en HTML</span>
             </div>
           </div>
-
           <div class="pt-2">
             <button id="btn-save-seo" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
               Guardar Metadatos SEO
@@ -18518,7 +16776,6 @@ const adminSeoView = {
         </div>
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'seo');
   },
   mount() {
@@ -18528,14 +16785,12 @@ const adminSeoView = {
     const kwInput = document.getElementById('seo-keywords');
     const prevTitle = document.getElementById('seo-preview-title');
     const prevDesc = document.getElementById('seo-preview-desc');
-
     if (titleInput && prevTitle) {
       titleInput.addEventListener('input', () => { prevTitle.textContent = titleInput.value; });
     }
     if (descInput && prevDesc) {
       descInput.addEventListener('input', () => { prevDesc.textContent = descInput.value; });
     }
-
     const btn = document.getElementById('btn-save-seo');
     if (btn) btn.addEventListener('click', () => {
       const cfg = JSON.parse(JSON.stringify(store.getSiteConfig()));
@@ -18551,24 +16806,16 @@ const adminSeoView = {
     });
   }
 };
-
-// ==========================================
-// 6. REPORTES Y MÉTRICAS (DINÁMICOS DESDE BD)
-// ==========================================
 const adminReportsView = {
   render() {
     const orders = store.getOrders();
     const quotes = store.getQuotes();
     const products = store.getProducts();
-
     const validOrders = orders.filter(o => o.status !== 'Cancelado');
     const totalRevenue = validOrders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
     const avgTicket = validOrders.length > 0 ? totalRevenue / validOrders.length : 0;
-
     const wonCount = quotes.filter(q => q.stage === 'ganada').length;
     const approvalRate = quotes.length > 0 ? Math.round((wonCount / quotes.length) * 1000) / 10 : 0;
-
-    // Agregar ventas reales por producto desde pedidos reales
     const salesByProduct = {};
     validOrders.forEach(o => {
       (o.items || []).forEach(it => {
@@ -18579,25 +16826,20 @@ const adminReportsView = {
         salesByProduct[key].total += qty * (Number(it.price) || 0);
       });
     });
-
     const topProducts = Object.values(salesByProduct).sort((a, b) => b.total - a.total).slice(0, 5);
     const maxProdTotal = topProducts.length > 0 ? Math.max(...topProducts.map(p => p.total), 1) : 1;
-
-    // Marca predominante por pedidos reales o catálogo actual
     const brandCounts = {};
     products.forEach(p => {
       brandCounts[p.brand] = (brandCounts[p.brand] || 0) + 1;
     });
     const topBrandEntry = Object.entries(brandCounts).sort((a, b) => b[1] - a[1])[0] || ['Detnov', 0];
     const topBrandPct = products.length > 0 ? Math.round((topBrandEntry[1] / products.length) * 100) : 0;
-
     const contentHtml = `
       <div class="space-y-6">
         <div>
           <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Reportes &amp; Desempeño Comercial</h1>
           <p class="text-xs text-neutral-500">Métricas reales consolidadas de ventas, cotizaciones aprobadas y rotación de equipamiento.</p>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold block">Ticket Promedio por Pedido</span>
@@ -18615,7 +16857,6 @@ const adminReportsView = {
             <span class="text-[10px] text-neutral-500 mt-1 block">${products.length} equipos activos</span>
           </div>
         </div>
-
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 space-y-4 shadow-xs">
           <h3 class="text-sm font-bold text-neutral-900">Equipos con Mayor Facturación</h3>
           ${topProducts.length > 0 ? `
@@ -18643,21 +16884,18 @@ const adminReportsView = {
         </div>
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'reportes');
   },
   mount() {
     adminLayout.mount();
   }
 };
-
 // ==========================================
 // 7. GESTIÓN DE USUARIOS (REAL MYSQL)
 // ==========================================
 const adminUsersView = {
   render() {
     const users = store.getUsers();
-
     const contentHtml = `
       <div class="space-y-6">
         <div class="flex items-center justify-between">
@@ -18669,7 +16907,6 @@ const adminUsersView = {
             + Nuevo Usuario
           </button>
         </div>
-
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -18712,7 +16949,6 @@ const adminUsersView = {
         </div>
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'usuarios');
   },
   mount() {
@@ -18727,7 +16963,6 @@ const adminUsersView = {
       const role = roleInput === 'ADMIN' ? 'ADMIN' : 'CLIENTE';
       const password = prompt("Contraseña inicial (mínimo 6 caracteres):", "OnFire2026!");
       if (!password || password.length < 6) return;
-
       try {
         await store.createUser({ name: name.trim(), email: email.trim(), role, password, company: 'OnFire' });
         toast.show({ title: "Usuario creado", message: `Acceso habilitado para ${email}.`, type: "success" });
@@ -18737,7 +16972,6 @@ const adminUsersView = {
         toast.show({ title: "Error", message: err.message || "No se pudo crear el usuario.", type: "error" });
       }
     });
-
     document.querySelectorAll('[data-toggle-user]').forEach(toggleBtn => {
       toggleBtn.addEventListener('click', async () => {
         const id = toggleBtn.getAttribute('data-toggle-user');
@@ -18754,21 +16988,18 @@ const adminUsersView = {
     });
   }
 };
-
 // ==========================================
 // 8. REGISTRO DE ACTIVIDAD (AUDIT TRAIL)
 // ==========================================
 const adminActivityView = {
   render() {
     const activity = store.getActivity();
-
     const contentHtml = `
       <div class="space-y-6">
         <div>
           <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Registro de Actividad &amp; Auditoría</h1>
           <p class="text-xs text-neutral-500">Trazabilidad de cambios realizados por administradores y acciones del sistema.</p>
         </div>
-
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -18795,60 +17026,20 @@ const adminActivityView = {
         </div>
       </div>
     `;
-
     return adminLayout.render(contentHtml, 'actividad');
   },
   mount() {
     adminLayout.mount();
   }
 };
-
-
 // ==================== js/router.js ====================
-
 /**
  * ONFIRE - ENRUTADOR CLIENT-SIDE BASADO EN HASH (#/) CON CONTROL DE ROLES
  * Gestiona rutas públicas, portal de clientes y panel administrativo con guards de seguridad.
  */
-
-
-
-
-
-
-
 // Vistas públicas
-
-
-
-
-
-
-
-
-
-
-
-
-
 // Vistas de Autenticación & Cliente
-
-
-
-
 // Vistas Administrativas
-
-
-
-
-
-
-
-
-
-
-
-
 class Router {
   constructor() {
     this.appContainer = null;
@@ -18867,12 +17058,10 @@ class Router {
       { pattern: /^\/carrito$/, view: cartView, title: 'Carrito de Compra | OnFire' },
       { pattern: /^\/checkout$/, view: checkoutView, title: 'Finalizar Pedido | OnFire' },
       { pattern: /^\/confirmacion$/, view: confirmationView, title: '¡Pedido Recibido! | OnFire' },
-
       // Autenticación & Portal Cliente
       { pattern: /^\/login$/, view: loginView, title: 'Acceso a Cuenta | OnFire', standalone: true },
       { pattern: /^\/registro$/, view: registerView, title: 'Registro de Cliente | OnFire', standalone: true },
       { pattern: /^\/cuenta$/, view: customerPortalView, title: 'Portal de Cliente | OnFire', standalone: true, authRequired: true },
-
       // Administración (SaaS Shell)
       { pattern: /^\/admin$/, view: adminDashboardView, title: 'Panel de Control | OnFire Admin', adminOnly: true },
       { pattern: /^\/admin\/configuracion-web$/, view: adminWebConfigView, title: 'Configuración Web (CMS) | OnFire Admin', adminOnly: true },
@@ -18894,17 +17083,14 @@ class Router {
       { pattern: /^\/admin\/actividad$/, view: adminActivityView, title: 'Registro de Actividad | OnFire Admin', adminOnly: true }
     ];
   }
-
   init(containerId = 'app-root') {
     this.appContainer = document.getElementById(containerId);
     this.initScrollTopButton();
     window.addEventListener('hashchange', () => this.handleRoute());
     this.handleRoute();
   }
-
   initScrollTopButton() {
     if (typeof document === 'undefined' || document.getElementById('onfire-scroll-top-btn')) return;
-
     const btn = document.createElement('button');
     btn.id = 'onfire-scroll-top-btn';
     btn.type = 'button';
@@ -18912,23 +17098,18 @@ class Router {
     btn.title = 'Regresar arriba';
     btn.className = 'hidden fixed bottom-24 right-6 z-30 w-10 h-10 rounded-xl bg-white/95 hover:bg-neutral-950 text-neutral-800 hover:text-white border border-neutral-300/80 shadow-lg backdrop-blur-md items-center justify-center transition-all duration-200 cursor-pointer';
     btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>`;
-
     btn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
-
     document.body.appendChild(btn);
-
     const updateBtn = () => {
       const { path } = this.parseHash();
       const isPublic = !path.startsWith('/admin') && path !== '/login' && path !== '/registro';
       const isMaintenanceBlocked = store.isMaintenanceActive() && !store.hasMaintenanceBypass() && isPublic;
       const waBtn = document.getElementById('wa-toggle-btn');
       const waPillVisible = waBtn && !waBtn.classList.contains('hidden') && !waBtn.closest('#onfire-whatsapp-widget')?.classList.contains('hidden');
-
       btn.classList.toggle('bottom-24', Boolean(waPillVisible));
       btn.classList.toggle('bottom-6', !waPillVisible);
-
       if (isPublic && !isMaintenanceBlocked && window.scrollY > 300) {
         btn.classList.remove('hidden');
         btn.classList.add('inline-flex');
@@ -18937,17 +17118,14 @@ class Router {
         btn.classList.remove('inline-flex');
       }
     };
-
     this._updateScrollTopBtn = updateBtn;
     window.addEventListener('scroll', updateBtn, { passive: true });
     updateBtn();
   }
-
   parseHash() {
     let hash = window.location.hash.slice(1) || '/';
     const [pathWithSlash, queryString] = hash.split('?');
     const path = pathWithSlash.startsWith('/') ? pathWithSlash : '/' + pathWithSlash;
-
     const queryParams = {};
     if (queryString) {
       const pairs = queryString.split('&');
@@ -18956,32 +17134,23 @@ class Router {
         if (k) queryParams[decodeURIComponent(k)] = decodeURIComponent(v || '');
       }
     }
-
     return { path, queryParams };
   }
-
   handleRoute() {
     const { path, queryParams } = this.parseHash();
     const user = store.getCurrentUser();
-
-    // 1. ROUTE GUARD: Admin routes
     if (path.startsWith('/admin')) {
       if (!user || user.role !== 'ADMIN') {
         window.location.hash = `#/login?redirect=${encodeURIComponent(path)}`;
         return;
       }
     }
-
-    // 2. ROUTE GUARD: Customer account
     if (path === '/cuenta' && !user) {
       window.location.hash = `#/login?redirect=/cuenta`;
       return;
     }
-
-    // Match route
     let matchedRoute = null;
     let pathParams = {};
-
     for (const r of this.routes) {
       const match = path.match(r.pattern);
       if (match) {
@@ -18994,11 +17163,9 @@ class Router {
         break;
       }
     }
-
     if (!matchedRoute) {
       matchedRoute = this.routes[0];
     }
-
     const mergedParams = { ...queryParams, ...pathParams };
     let pageTitle = matchedRoute.title || 'OnFire | Protección Contra Incendios';
     const siteCfg = store.getSiteConfig();
@@ -19023,11 +17190,9 @@ class Router {
     }
     store.trackPageView(path, pageTitle);
     whatsappWidget.syncVisibility(path);
-
     const isMaintenanceOn = store.isMaintenanceActive();
     const hasBypass = store.hasMaintenanceBypass(mergedParams);
     const isExemptRoute = path.startsWith('/admin') || path === '/login';
-
     if (isMaintenanceOn && !hasBypass && !isExemptRoute) {
       document.title = `${(siteCfg.maintenance && siteCfg.maintenance.title) || 'En Mantenimiento'} | OnFire Protect`;
       whatsappWidget.syncVisibility(path);
@@ -19035,10 +17200,7 @@ class Router {
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
-
-    // RENDER LOGIC
     if (matchedRoute.adminOnly) {
-      // Vista Admin: Layout completo administrado por adminLayout
       const viewHtml = matchedRoute.view.render(mergedParams);
       this.appContainer.innerHTML = `
         <div id="app" class="min-h-screen bg-[#eef1f6]">
@@ -19049,7 +17211,6 @@ class Router {
         matchedRoute.view.mount(mergedParams);
       }
     } else if (matchedRoute.standalone) {
-      // Vista de Login, Registro o Portal Cliente (Slate Claro)
       const viewHtml = matchedRoute.view.render(mergedParams);
       this.appContainer.innerHTML = `
         <div id="app" class="min-h-screen bg-[#eef1f6] text-neutral-900">
@@ -19060,12 +17221,10 @@ class Router {
         matchedRoute.view.mount(mergedParams);
       }
     } else {
-      // Vistas Públicas generales (Header + Content + Footer)
       const headerHtml = headerComponent.render(path);
       const viewHtml = matchedRoute.view.render(mergedParams);
       const footerHtml = footerComponent.render();
       const previewBadgeHtml = (isMaintenanceOn && hasBypass) ? this.renderAdminPreviewPill(user) : '';
-
       this.appContainer.innerHTML = `
         ${headerHtml}
         <main id="view-content" class="min-h-screen">
@@ -19074,7 +17233,6 @@ class Router {
         ${footerHtml}
         ${previewBadgeHtml}
       `;
-
       headerComponent.mount();
       footerComponent.mount();
       if (matchedRoute.view.mount) {
@@ -19089,11 +17247,9 @@ class Router {
         });
       }
     }
-
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (this._updateScrollTopBtn) this._updateScrollTopBtn();
   }
-
   renderAdminPreviewPill(user) {
     const isAdmin = user && user.role === 'ADMIN';
     return `
@@ -19115,7 +17271,6 @@ class Router {
       </div>
     `;
   }
-
   renderMaintenanceScreen(siteCfg) {
     const m = (siteCfg && siteCfg.maintenance) || {};
     const title = store.escapeHtml(m.title || 'Sitio en Mantenimiento y Actualización');
@@ -19126,10 +17281,8 @@ class Router {
     const trustLogos = priorityBrands
       .map(name => ONFIRE_DATA.brands.find(b => b.name === name))
       .filter(Boolean);
-
     return `
       <div class="min-h-screen bg-[#fcfcfd] text-neutral-900 flex flex-col justify-between border-t-[3px] border-red-600">
-
         <!-- Architectural Top Bar -->
         <header class="w-full border-b border-neutral-200/90 bg-white">
           <div class="max-w-5xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between gap-4">
@@ -19142,25 +17295,20 @@ class Router {
             </div>
           </div>
         </header>
-
         <!-- Main Swiss Editorial Body -->
         <main class="w-full max-w-5xl mx-auto px-6 sm:px-10 py-6 sm:py-8 space-y-7">
-
           <!-- Hero Notice -->
           <section class="max-w-3xl">
             <div class="inline-flex items-center gap-2.5 text-xs font-medium text-neutral-500 mb-3">
               <span class="w-2 h-2 bg-red-600 inline-block shrink-0"></span>
               <span>Aviso de actualización técnica</span>
             </div>
-
             <h1 class="text-3xl sm:text-[42px] font-extrabold text-neutral-950 tracking-[-0.03em] leading-[1.06]">
               ${title}
             </h1>
-
             <p class="mt-3 text-sm sm:text-base text-neutral-600 leading-[1.6] max-w-2xl font-normal">
               ${message}
             </p>
-
             <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <a href="https://wa.me/${waPhone}?text=${encodeURIComponent('Hola OnFire Protect, me comunico desde su sitio web en mantenimiento.')}" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-md bg-neutral-950 hover:bg-neutral-800 text-white font-semibold text-xs sm:text-sm transition-colors inline-flex items-center justify-center gap-2.5">
                 <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 00-8.44 15.08L2.05 22l5.06-1.33A9.91 9.91 0 1012.04 2zm0 18.08a8.18 8.18 0 01-4.17-1.14l-.3-.18-3.09.81.82-3.01-.19-.31a8.18 8.18 0 1115.11-4.35 8.19 8.19 0 01-8.18 8.18zm4.48-6.13c-.24-.12-1.45-.72-1.67-.8-.23-.08-.39-.12-.55.12-.17.24-.64.8-.78.96-.14.17-.29.19-.53.07-.25-.12-1.03-.38-1.97-1.22-.73-.65-1.22-1.45-1.36-1.7-.14-.24-.01-.37.11-.5.11-.11.24-.28.37-.43.12-.14.16-.24.24-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.22.24-.86.84-.86 2.04 0 1.21.88 2.38 1 2.54.13.17 1.73 2.64 4.19 3.7.59.25 1.04.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.45-.59 1.66-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.29z"/></svg>
@@ -19172,7 +17320,6 @@ class Router {
               </a>
             </div>
           </section>
-
           <!-- 3-Column Architectural Hairline Ledger -->
           <section class="border-y border-neutral-200 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200">
             <div class="py-5 md:pr-8">
@@ -19183,20 +17330,17 @@ class Router {
                 <span>Abrir en Google Maps</span>
               </a>
             </div>
-
             <div class="py-5 md:px-8">
               <p class="text-xs font-medium text-neutral-400 mb-1">Horario de atención</p>
               <p class="text-sm font-semibold text-neutral-900 leading-snug">${store.escapeHtml(ONFIRE_DATA.company.hours)}</p>
               <p class="text-xs text-neutral-500 mt-0.5">Asesoría en proyectos y suministro</p>
             </div>
-
             <div class="py-5 md:pl-8">
               <p class="text-xs font-medium text-neutral-400 mb-1">Canales operativos</p>
               <p class="text-sm font-semibold text-neutral-900 leading-snug">Cotizaciones y soporte técnico</p>
               <p class="text-xs text-neutral-500 mt-0.5 leading-relaxed">${eta}</p>
             </div>
           </section>
-
           <!-- Unboxed Certified Partner Logos -->
           <section class="space-y-3.5">
             <p class="text-xs font-medium text-neutral-500">
@@ -19210,55 +17354,30 @@ class Router {
               `).join('')}
             </div>
           </section>
-
         </main>
-
         <!-- Minimal Corporate Footer -->
         <footer class="w-full border-t border-neutral-200/90 bg-white">
           <div class="max-w-5xl mx-auto px-6 sm:px-10 py-4 flex items-center justify-between text-xs text-neutral-500">
             <span>© ${new Date().getFullYear()} OnFire Protect Ecuador. Todos los derechos reservados.</span>
           </div>
         </footer>
-
       </div>
     `;
   }
 }
-
 const router = new Router();
-
-
-// ==================== js/app.js ====================
-
-/**
- * ONFIRE - APLICACIÓN PRINCIPAL (ENTRY POINT)
- * Inicializa Router, Estado de Carrito, WhatsApp Flotante y Servicios Globales
- */
-
-
-
-
-
-
 async function startApp() {
-  // Hidratar estado desde backend PHP/MySQL si corre en Hostinger (http/https)
   await store.hydrateFromBackend();
-
-  // Initialize router
   router.init('app-root');
-
   console.log('%cONFIRE PROTECT | GUAYAQUIL, ECUADOR', 'color: #ef4444; font-weight: bold; font-size: 14px;');
   console.log(
     `%cPlataforma ${store.isBackendMode ? 'conectada a MySQL/PHP en producción' : 'inicializada en modo local'}.`,
     'color: #94a3b8; font-size: 11px;'
   );
 }
-
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', startApp);
 } else {
   startApp();
 }
-
-
 })();

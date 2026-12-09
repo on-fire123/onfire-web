@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_validators.php';
+require_once __DIR__ . '/_mailer.php';
 require_once __DIR__ . '/_hubspot.php';
 require_once __DIR__ . '/_whatsapp.php';
 
@@ -198,6 +199,7 @@ if ($method === 'POST') {
         whatsappSafeRun(static function () use ($formattedOrder): void {
             whatsappNotifyOrder($formattedOrder);
         });
+        onfireSendOrderConfirmationEmail($formattedOrder);
     }
 
     jsonResponse(['success' => true, 'order' => $saved ? formatOrderRow($saved) : null], 201);

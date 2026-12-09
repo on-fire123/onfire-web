@@ -391,7 +391,7 @@ export const adminQuotesView = {
           ${q.attachmentName ? `
             <div class="mt-2 flex items-center justify-between p-2.5 rounded-xl bg-white border border-neutral-200">
               <span class="text-[11px] text-neutral-700 font-medium truncate inline-flex items-center gap-1.5">${adminIcon('paperclip', 'w-3.5 h-3.5 text-neutral-500')} ${store.escapeHtml(q.attachmentName)}</span>
-              ${q.attachmentUrl ? `<a href="${store.safeUrl(q.attachmentUrl, '#')}" target="_blank" class="text-[11px] font-bold text-red-600 hover:underline flex-shrink-0 ml-2">Descargar archivo ↗</a>` : '<span class="text-[10px] text-neutral-400">Adjunto local</span>'}
+              ${q.attachmentUrl ? `<a href="${store.protectedMediaUrl(q.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-red-600 hover:underline flex-shrink-0 ml-2">Descargar archivo ↗</a>` : '<span class="text-[10px] text-neutral-400">Adjunto local</span>'}
             </div>
           ` : ''}
         </div>

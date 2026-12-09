@@ -1231,5 +1231,151 @@ export const modals = {
     container.addEventListener('click', (e) => {
       if (e.target === container) closeModal();
     });
+  },
+
+  // 5. COMPARADOR TÉCNICO LADO A LADO (Hasta 3 equipos)
+  openProductComparatorModal(products = [], onRemove = null) {
+    if (!Array.isArray(products) || products.length === 0) return;
+    const modalId = 'product-comparator-modal';
+    let container = document.getElementById(modalId);
+    if (!container) {
+      container = document.createElement('div');
+      container.id = modalId;
+      document.body.appendChild(container);
+    }
+
+    const specLabels = [];
+    products.forEach(p => {
+      (p.specifications || []).forEach(s => {
+        if (s && s.label && !specLabels.includes(s.label)) {
+          specLabels.push(s.label);
+        }
+      });
+    });
+
+    container.className = 'fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-neutral-950/65 backdrop-blur-sm';
+    container.innerHTML = `
+      <div class="relative w-full max-w-5xl max-h-[90vh] bg-white border border-neutral-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-neutral-900">
+        <div class="px-5 py-4 bg-[#07090e] text-white flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-orange-400">Ingeniería OnFire</span>
+            <h3 class="text-base sm:text-lg font-extrabold">Comparativa Técnica de Equipos (${products.length}/3)</h3>
+          </div>
+          <button type="button" id="cmp-modal-close" class="w-9 h-9 rounded-lg flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-auto p-4 sm:p-6">
+          <div class="min-w-[640px]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-neutral-200 align-top">
+                  <th class="w-40 py-3 pr-4 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Equipo</th>
+                  ${products.map(p => `
+                    <th class="py-3 px-3 w-1/3">
+                      <div class="p-3 rounded-xl bg-[#f4f5f7] border border-neutral-200/80 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-[10px] font-bold uppercase text-neutral-500">${store.escapeHtml(p.brand)}</span>
+                          <button type="button" class="cmp-remove-btn text-[10px] font-semibold text-neutral-400 hover:text-red-600 cursor-pointer" data-cmp-id="${p.id}">Quitar ✕</button>
+                        </div>
+                        <div class="h-24 flex items-center justify-center bg-white rounded-lg p-2">
+                          <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(p.name)}" class="max-h-20 w-auto object-contain" />
+                        </div>
+                        <a href="#/producto/${p.id}" class="cmp-link font-extrabold text-sm text-neutral-900 hover:text-red-600 block leading-snug">${store.escapeHtml(p.name)}</a>
+                      </div>
+                    </th>
+                  `).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-neutral-100">
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500">Categoría</td>
+                  ${products.map(p => `<td class="py-3 px-3 font-medium text-neutral-800">${store.escapeHtml(p.categoryName || p.category)}</td>`).join('')}
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500">Modalidad / Precio</td>
+                  ${products.map(p => `
+                    <td class="py-3 px-3 font-extrabold ${p.type === 'direct_sale' ? 'text-neutral-950' : 'text-orange-600'}">
+                      ${p.type === 'direct_sale' && p.price != null ? `$${Number(p.price).toFixed(2)} USD` : 'Bajo cotización técnica'}
+                    </td>
+                  `).join('')}
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500">Disponibilidad</td>
+                  ${products.map(p => `<td class="py-3 px-3 text-neutral-700">${store.escapeHtml(p.availability || ((p.stock > 0 || p.inStock) ? 'Disponible' : 'Bajo pedido'))}</td>`).join('')}
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500 align-top">Resumen Técnico</td>
+                  ${products.map(p => `<td class="py-3 px-3 text-neutral-600 leading-relaxed align-top">${store.escapeHtml(p.shortDescription || p.shortDesc || p.description || '—')}</td>`).join('')}
+                </tr>
+                ${specLabels.slice(0, 6).map(lbl => `
+                  <tr>
+                    <td class="py-2.5 pr-4 font-bold text-neutral-500 align-top">${store.escapeHtml(lbl)}</td>
+                    ${products.map(p => {
+                      const found = (p.specifications || []).find(s => s && s.label === lbl);
+                      return `<td class="py-2.5 px-3 text-neutral-700 align-top">${found ? store.escapeHtml(found.value) : '—'}</td>`;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+                <tr>
+                  <td class="py-3 pr-4 font-bold text-neutral-500 align-top">Características Clave</td>
+                  ${products.map(p => `
+                    <td class="py-3 px-3 align-top">
+                      <ul class="space-y-1 text-[11px] text-neutral-600">
+                        ${(p.features || []).slice(0, 4).map(f => `<li>• ${store.escapeHtml(f)}</li>`).join('') || '<li>—</li>'}
+                      </ul>
+                    </td>
+                  `).join('')}
+                </tr>
+                <tr>
+                  <td class="py-4 pr-4 font-bold text-neutral-500">Acción</td>
+                  ${products.map(p => `
+                    <td class="py-4 px-3">
+                      <div class="flex flex-col gap-2">
+                        ${p.type === 'direct_sale' ? `
+                          <button type="button" class="cmp-add-cart py-2 px-3 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-[11px] transition-colors cursor-pointer" data-id="${p.id}">Agregar al carrito</button>
+                        ` : `
+                          <a href="#/cotizacion?producto=${p.id}" class="cmp-link py-2 px-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-[11px] text-center">Solicitar cotización →</a>
+                        `}
+                        <a href="#/producto/${p.id}" class="cmp-link py-1.5 px-3 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold text-[11px] text-center">Ver ficha completa</a>
+                      </div>
+                    </td>
+                  `).join('')}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const close = () => container.remove();
+    document.getElementById('cmp-modal-close')?.addEventListener('click', close);
+    container.addEventListener('click', (e) => { if (e.target === container) close(); });
+    container.querySelectorAll('.cmp-link').forEach(a => a.addEventListener('click', close));
+
+    container.querySelectorAll('.cmp-remove-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-cmp-id');
+        const remaining = products.filter(p => p.id !== id);
+        if (typeof onRemove === 'function') onRemove(id);
+        if (remaining.length === 0) {
+          close();
+        } else {
+          this.openProductComparatorModal(remaining, onRemove);
+        }
+      });
+    });
+
+    container.querySelectorAll('.cmp-add-cart').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const prod = products.find(p => p.id === id);
+        if (prod) {
+          cartStore.addItem(prod, 1);
+          close();
+          this.openCartDrawer();
+        }
+      });
+    });
   }
 };

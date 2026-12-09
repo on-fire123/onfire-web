@@ -5,7 +5,7 @@
 
 import { ONFIRE_DATA } from '../data.js';
 import { store } from '../store.js';
-import { cartStore, quoteListStore } from '../cart.js';
+import { cartStore, quoteListStore, compareStore } from '../cart.js';
 import { toast } from '../components/toast.js';
 import { modals } from '../components/modals.js';
 
@@ -63,7 +63,10 @@ export const productsView = {
             </div>
           </div>
         </section>
-        <div id="quote-list-bar" class="hidden"></div>
+        <div id="catalog-floating-dock" class="fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 flex flex-col gap-2.5 pointer-events-none">
+          <div id="compare-bar" class="hidden pointer-events-auto"></div>
+          <div id="quote-list-bar" class="hidden pointer-events-auto"></div>
+        </div>
 
         <!-- Mobile & Tablet Compact Filter Toolbar (< lg) -->
         <section class="lg:hidden bg-white text-neutral-900 border-b border-neutral-200/80 sticky ${mobileStickyTop} z-20">
@@ -117,7 +120,10 @@ export const productsView = {
             </div>
           </div>
         </section>
-        <div id="quote-list-bar" class="hidden"></div>
+        <div id="catalog-floating-dock" class="fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 flex flex-col gap-2.5 pointer-events-none">
+          <div id="compare-bar" class="hidden pointer-events-auto"></div>
+          <div id="quote-list-bar" class="hidden pointer-events-auto"></div>
+        </div>
 
         <!-- Main Workspace (#eef1f6 Soft Slate): Sticky Left Sidebar + Clean Product Grid -->
         <section class="bg-[#eef1f6] text-neutral-900 py-8 sm:py-10 min-h-[60vh]">
@@ -265,7 +271,10 @@ export const productsView = {
             </div>
           </div>
         </section>
-        <div id="quote-list-bar" class="hidden"></div>
+        <div id="catalog-floating-dock" class="fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 flex flex-col gap-2.5 pointer-events-none">
+          <div id="compare-bar" class="hidden pointer-events-auto"></div>
+          <div id="quote-list-bar" class="hidden pointer-events-auto"></div>
+        </div>
       </div>
     `;
   },
@@ -411,6 +420,7 @@ export const productsView = {
       const safeStock = store.escapeHtml(stockLabel);
 
       const inQuoteList = p.type === 'quote' && quoteListStore.hasItem(p.id);
+      const inCompare = compareStore.hasItem(p.id);
 
     return `
       <div class="group bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.05] transition-all duration-200 flex flex-col justify-between">
@@ -440,15 +450,20 @@ export const productsView = {
               </p>
             ` : ''}
 
-            <div class="pt-2 flex items-baseline justify-between">
+            <div class="pt-2 flex items-baseline justify-between gap-2">
               ${p.type === 'direct_sale' && p.price != null ? `
                 <span class="text-lg font-extrabold text-neutral-950 tabular-nums">$${Number(p.price).toFixed(2)} <span class="text-[11px] font-medium text-neutral-400">USD</span></span>
               ` : `
                 <span class="text-xs font-bold text-neutral-700">Bajo cotización</span>
               `}
-              <a href="#/producto/${p.id}" class="text-xs font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
-                Ver ficha →
-              </a>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-compare-id="${p.id}" class="toggle-compare-btn px-2 py-0.5 rounded-md border text-[10px] font-bold transition-colors cursor-pointer ${inCompare ? 'bg-neutral-900 border-neutral-900 text-white' : 'bg-white border-neutral-200 text-neutral-500 hover:text-neutral-900 hover:border-neutral-400'}" title="Comparar hasta 3 equipos">
+                  ${inCompare ? '✓ Comparar' : '⚖ Comparar'}
+                </button>
+                <a href="#/producto/${p.id}" class="text-xs font-semibold text-neutral-400 hover:text-neutral-900 transition-colors">
+                  Ver ficha →
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -501,6 +516,71 @@ export const productsView = {
         quoteListStore.toggleItem(prod);
         this.renderGrid();
         this.renderQuoteListBar();
+        this.renderCompareBar();
+      });
+    });
+
+    grid.querySelectorAll('.toggle-compare-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-compare-id');
+        const prod = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
+        if (!prod) return;
+        const res = compareStore.toggleItem(prod);
+        if (res.maxReached) {
+          toast.show({
+            title: 'Máximo 3 equipos',
+            message: 'Quita un equipo de la comparativa antes de agregar otro.',
+            type: 'warning'
+          });
+          return;
+        }
+        this.renderGrid();
+        this.renderCompareBar();
+      });
+    });
+  },
+
+  renderCompareBar() {
+    const bar = document.getElementById('compare-bar');
+    if (!bar) return;
+    const items = compareStore.getItems();
+    if (items.length === 0) {
+      bar.className = 'hidden';
+      bar.innerHTML = '';
+      return;
+    }
+
+    bar.className = 'pointer-events-auto bg-white/95 backdrop-blur-md text-neutral-900 rounded-2xl border border-neutral-300 shadow-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3';
+    bar.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-neutral-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">${items.length}/3</span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-neutral-900 truncate">Comparador técnico</p>
+          <p class="text-[11px] text-neutral-500 truncate">${items.map(i => store.escapeHtml(i.name)).join(' · ')}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="clear-compare-bar-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer">
+          Limpiar
+        </button>
+        <button type="button" id="open-compare-modal-btn" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white text-xs font-bold transition-colors whitespace-nowrap cursor-pointer">
+          Comparar equipos →
+        </button>
+      </div>
+    `;
+
+    document.getElementById('clear-compare-bar-btn')?.addEventListener('click', () => {
+      compareStore.clear();
+      this.renderCompareBar();
+      this.renderGrid();
+    });
+    document.getElementById('open-compare-modal-btn')?.addEventListener('click', () => {
+      modals.openProductComparatorModal(compareStore.getItems(), (removedId) => {
+        compareStore.removeItem(removedId);
+        this.renderCompareBar();
+        this.renderGrid();
       });
     });
   },
@@ -515,7 +595,7 @@ export const productsView = {
       return;
     }
 
-    bar.className = 'fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 bg-[#0d0f13]/95 backdrop-blur-md text-white rounded-2xl border border-white/10 shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+    bar.className = 'pointer-events-auto bg-[#0d0f13]/95 backdrop-blur-md text-white rounded-2xl border border-white/10 shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3';
     bar.innerHTML = `
       <div class="flex items-center gap-3 min-w-0">
         <span class="w-7 h-7 rounded-lg bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">${items.length}</span>
@@ -539,6 +619,7 @@ export const productsView = {
       clearBtn.addEventListener('click', () => {
         quoteListStore.clear();
         this.renderQuoteListBar();
+        this.renderCompareBar();
         this.renderGrid();
       });
     }
@@ -570,6 +651,7 @@ export const productsView = {
   mount() {
     this.renderGrid();
     this.renderQuoteListBar();
+    this.renderCompareBar();
 
     const searchInput = document.getElementById('catalog-search-input');
     const mobSearchInput = document.getElementById('mobile-catalog-search');

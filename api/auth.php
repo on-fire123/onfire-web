@@ -6,12 +6,29 @@
 
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_validators.php';
+require_once __DIR__ . '/_mailer.php';
 require_once __DIR__ . '/_hubspot.php';
 require_once __DIR__ . '/_google.php';
 
 $pdo = getPDO();
 $action = $_GET['action'] ?? ($_POST['action'] ?? 'me');
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+function ensurePasswordResetsTable(PDO $pdo): void
+{
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS `password_resets` (
+          `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+          `email` VARCHAR(190) NOT NULL,
+          `token_hash` VARCHAR(64) NOT NULL,
+          `expires_at` DATETIME NOT NULL,
+          `used_at` DATETIME DEFAULT NULL,
+          `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          INDEX `idx_pr_email` (`email`),
+          INDEX `idx_pr_token` (`token_hash`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+}
 
 function onfireApplyRememberCookie(bool $remember): void
 {
@@ -34,7 +51,7 @@ function onfireApplyRememberCookie(bool $remember): void
 }
 
 if ($action === 'me' && $method === 'GET') {
-    jsonResponse(['success' => true, 'user' => currentUser()]);
+    jsonResponse(['success' => true, 'user' => currentUser(), 'csrfToken' => onfireCsrfToken()]);
 }
 
 if ($action === 'logout') {
@@ -126,7 +143,7 @@ if ($action === 'login') {
 
     logActivity($pdo, 'Inicio de sesión de ' . $sessionUser['name'] . ' (' . $sessionUser['role'] . ')', $sessionUser['name']);
 
-    jsonResponse(['success' => true, 'user' => $sessionUser]);
+    jsonResponse(['success' => true, 'user' => $sessionUser, 'csrfToken' => onfireCsrfToken()]);
 }
 
 if ($action === 'google_login') {
@@ -222,7 +239,7 @@ if ($action === 'google_login') {
         $sessionUser['name']
     );
 
-    jsonResponse(['success' => true, 'user' => $sessionUser, 'isNew' => $isNew]);
+    jsonResponse(['success' => true, 'user' => $sessionUser, 'isNew' => $isNew, 'csrfToken' => onfireCsrfToken()]);
 }
 
 if ($action === 'register') {
@@ -344,7 +361,7 @@ if ($action === 'register') {
         ]);
     });
 
-    jsonResponse(['success' => true, 'user' => $sessionUser], 201);
+    jsonResponse(['success' => true, 'user' => $sessionUser, 'csrfToken' => onfireCsrfToken()], 201);
 }
 
 if ($action === 'forgot_password') {
@@ -366,17 +383,78 @@ if ($action === 'forgot_password') {
     }
     onfireRecordRateLimitHit($fpBucket, 900);
 
-    $stmt = $pdo->prepare('SELECT id, name FROM users WHERE LOWER(email) = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, name, status FROM users WHERE LOWER(email) = ? LIMIT 1');
     $stmt->execute([$email]);
     $found = $stmt->fetch();
-    if ($found) {
-        logActivity($pdo, 'Solicitud de restablecimiento de contraseña para ' . $email, (string)$found['name']);
+    if ($found && ($found['status'] ?? 'Activo') === 'Activo') {
+        ensurePasswordResetsTable($pdo);
+        $rawToken = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $rawToken);
+        $expiresAt = gmdate('Y-m-d H:i:s', time() + 1800);
+
+        $pdo->prepare('UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE LOWER(email) = ? AND used_at IS NULL')->execute([$email]);
+        $pdo->prepare('INSERT INTO password_resets (email, token_hash, expires_at) VALUES (?, ?, ?)')->execute([$email, $tokenHash, $expiresAt]);
+
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'https';
+        $host = (string)($_SERVER['HTTP_HOST'] ?? 'onfireprotect.com');
+        $resetUrl = "{$scheme}://{$host}/#/login?reset_token={$rawToken}&email=" . urlencode($email);
+        onfireSendResetEmail($email, (string)$found['name'], $resetUrl);
+        logActivity($pdo, 'Envió enlace de restablecimiento a ' . $email, (string)$found['name']);
     }
 
     jsonResponse([
         'success' => true,
         'message' => "Si {$email} está registrado, enviaremos instrucciones de recuperación a tu correo."
     ]);
+}
+
+if ($action === 'reset_password') {
+    ensurePasswordResetsTable($pdo);
+    [$emailOk, $email, $emailMsg] = onfireValidEmail((string)($body['email'] ?? ''), true);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'field' => 'email', 'message' => $emailMsg], 400);
+    }
+    $token = trim((string)($body['token'] ?? ''));
+    $password = (string)($body['password'] ?? '');
+    $confirm = (string)($body['confirmPassword'] ?? '');
+
+    if ($token === '' || !preg_match('/^[a-f0-9]{32,128}$/i', $token)) {
+        jsonResponse(['success' => false, 'message' => 'El enlace de restablecimiento es inválido o está incompleto.'], 400);
+    }
+    if ($password !== $confirm) {
+        jsonResponse(['success' => false, 'field' => 'confirmPassword', 'message' => 'Las contraseñas no coinciden.'], 400);
+    }
+
+    $tokenHash = hash('sha256', $token);
+    $stmt = $pdo->prepare(
+        'SELECT id, expires_at, used_at FROM password_resets WHERE LOWER(email) = ? AND token_hash = ? ORDER BY id DESC LIMIT 1'
+    );
+    $stmt->execute([$email, $tokenHash]);
+    $prRow = $stmt->fetch();
+
+    if (!$prRow || !empty($prRow['used_at']) || strtotime((string)$prRow['expires_at'] . ' UTC') < time()) {
+        jsonResponse(['success' => false, 'message' => 'El enlace ya expiró o fue utilizado. Solicita uno nuevo desde "¿Olvidaste tu contraseña?".'], 400);
+    }
+
+    $uStmt = $pdo->prepare('SELECT id, name FROM users WHERE LOWER(email) = ? LIMIT 1');
+    $uStmt->execute([$email]);
+    $userRow = $uStmt->fetch();
+    if (!$userRow) {
+        jsonResponse(['success' => false, 'message' => 'Cuenta no encontrada.'], 404);
+    }
+
+    $parts = preg_split('/\s+/', (string)$userRow['name']);
+    [$pwdOk, $pwdMsg] = onfireValidStrongPassword($password, $parts[0] ?? '', $parts[1] ?? '', $email);
+    if (!$pwdOk) {
+        jsonResponse(['success' => false, 'field' => 'password', 'message' => $pwdMsg], 400);
+    }
+
+    $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($password, PASSWORD_DEFAULT), $userRow['id']]);
+    $pdo->prepare('UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$prRow['id']]);
+    onfireClearRateLimit('login_pair:' . onfireClientIp() . ':' . $email);
+
+    logActivity($pdo, 'Restableció su contraseña mediante enlace seguro', (string)$userRow['name']);
+    jsonResponse(['success' => true, 'message' => '¡Tu contraseña ha sido actualizada! Ya puedes iniciar sesión.']);
 }
 
 if ($action === 'update_profile') {

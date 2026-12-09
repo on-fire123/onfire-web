@@ -21,7 +21,8 @@ const KEYS = {
   USERS: 'onfire_users_v2',
   AUTH: 'onfire_auth_v2',
   ACTIVITY: 'onfire_activity_v2',
-  MEDIA: 'onfire_media_v2'
+  MEDIA: 'onfire_media_v2',
+  TRAINING_REGS: 'onfire_training_regs_v2'
 };
 
 // Configuración inicial del sitio web (CMS)
@@ -439,6 +440,7 @@ class OnFireStore {
       customers: [],
       users: [],
       trainings: null,
+      myTrainings: [],
       leads: [],
       messages: [],
       media: [],
@@ -471,6 +473,7 @@ class OnFireStore {
           customers: Array.isArray(res.customers) ? res.customers : [],
           users: Array.isArray(res.users) ? res.users : [],
           trainings: Array.isArray(res.trainings) && res.trainings.length ? res.trainings : ONFIRE_DATA.trainings,
+          myTrainings: Array.isArray(res.myTrainings) ? res.myTrainings : [],
           leads: Array.isArray(res.leads) ? res.leads : [],
           messages: Array.isArray(res.messages) ? res.messages : [],
           media: Array.isArray(res.media) ? res.media : [],
@@ -946,6 +949,11 @@ class OnFireStore {
     }
     const trainings = this.getTrainings();
     const idx = trainings.findIndex(t => t.id === regData.trainingId);
+    const regs = this.load(KEYS.TRAINING_REGS, []);
+    const cleanEmail = String(regData.email || '').trim().toLowerCase();
+    if (cleanEmail && regs.some(r => r.trainingId === regData.trainingId && String(r.email || '').toLowerCase() === cleanEmail)) {
+      return Promise.resolve({ success: false, field: 'email', message: 'Este correo ya está inscrito en esta capacitación.' });
+    }
     if (idx > -1) {
       if ((trainings[idx].statusType || 'open') !== 'open') {
         return Promise.resolve({ success: false, message: 'Las inscripciones para esta actividad no están abiertas.' });
@@ -956,7 +964,47 @@ class OnFireStore {
       trainings[idx].enrolled = (trainings[idx].enrolled || 0) + 1;
       this.save(KEYS.TRAININGS, trainings);
     }
+    regs.unshift({
+      ...regData,
+      email: cleanEmail,
+      registeredAt: new Date().toLocaleDateString('es-EC') + ' ' + new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' })
+    });
+    this.save(KEYS.TRAINING_REGS, regs);
     return Promise.resolve({ success: true });
+  }
+
+  getMyTrainings(email) {
+    if (this.isBackendMode) {
+      return Array.isArray(this.memoryState.myTrainings) ? this.memoryState.myTrainings : [];
+    }
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return [];
+    const regs = this.load(KEYS.TRAINING_REGS, []);
+    const allTr = this.getTrainings();
+    return regs
+      .filter(r => String(r.email || '').toLowerCase() === cleanEmail)
+      .map(r => {
+        const base = allTr.find(t => t.id === r.trainingId) || {};
+        return {
+          ...base,
+          id: r.trainingId,
+          title: base.title || r.trainingTitle || 'Capacitación OnFire',
+          date: base.date || 'Consultar fechas',
+          time: base.time || '',
+          modality: base.modality || 'Guayaquil',
+          duration: base.duration || '',
+          registeredAt: r.registeredAt || ''
+        };
+      });
+  }
+
+  protectedMediaUrl(path) {
+    const raw = String(path || '').trim();
+    if (!raw) return '#';
+    if (this.isBackendMode && /^uploads\/(receipts|quotes)\//.test(raw)) {
+      return `./api/media.php?action=download&path=${encodeURIComponent(raw)}`;
+    }
+    return this.safeUrl(raw, '#');
   }
 
   async getTrainingRegistrations(trainingId) {
@@ -1779,6 +1827,25 @@ class OnFireStore {
     return Promise.resolve({
       success: true,
       message: `Si ${check.value} está registrado en OnFire, enviaremos instrucciones de recuperación a tu correo.`
+    });
+  }
+
+  completePasswordReset(email, token, password, confirmPassword) {
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
+      return apiClient.post('auth.php?action=reset_password', {
+        email,
+        token,
+        password,
+        confirmPassword
+      }).catch(err => ({
+        success: false,
+        field: err.payload?.field || null,
+        message: err.message || 'No se pudo restablecer la contraseña.'
+      }));
+    }
+    return Promise.resolve({
+      success: false,
+      message: 'El enlace de restablecimiento por correo solo aplica cuando está conectado al servidor web.'
     });
   }
 

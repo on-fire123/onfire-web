@@ -41,6 +41,8 @@ Options -Indexes
   RewriteRule ^config/ - [F,L]
   RewriteRule ^sql/ - [F,L]
   RewriteRule ^api/_bootstrap\.php$ - [F,L]
+  RewriteRule ^api/_validators\.php$ - [F,L]
+  RewriteRule ^api/_mailer\.php$ - [F,L]
   RewriteRule ^api/_hubspot\.php$ - [F,L]
   RewriteRule ^api/_whatsapp\.php$ - [F,L]
   RewriteRule ^api/_payphone\.php$ - [F,L]
@@ -48,6 +50,7 @@ Options -Indexes
   RewriteRule ^api/_google\.php$ - [F,L]
   RewriteRule ^api/_seed_data\.php$ - [F,L]
   RewriteRule ^api/setup\.php$ - [F,L]
+  RewriteRule ^uploads/(receipts|quotes)/ - [F,L]
 </IfModule>
 
 # Cabeceras de seguridad básicas y revalidación de index.html
@@ -62,7 +65,7 @@ Options -Indexes
 
 # Compresión GZIP
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml font/ttf font/woff2
 </IfModule>
 
 # Caché optimizada para archivos estáticos
@@ -72,6 +75,7 @@ Options -Indexes
   ExpiresByType image/png "access plus 1 month"
   ExpiresByType image/jpeg "access plus 1 month"
   ExpiresByType image/webp "access plus 1 month"
-  ExpiresByType text/css "access plus 7 days"
-  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
 </IfModule>

@@ -568,5 +568,102 @@ export const loginView = {
         });
       });
     }
+
+    // Flujo automático cuando el usuario llega desde el enlace de restablecimiento en su correo
+    if (params.reset_token && params.email) {
+      const existingReset = document.getElementById('reset-password-modal');
+      if (existingReset) existingReset.remove();
+
+      const resetModal = document.createElement('div');
+      resetModal.id = 'reset-password-modal';
+      resetModal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-sm';
+      resetModal.innerHTML = `
+        <div class="w-full max-w-md rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 sm:p-7 space-y-5 text-neutral-900">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-black text-neutral-900">Nueva contraseña</h3>
+              <p class="text-xs text-neutral-500 mt-1">Cuenta: <strong class="text-neutral-800">${store.escapeHtml(params.email)}</strong></p>
+            </div>
+            <button type="button" id="close-reset-modal" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 cursor-pointer">✕</button>
+          </div>
+
+          <form id="reset-password-form" class="space-y-4" novalidate>
+            <div id="reset-form-alert" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+            <div>
+              <label for="reset-new-pwd" class="block text-xs font-semibold text-neutral-700 mb-1">Nueva contraseña *</label>
+              <input type="password" id="reset-new-pwd" maxlength="72" placeholder="Mín. 8 caracteres seguros" class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+              <p id="reset-pwd-error" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+            </div>
+            <div>
+              <label for="reset-confirm-pwd" class="block text-xs font-semibold text-neutral-700 mb-1">Confirmar contraseña *</label>
+              <input type="password" id="reset-confirm-pwd" maxlength="72" placeholder="Repite la nueva contraseña" class="w-full text-xs sm:text-sm px-4 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+              <p id="reset-confirm-error" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+            </div>
+            <p class="text-[11px] text-neutral-500">Incluye al menos 8 caracteres, una mayúscula, una minúscula y un número, sin espacios.</p>
+            <button type="submit" id="reset-submit-btn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs cursor-pointer">
+              Guardar nueva contraseña
+            </button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(resetModal);
+
+      document.getElementById('close-reset-modal')?.addEventListener('click', () => {
+        resetModal.remove();
+        window.location.hash = '#/login';
+      });
+
+      const rForm = document.getElementById('reset-password-form');
+      const rPwd = document.getElementById('reset-new-pwd');
+      const rConf = document.getElementById('reset-confirm-pwd');
+      const rErr = document.getElementById('reset-pwd-error');
+      const rConfErr = document.getElementById('reset-confirm-error');
+      const rAlert = document.getElementById('reset-form-alert');
+      const rBtn = document.getElementById('reset-submit-btn');
+
+      rPwd?.focus();
+      rForm?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (rAlert) rAlert.classList.add('hidden');
+        const pwdVal = rPwd?.value || '';
+        const confVal = rConf?.value || '';
+        const evalRes = authValidators.evaluatePassword(pwdVal, { email: params.email });
+
+        if (rErr) {
+          rErr.textContent = evalRes.valid ? '' : evalRes.message;
+          rErr.classList.toggle('hidden', evalRes.valid);
+        }
+        if (rConfErr) {
+          const match = pwdVal === confVal && confVal !== '';
+          rConfErr.textContent = match ? '' : 'Las contraseñas no coinciden.';
+          rConfErr.classList.toggle('hidden', match);
+        }
+        if (!evalRes.valid || pwdVal !== confVal) return;
+
+        if (rBtn) {
+          rBtn.disabled = true;
+          rBtn.textContent = 'Guardando...';
+        }
+        try {
+          const resp = await store.completePasswordReset(params.email, params.reset_token, pwdVal, confVal);
+          if (resp.success) {
+            resetModal.remove();
+            if (emailInput) emailInput.value = params.email;
+            toast.show({ title: 'Contraseña actualizada', message: resp.message, type: 'success' });
+            window.location.hash = '#/login';
+          } else {
+            if (rAlert) {
+              rAlert.textContent = resp.message || 'No se pudo restablecer la contraseña.';
+              rAlert.classList.remove('hidden');
+            }
+          }
+        } finally {
+          if (rBtn) {
+            rBtn.disabled = false;
+            rBtn.textContent = 'Guardar nueva contraseña';
+          }
+        }
+      });
+    }
   }
 };

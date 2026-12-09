@@ -5,6 +5,7 @@
 
 export const apiClient = {
   baseUrl: './api',
+  csrfToken: '',
 
   isHttpProtocol() {
     if (typeof window === 'undefined') return false;
@@ -13,11 +14,13 @@ export const apiClient = {
 
   async request(endpoint, options = {}) {
     const url = `${this.baseUrl}/${endpoint}`;
+    const method = String(options.method || 'GET').toUpperCase();
     const fetchOpts = {
-      method: options.method || 'GET',
+      method,
       credentials: 'include',
       headers: {
         ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+        ...(this.csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method) ? { 'X-CSRF-Token': this.csrfToken } : {}),
         ...(options.headers || {})
       },
       body: options.body && !(options.body instanceof FormData) && typeof options.body !== 'string'
@@ -40,6 +43,10 @@ export const apiClient = {
       error.status = res.status;
       error.payload = json;
       throw error;
+    }
+
+    if (json && json.csrfToken) {
+      this.csrfToken = json.csrfToken;
     }
 
     return json;

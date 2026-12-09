@@ -315,7 +315,7 @@ export const adminOrdersView = {
             <span>Ver Factura SRI</span>
           </button>
           ${o.receiptUrl ? `
-            <a href="${store.safeUrl(o.receiptUrl, '#')}" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+            <a href="${store.protectedMediaUrl(o.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
               ${adminIcon('paperclip', 'w-3.5 h-3.5')}
               <span>Ver Comprobante</span>
             </a>

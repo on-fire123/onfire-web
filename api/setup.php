@@ -20,6 +20,19 @@ if ($providedToken === '' || !hash_equals($expectedToken, $providedToken)) {
 
 $pdo = getPDO();
 
+// Evitar re-ejecución accidental si ya existe un administrador instalado
+try {
+    $existingAdmins = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'ADMIN'")->fetchColumn();
+    if ($existingAdmins > 0 && ($_GET['force'] ?? '0') !== '1') {
+        jsonResponse([
+            'success' => false,
+            'error' => 'La base de datos ya fue inicializada. Si necesitas re-ejecutar el instalador usa &force=1.'
+        ], 403);
+    }
+} catch (Throwable $e) {
+    // Tabla aún no creada: continuar instalación inicial normalmente
+}
+
 // 1. Ejecutar schema.sql
 $schemaPath = __DIR__ . '/../sql/schema.sql';
 if (!file_exists($schemaPath)) {

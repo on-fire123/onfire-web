@@ -100,12 +100,52 @@ function currentUser(): ?array
     return null;
 }
 
+function onfireCsrfToken(): string
+{
+    if (empty($_SESSION['onfire_csrf']) || !is_string($_SESSION['onfire_csrf'])) {
+        $_SESSION['onfire_csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['onfire_csrf'];
+}
+
+function onfireVerifyCsrfOrOrigin(): void
+{
+    $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    if (in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+        return;
+    }
+
+    $provided = trim((string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    if ($provided !== '' && !hash_equals(onfireCsrfToken(), $provided)) {
+        jsonResponse(['success' => false, 'error' => 'Token de seguridad CSRF inválido o expirado.'], 403);
+    }
+
+    // Validar Same-Origin en cabecera Origin o Referer cuando exista
+    $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+    $origin = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
+    $referer = trim((string)($_SERVER['HTTP_REFERER'] ?? ''));
+    $sourceUrl = $origin !== '' ? $origin : $referer;
+    if ($host !== '' && $sourceUrl !== '') {
+        $srcHost = strtolower((string)(parse_url($sourceUrl, PHP_URL_HOST) ?? ''));
+        $srcPort = parse_url($sourceUrl, PHP_URL_PORT);
+        $srcHostWithPort = $srcPort ? "{$srcHost}:{$srcPort}" : $srcHost;
+        $hostClean = explode(':', $host)[0];
+        if ($srcHost !== '' && $srcHost !== $hostClean && $srcHostWithPort !== $host) {
+            jsonResponse(['success' => false, 'error' => 'Origen de solicitud no autorizado.'], 403);
+        }
+    } elseif ($provided === '') {
+        // Si no envía Origin/Referer ni token CSRF en sesión autenticada, rechazar petición
+        jsonResponse(['success' => false, 'error' => 'Validación de origen/CSRF requerida.'], 403);
+    }
+}
+
 function requireAuth(): array
 {
     $user = currentUser();
     if (!$user) {
         jsonResponse(['success' => false, 'error' => 'Sesión no iniciada o expirada.'], 401);
     }
+    onfireVerifyCsrfOrOrigin();
     return $user;
 }
 

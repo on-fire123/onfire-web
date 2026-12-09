@@ -65,9 +65,129 @@ for filepath in order:
     combined.append(f'\n// ==================== {filepath} ====================\n')
     combined.append(code)
 
+def compact_js(src):
+    out = []
+    n = len(src)
+    i = 0
+    prev_sig = ''
+    in_template_expr = []
+
+    def prev_char_is_regex_prefix(ch):
+        return ch in ('', '(', '=', ':', ',', '[', '!', '&', '|', '?', ';', '{', '}', '\n', '+', '-', '*', '%', '<', '>', '^', '~')
+
+    while i < n:
+        c = src[i]
+        nxt = src[i + 1] if i + 1 < n else ''
+
+        # String literal '...' or "..."
+        if c in ("'", '"'):
+            q = c
+            out.append(c)
+            i += 1
+            while i < n:
+                ch = src[i]
+                out.append(ch)
+                if ch == '\\' and i + 1 < n:
+                    out.append(src[i + 1])
+                    i += 2
+                    continue
+                i += 1
+                if ch == q:
+                    break
+            prev_sig = q
+            continue
+
+        # Template literal `...` (keep verbatim so HTML inside templates never corrupts)
+        if c == '`':
+            out.append(c)
+            i += 1
+            depth = 0
+            while i < n:
+                ch = src[i]
+                if ch == '\\' and i + 1 < n:
+                    out.append(ch)
+                    out.append(src[i + 1])
+                    i += 2
+                    continue
+                if ch == '$' and i + 1 < n and src[i + 1] == '{':
+                    depth += 1
+                    out.append('${')
+                    i += 2
+                    continue
+                if ch == '}' and depth > 0:
+                    depth -= 1
+                    out.append('}')
+                    i += 1
+                    continue
+                if ch == '`' and depth == 0:
+                    out.append('`')
+                    i += 1
+                    break
+                out.append(ch)
+                i += 1
+            prev_sig = '`'
+            continue
+
+        # Line comment //
+        if c == '/' and nxt == '/':
+            i += 2
+            while i < n and src[i] != '\n':
+                i += 1
+            continue
+
+        # Block comment /* ... */
+        if c == '/' and nxt == '*':
+            i += 2
+            while i + 1 < n and not (src[i] == '*' and src[i + 1] == '/'):
+                i += 1
+            i += 2
+            continue
+
+        # Regex literal /.../flags
+        if c == '/' and prev_char_is_regex_prefix(prev_sig):
+            out.append(c)
+            i += 1
+            in_class = False
+            while i < n:
+                ch = src[i]
+                out.append(ch)
+                if ch == '\\' and i + 1 < n:
+                    out.append(src[i + 1])
+                    i += 2
+                    continue
+                if ch == '[':
+                    in_class = True
+                elif ch == ']' and in_class:
+                    in_class = False
+                elif ch == '/' and not in_class:
+                    i += 1
+                    break
+                elif ch == '\n':
+                    i += 1
+                    break
+                i += 1
+            while i < n and src[i].isalpha():
+                out.append(src[i])
+                i += 1
+            prev_sig = '/'
+            continue
+
+        if not c.isspace():
+            prev_sig = c
+        elif c == '\n':
+            prev_sig = '\n'
+        out.append(c)
+        i += 1
+
+    # Collapse redundant blank lines & trailing spaces safely outside template literals
+    lines = ''.join(out).splitlines()
+    cleaned = [line.rstrip() for line in lines if line.strip() != '']
+    return '\n'.join(cleaned)
+
+
 combined.append('\n})();\n')
 
-bundle_code = '\n'.join(combined)
+bundle_code = compact_js('\n'.join(combined)) + '\n'
 
 with open('js/bundle.js', 'w', encoding='utf-8') as f:
     f.write(bundle_code)
