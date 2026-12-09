@@ -4,6 +4,7 @@
  */
 
 import { store } from '../store.js';
+import { authValidators } from '../authValidation.js';
 import { toast } from '../components/toast.js';
 
 export const customerPortalView = {
@@ -40,15 +41,15 @@ export const customerPortalView = {
     // En producción (backend), bootstrap.php ya filtra estrictamente por el usuario autenticado
     const myOrders = store.isBackendMode
       ? allOrders
-      : allOrders.filter(o =>
-          !o.customer || !o.customer.email || o.customer.email.toLowerCase().includes(user.email.split('@')[0]) || user.role === 'ADMIN' || allOrders.indexOf(o) < 3
-        );
+      : (user.role === 'ADMIN'
+          ? allOrders
+          : allOrders.filter(o => o.customer && o.customer.email && o.customer.email.toLowerCase() === user.email.toLowerCase()));
 
     const myQuotes = store.isBackendMode
       ? allQuotes
-      : allQuotes.filter(q =>
-          !q.email || q.email.toLowerCase().includes(user.email.split('@')[0]) || user.role === 'ADMIN' || allQuotes.indexOf(q) < 3
-        );
+      : (user.role === 'ADMIN'
+          ? allQuotes
+          : allQuotes.filter(q => q.email && q.email.toLowerCase() === user.email.toLowerCase()));
 
     const myTrainings = store.isBackendMode
       ? []
@@ -294,37 +295,71 @@ export const customerPortalView = {
 
     if (tab === 'perfil') {
       return `
-        <div class="max-w-2xl p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
-          <h3 class="text-lg font-black text-neutral-900 border-b border-neutral-100 pb-3">Información de Perfil</h3>
-          <form id="client-profile-form" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre</label>
-                <input type="text" id="prof-name" value="${store.escapeHtml(user.name)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div class="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+            <h3 class="text-lg font-black text-neutral-900 border-b border-neutral-100 pb-3">Información de Perfil</h3>
+            <form id="client-profile-form" class="space-y-4" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="prof-name" class="block text-xs font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
+                  <input type="text" id="prof-name" maxlength="100" value="${store.escapeHtml(user.name)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-prof-name" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
+                <div>
+                  <label for="prof-company" class="block text-xs font-semibold text-neutral-700 mb-1">Empresa</label>
+                  <input type="text" id="prof-company" maxlength="120" value="${store.escapeHtml(user.company || '')}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-prof-company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa</label>
-                <input type="text" id="prof-company" value="${store.escapeHtml(user.company || '')}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
-              </div>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico</label>
-                <input type="email" disabled value="${store.escapeHtml(user.email)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-neutral-100 border border-neutral-200 text-neutral-500 cursor-not-allowed" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico</label>
+                  <input type="email" disabled value="${store.escapeHtml(user.email)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-neutral-100 border border-neutral-200 text-neutral-500 cursor-not-allowed" />
+                </div>
+                <div>
+                  <label for="prof-phone" class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono</label>
+                  <input type="tel" id="prof-phone" maxlength="20" value="${store.escapeHtml(user.phone || '')}" placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-prof-phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono</label>
-                <input type="tel" id="prof-phone" value="${store.escapeHtml(user.phone || '')}" placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
-              </div>
-            </div>
 
-            <div class="pt-2">
-              <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm">
-                Guardar cambios de perfil
-              </button>
-            </div>
-          </form>
+              <div class="pt-2">
+                <button type="submit" id="save-profile-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm cursor-pointer">
+                  Guardar cambios de perfil
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+            <h3 class="text-lg font-black text-neutral-900 border-b border-neutral-100 pb-3">Seguridad de la Cuenta</h3>
+            <form id="client-password-form" class="space-y-4" novalidate>
+              <div>
+                <label for="pwd-current" class="block text-xs font-semibold text-neutral-700 mb-1">Contraseña actual *</label>
+                <input type="password" id="pwd-current" maxlength="128" placeholder="••••••••" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p id="err-pwd-current" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="pwd-new" class="block text-xs font-semibold text-neutral-700 mb-1">Nueva contraseña *</label>
+                  <input type="password" id="pwd-new" maxlength="72" placeholder="Mín. 8 caracteres seguros" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-pwd-new" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
+                <div>
+                  <label for="pwd-confirm" class="block text-xs font-semibold text-neutral-700 mb-1">Confirmar nueva *</label>
+                  <input type="password" id="pwd-confirm" maxlength="72" placeholder="Repite nueva contraseña" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-pwd-confirm" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
+              </div>
+              <p class="text-[11px] text-neutral-500">Debe incluir 8+ caracteres, mayúscula, minúscula y número, sin espacios ni tus datos personales.</p>
+              <div class="pt-1">
+                <button type="submit" id="save-password-btn" class="px-6 py-2.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer">
+                  Actualizar contraseña
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       `;
     }
@@ -452,17 +487,34 @@ export const customerPortalView = {
       });
     }
 
-    // Profile form
+    // Profile form with validation
     const profForm = document.getElementById('client-profile-form');
     if (profForm) {
       profForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const newName = document.getElementById('prof-name').value.trim();
-        const newCompany = document.getElementById('prof-company').value.trim();
-        const newPhone = document.getElementById('prof-phone').value.trim();
+        const nameInput = document.getElementById('prof-name');
+        const compInput = document.getElementById('prof-company');
+        const phoneInput = document.getElementById('prof-phone');
+
+        const rName = authValidators.validatePersonName(nameInput?.value, 'Nombre completo');
+        const rComp = authValidators.validateCompany(compInput?.value);
+        const rPhone = (phoneInput?.value || '').trim() ? authValidators.validatePhone(phoneInput?.value) : { valid: true, value: '', message: '' };
+
+        const showProfErr = (elId, msg) => {
+          const el = document.getElementById(elId);
+          if (el) {
+            el.textContent = msg;
+            el.classList.toggle('hidden', !msg);
+          }
+        };
+        showProfErr('err-prof-name', rName.valid ? '' : rName.message);
+        showProfErr('err-prof-company', rComp.valid ? '' : rComp.message);
+        showProfErr('err-prof-phone', rPhone.valid ? '' : rPhone.message);
+
+        if (!rName.valid || !rComp.valid || !rPhone.valid) return;
 
         try {
-          await store.updateProfile({ name: newName, company: newCompany, phone: newPhone });
+          await store.updateProfile({ name: rName.value, company: rComp.value || 'Particular', phone: rPhone.value });
           toast.show({
             title: "Perfil actualizado",
             message: "Tus datos personales se han guardado con éxito.",
@@ -478,14 +530,92 @@ export const customerPortalView = {
       });
     }
 
-    // Order detail button
+    // Password change form
+    const pwdForm = document.getElementById('client-password-form');
+    if (pwdForm) {
+      pwdForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const curEl = document.getElementById('pwd-current');
+        const newEl = document.getElementById('pwd-new');
+        const confEl = document.getElementById('pwd-confirm');
+        const showPwdErr = (id, msg) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = msg;
+            el.classList.toggle('hidden', !msg);
+          }
+        };
+
+        const cur = curEl?.value || '';
+        const nxt = newEl?.value || '';
+        const cnf = confEl?.value || '';
+        const parts = String(user.name || '').split(/\s+/);
+        const evalRes = authValidators.evaluatePassword(nxt, { firstName: parts[0] || '', lastName: parts[1] || '', email: user.email });
+
+        showPwdErr('err-pwd-current', cur ? '' : 'Ingresa tu contraseña actual.');
+        showPwdErr('err-pwd-new', evalRes.valid ? '' : evalRes.message);
+        showPwdErr('err-pwd-confirm', cnf === nxt ? '' : 'Las nuevas contraseñas no coinciden.');
+
+        if (!cur || !evalRes.valid || cnf !== nxt) return;
+
+        const saveBtn = document.getElementById('save-password-btn');
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          const res = await store.changePassword(cur, nxt, cnf);
+          if (res.success) {
+            pwdForm.reset();
+            toast.show({ title: 'Contraseña actualizada', message: res.message, type: 'success' });
+          } else {
+            if (res.field === 'currentPassword') showPwdErr('err-pwd-current', res.message);
+            else if (res.field === 'newPassword') showPwdErr('err-pwd-new', res.message);
+            else if (res.field === 'confirmPassword') showPwdErr('err-pwd-confirm', res.message);
+            toast.show({ title: 'No se actualizó', message: res.message, type: 'error' });
+          }
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      });
+    }
+
+    // Order detail modal (replaces native browser alert)
     document.querySelectorAll('.view-order-detail-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const orderNum = btn.getAttribute('data-order');
         const order = store.getOrders().find(o => o.orderNumber === orderNum);
-        if (order) {
-          alert(`Detalle del Pedido #${order.orderNumber}\n\nFecha: ${order.date}\nEstado: ${order.status}\nMétodo de Pago: ${order.paymentMethod}\nTotal: $${order.total.toFixed(2)} USD\n\nDirección de Entrega:\n${order.shipping.address}, ${order.shipping.city}`);
-        }
+        if (!order) return;
+        const existing = document.getElementById('client-order-detail-modal');
+        if (existing) existing.remove();
+        const modal = document.createElement('div');
+        modal.id = 'client-order-detail-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-sm';
+        modal.innerHTML = `
+          <div class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 text-neutral-900 text-xs">
+            <div class="flex items-start justify-between border-b border-neutral-100 pb-3">
+              <div>
+                <span class="font-mono font-bold text-red-600">Pedido #${store.escapeHtml(order.orderNumber)}</span>
+                <h4 class="text-base font-black text-neutral-900 mt-0.5">Detalle de Compra</h4>
+              </div>
+              <button type="button" id="close-order-detail-modal" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-2 max-h-48 overflow-y-auto">
+              ${(order.items || []).map(i => `
+                <div class="flex justify-between py-1.5 border-b border-neutral-100">
+                  <span class="font-semibold text-neutral-800">${i.quantity} × ${store.escapeHtml(i.name)}</span>
+                  <span class="font-bold text-neutral-900">$${((Number(i.price) || 0) * (Number(i.quantity) || 1)).toFixed(2)} USD</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1.5">
+              <div class="flex justify-between"><span class="text-neutral-500">Fecha:</span><span class="font-semibold">${store.escapeHtml(order.date)}</span></div>
+              <div class="flex justify-between"><span class="text-neutral-500">Estado:</span><span class="font-semibold">${store.escapeHtml(order.status)}</span></div>
+              <div class="flex justify-between"><span class="text-neutral-500">Entrega:</span><span class="font-semibold">${store.escapeHtml((order.shipping?.address || '') + ', ' + (order.shipping?.city || ''))}</span></div>
+              <div class="flex justify-between border-t border-neutral-200 pt-1.5 font-extrabold text-sm"><span>Total:</span><span class="text-red-600">$${(Number(order.total) || 0).toFixed(2)} USD</span></div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById('close-order-detail-modal')?.addEventListener('click', () => modal.remove());
+        modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.remove(); });
       });
     });
   }

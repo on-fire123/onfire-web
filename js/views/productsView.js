@@ -5,8 +5,9 @@
 
 import { ONFIRE_DATA } from '../data.js';
 import { store } from '../store.js';
-import { cartStore } from '../cart.js';
+import { cartStore, quoteListStore } from '../cart.js';
 import { toast } from '../components/toast.js';
+import { modals } from '../components/modals.js';
 
 export const productsView = {
   state: {
@@ -62,6 +63,7 @@ export const productsView = {
             </div>
           </div>
         </section>
+        <div id="quote-list-bar" class="hidden"></div>
 
         <!-- Mobile & Tablet Compact Filter Toolbar (< lg) -->
         <section class="lg:hidden bg-white text-neutral-900 border-b border-neutral-200/80 sticky ${mobileStickyTop} z-20">
@@ -115,6 +117,7 @@ export const productsView = {
             </div>
           </div>
         </section>
+        <div id="quote-list-bar" class="hidden"></div>
 
         <!-- Main Workspace (#eef1f6 Soft Slate): Sticky Left Sidebar + Clean Product Grid -->
         <section class="bg-[#eef1f6] text-neutral-900 py-8 sm:py-10 min-h-[60vh]">
@@ -262,6 +265,7 @@ export const productsView = {
             </div>
           </div>
         </section>
+        <div id="quote-list-bar" class="hidden"></div>
       </div>
     `;
   },
@@ -406,7 +410,7 @@ export const productsView = {
       const safeDesc = store.escapeHtml(p.shortDescription || '');
       const safeStock = store.escapeHtml(stockLabel);
 
-      const mobileStickyTop = (store.getSiteConfig()?.banner?.enabled) ? 'top-[90px]' : 'top-[62px]';
+      const inQuoteList = p.type === 'quote' && quoteListStore.hasItem(p.id);
 
     return `
       <div class="group bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.05] transition-all duration-200 flex flex-col justify-between">
@@ -456,9 +460,14 @@ export const productsView = {
               Agregar al carrito
             </button>
           ` : `
-            <a href="#/cotizacion?producto=${p.id}" class="block w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs text-center transition-all duration-200">
-              Solicitar cotización
-            </a>
+            <div class="flex items-center gap-2">
+              <a href="#/cotizacion?producto=${p.id}" class="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs text-center transition-all duration-200">
+                Cotizar
+              </a>
+              <button type="button" data-quote-id="${p.id}" class="toggle-quote-list-btn shrink-0 py-2.5 px-3 rounded-xl border text-xs font-bold transition-all duration-200 cursor-pointer ${inQuoteList ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-neutral-200 text-neutral-700 hover:border-neutral-900 hover:text-neutral-900'}" title="Agregar varios equipos a una sola cotización">
+                ${inQuoteList ? '✓ En lista' : '+ Lista'}
+              </button>
+            </div>
           `}
         </div>
       </div>
@@ -472,6 +481,7 @@ export const productsView = {
         const prod = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
         if (prod) {
           cartStore.addItem(prod, 1);
+          modals.openCartDrawer();
           toast.show({
             title: 'Producto añadido',
             message: `${prod.name} se agregó a tu carrito.`,
@@ -480,6 +490,58 @@ export const productsView = {
         }
       });
     });
+
+    grid.querySelectorAll('.toggle-quote-list-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-quote-id');
+        const prod = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
+        if (!prod) return;
+        quoteListStore.toggleItem(prod);
+        this.renderGrid();
+        this.renderQuoteListBar();
+      });
+    });
+  },
+
+  renderQuoteListBar() {
+    const bar = document.getElementById('quote-list-bar');
+    if (!bar) return;
+    const items = quoteListStore.getItems();
+    if (items.length === 0) {
+      bar.className = 'hidden';
+      bar.innerHTML = '';
+      return;
+    }
+
+    bar.className = 'fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 bg-[#0d0f13]/95 backdrop-blur-md text-white rounded-2xl border border-white/10 shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+    bar.innerHTML = `
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">${items.length}</span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-white truncate">Lista de cotización técnica</p>
+          <p class="text-[11px] text-neutral-400 truncate">${items.map(i => store.escapeHtml(i.name)).join(' · ')}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="clear-quote-list-bar-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+          Limpiar
+        </button>
+        <a href="#/cotizacion?quotelist=1" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors whitespace-nowrap">
+          Enviar lista a Cotización →
+        </a>
+      </div>
+    `;
+
+    const clearBtn = document.getElementById('clear-quote-list-bar-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        quoteListStore.clear();
+        this.renderQuoteListBar();
+        this.renderGrid();
+      });
+    }
   },
 
   resetAllFilters() {
@@ -507,6 +569,7 @@ export const productsView = {
 
   mount() {
     this.renderGrid();
+    this.renderQuoteListBar();
 
     const searchInput = document.getElementById('catalog-search-input');
     const mobSearchInput = document.getElementById('mobile-catalog-search');
@@ -606,6 +669,7 @@ export const productsView = {
           }
         });
         if (added > 0) {
+          modals.openCartDrawer();
           toast.show({
             title: 'Kit agregado al carrito',
             message: `${kit.title} (${added} equipos) listo en tu carrito.`,

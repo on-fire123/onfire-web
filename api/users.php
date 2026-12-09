@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_validators.php';
 
 $admin = requireAdmin();
 $pdo = getPDO();
@@ -16,25 +17,39 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $data = getJsonBody();
-    $name = trim((string)($data['name'] ?? ''));
-    $email = strtolower(trim((string)($data['email'] ?? '')));
+    $name = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['name'] ?? ''))));
+    $rawEmail = (string)($data['email'] ?? '');
     $role = in_array($data['role'] ?? 'CLIENTE', ['ADMIN', 'CLIENTE'], true) ? $data['role'] : 'CLIENTE';
-    $company = trim((string)($data['company'] ?? 'OnFire'));
-    $phone = trim((string)($data['phone'] ?? ''));
+    $company = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['company'] ?? 'OnFire')))) ?: 'OnFire';
+    $rawPhone = trim((string)($data['phone'] ?? ''));
     $password = (string)($data['password'] ?? '');
 
-    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        jsonResponse(['success' => false, 'error' => 'Nombre y correo válido requeridos.'], 400);
+    if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 100 || preg_match('/\d/', $name)) {
+        jsonResponse(['success' => false, 'error' => 'Ingresa un nombre válido (2 a 100 caracteres, sin números).'], 400);
+    }
+    [$emailOk, $email, $emailMsg] = onfireValidEmail($rawEmail, true);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'error' => $emailMsg], 400);
+    }
+    $phone = '';
+    if ($rawPhone !== '') {
+        [$phoneOk, $normPhone, $phoneMsg] = onfireValidPhone($rawPhone);
+        if (!$phoneOk) {
+            jsonResponse(['success' => false, 'error' => $phoneMsg], 400);
+        }
+        $phone = $normPhone;
+    }
+
+    $nameParts = preg_split('/\s+/', $name);
+    [$pwdOk, $pwdMsg] = onfireValidStrongPassword($password, $nameParts[0] ?? '', $nameParts[1] ?? '', $email);
+    if (!$pwdOk) {
+        jsonResponse(['success' => false, 'error' => $pwdMsg], 400);
     }
 
     $check = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1');
     $check->execute([$email]);
     if ($check->fetch()) {
         jsonResponse(['success' => false, 'error' => 'Ya existe un usuario con ese correo.'], 409);
-    }
-
-    if (strlen($password) < 6) {
-        $password = 'OnFire2026!';
     }
 
     $userId = 'usr-' . bin2hex(random_bytes(5));

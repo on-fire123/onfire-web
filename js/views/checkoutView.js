@@ -7,6 +7,7 @@ import { ONFIRE_DATA } from '../data.js';
 import { cartStore } from '../cart.js';
 import { store } from '../store.js';
 import { apiClient } from '../api.js';
+import { authValidators } from '../authValidation.js';
 import { toast } from '../components/toast.js';
 
 export const checkoutView = {
@@ -55,7 +56,7 @@ export const checkoutView = {
         <!-- Clean Cool-Gray Body -->
         <section class="bg-[#eef1f6] text-neutral-900 py-12 sm:py-16">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <form id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" novalidate>
               
               <!-- Main Checkout Form Steps (8 cols) -->
               <div class="lg:col-span-8 space-y-6">
@@ -73,28 +74,33 @@ export const checkoutView = {
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
-                      <input type="text" name="firstName" required placeholder="Ej. Roberto" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="firstName" maxlength="60" required placeholder="Ej. Roberto" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="firstName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
-                      <input type="text" name="lastName" required placeholder="Ej. Alvarado" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="lastName" maxlength="60" required placeholder="Ej. Alvarado" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
-                      <input type="email" name="email" required placeholder="roberto@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="email" name="email" maxlength="190" required placeholder="roberto@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="email" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono Móvil / WhatsApp *</label>
-                      <input type="tel" name="phone" required placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="tel" name="phone" maxlength="20" required placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                   </div>
 
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Comercial (Opcional)</label>
-                    <input type="text" name="company" placeholder="Ej. Constructora del Pacífico S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="company" maxlength="120" placeholder="Ej. Constructora del Pacífico S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
@@ -140,13 +146,15 @@ export const checkoutView = {
                       </div>
                       <div>
                         <label class="block text-xs font-semibold text-neutral-700 mb-1">Ciudad *</label>
-                        <input type="text" name="city" required value="Guayaquil" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500" />
+                        <input type="text" name="city" maxlength="80" required value="Guayaquil" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500" />
+                        <p data-err-for="city" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                       </div>
                     </div>
 
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Dirección Principal *</label>
-                      <input type="text" name="address" required placeholder="Av. Principal y calle secundaria, Edificio / Bodega" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="address" maxlength="200" required placeholder="Av. Principal y calle secundaria, Edificio / Bodega" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="address" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
 
                     <div>
@@ -177,13 +185,15 @@ export const checkoutView = {
                     </div>
                     <div class="sm:col-span-2">
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Número de Identificación (RUC/CI) *</label>
-                      <input type="text" name="taxId" required placeholder="Ej. 099XXXXXXXX001" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="taxId" maxlength="20" required placeholder="Ej. 099XXXXXXXX001" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="taxId" class="hidden mt-1 text-[11px] font-medium"></p>
                     </div>
                   </div>
 
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Razón Social o Nombre Completo *</label>
-                    <input type="text" name="taxName" required placeholder="Nombre de la empresa o persona natural" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="taxName" maxlength="120" required placeholder="Nombre de la empresa o persona natural" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="taxName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
@@ -208,6 +218,7 @@ export const checkoutView = {
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>
                       <input type="file" id="checkout-receipt-file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-600" />
+                      <p id="chk-receipt-error" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                   </div>
                 </div>
@@ -240,7 +251,7 @@ export const checkoutView = {
                   </div>
                   <div class="flex justify-between text-neutral-500">
                     <span>Entrega:</span>
-                    <span class="text-emerald-600 font-semibold">${state.shipping === 0 ? 'Gratis' : '$' + state.shipping.toFixed(2) + ' USD'}</span>
+                    <span id="checkout-shipping-cost" class="text-emerald-600 font-semibold">${state.shipping === 0 ? 'Gratis' : '$' + state.shipping.toFixed(2) + ' USD'}</span>
                   </div>
                   <div class="flex justify-between text-neutral-500">
                     <span>IVA (15%):</span>
@@ -248,7 +259,7 @@ export const checkoutView = {
                   </div>
                   <div class="pt-3 border-t border-neutral-100 flex justify-between items-baseline">
                     <span class="text-sm font-bold text-neutral-900">Total Final:</span>
-                    <span class="text-2xl font-extrabold text-red-600">$${state.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
+                    <span id="checkout-total-amount" class="text-2xl font-extrabold text-red-600">$${state.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
                   </div>
                 </div>
 
@@ -321,11 +332,145 @@ export const checkoutView = {
 
     const form = document.getElementById('checkout-form');
     const submitBtn = document.getElementById('submit-checkout-btn');
+    const shippingFieldsBox = document.getElementById('shipping-fields');
+    const receiptInputEl = document.getElementById('checkout-receipt-file');
+    const receiptErrEl = document.getElementById('chk-receipt-error');
+
+    const setFieldErr = (name, msg = '', okMsg = '') => {
+      const input = form?.querySelector(`[name="${name}"]`);
+      const errEl = form?.querySelector(`[data-err-for="${name}"]`);
+      if (input) {
+        input.classList.remove('border-neutral-200', 'border-red-500', 'border-emerald-500', 'bg-red-50/40');
+        input.classList.add(msg ? 'border-red-500' : (okMsg ? 'border-emerald-500' : 'border-neutral-200'));
+      }
+      if (errEl) {
+        if (msg) {
+          errEl.className = 'mt-1 text-[11px] font-medium text-red-600';
+          errEl.textContent = msg;
+        } else if (okMsg) {
+          errEl.className = 'mt-1 text-[11px] font-medium text-emerald-700';
+          errEl.textContent = okMsg;
+        } else {
+          errEl.className = 'hidden mt-1 text-[11px] font-medium text-red-600';
+          errEl.textContent = '';
+        }
+      }
+    };
+
+    // Prellenar datos del usuario autenticado si están disponibles
+    const currentUser = store.getCurrentUser();
+    if (form && currentUser) {
+      const nameParts = String(currentUser.name || '').trim().split(/\s+/);
+      const fn = form.querySelector('[name="firstName"]');
+      const ln = form.querySelector('[name="lastName"]');
+      const em = form.querySelector('[name="email"]');
+      const ph = form.querySelector('[name="phone"]');
+      const co = form.querySelector('[name="company"]');
+      if (fn && !fn.value && nameParts[0]) fn.value = nameParts[0];
+      if (ln && !ln.value && nameParts.length > 1) ln.value = nameParts.slice(1).join(' ');
+      if (em && !em.value && currentUser.email) em.value = currentUser.email;
+      if (ph && !ph.value && currentUser.phone) ph.value = currentUser.phone;
+      if (co && !co.value && currentUser.company && currentUser.company !== 'Particular') co.value = currentUser.company;
+    }
+
+    // Alternar Envío vs Retiro en Oficina dinámicamente y recalcular totales en resumen
+    const updateDeliveryUI = () => {
+      const selected = form?.querySelector('input[name="deliveryMethod"]:checked')?.value || 'envio';
+      const isPickup = selected === 'retiro';
+      if (shippingFieldsBox) shippingFieldsBox.classList.toggle('hidden', isPickup);
+      document.querySelectorAll('.delivery-radio-card').forEach(card => {
+        const radio = card.querySelector('input[name="deliveryMethod"]');
+        const active = radio && radio.value === selected;
+        card.className = `delivery-radio-card p-4 rounded-xl border ${active ? 'border-red-600 bg-red-50/50' : 'border-neutral-200 bg-[#f8fafc]'} cursor-pointer flex items-start gap-3 transition-colors`;
+      });
+      const shipEl = document.getElementById('checkout-shipping-cost');
+      const totalEl = document.getElementById('checkout-total-amount');
+      const shipCost = cartStore.getShippingCost(selected);
+      const totalAmt = cartStore.getTotal(selected);
+      if (shipEl) shipEl.textContent = shipCost === 0 ? 'Gratis' : `$${shipCost.toFixed(2)} USD`;
+      if (totalEl) totalEl.innerHTML = `$${totalAmt.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span>`;
+    };
+    form?.querySelectorAll('input[name="deliveryMethod"]').forEach(r => r.addEventListener('change', updateDeliveryUI));
+
+    // Validación en vivo de RUC / Cédula / Pasaporte
+    const taxTypeEl = form?.querySelector('[name="taxDocType"]');
+    const taxIdEl = form?.querySelector('[name="taxId"]');
+    const checkTaxLive = () => {
+      if (!taxIdEl) return true;
+      const res = authValidators.validateTaxDocument(taxTypeEl?.value || 'RUC', taxIdEl.value);
+      setFieldErr('taxId', res.valid ? '' : res.message, res.valid ? `✓ ${taxTypeEl?.value || 'Documento'} válido` : '');
+      return res.valid;
+    };
+    taxIdEl?.addEventListener('blur', () => { if (taxIdEl.value.trim()) checkTaxLive(); });
+    taxIdEl?.addEventListener('input', () => { if (taxIdEl.value.trim().length >= 10) checkTaxLive(); else setFieldErr('taxId', ''); });
+    taxTypeEl?.addEventListener('change', () => { if (taxIdEl?.value.trim()) checkTaxLive(); });
+
+    // Validación inmediata del comprobante de pago al seleccionar archivo
+    receiptInputEl?.addEventListener('change', () => {
+      const f = receiptInputEl.files?.[0];
+      const check = authValidators.validateFileAttachment(f, { allowedExts: ['jpg', 'jpeg', 'png', 'webp', 'pdf'], maxMb: 10 });
+      if (!check.valid) {
+        if (receiptErrEl) {
+          receiptErrEl.textContent = check.message;
+          receiptErrEl.classList.remove('hidden');
+        }
+        receiptInputEl.value = '';
+      } else if (receiptErrEl) {
+        receiptErrEl.textContent = '';
+        receiptErrEl.classList.add('hidden');
+      }
+    });
 
     if (form) {
+      const originalSubmitHtml = submitBtn ? submitBtn.innerHTML : 'Confirmar pedido';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
+        const deliveryMethod = formData.get('deliveryMethod') === 'retiro' ? 'retiro' : 'envio';
+
+        const rFirst = authValidators.validatePersonName(formData.get('firstName'), 'Nombre');
+        const rLast = authValidators.validatePersonName(formData.get('lastName'), 'Apellido');
+        const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: true });
+        const rPhone = authValidators.validatePhone(formData.get('phone'));
+        const rCompany = authValidators.validateCompany(formData.get('company'));
+        const rCity = deliveryMethod === 'envio'
+          ? authValidators.validateRequiredText(formData.get('city'), 'la ciudad', 2, 80)
+          : { valid: true, value: 'Guayaquil (Oficina)', message: '' };
+        const rAddress = deliveryMethod === 'envio'
+          ? authValidators.validateRequiredText(formData.get('address'), 'la dirección de entrega', 5, 200)
+          : { valid: true, value: 'Retiro en Oficina C.C. San Antonio Local 29', message: '' };
+        const rTaxId = authValidators.validateTaxDocument(formData.get('taxDocType'), formData.get('taxId'));
+        const rTaxName = authValidators.validateRequiredText(formData.get('taxName'), 'la razón social o nombre', 2, 120);
+
+        const checks = [
+          ['firstName', rFirst], ['lastName', rLast], ['email', rEmail], ['phone', rPhone],
+          ['company', rCompany], ['city', rCity], ['address', rAddress], ['taxId', rTaxId], ['taxName', rTaxName]
+        ];
+        let firstInvalid = null;
+        checks.forEach(([k, res]) => {
+          setFieldErr(k, res.valid ? '' : res.message);
+          if (!res.valid && !firstInvalid) firstInvalid = k;
+        });
+
+        const receiptFile = receiptInputEl?.files?.[0] || null;
+        const receiptCheck = authValidators.validateFileAttachment(receiptFile, { allowedExts: ['jpg', 'jpeg', 'png', 'webp', 'pdf'], maxMb: 10 });
+        if (!receiptCheck.valid) {
+          if (receiptErrEl) {
+            receiptErrEl.textContent = receiptCheck.message;
+            receiptErrEl.classList.remove('hidden');
+          }
+          if (!firstInvalid) firstInvalid = 'receipt';
+        }
+
+        if (firstInvalid) {
+          form.querySelector(`[name="${firstInvalid}"]`)?.focus();
+          toast.show({
+            title: 'Revisa los datos del pedido',
+            message: 'Corrige los campos señalados en rojo antes de confirmar.',
+            type: 'warning'
+          });
+          return;
+        }
 
         if (submitBtn) {
           submitBtn.disabled = true;
@@ -336,10 +481,9 @@ export const checkoutView = {
         }
 
         let receiptUrl = null;
-        const receiptInput = document.getElementById('checkout-receipt-file');
-        if (receiptInput && receiptInput.files && receiptInput.files[0]) {
+        if (receiptFile) {
           try {
-            const up = await store.uploadFile(receiptInput.files[0], 'receipts');
+            const up = await store.uploadFile(receiptFile, 'receipts');
             if (up && up.url) receiptUrl = up.url;
           } catch (err) {
             toast.show({
@@ -349,40 +493,45 @@ export const checkoutView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Confirmar pedido';
+              submitBtn.innerHTML = originalSubmitHtml;
             }
             return;
           }
         }
 
-        const state = cartStore.getState();
+        const items = cartStore.getItems();
+        const subtotal = cartStore.getSubtotal();
+        const shippingCost = cartStore.getShippingCost(deliveryMethod);
+        const taxes = cartStore.getTaxes();
+        const total = cartStore.getTotal(deliveryMethod);
+
         const baseOrderData = {
           customer: {
-            firstName: formData.get('firstName'),
-            lastName: formData.get('lastName'),
-            email: formData.get('email'),
-            phone: formData.get('phone'),
-            company: formData.get('company')
+            firstName: rFirst.value,
+            lastName: rLast.value,
+            email: rEmail.value,
+            phone: rPhone.value,
+            company: rCompany.value || 'Particular'
           },
           shipping: {
-            method: formData.get('deliveryMethod'),
-            province: formData.get('province'),
-            city: formData.get('city'),
-            address: formData.get('address'),
-            reference: formData.get('reference')
+            method: deliveryMethod,
+            province: deliveryMethod === 'retiro' ? 'Guayas' : formData.get('province'),
+            city: rCity.value,
+            address: rAddress.value,
+            reference: authValidators.normalizeText(formData.get('reference'))
           },
           tax: {
             type: formData.get('taxDocType'),
-            id: formData.get('taxId'),
-            name: formData.get('taxName')
+            id: rTaxId.value,
+            name: rTaxName.value
           },
           paymentMethod: paymentMethod,
           receiptUrl: receiptUrl,
-          items: state.items,
-          subtotal: state.subtotal,
-          shippingCost: state.shipping,
-          taxes: state.taxes,
-          total: state.total
+          items,
+          subtotal,
+          shippingCost,
+          taxes,
+          total
         };
 
         // Si eligió Tarjeta y PayPhone está configurado en Hostinger, redirigir a la pasarela oficial
@@ -405,13 +554,13 @@ export const checkoutView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Confirmar pedido';
+              submitBtn.innerHTML = originalSubmitHtml;
             }
             return;
           }
         }
 
-        setTimeout(() => {
+        setTimeout(async () => {
           const orderNumber = 'ONF-' + Math.floor(1000 + Math.random() * 9000);
           const orderData = {
             orderNumber: orderNumber,
@@ -419,8 +568,15 @@ export const checkoutView = {
             ...baseOrderData
           };
 
+          const ok = await store.addOrder(orderData);
+          if (!ok) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalSubmitHtml;
+            }
+            return;
+          }
           cartStore.saveOrder(orderData);
-          store.addOrder(orderData);
           store.trackEvent('purchase', {
             transaction_id: orderNumber,
             currency: 'USD',
@@ -429,7 +585,7 @@ export const checkoutView = {
           cartStore.clearCart();
 
           window.location.hash = '#/confirmacion';
-        }, 600);
+        }, 400);
       });
     }
   }

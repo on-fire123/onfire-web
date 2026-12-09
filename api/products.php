@@ -43,7 +43,12 @@ if ($method === 'POST') {
     $category = trim((string)($data['category'] ?? 'Detección y Alarma'));
     $categoryName = trim((string)($data['categoryName'] ?? '')) ?: $category;
     $price = isset($data['price']) && $data['price'] !== '' && $data['price'] !== null ? (float)$data['price'] : null;
-    $type = ($data['type'] ?? '') ?: ($price !== null && $price > 0 ? 'direct_sale' : 'quote');
+    if ($price !== null && $price < 0) {
+        jsonResponse(['success' => false, 'error' => 'El precio del producto no puede ser negativo.'], 400);
+    }
+    $type = in_array($data['type'] ?? '', ['direct_sale', 'quote'], true)
+        ? $data['type']
+        : ($price !== null && $price > 0 ? 'direct_sale' : 'quote');
     $stock = isset($data['stock']) ? max(0, (int)$data['stock']) : 20;
     $thumbnail = trim((string)($data['thumbnail'] ?? '')) ?: 'assets/images/prod-dod-220.svg';
     $gallery = !empty($data['gallery']) && is_array($data['gallery']) ? $data['gallery'] : [$thumbnail];

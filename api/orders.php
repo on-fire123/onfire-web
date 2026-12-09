@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_hubspot.php';
 require_once __DIR__ . '/_whatsapp.php';
 
@@ -23,61 +24,116 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
+    onfireEnforceRateLimit('orders_ip:' . onfireClientIp(), 10, 900);
     $data = getJsonBody();
-    $customer = $data['customer'] ?? [];
+    $customer = is_array($data['customer'] ?? null) ? $data['customer'] : [];
     $items = $data['items'] ?? [];
-    $shipping = $data['shipping'] ?? [];
-    $tax = $data['tax'] ?? [];
+    $shipping = is_array($data['shipping'] ?? null) ? $data['shipping'] : [];
+    $tax = is_array($data['tax'] ?? null) ? $data['tax'] : [];
 
-    $email = strtolower(trim((string)($customer['email'] ?? '')));
-    if ($email === '' || empty($items) || !is_array($items)) {
-        jsonResponse(['success' => false, 'error' => 'Datos de pedido incompletos.'], 400);
+    [$firstOk, $firstName, $firstMsg] = onfireValidPersonName((string)($customer['firstName'] ?? ''), 'Nombre');
+    if (!$firstOk) {
+        jsonResponse(['success' => false, 'field' => 'firstName', 'error' => $firstMsg, 'message' => $firstMsg], 400);
+    }
+    [$lastOk, $lastName, $lastMsg] = onfireValidPersonName((string)($customer['lastName'] ?? ''), 'Apellido');
+    if (!$lastOk) {
+        jsonResponse(['success' => false, 'field' => 'lastName', 'error' => $lastMsg, 'message' => $lastMsg], 400);
+    }
+    [$emailOk, $email, $emailMsg] = onfireValidEmail((string)($customer['email'] ?? ''), true);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'field' => 'email', 'error' => $emailMsg, 'message' => $emailMsg], 400);
+    }
+    [$phoneOk, $phone, $phoneMsg] = onfireValidPhone((string)($customer['phone'] ?? ''));
+    if (!$phoneOk) {
+        jsonResponse(['success' => false, 'field' => 'phone', 'error' => $phoneMsg, 'message' => $phoneMsg], 400);
     }
 
-    // Recalcular subtotal con precios reales desde MySQL cuando existan
+    $deliveryMethod = ($shipping['method'] ?? 'envio') === 'retiro' ? 'retiro' : 'envio';
+    $city = trim((string)($shipping['city'] ?? ''));
+    $address = trim((string)($shipping['address'] ?? ''));
+    if ($deliveryMethod === 'envio' && ($city === '' || mb_strlen($address, 'UTF-8') < 5)) {
+        jsonResponse(['success' => false, 'field' => 'address', 'error' => 'Ingresa la ciudad y dirección completa de entrega.', 'message' => 'Ingresa la ciudad y dirección completa de entrega.'], 400);
+    }
+
+    $taxType = (string)($tax['type'] ?? 'RUC');
+    [$taxOk, $taxId, $taxMsg] = onfireValidTaxDocument($taxType, (string)($tax['id'] ?? ''));
+    if (!$taxOk) {
+        jsonResponse(['success' => false, 'field' => 'taxId', 'error' => $taxMsg, 'message' => $taxMsg], 400);
+    }
+    $taxName = trim((string)($tax['name'] ?? ''));
+    if (mb_strlen($taxName, 'UTF-8') < 2) {
+        jsonResponse(['success' => false, 'field' => 'taxName', 'error' => 'Ingresa la razón social o nombre para facturación.', 'message' => 'Ingresa la razón social o nombre para facturación.'], 400);
+    }
+
+    if (empty($items) || !is_array($items)) {
+        jsonResponse(['success' => false, 'error' => 'El carrito está vacío.', 'message' => 'El carrito está vacío.'], 400);
+    }
+
+    // Recalcular subtotal y stock exclusivamente desde MySQL
     $subtotal = 0.0;
     $validatedItems = [];
     foreach ($items as $item) {
-        $prodId = (string)($item['id'] ?? '');
-        $qty = max(1, (int)($item['quantity'] ?? 1));
-        $pStmt = $pdo->prepare('SELECT id, name, brand, price, thumbnail, stock FROM products WHERE id = ? LIMIT 1');
+        $prodId = trim((string)($item['id'] ?? ''));
+        $qty = max(1, min(999, (int)($item['quantity'] ?? 1)));
+        $pStmt = $pdo->prepare('SELECT id, name, brand, price, thumbnail, stock, type FROM products WHERE id = ? LIMIT 1');
         $pStmt->execute([$prodId]);
         $prodRow = $pStmt->fetch();
 
-        $unitPrice = $prodRow && $prodRow['price'] !== null
-            ? (float)$prodRow['price']
-            : max(0.0, (float)($item['price'] ?? 0));
+        if (!$prodRow || $prodRow['price'] === null || (float)$prodRow['price'] <= 0 || ($prodRow['type'] ?? '') !== 'direct_sale') {
+            jsonResponse(['success' => false, 'error' => 'Uno de los productos ya no está disponible para compra directa.'], 400);
+        }
+        $availStock = (int)$prodRow['stock'];
+        if ($availStock > 0 && $qty > $availStock) {
+            jsonResponse([
+                'success' => false,
+                'error' => "Stock insuficiente para {$prodRow['name']} (disponibles: {$availStock}).",
+                'message' => "Stock insuficiente para {$prodRow['name']} (disponibles: {$availStock})."
+            ], 400);
+        }
 
+        $unitPrice = (float)$prodRow['price'];
         $subtotal += ($unitPrice * $qty);
         $validatedItems[] = [
-            'id' => $prodRow ? $prodRow['id'] : $prodId,
-            'name' => $prodRow ? $prodRow['name'] : (string)($item['name'] ?? 'Producto'),
-            'brand' => $prodRow ? $prodRow['brand'] : (string)($item['brand'] ?? 'OnFire'),
+            'id' => $prodRow['id'],
+            'name' => $prodRow['name'],
+            'brand' => $prodRow['brand'],
             'price' => round($unitPrice, 2),
             'quantity' => $qty,
-            'thumbnail' => $prodRow ? $prodRow['thumbnail'] : (string)($item['thumbnail'] ?? 'assets/images/prod-dod-220.svg')
+            'thumbnail' => $prodRow['thumbnail']
         ];
 
-        // Descontar stock si existe producto en BD
-        if ($prodRow) {
-            $newStock = max(0, ((int)$prodRow['stock']) - $qty);
+        if ($availStock > 0) {
+            $newStock = max(0, $availStock - $qty);
             $updStock = $pdo->prepare('UPDATE products SET stock = ?, in_stock = ? WHERE id = ?');
             $updStock->execute([$newStock, $newStock > 0 ? 1 : 0, $prodRow['id']]);
         }
     }
 
-    $shippingCost = round((float)($data['shippingCost'] ?? 0), 2);
+    $shippingCost = ($deliveryMethod === 'retiro' || $subtotal >= 200.0) ? 0.00 : 5.00;
     $taxes = round($subtotal * 0.15, 2); // IVA 15% Ecuador
     $total = round($subtotal + $shippingCost + $taxes, 2);
 
-    $orderNumber = trim((string)($data['orderNumber'] ?? '')) ?: ('ONF-' . random_int(1000, 9999));
-    $orderDate = trim((string)($data['date'] ?? '')) ?: date('d/m/Y H:i');
-    $paymentMethod = trim((string)($data['paymentMethod'] ?? 'Transferencia Bancaria'));
-    $isTransfer = stripos($paymentMethod, 'transferencia') !== false;
-    $paymentStatus = $data['paymentStatus'] ?? ($isTransfer ? 'Pago pendiente' : 'Pagado');
-    $status = $data['status'] ?? 'Nuevo';
-    $receiptUrl = !empty($data['receiptUrl']) ? trim((string)$data['receiptUrl']) : null;
+    $customer['firstName'] = $firstName;
+    $customer['lastName'] = $lastName;
+    $customer['email'] = $email;
+    $customer['phone'] = $phone;
+    $shipping['method'] = $deliveryMethod;
+    $shipping['city'] = $deliveryMethod === 'retiro' ? 'Guayaquil (Oficina)' : $city;
+    $shipping['address'] = $deliveryMethod === 'retiro' ? 'Retiro en Oficina C.C. San Antonio Local 29' : $address;
+    $tax['id'] = $taxId;
+    $tax['name'] = $taxName;
+
+    $orderNumber = 'ONF-' . random_int(1000, 9999);
+    $orderDate = date('d/m/Y H:i');
+    $paymentMethod = 'Transferencia Bancaria Directa';
+    $paymentStatus = 'Pago pendiente';
+    $status = 'Nuevo';
+    $receiptUrl = !empty($data['receiptUrl']) && preg_match('#^uploads/receipts/[a-zA-Z0-9_.-]+$#', trim((string)$data['receiptUrl']))
+        ? trim((string)$data['receiptUrl'])
+        : null;
     $user = currentUser();
+
+    onfireRecordRateLimitHit('orders_ip:' . onfireClientIp(), 900);
 
     $ins = $pdo->prepare(
         'INSERT INTO orders (order_number, user_id, customer_email, customer_json, shipping_json, tax_json, payment_method, payment_status, status, receipt_url, items_json, subtotal, shipping_cost, taxes, total, order_date)

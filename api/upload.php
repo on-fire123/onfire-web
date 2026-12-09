@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_validators.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     jsonResponse(['success' => false, 'error' => 'Solo se permite POST multipart/form-data.'], 405);
@@ -18,13 +19,15 @@ if (!in_array($folder, $allowedFolders, true)) {
     $folder = 'media';
 }
 
-// Carpetas administrativas requieren sesión ADMIN; quotes y receipts permiten envíos de formularios públicos
+// Carpetas administrativas requieren sesión ADMIN; quotes y receipts permiten envíos de formularios públicos con límite de frecuencia
 $publicFolders = ['quotes', 'receipts'];
 $actorName = 'Visitante Web';
 if (!in_array($folder, $publicFolders, true)) {
     $admin = requireAdmin();
     $actorName = $admin['name'];
 } else {
+    onfireEnforceRateLimit('upload_ip:' . onfireClientIp(), 15, 900);
+    onfireRecordRateLimitHit('upload_ip:' . onfireClientIp(), 900);
     $u = currentUser();
     if ($u) {
         $actorName = $u['name'];
@@ -93,7 +96,16 @@ if ($ext === 'svg') {
     }
 }
 
-$targetDir = __DIR__ . '/../uploads/' . $folder;
+$uploadsRoot = __DIR__ . '/../uploads';
+if (!is_dir($uploadsRoot)) {
+    @mkdir($uploadsRoot, 0755, true);
+}
+$htaccessPath = $uploadsRoot . '/.htaccess';
+if (!is_file($htaccessPath)) {
+    @file_put_contents($htaccessPath, "Options -Indexes\n<FilesMatch \"\\.(php|phtml|php\\d|pl|py|jsp|asp|sh|cgi)$\">\n  <IfModule mod_authz_core.c>\n    Require all denied\n  </IfModule>\n  <IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n  </IfModule>\n</FilesMatch>\n");
+}
+
+$targetDir = $uploadsRoot . '/' . $folder;
 if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true)) {
     jsonResponse(['success' => false, 'error' => 'No se pudo crear la carpeta de destino en el servidor.'], 500);
 }

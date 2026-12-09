@@ -5,12 +5,33 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_hubspot.php';
 require_once __DIR__ . '/_google.php';
 
 $pdo = getPDO();
 $action = $_GET['action'] ?? ($_POST['action'] ?? 'me');
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+function onfireApplyRememberCookie(bool $remember): void
+{
+    if (!ini_get('session.use_cookies')) {
+        return;
+    }
+    $isHttps = (
+        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+        (($_SERVER['SERVER_PORT'] ?? '') === '443') ||
+        (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+    );
+    setcookie(session_name(), session_id(), [
+        'expires' => $remember ? (time() + 60 * 60 * 24 * 7) : 0,
+        'path' => '/',
+        'domain' => '',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+}
 
 if ($action === 'me' && $method === 'GET') {
     jsonResponse(['success' => true, 'user' => currentUser()]);
@@ -45,11 +66,35 @@ if ($method !== 'POST') {
 $body = getJsonBody();
 
 if ($action === 'login') {
-    $email = strtolower(trim((string)($body['email'] ?? '')));
+    $rawEmail = (string)($body['email'] ?? '');
     $password = (string)($body['password'] ?? '');
+    $remember = !isset($body['remember']) || (bool)$body['remember'];
 
-    if ($email === '' || $password === '') {
-        jsonResponse(['success' => false, 'message' => 'Ingresa tu correo electrónico y contraseña.'], 400);
+    [$emailOk, $email, $emailMsg] = onfireValidEmail($rawEmail, true);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'field' => 'email', 'message' => $emailMsg], 400);
+    }
+    if ($password === '') {
+        jsonResponse(['success' => false, 'field' => 'password', 'message' => 'Ingresa tu contraseña.'], 400);
+    }
+    if (strlen($password) > 128) {
+        jsonResponse(['success' => false, 'field' => 'password', 'message' => 'La contraseña excede la longitud máxima permitida.'], 400);
+    }
+
+    $ip = onfireClientIp();
+    $pairBucket = 'login_pair:' . $ip . ':' . $email;
+    $ipBucket = 'login_ip:' . $ip;
+    $retrySec = max(
+        onfireCheckRateLimit($pairBucket, 5, 900),
+        onfireCheckRateLimit($ipBucket, 15, 900)
+    );
+    if ($retrySec > 0) {
+        $mins = (int)ceil($retrySec / 60);
+        jsonResponse([
+            'success' => false,
+            'retryAfterSeconds' => $retrySec,
+            'message' => "Demasiados intentos fallidos. Espera {$mins} min antes de volver a intentar."
+        ], 429);
     }
 
     $stmt = $pdo->prepare('SELECT * FROM users WHERE LOWER(email) = ? LIMIT 1');
@@ -57,6 +102,8 @@ if ($action === 'login') {
     $userRow = $stmt->fetch();
 
     if (!$userRow || !password_verify($password, $userRow['password_hash'])) {
+        onfireRecordRateLimitHit($pairBucket, 900);
+        onfireRecordRateLimitHit($ipBucket, 900);
         jsonResponse(['success' => false, 'message' => 'Correo electrónico o contraseña incorrectos.'], 401);
     }
 
@@ -64,12 +111,15 @@ if ($action === 'login') {
         jsonResponse(['success' => false, 'message' => 'Tu cuenta se encuentra inactiva. Contacta soporte.'], 403);
     }
 
+    onfireClearRateLimit($pairBucket);
+
     $nowLabel = date('d/m/Y H:i');
     $upd = $pdo->prepare('UPDATE users SET last_login = ? WHERE id = ?');
     $upd->execute([$nowLabel, $userRow['id']]);
     $userRow['last_login'] = $nowLabel;
 
     session_regenerate_id(true);
+    onfireApplyRememberCookie($remember);
     $sessionUser = formatUserRow($userRow);
     $sessionUser['loggedInAt'] = gmdate('c');
     $_SESSION['onfire_user'] = $sessionUser;
@@ -176,25 +226,71 @@ if ($action === 'google_login') {
 }
 
 if ($action === 'register') {
-    $firstName = trim((string)($body['firstName'] ?? ''));
-    $lastName = trim((string)($body['lastName'] ?? ''));
-    $company = trim((string)($body['company'] ?? '')) ?: 'Particular';
-    $phone = trim((string)($body['phone'] ?? ''));
-    $email = strtolower(trim((string)($body['email'] ?? '')));
-    $password = (string)($body['password'] ?? '');
-
-    if ($firstName === '' || $lastName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        jsonResponse(['success' => false, 'message' => 'Completa correctamente tu nombre y correo electrónico.'], 400);
+    $ip = onfireClientIp();
+    $regBucket = 'register_ip:' . $ip;
+    $retrySec = onfireCheckRateLimit($regBucket, 5, 900);
+    if ($retrySec > 0) {
+        $mins = (int)ceil($retrySec / 60);
+        jsonResponse([
+            'success' => false,
+            'retryAfterSeconds' => $retrySec,
+            'message' => "Límite temporal de registros alcanzado. Intenta en {$mins} min."
+        ], 429);
     }
-    if (strlen($password) < 6) {
-        jsonResponse(['success' => false, 'message' => 'La contraseña debe tener al menos 6 caracteres.'], 400);
+
+    [$firstOk, $firstName, $firstMsg] = onfireValidPersonName((string)($body['firstName'] ?? ''), 'Nombre');
+    if (!$firstOk) {
+        jsonResponse(['success' => false, 'field' => 'firstName', 'message' => $firstMsg], 400);
+    }
+
+    [$lastOk, $lastName, $lastMsg] = onfireValidPersonName((string)($body['lastName'] ?? ''), 'Apellido');
+    if (!$lastOk) {
+        jsonResponse(['success' => false, 'field' => 'lastName', 'message' => $lastMsg], 400);
+    }
+
+    $rawCompany = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($body['company'] ?? ''))));
+    if ($rawCompany !== '') {
+        $compLen = mb_strlen($rawCompany, 'UTF-8');
+        if ($compLen < 2 || $compLen > 120) {
+            jsonResponse(['success' => false, 'field' => 'company', 'message' => 'Si ingresas empresa, debe tener entre 2 y 120 caracteres.'], 400);
+        }
+        $company = $rawCompany;
+    } else {
+        $company = 'Particular';
+    }
+
+    [$phoneOk, $phone, $phoneMsg] = onfireValidPhone((string)($body['phone'] ?? ''));
+    if (!$phoneOk) {
+        jsonResponse(['success' => false, 'field' => 'phone', 'message' => $phoneMsg], 400);
+    }
+
+    [$emailOk, $email, $emailMsg] = onfireValidEmail((string)($body['email'] ?? ''), false);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'field' => 'email', 'message' => $emailMsg], 400);
+    }
+
+    $password = (string)($body['password'] ?? '');
+    [$pwdOk, $pwdMsg] = onfireValidStrongPassword($password, $firstName, $lastName, $email);
+    if (!$pwdOk) {
+        jsonResponse(['success' => false, 'field' => 'password', 'message' => $pwdMsg], 400);
+    }
+
+    if (array_key_exists('confirmPassword', $body) && $password !== (string)$body['confirmPassword']) {
+        jsonResponse(['success' => false, 'field' => 'confirmPassword', 'message' => 'Las contraseñas no coinciden.'], 400);
+    }
+
+    if (array_key_exists('acceptTerms', $body) && !$body['acceptTerms']) {
+        jsonResponse(['success' => false, 'field' => 'acceptTerms', 'message' => 'Debes aceptar las políticas comerciales y términos de uso.'], 400);
     }
 
     $check = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = ? LIMIT 1');
     $check->execute([$email]);
     if ($check->fetch()) {
-        jsonResponse(['success' => false, 'message' => 'Este correo ya cuenta con una cuenta registrada.'], 409);
+        onfireRecordRateLimitHit($regBucket, 900);
+        jsonResponse(['success' => false, 'field' => 'email', 'message' => 'Este correo ya cuenta con una cuenta registrada.'], 409);
     }
+
+    onfireRecordRateLimitHit($regBucket, 900);
 
     $userId = 'usr-' . bin2hex(random_bytes(5));
     $fullName = trim($firstName . ' ' . $lastName);
@@ -251,14 +347,55 @@ if ($action === 'register') {
     jsonResponse(['success' => true, 'user' => $sessionUser], 201);
 }
 
+if ($action === 'forgot_password') {
+    [$emailOk, $email, $emailMsg] = onfireValidEmail((string)($body['email'] ?? ''), true);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'field' => 'email', 'message' => $emailMsg], 400);
+    }
+
+    $ip = onfireClientIp();
+    $fpBucket = 'forgot:' . $ip . ':' . $email;
+    $retrySec = onfireCheckRateLimit($fpBucket, 3, 900);
+    if ($retrySec > 0) {
+        $mins = (int)ceil($retrySec / 60);
+        jsonResponse([
+            'success' => false,
+            'retryAfterSeconds' => $retrySec,
+            'message' => "Ya recibimos solicitudes recientes para este correo. Espera {$mins} min."
+        ], 429);
+    }
+    onfireRecordRateLimitHit($fpBucket, 900);
+
+    $stmt = $pdo->prepare('SELECT id, name FROM users WHERE LOWER(email) = ? LIMIT 1');
+    $stmt->execute([$email]);
+    $found = $stmt->fetch();
+    if ($found) {
+        logActivity($pdo, 'Solicitud de restablecimiento de contraseña para ' . $email, (string)$found['name']);
+    }
+
+    jsonResponse([
+        'success' => true,
+        'message' => "Si {$email} está registrado, enviaremos instrucciones de recuperación a tu correo."
+    ]);
+}
+
 if ($action === 'update_profile') {
     $user = requireAuth();
-    $name = trim((string)($body['name'] ?? ''));
-    $company = trim((string)($body['company'] ?? '')) ?: 'Particular';
-    $phone = trim((string)($body['phone'] ?? ''));
+    $name = trim((string)preg_replace('/\s+/', ' ', (string)($body['name'] ?? '')));
+    $company = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($body['company'] ?? '')))) ?: 'Particular';
+    $rawPhone = trim((string)($body['phone'] ?? ''));
 
-    if ($name === '') {
-        jsonResponse(['success' => false, 'message' => 'El nombre no puede estar vacío.'], 400);
+    if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 100 || preg_match('/[<>0-9]/', $name)) {
+        jsonResponse(['success' => false, 'message' => 'Ingresa un nombre válido (2 a 100 caracteres, sin números).'], 400);
+    }
+
+    $phone = '';
+    if ($rawPhone !== '') {
+        [$phoneOk, $normPhone, $phoneMsg] = onfireValidPhone($rawPhone);
+        if (!$phoneOk) {
+            jsonResponse(['success' => false, 'message' => $phoneMsg], 400);
+        }
+        $phone = $normPhone;
     }
 
     $parts = preg_split('/\s+/', $name);
@@ -274,6 +411,46 @@ if ($action === 'update_profile') {
 
     logActivity($pdo, 'Actualizó su perfil personal', $name);
     jsonResponse(['success' => true, 'user' => $_SESSION['onfire_user']]);
+}
+
+if ($action === 'change_password') {
+    $user = requireAuth();
+    $currentPassword = (string)($body['currentPassword'] ?? '');
+    $newPassword = (string)($body['newPassword'] ?? '');
+    $confirmPassword = (string)($body['confirmPassword'] ?? '');
+
+    if ($currentPassword === '' || $newPassword === '') {
+        jsonResponse(['success' => false, 'message' => 'Ingresa tu contraseña actual y la nueva contraseña.'], 400);
+    }
+    if ($newPassword !== $confirmPassword) {
+        jsonResponse(['success' => false, 'field' => 'confirmPassword', 'message' => 'Las nuevas contraseñas no coinciden.'], 400);
+    }
+
+    $stmt = $pdo->prepare('SELECT id, name, email, password_hash FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute([$user['id']]);
+    $row = $stmt->fetch();
+    if (!$row || !password_verify($currentPassword, $row['password_hash'])) {
+        jsonResponse(['success' => false, 'field' => 'currentPassword', 'message' => 'La contraseña actual no es correcta.'], 401);
+    }
+
+    $parts = preg_split('/\s+/', (string)$row['name']);
+    [$pwdOk, $pwdMsg] = onfireValidStrongPassword(
+        $newPassword,
+        $parts[0] ?? '',
+        $parts[1] ?? '',
+        (string)$row['email']
+    );
+    if (!$pwdOk) {
+        jsonResponse(['success' => false, 'field' => 'newPassword', 'message' => $pwdMsg], 400);
+    }
+    if ($currentPassword === $newPassword) {
+        jsonResponse(['success' => false, 'field' => 'newPassword', 'message' => 'La nueva contraseña debe ser diferente a la actual.'], 400);
+    }
+
+    $upd = $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+    $upd->execute([password_hash($newPassword, PASSWORD_DEFAULT), $user['id']]);
+    logActivity($pdo, 'Cambió su contraseña personal', (string)$row['name']);
+    jsonResponse(['success' => true, 'message' => 'Tu contraseña se actualizó correctamente.']);
 }
 
 jsonResponse(['success' => false, 'error' => 'Acción de autenticación no válida.'], 400);

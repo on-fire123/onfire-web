@@ -5,6 +5,7 @@
 
 const STORAGE_KEY = 'onfire_cart_v1';
 const LAST_ORDER_KEY = 'onfire_last_order_v1';
+const QUOTE_LIST_KEY = 'onfire_quote_list_v1';
 
 class CartStore {
   constructor() {
@@ -56,21 +57,30 @@ class CartStore {
       return { success: false, reason: 'Este producto se gestiona bajo cotización.' };
     }
 
-    const qty = Math.max(1, parseInt(quantity, 10) || 1);
+    const price = Number(product.price);
+    if (!Number.isFinite(price) || price <= 0) {
+      return { success: false, reason: 'Este producto no tiene un precio válido de venta directa.' };
+    }
+
+    const maxAllowed = (typeof product.stock === 'number' && product.stock > 0) ? Math.min(999, product.stock) : 999;
+    const requested = Math.max(1, Math.min(999, parseInt(quantity, 10) || 1));
     const existingIndex = this.items.findIndex(item => item.id === product.id);
 
     if (existingIndex > -1) {
-      this.items[existingIndex].quantity += qty;
+      const nextQty = Math.min(maxAllowed, this.items[existingIndex].quantity + requested);
+      this.items[existingIndex].quantity = nextQty;
+      this.items[existingIndex].stock = product.stock;
     } else {
       this.items.push({
         id: product.id,
         slug: product.slug,
         name: product.name,
         brand: product.brand,
-        price: product.price,
+        price: price,
+        stock: product.stock,
         thumbnail: product.thumbnail,
         categoryName: product.categoryName,
-        quantity: qty
+        quantity: Math.min(maxAllowed, requested)
       });
     }
 
@@ -83,10 +93,11 @@ class CartStore {
     const index = this.items.findIndex(item => item.id === productId);
 
     if (index > -1) {
-      if (qty <= 0) {
+      if (!Number.isFinite(qty) || qty <= 0) {
         this.items.splice(index, 1);
       } else {
-        this.items[index].quantity = qty;
+        const stockCap = (typeof this.items[index].stock === 'number' && this.items[index].stock > 0) ? Math.min(999, this.items[index].stock) : 999;
+        this.items[index].quantity = Math.min(stockCap, qty);
       }
       this.saveCart();
     }
@@ -160,3 +171,89 @@ class CartStore {
 }
 
 export const cartStore = new CartStore();
+
+/**
+ * Store ligero para acumular varios productos "Bajo cotización" antes de enviar al formulario CRM.
+ */
+class QuoteListStore {
+  constructor() {
+    this.items = this.load();
+    this.listeners = [];
+  }
+
+  load() {
+    try {
+      const saved = localStorage.getItem(QUOTE_LIST_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  save() {
+    try {
+      localStorage.setItem(QUOTE_LIST_KEY, JSON.stringify(this.items));
+    } catch (e) {
+      console.warn('Error al guardar lista de cotización:', e);
+    }
+    this.notify();
+  }
+
+  subscribe(listener) {
+    this.listeners.push(listener);
+    return () => {
+      this.listeners = this.listeners.filter(l => l !== listener);
+    };
+  }
+
+  notify() {
+    this.listeners.forEach(fn => fn(this.getItems()));
+  }
+
+  getItems() {
+    return [...this.items];
+  }
+
+  getCount() {
+    return this.items.length;
+  }
+
+  hasItem(id) {
+    return this.items.some(item => item.id === id);
+  }
+
+  addItem(product) {
+    if (!product || this.hasItem(product.id)) return false;
+    this.items.push({
+      id: product.id,
+      name: product.name,
+      brand: product.brand || 'OnFire',
+      category: product.category || 'Ingeniería',
+      thumbnail: product.thumbnail || ''
+    });
+    this.save();
+    return true;
+  }
+
+  removeItem(id) {
+    this.items = this.items.filter(item => item.id !== id);
+    this.save();
+  }
+
+  toggleItem(product) {
+    if (!product) return false;
+    if (this.hasItem(product.id)) {
+      this.removeItem(product.id);
+      return false;
+    }
+    this.addItem(product);
+    return true;
+  }
+
+  clear() {
+    this.items = [];
+    this.save();
+  }
+}
+
+export const quoteListStore = new QuoteListStore();

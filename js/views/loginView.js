@@ -5,7 +5,9 @@
 
 import { store } from '../store.js';
 import { apiClient } from '../api.js';
+import { authValidators } from '../authValidation.js';
 import { toast } from '../components/toast.js';
+import { ONFIRE_DATA } from '../data.js';
 
 export function renderGoogleAuthBlock(buttonId = 'google-auth-btn', buttonText = 'Continuar con Google', dividerText = 'o ingresa con tu correo') {
   return `
@@ -96,20 +98,37 @@ export const loginView = {
 
               ${renderGoogleAuthBlock('login-google-btn', 'Continuar con Google', 'o ingresa con tu correo')}
 
-              <form id="login-form" class="space-y-4">
+              <form id="login-form" class="space-y-4" novalidate>
+                <div id="login-form-alert" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5" role="alert">
+                  <svg class="w-4 h-4 shrink-0 mt-0.5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"/></svg>
+                  <span id="login-form-alert-text" class="leading-relaxed font-medium"></span>
+                </div>
+
                 <div>
-                  <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico</label>
-                  <input type="email" id="login-email" required placeholder="correo@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <label for="login-email" class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico</label>
+                  <input type="email" id="login-email" autocomplete="email" maxlength="190" required placeholder="correo@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <p id="login-email-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
+                  <button type="button" id="login-email-suggestion" class="hidden mt-1.5 text-[11px] font-semibold text-orange-600 hover:text-orange-700 underline underline-offset-2 cursor-pointer"></button>
                 </div>
 
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
-                    <label class="block text-xs font-semibold text-neutral-700">Contraseña</label>
-                    <button type="button" id="forgot-password-btn" class="text-[11px] font-semibold text-red-600 hover:text-red-700 transition-colors">
+                    <label for="login-password" class="block text-xs font-semibold text-neutral-700">Contraseña</label>
+                    <button type="button" id="forgot-password-btn" class="text-[11px] font-semibold text-red-600 hover:text-red-700 transition-colors cursor-pointer">
                       ¿Olvidaste tu contraseña?
                     </button>
                   </div>
-                  <input type="password" id="login-password" required placeholder="••••••••" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <div class="relative">
+                    <input type="password" id="login-password" autocomplete="current-password" maxlength="128" required placeholder="••••••••" class="w-full text-xs sm:text-sm pl-4 pr-11 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                    <button type="button" id="toggle-login-password" aria-label="Mostrar contraseña" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-neutral-400 hover:text-neutral-700 transition-colors cursor-pointer">
+                      <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                      <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                    </button>
+                  </div>
+                  <p id="login-capslock-warning" class="hidden mt-1.5 text-[11px] font-medium text-amber-700 flex items-center gap-1">
+                    <span>⚠ Bloq Mayús está activado</span>
+                  </p>
+                  <p id="login-password-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
                 </div>
 
                 <div class="flex items-center justify-between text-xs pt-0.5">
@@ -119,7 +138,7 @@ export const loginView = {
                   </label>
                 </div>
 
-                <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
+                <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
                   <span>Iniciar sesión</span>
                   <span class="text-sm">→</span>
                 </button>
@@ -202,8 +221,63 @@ export const loginView = {
     const form = document.getElementById('login-form');
     const emailInput = document.getElementById('login-email');
     const passwordInput = document.getElementById('login-password');
+    const rememberCheckbox = document.getElementById('login-remember');
+    const emailErrorEl = document.getElementById('login-email-error');
+    const emailSuggestionBtn = document.getElementById('login-email-suggestion');
+    const passwordErrorEl = document.getElementById('login-password-error');
+    const capsWarningEl = document.getElementById('login-capslock-warning');
+    const formAlertEl = document.getElementById('login-form-alert');
+    const formAlertTextEl = document.getElementById('login-form-alert-text');
+    const submitBtn = document.getElementById('login-submit-btn');
+
+    const REMEMBER_EMAIL_KEY = 'onfire_remembered_email';
+    let cooldownTimer = null;
+
+    const setFieldState = (input, errEl, message = '') => {
+      if (!input || !errEl) return;
+      if (message) {
+        input.setAttribute('aria-invalid', 'true');
+        input.classList.remove('border-neutral-200', 'focus:border-red-500');
+        input.classList.add('border-red-500', 'bg-red-50/40');
+        errEl.textContent = message;
+        errEl.classList.remove('hidden');
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('border-red-500', 'bg-red-50/40');
+        input.classList.add('border-neutral-200', 'focus:border-red-500');
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+    };
+
+    const showFormAlert = (msg = '') => {
+      if (!formAlertEl || !formAlertTextEl) return;
+      if (!msg) {
+        formAlertEl.classList.add('hidden');
+        formAlertTextEl.textContent = '';
+        return;
+      }
+      formAlertTextEl.textContent = msg;
+      formAlertEl.classList.remove('hidden');
+    };
+
+    // Cargar correo recordado si el usuario activó "Recordarme" previamente
+    try {
+      const rememberedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
+      if (rememberedEmail && emailInput && !emailInput.value) {
+        emailInput.value = rememberedEmail;
+      }
+    } catch (e) { /* ignore storage errors */ }
 
     const handleSuccess = (user) => {
+      try {
+        if (rememberCheckbox && rememberCheckbox.checked && emailInput?.value.trim()) {
+          localStorage.setItem(REMEMBER_EMAIL_KEY, emailInput.value.trim().toLowerCase());
+        } else if (rememberCheckbox && !rememberCheckbox.checked) {
+          localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
+      } catch (e) { /* ignore storage errors */ }
+
       toast.show({
         title: `¡Bienvenido, ${user.name}!`,
         message: user.role === 'ADMIN' ? 'Sesión iniciada en el Panel Administrativo.' : 'Accediendo a Mi Cuenta.',
@@ -219,27 +293,163 @@ export const loginView = {
 
     mountGoogleAuthButton('login-google-btn', (user) => handleSuccess(user));
 
+    // Toggle mostrar/ocultar contraseña
+    const togglePwdBtn = document.getElementById('toggle-login-password');
+    if (togglePwdBtn && passwordInput) {
+      togglePwdBtn.addEventListener('click', () => {
+        const show = passwordInput.type === 'password';
+        passwordInput.type = show ? 'text' : 'password';
+        togglePwdBtn.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        togglePwdBtn.querySelector('.eye-open')?.classList.toggle('hidden', show);
+        togglePwdBtn.querySelector('.eye-closed')?.classList.toggle('hidden', !show);
+      });
+    }
+
+    // Detector de Bloq Mayús
+    if (passwordInput && capsWarningEl) {
+      const checkCaps = (ev) => {
+        if (typeof ev.getModifierState === 'function') {
+          capsWarningEl.classList.toggle('hidden', !ev.getModifierState('CapsLock'));
+        }
+      };
+      passwordInput.addEventListener('keydown', checkCaps);
+      passwordInput.addEventListener('keyup', checkCaps);
+      passwordInput.addEventListener('blur', () => capsWarningEl.classList.add('hidden'));
+    }
+
+    // Validación en tiempo real del correo + sugerencia de dominio tipográfico
+    const validateEmailLive = (showErrorOnEmpty = false) => {
+      const raw = emailInput ? emailInput.value : '';
+      if (!raw.trim() && !showErrorOnEmpty) {
+        setFieldState(emailInput, emailErrorEl, '');
+        emailSuggestionBtn?.classList.add('hidden');
+        return false;
+      }
+      const res = authValidators.validateEmail(raw, { allowDisposable: true });
+      setFieldState(emailInput, emailErrorEl, res.valid ? '' : res.message);
+      if (emailSuggestionBtn) {
+        if (res.suggestion) {
+          emailSuggestionBtn.textContent = `¿Quisiste decir ${res.suggestion}?`;
+          emailSuggestionBtn.dataset.suggestion = res.suggestion;
+          emailSuggestionBtn.classList.remove('hidden');
+        } else {
+          emailSuggestionBtn.classList.add('hidden');
+        }
+      }
+      return res.valid;
+    };
+
+    if (emailSuggestionBtn && emailInput) {
+      emailSuggestionBtn.addEventListener('click', () => {
+        const sug = emailSuggestionBtn.dataset.suggestion;
+        if (sug) {
+          emailInput.value = sug;
+          validateEmailLive(true);
+          emailSuggestionBtn.classList.add('hidden');
+        }
+      });
+    }
+
+    if (emailInput) {
+      emailInput.addEventListener('blur', () => validateEmailLive(Boolean(emailInput.value.trim())));
+      emailInput.addEventListener('input', () => {
+        showFormAlert('');
+        if (emailErrorEl && !emailErrorEl.classList.contains('hidden')) {
+          validateEmailLive(true);
+        } else {
+          const quick = authValidators.validateEmail(emailInput.value, { allowDisposable: true });
+          if (emailSuggestionBtn && quick.suggestion) {
+            emailSuggestionBtn.textContent = `¿Quisiste decir ${quick.suggestion}?`;
+            emailSuggestionBtn.dataset.suggestion = quick.suggestion;
+            emailSuggestionBtn.classList.remove('hidden');
+          } else {
+            emailSuggestionBtn?.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    if (passwordInput) {
+      passwordInput.addEventListener('input', () => {
+        showFormAlert('');
+        if (passwordErrorEl && !passwordErrorEl.classList.contains('hidden') && passwordInput.value.length > 0) {
+          setFieldState(passwordInput, passwordErrorEl, passwordInput.value.length > 128 ? 'La contraseña excede la longitud máxima permitida.' : '');
+        }
+      });
+    }
+
+    const startRateLimitCountdown = (seconds) => {
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      let remaining = Math.max(1, Number(seconds) || 60);
+      if (submitBtn) submitBtn.disabled = true;
+      const updateText = () => {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        const label = mins > 0 ? `${mins}m ${String(secs).padStart(2, '0')}s` : `${secs}s`;
+        showFormAlert(`Demasiados intentos fallidos. Por seguridad, vuelve a intentar en ${label}.`);
+      };
+      updateText();
+      cooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          if (submitBtn) submitBtn.disabled = false;
+          showFormAlert('');
+        } else {
+          updateText();
+        }
+      }, 1000);
+    };
+
     if (form) {
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
-        const submitBtn = document.getElementById('login-submit-btn');
-        if (submitBtn) submitBtn.disabled = true;
+        showFormAlert('');
 
+        const check = authValidators.validateLoginForm({
+          email: emailInput?.value || '',
+          password: passwordInput?.value || ''
+        });
+
+        setFieldState(emailInput, emailErrorEl, check.errors.email || '');
+        setFieldState(passwordInput, passwordErrorEl, check.errors.password || '');
+
+        if (!check.valid) {
+          if (check.firstInvalidField === 'email') emailInput?.focus();
+          else if (check.firstInvalidField === 'password') passwordInput?.focus();
+          return;
+        }
+
+        if (emailInput) emailInput.value = check.normalized.email;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span><span>Verificando acceso...</span>`;
+        }
+
+        let lockedOut = false;
         try {
-          const res = await store.login(email, password);
+          const remember = rememberCheckbox ? rememberCheckbox.checked : true;
+          const res = await store.login(check.normalized.email, check.normalized.password, remember);
           if (res.success) {
             handleSuccess(res.user);
           } else {
-            toast.show({
-              title: 'Error de acceso',
-              message: res.message || 'Credenciales incorrectas.',
-              type: 'error'
-            });
+            if (res.status === 429 && res.retryAfterSeconds > 0) {
+              lockedOut = true;
+              startRateLimitCountdown(res.retryAfterSeconds);
+            } else {
+              if (res.field === 'email') setFieldState(emailInput, emailErrorEl, res.message);
+              if (res.field === 'password') setFieldState(passwordInput, passwordErrorEl, res.message);
+              showFormAlert(res.message || 'Correo electrónico o contraseña incorrectos.');
+            }
           }
         } finally {
-          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtn) {
+            submitBtn.innerHTML = originalBtnHtml;
+            if (!lockedOut) submitBtn.disabled = false;
+          }
         }
       });
     }
@@ -249,7 +459,7 @@ export const loginView = {
       const demoAdminBtn = document.getElementById('demo-admin-login-btn');
       if (demoAdminBtn) {
         demoAdminBtn.addEventListener('click', async () => {
-          const res = await store.login('admin@onfire.ec', 'admin');
+          const res = await store.login('admin@onfire.ec', 'admin', true);
           if (res.success) handleSuccess(res.user);
         });
       }
@@ -257,24 +467,105 @@ export const loginView = {
       const demoClientBtn = document.getElementById('demo-client-login-btn');
       if (demoClientBtn) {
         demoClientBtn.addEventListener('click', async () => {
-          const res = await store.login('cliente@empresa.ec', 'cliente');
+          const res = await store.login('cliente@empresa.ec', 'cliente', true);
           if (res.success) handleSuccess(res.user);
         });
       }
     }
 
-    // Forgot password prompt
+    // Modal profesional de recuperación de contraseña (reemplaza browser prompt)
     const forgotBtn = document.getElementById('forgot-password-btn');
     if (forgotBtn) {
       forgotBtn.addEventListener('click', () => {
-        const email = prompt("Ingresa tu correo para restablecer la contraseña:", "contacto@empresa.ec");
-        if (email) {
-          toast.show({
-            title: "Solicitud registrada",
-            message: `Si ${email} está registrado, recibirás instrucciones en tu correo.`,
-            type: "info"
-          });
-        }
+        const initialEmail = emailInput?.value.trim() || '';
+        const existing = document.getElementById('forgot-password-modal');
+        if (existing) existing.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'forgot-password-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-sm';
+        modal.innerHTML = `
+          <div class="w-full max-w-md rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 sm:p-7 space-y-5 text-neutral-900">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-black text-neutral-900">Recuperar contraseña</h3>
+                <p class="text-xs text-neutral-500 mt-1">Ingresa el correo registrado en OnFire para solicitar asistencia o restablecimiento.</p>
+              </div>
+              <button type="button" id="close-forgot-modal" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <form id="forgot-password-form" class="space-y-4" novalidate>
+              <div>
+                <label for="forgot-email-input" class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico *</label>
+                <input type="email" id="forgot-email-input" value="${store.escapeHtml(initialEmail)}" placeholder="nombre@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p id="forgot-email-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
+              </div>
+
+              <div id="forgot-result-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs leading-relaxed"></div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="submit" id="forgot-submit-btn" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs cursor-pointer">
+                  Enviar solicitud
+                </button>
+                <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}?text=${encodeURIComponent('Hola OnFire, necesito ayuda para recuperar acceso a mi cuenta.')}" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-xs text-center">
+                  Soporte WhatsApp
+                </a>
+              </div>
+            </form>
+          </div>
+        `;
+        document.body.appendChild(modal);
+
+        const closeModal = () => modal.remove();
+        document.getElementById('close-forgot-modal')?.addEventListener('click', closeModal);
+        modal.addEventListener('click', (ev) => {
+          if (ev.target === modal) closeModal();
+        });
+
+        const fpForm = document.getElementById('forgot-password-form');
+        const fpInput = document.getElementById('forgot-email-input');
+        const fpErr = document.getElementById('forgot-email-error');
+        const fpResult = document.getElementById('forgot-result-box');
+        const fpSubmit = document.getElementById('forgot-submit-btn');
+
+        fpInput?.focus();
+        fpForm?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const v = authValidators.validateEmail(fpInput?.value || '', { allowDisposable: true });
+          if (!v.valid) {
+            if (fpErr) {
+              fpErr.textContent = v.message;
+              fpErr.classList.remove('hidden');
+            }
+            fpInput?.focus();
+            return;
+          }
+          if (fpErr) fpErr.classList.add('hidden');
+          if (fpSubmit) {
+            fpSubmit.disabled = true;
+            fpSubmit.textContent = 'Enviando...';
+          }
+          try {
+            const resp = await store.requestPasswordReset(v.value);
+            if (resp.success) {
+              if (fpResult) {
+                fpResult.textContent = resp.message;
+                fpResult.classList.remove('hidden');
+              }
+              toast.show({ title: 'Solicitud registrada', message: resp.message, type: 'info' });
+            } else if (fpErr) {
+              fpErr.textContent = resp.message || 'No se pudo procesar tu solicitud.';
+              fpErr.classList.remove('hidden');
+            }
+          } finally {
+            if (fpSubmit) {
+              fpSubmit.disabled = false;
+              fpSubmit.textContent = 'Enviar solicitud';
+            }
+          }
+        });
       });
     }
   }

@@ -1321,12 +1321,488 @@ const apiClient = {
 };
 
 
+// ==================== js/authValidation.js ====================
+
+/**
+ * ONFIRE ECUADOR - VALIDADORES COMPARTIDOS DE AUTENTICACIÓN (LOGIN Y REGISTRO)
+ * Fuente única de verdad en frontend para sanitización, reglas de contraseña,
+ * validación de teléfono (Ecuador / E.164), correo corporativo y mensajes de error.
+ */
+
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  'mailinator.com', 'tempmail.com', 'guerrillamail.com', '10minutemail.com',
+  'yopmail.com', 'trashmail.com', 'fakeinbox.com', 'sharklasers.com',
+  'throwawaymail.com', 'dispostable.com', 'getnada.com', 'example.com', 'test.com'
+]);
+
+const EMAIL_TYPO_MAP = {
+  'gmial.com': 'gmail.com',
+  'gmai.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gnail.com': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'hotmal.com': 'hotmail.com',
+  'hotamil.com': 'hotmail.com',
+  'hotmaill.com': 'hotmail.com',
+  'outlok.com': 'outlook.com',
+  'outllok.com': 'outlook.com',
+  'outlook.co': 'outlook.com',
+  'yaho.com': 'yahoo.com',
+  'yahooo.com': 'yahoo.com',
+  'iclud.com': 'icloud.com'
+};
+
+const COMMON_WEAK_PASSWORDS = new Set([
+  '12345678', '123456789', '1234567890', '00000000', '11111111',
+  'password', 'password1', 'password123', 'qwerty12', 'qwerty123',
+  'admin123', 'admin1234', 'onfire123', 'onfire2026', 'ecuador123',
+  'abcdef12', 'abcd1234', 'pass1234', 'contraseña', 'contrasena'
+]);
+
+const authValidators = {
+  normalizeText(val) {
+    return String(val || '').replace(/\s+/g, ' ').trim();
+  },
+
+  validatePersonName(val, label = 'Nombre') {
+    const clean = this.normalizeText(val);
+    if (!clean) {
+      return { valid: false, value: clean, message: `Ingresa tu ${label.toLowerCase()}.` };
+    }
+    if (clean.length < 2) {
+      return { valid: false, value: clean, message: `${label} debe tener al menos 2 caracteres.` };
+    }
+    if (clean.length > 60) {
+      return { valid: false, value: clean, message: `${label} no debe superar los 60 caracteres.` };
+    }
+    if (/\d/.test(clean)) {
+      return { valid: false, value: clean, message: `${label} no puede contener números.` };
+    }
+    if (!/^[a-zA-ZÀ-ÿ\u00f1\u00d1' -]+$/.test(clean)) {
+      return { valid: false, value: clean, message: `${label} contiene caracteres o símbolos no permitidos.` };
+    }
+    if (/^(.)\1{2,}$/i.test(clean.replace(/\s+/g, ''))) {
+      return { valid: false, value: clean, message: `Ingresa un ${label.toLowerCase()} real y válido.` };
+    }
+    return { valid: true, value: clean, message: '' };
+  },
+
+  validateCompany(val) {
+    const clean = this.normalizeText(val);
+    if (!clean) {
+      return { valid: true, value: '', message: '' };
+    }
+    if (clean.length < 2) {
+      return { valid: false, value: clean, message: 'Si ingresas empresa, debe tener al menos 2 caracteres.' };
+    }
+    if (clean.length > 120) {
+      return { valid: false, value: clean, message: 'El nombre de empresa no puede superar 120 caracteres.' };
+    }
+    if (/[<>]/.test(clean)) {
+      return { valid: false, value: clean, message: 'El nombre de empresa contiene caracteres inválidos.' };
+    }
+    if (!/[a-zA-Z0-9À-ÿ\u00f1\u00d1]{2,}/.test(clean)) {
+      return { valid: false, value: clean, message: 'Ingresa una razón comercial válida.' };
+    }
+    return { valid: true, value: clean, message: '' };
+  },
+
+  normalizePhone(val) {
+    const raw = String(val || '').trim();
+    const hasPlus = raw.startsWith('+');
+    const digitsOnly = raw.replace(/\D/g, '');
+    return hasPlus ? `+${digitsOnly}` : digitsOnly;
+  },
+
+  validatePhone(val) {
+    const raw = String(val || '').trim();
+    if (!raw) {
+      return { valid: false, value: '', message: 'Ingresa un número de teléfono o WhatsApp.' };
+    }
+    if (!/^[+\d\s().-]+$/.test(raw)) {
+      return { valid: false, value: raw, message: 'El teléfono solo puede contener números, espacios, paréntesis, guiones o "+".' };
+    }
+
+    const normalized = this.normalizePhone(raw);
+    const digits = normalized.replace(/^\+/, '');
+
+    // Bloquear secuencias repetidas o triviales
+    if (/^(\d)\1{6,}$/.test(digits) || ['0999999999', '0900000000', '0912345678', '123456789', '1234567890'].includes(digits)) {
+      return { valid: false, value: normalized, message: 'Ingresa un número de teléfono real.' };
+    }
+
+    const isEcMobile = /^09\d{8}$/.test(normalized) || /^\+5939\d{8}$/.test(normalized);
+    const isEcLandline = /^0[2-7]\d{7}$/.test(normalized) || /^\+593[2-7]\d{7}$/.test(normalized);
+    const isInternational = /^\+[1-9]\d{7,14}$/.test(normalized) && !normalized.startsWith('+5930');
+
+    if (!isEcMobile && !isEcLandline && !isInternational) {
+      if (normalized.startsWith('+5930')) {
+        return { valid: false, value: normalized, message: 'Con prefijo +593 omite el cero inicial (ej. +593 99 123 4567).' };
+      }
+      return {
+        valid: false,
+        value: normalized,
+        message: 'Ingresa un celular de Ecuador válido (10 dígitos iniciando con 09) o número internacional (+código).'
+      };
+    }
+
+    return { valid: true, value: normalized, message: '' };
+  },
+
+  validateEmail(val, options = {}) {
+    const { allowDisposable = false } = options;
+    const raw = String(val || '').trim().toLowerCase();
+
+    if (!raw) {
+      return { valid: false, value: '', message: 'Ingresa tu correo electrónico.', suggestion: '' };
+    }
+    if (/\s/.test(raw)) {
+      return { valid: false, value: raw, message: 'El correo no puede contener espacios.', suggestion: '' };
+    }
+    if (raw.length > 190) {
+      return { valid: false, value: raw, message: 'El correo electrónico es demasiado largo.', suggestion: '' };
+    }
+
+    const parts = raw.split('@');
+    if (parts.length !== 2) {
+      return { valid: false, value: raw, message: 'Formato de correo inválido (ej. nombre@empresa.ec).', suggestion: '' };
+    }
+
+    const [local, domain] = parts;
+    if (!local || local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
+      return { valid: false, value: raw, message: 'El usuario del correo electrónico no es válido.', suggestion: '' };
+    }
+    if (!domain || !domain.includes('.') || domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) {
+      return { valid: false, value: raw, message: 'El dominio del correo debe incluir extensión válida (ej. .ec, .com).', suggestion: '' };
+    }
+    if (!/^[^\s@<>()[\]\\,;:"']+@[^\s@<>()[\]\\,;:"']+\.[a-zA-Z]{2,24}$/.test(raw)) {
+      return { valid: false, value: raw, message: 'Ingresa un correo electrónico válido (ej. correo@empresa.ec).', suggestion: '' };
+    }
+
+    if (!allowDisposable && DISPOSABLE_EMAIL_DOMAINS.has(domain)) {
+      return {
+        valid: false,
+        value: raw,
+        message: 'No se permiten correos temporales o de prueba para crear una cuenta.',
+        suggestion: ''
+      };
+    }
+
+    const suggestedDomain = EMAIL_TYPO_MAP[domain] || '';
+    const suggestion = suggestedDomain ? `${local}@${suggestedDomain}` : '';
+
+    return { valid: true, value: raw, message: '', suggestion };
+  },
+
+  evaluatePassword(password, context = {}) {
+    const pwd = String(password || '');
+    const firstName = this.normalizeText(context.firstName || '').toLowerCase();
+    const lastName = this.normalizeText(context.lastName || '').toLowerCase();
+    const emailLocal = String(context.email || '').trim().toLowerCase().split('@')[0] || '';
+    const pwdLower = pwd.toLowerCase();
+
+    const minLength = pwd.length >= 8;
+    const maxLength = pwd.length <= 72;
+    const hasUpper = /[A-ZÁÉÍÓÚÑ]/.test(pwd);
+    const hasLower = /[a-záéíóúñ]/.test(pwd);
+    const hasNumber = /[0-9]/.test(pwd);
+    const hasSymbol = /[^A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]/.test(pwd);
+    const noSpaces = !/\s/.test(pwd);
+    const isRepeating = pwd.length > 0 && /^(.)\1+$/.test(pwd);
+    const isCommon = COMMON_WEAK_PASSWORDS.has(pwdLower) || isRepeating;
+
+    const containsFirst = firstName.length >= 3 && pwdLower.includes(firstName);
+    const containsLast = lastName.length >= 3 && pwdLower.includes(lastName);
+    const containsEmailLocal = emailLocal.length >= 3 && pwdLower.includes(emailLocal);
+    const notPersonal = !containsFirst && !containsLast && !containsEmailLocal;
+
+    let score = 0;
+    if (minLength) score += 1;
+    if (hasUpper && hasLower) score += 1;
+    if (hasNumber) score += 1;
+    if (hasSymbol || pwd.length >= 12) score += 1;
+    if (isCommon || !noSpaces || !notPersonal) {
+      score = Math.min(score, 1);
+    }
+
+    const strengthLabels = ['Muy débil', 'Débil', 'Media', 'Fuerte', 'Muy fuerte'];
+    const valid = minLength && maxLength && hasUpper && hasLower && hasNumber && noSpaces && !isCommon && notPersonal;
+
+    let message = '';
+    if (!pwd) {
+      message = 'Ingresa una contraseña segura.';
+    } else if (!noSpaces) {
+      message = 'La contraseña no debe contener espacios en blanco.';
+    } else if (!minLength) {
+      message = 'La contraseña debe tener al menos 8 caracteres.';
+    } else if (!maxLength) {
+      message = 'La contraseña no puede superar los 72 caracteres.';
+    } else if (!hasUpper || !hasLower) {
+      message = 'Incluye al menos una letra mayúscula y una minúscula.';
+    } else if (!hasNumber) {
+      message = 'Incluye al menos un número (0-9).';
+    } else if (isCommon) {
+      message = 'Esta contraseña es muy común o predecible. Elige otra combinación.';
+    } else if (!notPersonal) {
+      message = 'Por seguridad, la contraseña no debe contener tu nombre, apellido o usuario del correo.';
+    }
+
+    return {
+      valid,
+      score,
+      strengthLabel: pwd ? strengthLabels[score] : 'Sin ingresar',
+      checks: {
+        minLength,
+        maxLength,
+        hasUpper,
+        hasLower,
+        hasNumber,
+        hasSymbol,
+        noSpaces,
+        notCommon: !isCommon,
+        notPersonal
+      },
+      message
+    };
+  },
+
+  validateLoginForm({ email, password }) {
+    const errors = {};
+    const emailRes = this.validateEmail(email, { allowDisposable: true });
+    if (!emailRes.valid) {
+      errors.email = emailRes.message;
+    }
+
+    const pwd = String(password || '');
+    if (!pwd) {
+      errors.password = 'Ingresa tu contraseña.';
+    } else if (pwd.length > 128) {
+      errors.password = 'La contraseña excede la longitud máxima permitida.';
+    }
+
+    const firstInvalidField = errors.email ? 'email' : (errors.password ? 'password' : null);
+    return {
+      valid: Object.keys(errors).length === 0,
+      errors,
+      firstInvalidField,
+      suggestion: emailRes.suggestion || '',
+      normalized: {
+        email: emailRes.value,
+        password: pwd
+      }
+    };
+  },
+
+  validateRegisterForm({ firstName, lastName, company, phone, email, password, confirmPassword, acceptTerms }) {
+    const errors = {};
+
+    const firstRes = this.validatePersonName(firstName, 'Nombre');
+    if (!firstRes.valid) errors.firstName = firstRes.message;
+
+    const lastRes = this.validatePersonName(lastName, 'Apellido');
+    if (!lastRes.valid) errors.lastName = lastRes.message;
+
+    const companyRes = this.validateCompany(company);
+    if (!companyRes.valid) errors.company = companyRes.message;
+
+    const phoneRes = this.validatePhone(phone);
+    if (!phoneRes.valid) errors.phone = phoneRes.message;
+
+    const emailRes = this.validateEmail(email, { allowDisposable: false });
+    if (!emailRes.valid) errors.email = emailRes.message;
+
+    const pwdEval = this.evaluatePassword(password, {
+      firstName: firstRes.value,
+      lastName: lastRes.value,
+      email: emailRes.value
+    });
+    if (!pwdEval.valid) errors.password = pwdEval.message;
+
+    const confirmStr = String(confirmPassword || '');
+    if (!confirmStr) {
+      errors.confirmPassword = 'Confirma tu contraseña.';
+    } else if (String(password || '') !== confirmStr) {
+      errors.confirmPassword = 'Las contraseñas no coinciden.';
+    }
+
+    if (acceptTerms === false) {
+      errors.acceptTerms = 'Debes aceptar las políticas comerciales y términos de uso.';
+    }
+
+    const order = ['firstName', 'lastName', 'company', 'phone', 'email', 'password', 'confirmPassword', 'acceptTerms'];
+    const firstInvalidField = order.find(k => Boolean(errors[k])) || null;
+
+    return {
+      valid: Object.keys(errors).length === 0,
+      errors,
+      firstInvalidField,
+      passwordEval: pwdEval,
+      suggestion: emailRes.suggestion || '',
+      normalized: {
+        firstName: firstRes.value,
+        lastName: lastRes.value,
+        company: companyRes.value || 'Particular',
+        phone: phoneRes.value,
+        email: emailRes.value,
+        password: String(password || '')
+      }
+    };
+  },
+
+  // ==========================================
+  // DOCUMENTOS FISCALES ECUADOR (CÉDULA / RUC / PASAPORTE)
+  // ==========================================
+  validateEcuadorCedula(raw) {
+    const clean = String(raw || '').replace(/[\s-]/g, '').trim();
+    if (!/^\d{10}$/.test(clean)) {
+      return { valid: false, value: clean, message: 'La cédula ecuatoriana debe tener exactamente 10 dígitos numéricos.' };
+    }
+    const prov = parseInt(clean.slice(0, 2), 10);
+    if ((prov < 1 || prov > 24) && prov !== 30) {
+      return { valid: false, value: clean, message: 'Los dos primeros dígitos de la cédula no corresponden a una provincia válida.' };
+    }
+    const third = parseInt(clean[2], 10);
+    if (third >= 6) {
+      return { valid: false, value: clean, message: 'El tercer dígito de la cédula debe ser menor a 6.' };
+    }
+    const coef = [2, 1, 2, 1, 2, 1, 2, 1, 2];
+    let sum = 0;
+    for (let i = 0; i < 9; i++) {
+      let val = parseInt(clean[i], 10) * coef[i];
+      if (val >= 10) val -= 9;
+      sum += val;
+    }
+    const expected = (10 - (sum % 10)) % 10;
+    if (expected !== parseInt(clean[9], 10)) {
+      return { valid: false, value: clean, message: 'El número de cédula no es válido (dígito verificador incorrecto).' };
+    }
+    return { valid: true, value: clean, message: '' };
+  },
+
+  validateEcuadorRuc(raw) {
+    const clean = String(raw || '').replace(/[\s-]/g, '').trim();
+    if (!/^\d{13}$/.test(clean)) {
+      return { valid: false, value: clean, message: 'El RUC ecuatoriano debe tener exactamente 13 dígitos (ej. 099XXXXXXXX001).' };
+    }
+    const prov = parseInt(clean.slice(0, 2), 10);
+    if ((prov < 1 || prov > 24) && prov !== 30) {
+      return { valid: false, value: clean, message: 'Los dos primeros dígitos del RUC no corresponden a una provincia válida.' };
+    }
+    const third = parseInt(clean[2], 10);
+
+    // Persona natural (tercer dígito 0-5)
+    if (third < 6) {
+      const cedRes = this.validateEcuadorCedula(clean.slice(0, 10));
+      if (!cedRes.valid) {
+        return { valid: false, value: clean, message: 'Los primeros 10 dígitos del RUC natural no son una cédula válida.' };
+      }
+      if (clean.slice(10) === '000') {
+        return { valid: false, value: clean, message: 'El establecimiento final del RUC no puede ser 000 (suele ser 001).' };
+      }
+      return { valid: true, value: clean, message: '' };
+    }
+
+    // Entidad pública (tercer dígito 6)
+    if (third === 6) {
+      if (clean.slice(9) === '0000') {
+        return { valid: false, value: clean, message: 'El establecimiento del RUC público no puede ser 0000.' };
+      }
+      const coef = [3, 2, 7, 6, 5, 4, 3, 2];
+      let sum = 0;
+      for (let i = 0; i < 8; i++) sum += parseInt(clean[i], 10) * coef[i];
+      const rem = sum % 11;
+      const expected = rem === 0 ? 0 : 11 - rem;
+      if (expected !== parseInt(clean[8], 10)) {
+        return { valid: false, value: clean, message: 'El RUC público no es válido (dígito verificador incorrecto).' };
+      }
+      return { valid: true, value: clean, message: '' };
+    }
+
+    // Sociedad privada / extranjera (tercer dígito 9)
+    if (third === 9) {
+      if (clean.slice(10) === '000') {
+        return { valid: false, value: clean, message: 'El establecimiento del RUC jurídico no puede ser 000.' };
+      }
+      const coef = [4, 3, 2, 7, 6, 5, 4, 3, 2];
+      let sum = 0;
+      for (let i = 0; i < 9; i++) sum += parseInt(clean[i], 10) * coef[i];
+      const rem = sum % 11;
+      const expected = rem === 0 ? 0 : 11 - rem;
+      if (expected !== parseInt(clean[9], 10)) {
+        return { valid: false, value: clean, message: 'El RUC de sociedad no es válido (dígito verificador incorrecto).' };
+      }
+      return { valid: true, value: clean, message: '' };
+    }
+
+    return { valid: false, value: clean, message: 'El tercer dígito del RUC no es válido en Ecuador.' };
+  },
+
+  validateTaxDocument(docType, raw) {
+    const type = String(docType || 'RUC').trim();
+    const clean = String(raw || '').trim();
+    if (!clean) {
+      return { valid: false, value: '', message: `Ingresa tu número de ${type}.` };
+    }
+    if (type === 'Cedula' || type === 'Cédula') {
+      return this.validateEcuadorCedula(clean);
+    }
+    if (type === 'RUC') {
+      return this.validateEcuadorRuc(clean);
+    }
+    // Pasaporte
+    const upper = clean.toUpperCase();
+    if (!/^[A-Z0-9-]{5,20}$/.test(upper)) {
+      return { valid: false, value: upper, message: 'Ingresa un número de pasaporte válido (5 a 20 caracteres alfanuméricos).' };
+    }
+    return { valid: true, value: upper, message: '' };
+  },
+
+  validateRequiredText(raw, label, minLen = 2, maxLen = 200) {
+    const clean = this.normalizeText(raw);
+    if (!clean) {
+      return { valid: false, value: '', message: `Ingresa ${label.toLowerCase()}.` };
+    }
+    if (clean.length < minLen) {
+      return { valid: false, value: clean, message: `${label} debe tener al menos ${minLen} caracteres.` };
+    }
+    if (clean.length > maxLen) {
+      return { valid: false, value: clean, message: `${label} no debe superar ${maxLen} caracteres.` };
+    }
+    if (/[<>]/.test(clean)) {
+      return { valid: false, value: clean, message: `${label} contiene caracteres no permitidos.` };
+    }
+    return { valid: true, value: clean, message: '' };
+  },
+
+  validateFileAttachment(file, options = {}) {
+    if (!file) return { valid: true, message: '' };
+    const allowedExts = options.allowedExts || ['pdf', 'jpg', 'jpeg', 'png', 'webp'];
+    const maxBytes = (options.maxMb || 10) * 1024 * 1024;
+    const ext = String(file.name || '').split('.').pop()?.toLowerCase() || '';
+    if (!allowedExts.includes(ext)) {
+      return {
+        valid: false,
+        message: `Formato .${ext || '?'} no soportado. Usa: ${allowedExts.map(e => e.toUpperCase()).join(', ')}.`
+      };
+    }
+    if (file.size <= 0 || file.size > maxBytes) {
+      return {
+        valid: false,
+        message: `El archivo supera el límite máximo permitido de ${options.maxMb || 10} MB.`
+      };
+    }
+    return { valid: true, message: '' };
+  }
+};
+
+
 // ==================== js/store.js ====================
 
 /**
  * ONFIRE - GESTOR DE ESTADO CENTRAL Y PERSISTENCIA (STORE)
  * Administra catálogo dinámico, pedidos, cotizaciones, clientes, configuración web (CMS) y autenticación.
  */
+
 
 
 
@@ -2005,13 +2481,15 @@ class OnFireStore {
     return this.load(KEYS.ORDERS, DEFAULT_ORDERS);
   }
 
-  addOrder(order) {
+  async addOrder(order) {
     if (this.isBackendMode) {
-      this.memoryState.orders = [order, ...(this.memoryState.orders || [])];
-      this.notify(KEYS.ORDERS, this.memoryState.orders);
-      apiClient.post('orders.php', order)
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error registrando pedido:', err));
+      const res = await apiClient.post('orders.php', order);
+      if (res && res.order) {
+        order.orderNumber = res.order.orderNumber || order.orderNumber;
+        order.total = res.order.total ?? order.total;
+        order.shippingCost = res.order.shippingCost ?? order.shippingCost;
+      }
+      await this.hydrateFromBackend();
       return true;
     }
 
@@ -2259,11 +2737,22 @@ class OnFireStore {
         .then(res => {
           this.hydrateFromBackend();
           return res;
-        });
+        })
+        .catch(err => ({
+          success: false,
+          field: err.payload?.field || null,
+          message: err.message || 'No se pudo completar la inscripción.'
+        }));
     }
     const trainings = this.getTrainings();
     const idx = trainings.findIndex(t => t.id === regData.trainingId);
     if (idx > -1) {
+      if ((trainings[idx].statusType || 'open') !== 'open') {
+        return Promise.resolve({ success: false, message: 'Las inscripciones para esta actividad no están abiertas.' });
+      }
+      if ((trainings[idx].enrolled || 0) >= (trainings[idx].capacity || 999)) {
+        return Promise.resolve({ success: false, message: 'Los cupos para esta capacitación están completos.' });
+      }
       trainings[idx].enrolled = (trainings[idx].enrolled || 0) + 1;
       this.save(KEYS.TRAININGS, trainings);
     }
@@ -2360,6 +2849,43 @@ class OnFireStore {
       this.save(KEYS.AUTH, user);
     }
     return { success: true, user };
+  }
+
+  async changePassword(currentPassword, newPassword, confirmPassword) {
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
+      return apiClient.post('auth.php?action=change_password', { currentPassword, newPassword, confirmPassword })
+        .catch(err => ({
+          success: false,
+          field: err.payload?.field || null,
+          message: err.message || 'No se pudo actualizar la contraseña.'
+        }));
+    }
+    const current = this.getCurrentUser();
+    if (!current) return { success: false, message: 'Debes iniciar sesión.' };
+    const users = this.getUsers();
+    const idx = users.findIndex(u => u.email.toLowerCase() === current.email.toLowerCase());
+    if (idx === -1 || users[idx].password !== currentPassword) {
+      return { success: false, field: 'currentPassword', message: 'La contraseña actual no es correcta.' };
+    }
+    if (newPassword !== confirmPassword) {
+      return { success: false, field: 'confirmPassword', message: 'Las nuevas contraseñas no coinciden.' };
+    }
+    const parts = String(current.name || '').split(/\s+/);
+    const evalRes = authValidators.evaluatePassword(newPassword, {
+      firstName: parts[0] || '',
+      lastName: parts[1] || '',
+      email: current.email
+    });
+    if (!evalRes.valid) {
+      return { success: false, field: 'newPassword', message: evalRes.message };
+    }
+    if (currentPassword === newPassword) {
+      return { success: false, field: 'newPassword', message: 'La nueva contraseña debe ser diferente a la actual.' };
+    }
+    users[idx].password = newPassword;
+    this.save(KEYS.USERS, users);
+    this.logActivity('Cambió su contraseña personal', current.name);
+    return { success: true, message: 'Tu contraseña se actualizó correctamente.' };
   }
 
   downloadCsv(filename, headers, rows) {
@@ -2895,9 +3421,20 @@ class OnFireStore {
     });
   }
 
-  login(email, password) {
+  login(email, password, remember = true) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const rawPassword = String(password || '');
+
+    if (!cleanEmail || !rawPassword) {
+      return Promise.resolve({
+        success: false,
+        field: !cleanEmail ? 'email' : 'password',
+        message: 'Ingresa tu correo electrónico y contraseña.'
+      });
+    }
+
     if (this.isBackendMode || apiClient.isHttpProtocol()) {
-      return apiClient.post('auth.php?action=login', { email, password })
+      return apiClient.post('auth.php?action=login', { email: cleanEmail, password: rawPassword, remember: !!remember })
         .then(async res => {
           this.isBackendMode = true;
           this.memoryState.user = res.user;
@@ -2906,20 +3443,28 @@ class OnFireStore {
         })
         .catch(err => ({
           success: false,
+          status: err.status || 0,
+          field: err.payload?.field || null,
+          retryAfterSeconds: err.payload?.retryAfterSeconds || 0,
           message: err.message || 'Credenciales inválidas.'
         }));
     }
 
     const users = this.getUsers();
-    const found = users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
+    const found = users.find(u => u.email.toLowerCase() === cleanEmail);
 
-    if (!found) {
-      return { success: false, message: "Correo electrónico no registrado en OnFire." };
+    if (!found || found.password !== rawPassword) {
+      return {
+        success: false,
+        message: 'Correo electrónico o contraseña incorrectos.'
+      };
     }
 
-    // Para la demo, validación permisiva o password
-    if (password && found.password && found.password !== password) {
-      return { success: false, message: "Contraseña incorrecta." };
+    if ((found.status || 'Activo') !== 'Activo') {
+      return {
+        success: false,
+        message: 'Tu cuenta se encuentra inactiva. Contacta soporte.'
+      };
     }
 
     // Crear sesión
@@ -2940,8 +3485,35 @@ class OnFireStore {
   }
 
   registerClient(clientData) {
+    const check = authValidators.validateRegisterForm({
+      firstName: clientData.firstName,
+      lastName: clientData.lastName,
+      company: clientData.company,
+      phone: clientData.phone,
+      email: clientData.email,
+      password: clientData.password,
+      confirmPassword: clientData.confirmPassword ?? clientData.password,
+      acceptTerms: clientData.acceptTerms !== false
+    });
+
+    if (!check.valid) {
+      const firstErrMsg = check.firstInvalidField ? check.errors[check.firstInvalidField] : 'Revisa los datos ingresados.';
+      return Promise.resolve({
+        success: false,
+        field: check.firstInvalidField,
+        errors: check.errors,
+        message: firstErrMsg
+      });
+    }
+
+    const payload = {
+      ...check.normalized,
+      confirmPassword: check.normalized.password,
+      acceptTerms: clientData.acceptTerms !== false
+    };
+
     if (this.isBackendMode || apiClient.isHttpProtocol()) {
-      return apiClient.post('auth.php?action=register', clientData)
+      return apiClient.post('auth.php?action=register', payload)
         .then(async res => {
           this.isBackendMode = true;
           this.memoryState.user = res.user;
@@ -2950,26 +3522,33 @@ class OnFireStore {
         })
         .catch(err => ({
           success: false,
+          status: err.status || 0,
+          field: err.payload?.field || null,
           message: err.message || 'No se pudo completar el registro.'
         }));
     }
 
     const users = this.getUsers();
-    const exists = users.find(u => u.email.toLowerCase() === clientData.email.trim().toLowerCase());
+    const exists = users.find(u => u.email.toLowerCase() === payload.email);
 
     if (exists) {
-      return { success: false, message: "Este correo ya cuenta con una cuenta registrada." };
+      return {
+        success: false,
+        field: 'email',
+        status: 409,
+        message: "Este correo ya cuenta con una cuenta registrada."
+      };
     }
 
     const newUser = {
       id: "usr-" + Date.now(),
-      name: `${clientData.firstName} ${clientData.lastName}`.trim(),
+      name: `${payload.firstName} ${payload.lastName}`.trim(),
       role: "CLIENTE",
-      email: clientData.email.trim().toLowerCase(),
-      password: clientData.password,
-      company: clientData.company || "Particular",
-      phone: clientData.phone || "",
-      avatar: (clientData.firstName[0] || 'C') + (clientData.lastName[0] || 'L'),
+      email: payload.email,
+      password: payload.password,
+      company: payload.company || "Particular",
+      phone: payload.phone || "",
+      avatar: ((payload.firstName[0] || 'C') + (payload.lastName[0] || 'L')).toUpperCase(),
       roleTitle: "Cliente Registrado",
       status: "Activo",
       lastLogin: new Date().toLocaleDateString('es-EC')
@@ -2981,6 +3560,26 @@ class OnFireStore {
     // Auto login
     this.login(newUser.email, newUser.password);
     return { success: true, user: newUser };
+  }
+
+  requestPasswordReset(email) {
+    const check = authValidators.validateEmail(email, { allowDisposable: true });
+    if (!check.valid) {
+      return Promise.resolve({ success: false, field: 'email', message: check.message });
+    }
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
+      return apiClient.post('auth.php?action=forgot_password', { email: check.value })
+        .catch(err => ({
+          success: false,
+          status: err.status || 0,
+          message: err.message || 'No se pudo procesar tu solicitud.'
+        }));
+    }
+    this.logActivity(`Solicitud de recuperación de contraseña para ${check.value}`, 'Portal Auth');
+    return Promise.resolve({
+      success: true,
+      message: `Si ${check.value} está registrado en OnFire, enviaremos instrucciones de recuperación a tu correo.`
+    });
   }
 
   logout() {
@@ -3066,6 +3665,7 @@ if (typeof window !== 'undefined') {
 
 const STORAGE_KEY = 'onfire_cart_v1';
 const LAST_ORDER_KEY = 'onfire_last_order_v1';
+const QUOTE_LIST_KEY = 'onfire_quote_list_v1';
 
 class CartStore {
   constructor() {
@@ -3117,21 +3717,30 @@ class CartStore {
       return { success: false, reason: 'Este producto se gestiona bajo cotización.' };
     }
 
-    const qty = Math.max(1, parseInt(quantity, 10) || 1);
+    const price = Number(product.price);
+    if (!Number.isFinite(price) || price <= 0) {
+      return { success: false, reason: 'Este producto no tiene un precio válido de venta directa.' };
+    }
+
+    const maxAllowed = (typeof product.stock === 'number' && product.stock > 0) ? Math.min(999, product.stock) : 999;
+    const requested = Math.max(1, Math.min(999, parseInt(quantity, 10) || 1));
     const existingIndex = this.items.findIndex(item => item.id === product.id);
 
     if (existingIndex > -1) {
-      this.items[existingIndex].quantity += qty;
+      const nextQty = Math.min(maxAllowed, this.items[existingIndex].quantity + requested);
+      this.items[existingIndex].quantity = nextQty;
+      this.items[existingIndex].stock = product.stock;
     } else {
       this.items.push({
         id: product.id,
         slug: product.slug,
         name: product.name,
         brand: product.brand,
-        price: product.price,
+        price: price,
+        stock: product.stock,
         thumbnail: product.thumbnail,
         categoryName: product.categoryName,
-        quantity: qty
+        quantity: Math.min(maxAllowed, requested)
       });
     }
 
@@ -3144,10 +3753,11 @@ class CartStore {
     const index = this.items.findIndex(item => item.id === productId);
 
     if (index > -1) {
-      if (qty <= 0) {
+      if (!Number.isFinite(qty) || qty <= 0) {
         this.items.splice(index, 1);
       } else {
-        this.items[index].quantity = qty;
+        const stockCap = (typeof this.items[index].stock === 'number' && this.items[index].stock > 0) ? Math.min(999, this.items[index].stock) : 999;
+        this.items[index].quantity = Math.min(stockCap, qty);
       }
       this.saveCart();
     }
@@ -3221,6 +3831,92 @@ class CartStore {
 }
 
 const cartStore = new CartStore();
+
+/**
+ * Store ligero para acumular varios productos "Bajo cotización" antes de enviar al formulario CRM.
+ */
+class QuoteListStore {
+  constructor() {
+    this.items = this.load();
+    this.listeners = [];
+  }
+
+  load() {
+    try {
+      const saved = localStorage.getItem(QUOTE_LIST_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  save() {
+    try {
+      localStorage.setItem(QUOTE_LIST_KEY, JSON.stringify(this.items));
+    } catch (e) {
+      console.warn('Error al guardar lista de cotización:', e);
+    }
+    this.notify();
+  }
+
+  subscribe(listener) {
+    this.listeners.push(listener);
+    return () => {
+      this.listeners = this.listeners.filter(l => l !== listener);
+    };
+  }
+
+  notify() {
+    this.listeners.forEach(fn => fn(this.getItems()));
+  }
+
+  getItems() {
+    return [...this.items];
+  }
+
+  getCount() {
+    return this.items.length;
+  }
+
+  hasItem(id) {
+    return this.items.some(item => item.id === id);
+  }
+
+  addItem(product) {
+    if (!product || this.hasItem(product.id)) return false;
+    this.items.push({
+      id: product.id,
+      name: product.name,
+      brand: product.brand || 'OnFire',
+      category: product.category || 'Ingeniería',
+      thumbnail: product.thumbnail || ''
+    });
+    this.save();
+    return true;
+  }
+
+  removeItem(id) {
+    this.items = this.items.filter(item => item.id !== id);
+    this.save();
+  }
+
+  toggleItem(product) {
+    if (!product) return false;
+    if (this.hasItem(product.id)) {
+      this.removeItem(product.id);
+      return false;
+    }
+    this.addItem(product);
+    return true;
+  }
+
+  clear() {
+    this.items = [];
+    this.save();
+  }
+}
+
+const quoteListStore = new QuoteListStore();
 
 
 // ==================== js/components/toast.js ====================
@@ -3741,6 +4437,7 @@ const whatsappWidget = new WhatsAppWidget();
  * ONFIRE - SISTEMA DE MODALES Y DRAWERS INTERACTIVOS (Light / Slate Design)
  * Incluye: Ficha Técnica Oficial, Registro a Capacitación, Drawer de Carrito (con IVA 15%) y Búsqueda Rápida
  */
+
 
 
 
@@ -4459,37 +5156,43 @@ const modals = {
             </a>
           ` : ''}
 
-          <form id="training-reg-form" class="space-y-3.5">
+          <form id="training-reg-form" class="space-y-3.5" novalidate>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
-                <input type="text" name="firstName" required placeholder="Ej. Carlos" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <input type="text" name="firstName" maxlength="60" required placeholder="Ej. Carlos" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p data-tr-err="firstName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
-                <input type="text" name="lastName" required placeholder="Ej. Morales" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <input type="text" name="lastName" maxlength="60" required placeholder="Ej. Morales" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p data-tr-err="lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Institución</label>
-                <input type="text" name="company" placeholder="Ej. ElectroSeguridad Cía. Ltda." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <input type="text" name="company" maxlength="120" placeholder="Ej. ElectroSeguridad Cía. Ltda." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p data-tr-err="company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-neutral-700 mb-1">Cargo *</label>
-                <input type="text" name="role" required placeholder="Ej. Ingeniero de Proyectos" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <input type="text" name="role" maxlength="80" required placeholder="Ej. Ingeniero de Proyectos" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p data-tr-err="role" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
-                <input type="email" name="email" required placeholder="carlos@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <input type="email" name="email" maxlength="190" required placeholder="carlos@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p data-tr-err="email" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
               <div>
                 <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
-                <input type="tel" name="phone" required placeholder="0987654321" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <input type="tel" name="phone" maxlength="20" required placeholder="0987654321" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p data-tr-err="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
               </div>
             </div>
 
@@ -4523,30 +5226,94 @@ const modals = {
     });
 
     const form = document.getElementById('training-reg-form');
+    const trSubmitBtn = form.querySelector('button[type="submit"]');
+    const originalTrBtnHtml = trSubmitBtn ? trSubmitBtn.innerHTML : 'Registrar inscripción';
+    const setTrErr = (name, msg = '') => {
+      const inp = form.querySelector(`[name="${name}"]`);
+      const err = form.querySelector(`[data-tr-err="${name}"]`);
+      if (inp) {
+        inp.classList.remove('border-neutral-200', 'border-red-500');
+        inp.classList.add(msg ? 'border-red-500' : 'border-neutral-200');
+      }
+      if (err) {
+        err.textContent = msg;
+        err.classList.toggle('hidden', !msg);
+      }
+    };
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(form);
-      const regCode = 'INS-2026-' + Math.floor(1000 + Math.random() * 9000);
 
+      const rFirst = authValidators.validatePersonName(formData.get('firstName'), 'Nombre');
+      const rLast = authValidators.validatePersonName(formData.get('lastName'), 'Apellido');
+      const rCompany = authValidators.validateCompany(formData.get('company'));
+      const rRole = authValidators.validateRequiredText(formData.get('role'), 'tu cargo o especialidad', 2, 80);
+      const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: false });
+      const rPhone = authValidators.validatePhone(formData.get('phone'));
+
+      const pairs = [['firstName', rFirst], ['lastName', rLast], ['company', rCompany], ['role', rRole], ['email', rEmail], ['phone', rPhone]];
+      let firstBad = null;
+      pairs.forEach(([k, res]) => {
+        setTrErr(k, res.valid ? '' : res.message);
+        if (!res.valid && !firstBad) firstBad = k;
+      });
+      if (firstBad) {
+        form.querySelector(`[name="${firstBad}"]`)?.focus();
+        return;
+      }
+
+      const regCode = 'INS-2026-' + Math.floor(1000 + Math.random() * 9000);
       const exp = String(formData.get('experience') || '').trim();
-      const baseRole = String(formData.get('role') || '').trim();
-      const combinedRole = exp ? `${baseRole} (Exp: ${exp})`.slice(0, 120) : baseRole.slice(0, 120);
+      const combinedRole = exp ? `${rRole.value} (Exp: ${exp})`.slice(0, 120) : rRole.value.slice(0, 120);
 
       const leadData = {
         code: regCode,
         trainingId: training.id,
         trainingTitle: training.title,
-        firstName: formData.get('firstName'),
-        lastName: formData.get('lastName'),
-        company: formData.get('company'),
+        firstName: rFirst.value,
+        lastName: rLast.value,
+        company: rCompany.value || 'Particular',
         role: combinedRole,
         experience: exp,
-        email: formData.get('email'),
-        phone: formData.get('phone'),
+        email: rEmail.value,
+        phone: rPhone.value,
         dateSubmitted: new Date().toISOString()
       };
+
+      if (trSubmitBtn) {
+        trSubmitBtn.disabled = true;
+        trSubmitBtn.textContent = 'Registrando cupo...';
+      }
+
       if (window.store && typeof window.store.registerTraining === 'function') {
-        try { await window.store.registerTraining(leadData); } catch (err) {}
+        try {
+          const regRes = await window.store.registerTraining(leadData);
+          if (regRes && regRes.success === false) {
+            if (regRes.field) setTrErr(regRes.field, regRes.message || regRes.error);
+            toast.show({
+              title: 'No se pudo inscribir',
+              message: regRes.message || regRes.error || 'Verifica los datos ingresados.',
+              type: 'error'
+            });
+            if (trSubmitBtn) {
+              trSubmitBtn.disabled = false;
+              trSubmitBtn.innerHTML = originalTrBtnHtml;
+            }
+            return;
+          }
+        } catch (err) {
+          toast.show({
+            title: 'No se pudo inscribir',
+            message: err.message || 'Ocurrió un problema al registrar tu cupo.',
+            type: 'error'
+          });
+          if (trSubmitBtn) {
+            trSubmitBtn.disabled = false;
+            trSubmitBtn.innerHTML = originalTrBtnHtml;
+          }
+          return;
+        }
       }
 
       const content = document.getElementById('training-modal-content');
@@ -6570,6 +7337,7 @@ const homeView = {
         const product = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
         if (product) {
           cartStore.addItem(product, 1);
+          modals.openCartDrawer();
           toast.show({
             title: 'Producto añadido',
             message: `${product.name} se agregó a tu carrito de compra.`,
@@ -6896,6 +7664,7 @@ const homeView = {
 
 
 
+
 const productsView = {
   state: {
     category: 'all',
@@ -6950,6 +7719,7 @@ const productsView = {
             </div>
           </div>
         </section>
+        <div id="quote-list-bar" class="hidden"></div>
 
         <!-- Mobile & Tablet Compact Filter Toolbar (< lg) -->
         <section class="lg:hidden bg-white text-neutral-900 border-b border-neutral-200/80 sticky ${mobileStickyTop} z-20">
@@ -7003,6 +7773,7 @@ const productsView = {
             </div>
           </div>
         </section>
+        <div id="quote-list-bar" class="hidden"></div>
 
         <!-- Main Workspace (#eef1f6 Soft Slate): Sticky Left Sidebar + Clean Product Grid -->
         <section class="bg-[#eef1f6] text-neutral-900 py-8 sm:py-10 min-h-[60vh]">
@@ -7150,6 +7921,7 @@ const productsView = {
             </div>
           </div>
         </section>
+        <div id="quote-list-bar" class="hidden"></div>
       </div>
     `;
   },
@@ -7294,7 +8066,7 @@ const productsView = {
       const safeDesc = store.escapeHtml(p.shortDescription || '');
       const safeStock = store.escapeHtml(stockLabel);
 
-      const mobileStickyTop = (store.getSiteConfig()?.banner?.enabled) ? 'top-[90px]' : 'top-[62px]';
+      const inQuoteList = p.type === 'quote' && quoteListStore.hasItem(p.id);
 
     return `
       <div class="group bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:shadow-neutral-900/[0.05] transition-all duration-200 flex flex-col justify-between">
@@ -7344,9 +8116,14 @@ const productsView = {
               Agregar al carrito
             </button>
           ` : `
-            <a href="#/cotizacion?producto=${p.id}" class="block w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs text-center transition-all duration-200">
-              Solicitar cotización
-            </a>
+            <div class="flex items-center gap-2">
+              <a href="#/cotizacion?producto=${p.id}" class="flex-1 py-2.5 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-900 text-neutral-800 hover:text-white font-bold text-xs text-center transition-all duration-200">
+                Cotizar
+              </a>
+              <button type="button" data-quote-id="${p.id}" class="toggle-quote-list-btn shrink-0 py-2.5 px-3 rounded-xl border text-xs font-bold transition-all duration-200 cursor-pointer ${inQuoteList ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-neutral-200 text-neutral-700 hover:border-neutral-900 hover:text-neutral-900'}" title="Agregar varios equipos a una sola cotización">
+                ${inQuoteList ? '✓ En lista' : '+ Lista'}
+              </button>
+            </div>
           `}
         </div>
       </div>
@@ -7360,6 +8137,7 @@ const productsView = {
         const prod = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
         if (prod) {
           cartStore.addItem(prod, 1);
+          modals.openCartDrawer();
           toast.show({
             title: 'Producto añadido',
             message: `${prod.name} se agregó a tu carrito.`,
@@ -7368,6 +8146,58 @@ const productsView = {
         }
       });
     });
+
+    grid.querySelectorAll('.toggle-quote-list-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = btn.getAttribute('data-quote-id');
+        const prod = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
+        if (!prod) return;
+        quoteListStore.toggleItem(prod);
+        this.renderGrid();
+        this.renderQuoteListBar();
+      });
+    });
+  },
+
+  renderQuoteListBar() {
+    const bar = document.getElementById('quote-list-bar');
+    if (!bar) return;
+    const items = quoteListStore.getItems();
+    if (items.length === 0) {
+      bar.className = 'hidden';
+      bar.innerHTML = '';
+      return;
+    }
+
+    bar.className = 'fixed bottom-4 left-4 right-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[calc(100%-3rem)] max-w-2xl z-40 bg-[#0d0f13]/95 backdrop-blur-md text-white rounded-2xl border border-white/10 shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3';
+    bar.innerHTML = `
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-orange-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">${items.length}</span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-white truncate">Lista de cotización técnica</p>
+          <p class="text-[11px] text-neutral-400 truncate">${items.map(i => store.escapeHtml(i.name)).join(' · ')}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="clear-quote-list-bar-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer">
+          Limpiar
+        </button>
+        <a href="#/cotizacion?quotelist=1" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors whitespace-nowrap">
+          Enviar lista a Cotización →
+        </a>
+      </div>
+    `;
+
+    const clearBtn = document.getElementById('clear-quote-list-bar-btn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        quoteListStore.clear();
+        this.renderQuoteListBar();
+        this.renderGrid();
+      });
+    }
   },
 
   resetAllFilters() {
@@ -7395,6 +8225,7 @@ const productsView = {
 
   mount() {
     this.renderGrid();
+    this.renderQuoteListBar();
 
     const searchInput = document.getElementById('catalog-search-input');
     const mobSearchInput = document.getElementById('mobile-catalog-search');
@@ -7494,6 +8325,7 @@ const productsView = {
           }
         });
         if (added > 0) {
+          modals.openCartDrawer();
           toast.show({
             title: 'Kit agregado al carrito',
             message: `${kit.title} (${added} equipos) listo en tu carrito.`,
@@ -7679,10 +8511,13 @@ const productDetailView = {
                         <a href="#/cotizacion?producto=${product.id}" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-md shadow-red-600/20 transition-all">
                           Solicitar cotización
                         </a>
-                        <button type="button" id="product-advisor-btn" class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-neutral-100 text-neutral-900 font-bold text-xs sm:text-sm border border-neutral-300 transition-colors cursor-pointer">
-                          Hablar con un asesor
+                        <button type="button" id="pdp-toggle-quote-list-btn" class="w-full py-3.5 px-4 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${quoteListStore.hasItem(product.id) ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white hover:bg-neutral-100 text-neutral-900 border-neutral-300'}">
+                          ${quoteListStore.hasItem(product.id) ? `✓ En lista de cotización (${quoteListStore.getCount()})` : '+ Agregar a lista'}
                         </button>
                       </div>
+                      <button type="button" id="product-advisor-btn" class="w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-xs transition-colors cursor-pointer">
+                        Hablar con un asesor técnico
+                      </button>
                     </div>
                   `}
 
@@ -7923,6 +8758,7 @@ const productDetailView = {
     if (addCartBtn) {
       addCartBtn.addEventListener('click', () => {
         cartStore.addItem(product, this.currentQty);
+        modals.openCartDrawer();
         toast.show({
           title: '¡Añadido al carrito!',
           message: `${this.currentQty} × ${product.name} agregados exitosamente.`,
@@ -7950,6 +8786,23 @@ const productDetailView = {
     if (advBtn) {
       advBtn.addEventListener('click', () => {
         whatsappWidget.openWithTopic('Solicitar cotización', `Hola, requiero asesoría y cotización para el producto: ${product.name}.`);
+      });
+    }
+
+    const pdpQuoteListBtn = document.getElementById('pdp-toggle-quote-list-btn');
+    if (pdpQuoteListBtn) {
+      pdpQuoteListBtn.addEventListener('click', () => {
+        const added = quoteListStore.toggleItem(product);
+        const count = quoteListStore.getCount();
+        pdpQuoteListBtn.className = `w-full py-3.5 px-4 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${added ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white hover:bg-neutral-100 text-neutral-900 border-neutral-300'}`;
+        pdpQuoteListBtn.textContent = added ? `✓ En lista de cotización (${count})` : '+ Agregar a lista';
+        toast.show({
+          title: added ? 'Agregado a tu lista' : 'Retirado de tu lista',
+          message: added
+            ? `${product.name} guardado (${count} en lista). Envía todos juntos desde el catálogo o Cotización.`
+            : `${product.name} fue retirado de tu lista de cotización.`,
+          type: added ? 'success' : 'info'
+        });
       });
     }
 
@@ -8154,10 +9007,14 @@ const solutionsView = {
 
 
 
+
+
 const quoteView = {
   render(params = {}) {
     let preselectedType = 'Proyecto';
     let defaultNotes = '';
+    const quoteListItems = quoteListStore.getItems();
+    const hasQuoteList = (params.quotelist === '1' || (!params.calc && !params.kit && !params.solucion && !params.producto)) && quoteListItems.length > 0;
 
     if (params.calc) {
       preselectedType = 'Proyecto';
@@ -8178,6 +9035,10 @@ const quoteView = {
         preselectedType = 'Producto';
         defaultNotes = `Cotización para el producto: ${prod.name} (${prod.brand}).`;
       }
+    } else if (hasQuoteList) {
+      preselectedType = quoteListItems.length > 1 ? 'Proyecto' : 'Producto';
+      const lines = quoteListItems.map((i, idx) => `${idx + 1}. ${i.name} (${i.brand})`);
+      defaultNotes = `Cotización para lista de equipos seleccionados:\n${lines.join('\n')}\n\nDetalles adicionales del proyecto: `;
     }
 
     return `
@@ -8199,7 +9060,7 @@ const quoteView = {
         <!-- Clean Cool-Gray Form Section -->
         <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-16">
           <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8" id="quote-flow-container">
-            <form id="quote-request-form" class="p-6 sm:p-10 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-8">
+            <form id="quote-request-form" class="p-6 sm:p-10 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-8" novalidate>
               
               <div class="space-y-4">
                 <h3 class="text-xs font-bold uppercase tracking-widest text-red-600 border-b border-neutral-100 pb-2.5">
@@ -8209,33 +9070,39 @@ const quoteView = {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
-                    <input type="text" name="firstName" required placeholder="Ej. Andrés" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="firstName" maxlength="60" required placeholder="Ej. Andrés" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="firstName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
-                    <input type="text" name="lastName" required placeholder="Ej. Mendoza" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="lastName" maxlength="60" required placeholder="Ej. Mendoza" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Social *</label>
-                    <input type="text" name="company" required placeholder="Ej. Ingenieros Asociados S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="company" maxlength="120" required placeholder="Ej. Ingenieros Asociados S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Ciudad *</label>
-                    <input type="text" name="city" required value="Guayaquil" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="city" maxlength="80" required value="Guayaquil" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="city" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
-                    <input type="email" name="email" required placeholder="andres@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="email" name="email" maxlength="190" required placeholder="andres@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="email" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
-                    <input type="tel" name="phone" required placeholder="0998765432" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="tel" name="phone" maxlength="20" required placeholder="0998765432" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
               </div>
@@ -8244,6 +9111,23 @@ const quoteView = {
                 <h3 class="text-xs font-bold uppercase tracking-widest text-red-600 border-b border-neutral-100 pb-2.5">
                   2. Especificación del Requerimiento
                 </h3>
+
+                ${hasQuoteList ? `
+                  <div id="quote-list-preview-box" class="p-4 rounded-xl bg-orange-50/70 border border-orange-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-neutral-900">Equipos incluidos en tu lista (${quoteListItems.length})</span>
+                      <a href="#/productos" class="text-[11px] font-semibold text-orange-700 hover:underline">+ Agregar más del catálogo</a>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      ${quoteListItems.map(item => `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-orange-200 text-[11px] font-semibold text-neutral-800">
+                          <span>${store.escapeHtml(item.name)}</span>
+                          <span class="text-neutral-400">(${store.escapeHtml(item.brand)})</span>
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
 
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-2">Tipo de requerimiento *</label>
@@ -8259,7 +9143,8 @@ const quoteView = {
 
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Describe brevemente lo que necesitas *</label>
-                  <textarea name="description" rows="4" required placeholder="Ej. Requerimos cotizar un sistema de detección direccionable para una nave industrial de 1.200 m²..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed">${defaultNotes}</textarea>
+                  <textarea name="description" rows="4" maxlength="2500" required placeholder="Ej. Requerimos cotizar un sistema de detección direccionable para una nave industrial de 1.200 m²..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed">${defaultNotes}</textarea>
+                  <p data-err-for="description" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
 
                 <div>
@@ -8273,6 +9158,7 @@ const quoteView = {
                       <p class="text-[11px] text-neutral-500">Formatos soportados: PDF, JPG, PNG, WEBP (máx. 10 MB)</p>
                     </div>
                   </div>
+                  <p id="quote-file-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
                   <div id="file-selected-indicator" class="hidden mt-2 p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs text-neutral-700">
                     <span id="file-name-text" class="font-medium"></span>
                     <button type="button" id="remove-file-btn" class="text-neutral-500 hover:text-red-600 text-xs">Eliminar</button>
@@ -8307,19 +9193,52 @@ const quoteView = {
   mount() {
     const dropzone = document.getElementById('file-dropzone');
     const fileInput = document.getElementById('quote-file-input');
+    const fileErr = document.getElementById('quote-file-error');
     const fileIndicator = document.getElementById('file-selected-indicator');
     const fileNameText = document.getElementById('file-name-text');
     const removeFileBtn = document.getElementById('remove-file-btn');
     let attachedFile = null;
 
+    const handleFileSelect = (file) => {
+      const check = authValidators.validateFileAttachment(file, { allowedExts: ['pdf', 'jpg', 'jpeg', 'png', 'webp'], maxMb: 10 });
+      if (!check.valid) {
+        attachedFile = null;
+        if (fileInput) fileInput.value = '';
+        fileIndicator?.classList.add('hidden');
+        if (fileErr) {
+          fileErr.textContent = check.message;
+          fileErr.classList.remove('hidden');
+        }
+        return;
+      }
+      if (fileErr) {
+        fileErr.textContent = '';
+        fileErr.classList.add('hidden');
+      }
+      attachedFile = file;
+      if (fileNameText) fileNameText.textContent = `${attachedFile.name} (${Math.max(1, Math.round(attachedFile.size / 1024))} KB)`;
+      fileIndicator?.classList.remove('hidden');
+    };
+
     if (dropzone && fileInput) {
       dropzone.addEventListener('click', () => fileInput.click());
       fileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
-          attachedFile = e.target.files[0];
-          fileNameText.textContent = `${attachedFile.name} (${Math.round(attachedFile.size / 1024)} KB)`;
-          fileIndicator.classList.remove('hidden');
+          handleFileSelect(e.target.files[0]);
         }
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-red-500', 'bg-red-50/40');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('border-red-500', 'bg-red-50/40');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-red-500', 'bg-red-50/40');
+        const f = e.dataTransfer?.files?.[0];
+        if (f) handleFileSelect(f);
       });
     }
 
@@ -8327,13 +9246,42 @@ const quoteView = {
       removeFileBtn.addEventListener('click', () => {
         attachedFile = null;
         if (fileInput) fileInput.value = '';
-        fileIndicator.classList.add('hidden');
+        fileIndicator?.classList.add('hidden');
+        if (fileErr) fileErr.classList.add('hidden');
       });
     }
 
     const form = document.getElementById('quote-request-form');
     const submitBtn = document.getElementById('submit-quote-btn');
     const container = document.getElementById('quote-flow-container');
+    const currentUser = store.getCurrentUser();
+    if (form && currentUser) {
+      const parts = String(currentUser.name || '').trim().split(/\s+/);
+      const fn = form.querySelector('[name="firstName"]');
+      const ln = form.querySelector('[name="lastName"]');
+      const co = form.querySelector('[name="company"]');
+      const em = form.querySelector('[name="email"]');
+      const ph = form.querySelector('[name="phone"]');
+      if (fn && !fn.value && parts[0]) fn.value = parts[0];
+      if (ln && !ln.value && parts.length > 1) ln.value = parts.slice(1).join(' ');
+      if (co && !co.value && currentUser.company && currentUser.company !== 'Particular') co.value = currentUser.company;
+      if (em && !em.value && currentUser.email) em.value = currentUser.email;
+      if (ph && !ph.value && currentUser.phone) ph.value = currentUser.phone;
+    }
+
+    const setErr = (name, msg = '') => {
+      const inp = form?.querySelector(`[name="${name}"]`);
+      const err = form?.querySelector(`[data-err-for="${name}"]`);
+      if (inp) {
+        inp.classList.remove('border-neutral-200', 'border-red-500');
+        inp.classList.add(msg ? 'border-red-500' : 'border-neutral-200');
+      }
+      if (err) {
+        err.textContent = msg;
+        err.classList.toggle('hidden', !msg);
+      }
+    };
+
     const quoteCityInput = document.querySelector('#quote-request-form input[name="city"]');
     if (quoteCityInput) {
       store.attachGooglePlacesAutocomplete(quoteCityInput, ({ city, address }) => {
@@ -8342,9 +9290,38 @@ const quoteView = {
     }
 
     if (form) {
+      const originalSubmitHtml = submitBtn ? submitBtn.innerHTML : 'Enviar solicitud';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
+
+        const rFirst = authValidators.validatePersonName(formData.get('firstName'), 'Nombre');
+        const rLast = authValidators.validatePersonName(formData.get('lastName'), 'Apellido');
+        const rCompany = authValidators.validateRequiredText(formData.get('company'), 'la empresa o razón social', 2, 120);
+        const rCity = authValidators.validateRequiredText(formData.get('city'), 'la ciudad', 2, 80);
+        const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: true });
+        const rPhone = authValidators.validatePhone(formData.get('phone'));
+        const rDesc = authValidators.validateRequiredText(formData.get('description'), 'la descripción del requerimiento', 8, 2500);
+
+        const checks = [
+          ['firstName', rFirst], ['lastName', rLast], ['company', rCompany],
+          ['city', rCity], ['email', rEmail], ['phone', rPhone], ['description', rDesc]
+        ];
+        let firstBad = null;
+        checks.forEach(([k, res]) => {
+          setErr(k, res.valid ? '' : res.message);
+          if (!res.valid && !firstBad) firstBad = k;
+        });
+
+        if (firstBad) {
+          form.querySelector(`[name="${firstBad}"]`)?.focus();
+          toast.show({
+            title: 'Revisa el formulario',
+            message: 'Corrige los campos señalados en rojo antes de enviar.',
+            type: 'warning'
+          });
+          return;
+        }
 
         if (submitBtn) {
           submitBtn.disabled = true;
@@ -8369,7 +9346,7 @@ const quoteView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Enviar solicitud';
+              submitBtn.innerHTML = originalSubmitHtml;
             }
             return;
           }
@@ -8380,14 +9357,14 @@ const quoteView = {
 
           const crmQuoteData = {
             hs_lead_id: quoteCode,
-            firstname: formData.get('firstName'),
-            lastname: formData.get('lastName'),
-            company: formData.get('company'),
-            city: formData.get('city'),
-            email: formData.get('email'),
-            phone: formData.get('phone'),
+            firstname: rFirst.value,
+            lastname: rLast.value,
+            company: rCompany.value,
+            city: rCity.value,
+            email: rEmail.value,
+            phone: rPhone.value,
             requirement_type: formData.get('requestType'),
-            message: formData.get('description'),
+            message: rDesc.value,
             has_attachment: !!attachedFile,
             attachment_name: attachedFile ? attachedFile.name : null,
             attachment_url: uploadedAttachmentUrl,
@@ -8469,6 +9446,9 @@ const quoteView = {
             message: `Registramos tu solicitud #${quoteCode}. Nos comunicaremos a la brevedad.`,
             type: 'success'
           });
+          if (quoteListStore.getCount() > 0) {
+            quoteListStore.clear();
+          }
           store.trackEvent('generate_lead', {
             source: 'quote_form',
             request_type: crmQuoteData.requirement_type || 'Proyecto'
@@ -9055,6 +10035,7 @@ const aboutView = {
 
 
 
+
 const contactView = {
   selectedReason: 'Cotizaciones',
 
@@ -9088,7 +10069,7 @@ const contactView = {
             
             <!-- Contact Form (7 cols) -->
             <div class="lg:col-span-7" id="contact-form-container">
-              <form id="general-contact-form" class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+              <form id="general-contact-form" class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-5" novalidate>
                 
                 <div>
                   <label class="block text-xs font-bold text-neutral-700 mb-2">Motivo de contacto *</label>
@@ -9105,28 +10086,33 @@ const contactView = {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
-                    <input type="text" name="name" required placeholder="Ej. Fernando Salazar" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="name" maxlength="100" required placeholder="Ej. Fernando Salazar" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="name" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Institución</label>
-                    <input type="text" name="company" placeholder="Ej. Corporación Guayas" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="company" maxlength="120" placeholder="Ej. Corporación Guayas" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
-                    <input type="email" name="email" required placeholder="fernando@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="email" name="email" maxlength="190" required placeholder="fernando@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="email" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono Móvil *</label>
-                    <input type="tel" name="phone" required placeholder="0987654321" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="tel" name="phone" maxlength="20" required placeholder="0987654321" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Mensaje o Requerimiento *</label>
-                  <textarea name="message" rows="4" required placeholder="Escribe aquí tu consulta comercial o técnica..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed"></textarea>
+                  <textarea name="message" rows="4" maxlength="2000" required placeholder="Escribe aquí tu consulta comercial o técnica..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed"></textarea>
+                  <p data-err-for="message" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
 
                 <div class="pt-1">
@@ -9224,20 +10210,58 @@ const contactView = {
 
     const form = document.getElementById('general-contact-form');
     const container = document.getElementById('contact-form-container');
+    const submitBtn = document.getElementById('contact-submit-btn');
+
+    const setErr = (name, msg = '') => {
+      const inp = form?.querySelector(`[name="${name}"]`);
+      const err = form?.querySelector(`[data-err-for="${name}"]`);
+      if (inp) {
+        inp.classList.remove('border-neutral-200', 'border-red-500');
+        inp.classList.add(msg ? 'border-red-500' : 'border-neutral-200');
+      }
+      if (err) {
+        err.textContent = msg;
+        err.classList.toggle('hidden', !msg);
+      }
+    };
 
     if (form) {
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : 'Enviar mensaje';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
 
+        const rName = authValidators.validatePersonName(formData.get('name'), 'Nombre completo');
+        const rComp = authValidators.validateCompany(formData.get('company'));
+        const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: true });
+        const rPhone = authValidators.validatePhone(formData.get('phone'));
+        const rMsg = authValidators.validateRequiredText(formData.get('message'), 'tu mensaje o requerimiento', 8, 2000);
+
+        const list = [['name', rName], ['company', rComp], ['email', rEmail], ['phone', rPhone], ['message', rMsg]];
+        let firstBad = null;
+        list.forEach(([k, res]) => {
+          setErr(k, res.valid ? '' : res.message);
+          if (!res.valid && !firstBad) firstBad = k;
+        });
+
+        if (firstBad) {
+          form.querySelector(`[name="${firstBad}"]`)?.focus();
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Enviando mensaje...';
+        }
+
         const contactData = {
           kind: 'message',
           reason: this.selectedReason,
-          name: formData.get('name'),
-          company: formData.get('company'),
-          email: formData.get('email'),
-          phone: formData.get('phone'),
-          message: formData.get('message'),
+          name: rName.value,
+          company: rComp.value || 'Particular',
+          email: rEmail.value,
+          phone: rPhone.value,
+          message: rMsg.value,
           submittedAt: new Date().toISOString()
         };
 
@@ -9245,7 +10269,16 @@ const contactView = {
           await store.submitContactMessage(contactData);
           store.trackEvent('generate_lead', { source: 'contact_form', reason: this.selectedReason });
         } catch (err) {
-          console.error('Error enviando mensaje:', err);
+          toast.show({
+            title: 'Error al enviar',
+            message: err.message || 'No pudimos enviar tu mensaje en este momento.',
+            type: 'error'
+          });
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+          }
+          return;
         }
 
         container.innerHTML = `
@@ -9258,12 +10291,20 @@ const contactView = {
               Gracias por comunicarte con OnFire, <strong>${store.escapeHtml(contactData.name)}</strong>. Hemos canalizado tu mensaje al departamento de <strong>${store.escapeHtml(this.selectedReason)}</strong> en Guayaquil.
             </p>
             <div class="pt-2">
-              <button onclick="window.location.reload()" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs transition-colors">
+              <button type="button" id="contact-reset-btn" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs transition-colors cursor-pointer">
                 Enviar otro mensaje
               </button>
             </div>
           </div>
         `;
+
+        document.getElementById('contact-reset-btn')?.addEventListener('click', () => {
+          const root = document.getElementById('view-content');
+          if (root) {
+            root.innerHTML = this.render();
+            this.mount();
+          }
+        });
 
         toast.show({
           title: 'Mensaje recibido',
@@ -9487,6 +10528,7 @@ const cartView = {
 
 
 
+
 const checkoutView = {
   render() {
     const state = cartStore.getState();
@@ -9533,7 +10575,7 @@ const checkoutView = {
         <!-- Clean Cool-Gray Body -->
         <section class="bg-[#eef1f6] text-neutral-900 py-12 sm:py-16">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <form id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <form id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" novalidate>
               
               <!-- Main Checkout Form Steps (8 cols) -->
               <div class="lg:col-span-8 space-y-6">
@@ -9551,28 +10593,33 @@ const checkoutView = {
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
-                      <input type="text" name="firstName" required placeholder="Ej. Roberto" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="firstName" maxlength="60" required placeholder="Ej. Roberto" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="firstName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
-                      <input type="text" name="lastName" required placeholder="Ej. Alvarado" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="lastName" maxlength="60" required placeholder="Ej. Alvarado" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
-                      <input type="email" name="email" required placeholder="roberto@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="email" name="email" maxlength="190" required placeholder="roberto@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="email" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono Móvil / WhatsApp *</label>
-                      <input type="tel" name="phone" required placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="tel" name="phone" maxlength="20" required placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                   </div>
 
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Comercial (Opcional)</label>
-                    <input type="text" name="company" placeholder="Ej. Constructora del Pacífico S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="company" maxlength="120" placeholder="Ej. Constructora del Pacífico S.A." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
@@ -9618,13 +10665,15 @@ const checkoutView = {
                       </div>
                       <div>
                         <label class="block text-xs font-semibold text-neutral-700 mb-1">Ciudad *</label>
-                        <input type="text" name="city" required value="Guayaquil" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500" />
+                        <input type="text" name="city" maxlength="80" required value="Guayaquil" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500" />
+                        <p data-err-for="city" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                       </div>
                     </div>
 
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Dirección Principal *</label>
-                      <input type="text" name="address" required placeholder="Av. Principal y calle secundaria, Edificio / Bodega" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="address" maxlength="200" required placeholder="Av. Principal y calle secundaria, Edificio / Bodega" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="address" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
 
                     <div>
@@ -9655,13 +10704,15 @@ const checkoutView = {
                     </div>
                     <div class="sm:col-span-2">
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Número de Identificación (RUC/CI) *</label>
-                      <input type="text" name="taxId" required placeholder="Ej. 099XXXXXXXX001" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <input type="text" name="taxId" maxlength="20" required placeholder="Ej. 099XXXXXXXX001" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                      <p data-err-for="taxId" class="hidden mt-1 text-[11px] font-medium"></p>
                     </div>
                   </div>
 
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Razón Social o Nombre Completo *</label>
-                    <input type="text" name="taxName" required placeholder="Nombre de la empresa o persona natural" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="taxName" maxlength="120" required placeholder="Nombre de la empresa o persona natural" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="taxName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
@@ -9686,6 +10737,7 @@ const checkoutView = {
                     <div>
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>
                       <input type="file" id="checkout-receipt-file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-600" />
+                      <p id="chk-receipt-error" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                     </div>
                   </div>
                 </div>
@@ -9718,7 +10770,7 @@ const checkoutView = {
                   </div>
                   <div class="flex justify-between text-neutral-500">
                     <span>Entrega:</span>
-                    <span class="text-emerald-600 font-semibold">${state.shipping === 0 ? 'Gratis' : '$' + state.shipping.toFixed(2) + ' USD'}</span>
+                    <span id="checkout-shipping-cost" class="text-emerald-600 font-semibold">${state.shipping === 0 ? 'Gratis' : '$' + state.shipping.toFixed(2) + ' USD'}</span>
                   </div>
                   <div class="flex justify-between text-neutral-500">
                     <span>IVA (15%):</span>
@@ -9726,7 +10778,7 @@ const checkoutView = {
                   </div>
                   <div class="pt-3 border-t border-neutral-100 flex justify-between items-baseline">
                     <span class="text-sm font-bold text-neutral-900">Total Final:</span>
-                    <span class="text-2xl font-extrabold text-red-600">$${state.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
+                    <span id="checkout-total-amount" class="text-2xl font-extrabold text-red-600">$${state.total.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span></span>
                   </div>
                 </div>
 
@@ -9799,11 +10851,145 @@ const checkoutView = {
 
     const form = document.getElementById('checkout-form');
     const submitBtn = document.getElementById('submit-checkout-btn');
+    const shippingFieldsBox = document.getElementById('shipping-fields');
+    const receiptInputEl = document.getElementById('checkout-receipt-file');
+    const receiptErrEl = document.getElementById('chk-receipt-error');
+
+    const setFieldErr = (name, msg = '', okMsg = '') => {
+      const input = form?.querySelector(`[name="${name}"]`);
+      const errEl = form?.querySelector(`[data-err-for="${name}"]`);
+      if (input) {
+        input.classList.remove('border-neutral-200', 'border-red-500', 'border-emerald-500', 'bg-red-50/40');
+        input.classList.add(msg ? 'border-red-500' : (okMsg ? 'border-emerald-500' : 'border-neutral-200'));
+      }
+      if (errEl) {
+        if (msg) {
+          errEl.className = 'mt-1 text-[11px] font-medium text-red-600';
+          errEl.textContent = msg;
+        } else if (okMsg) {
+          errEl.className = 'mt-1 text-[11px] font-medium text-emerald-700';
+          errEl.textContent = okMsg;
+        } else {
+          errEl.className = 'hidden mt-1 text-[11px] font-medium text-red-600';
+          errEl.textContent = '';
+        }
+      }
+    };
+
+    // Prellenar datos del usuario autenticado si están disponibles
+    const currentUser = store.getCurrentUser();
+    if (form && currentUser) {
+      const nameParts = String(currentUser.name || '').trim().split(/\s+/);
+      const fn = form.querySelector('[name="firstName"]');
+      const ln = form.querySelector('[name="lastName"]');
+      const em = form.querySelector('[name="email"]');
+      const ph = form.querySelector('[name="phone"]');
+      const co = form.querySelector('[name="company"]');
+      if (fn && !fn.value && nameParts[0]) fn.value = nameParts[0];
+      if (ln && !ln.value && nameParts.length > 1) ln.value = nameParts.slice(1).join(' ');
+      if (em && !em.value && currentUser.email) em.value = currentUser.email;
+      if (ph && !ph.value && currentUser.phone) ph.value = currentUser.phone;
+      if (co && !co.value && currentUser.company && currentUser.company !== 'Particular') co.value = currentUser.company;
+    }
+
+    // Alternar Envío vs Retiro en Oficina dinámicamente y recalcular totales en resumen
+    const updateDeliveryUI = () => {
+      const selected = form?.querySelector('input[name="deliveryMethod"]:checked')?.value || 'envio';
+      const isPickup = selected === 'retiro';
+      if (shippingFieldsBox) shippingFieldsBox.classList.toggle('hidden', isPickup);
+      document.querySelectorAll('.delivery-radio-card').forEach(card => {
+        const radio = card.querySelector('input[name="deliveryMethod"]');
+        const active = radio && radio.value === selected;
+        card.className = `delivery-radio-card p-4 rounded-xl border ${active ? 'border-red-600 bg-red-50/50' : 'border-neutral-200 bg-[#f8fafc]'} cursor-pointer flex items-start gap-3 transition-colors`;
+      });
+      const shipEl = document.getElementById('checkout-shipping-cost');
+      const totalEl = document.getElementById('checkout-total-amount');
+      const shipCost = cartStore.getShippingCost(selected);
+      const totalAmt = cartStore.getTotal(selected);
+      if (shipEl) shipEl.textContent = shipCost === 0 ? 'Gratis' : `$${shipCost.toFixed(2)} USD`;
+      if (totalEl) totalEl.innerHTML = `$${totalAmt.toFixed(2)} <span class="text-xs font-normal text-neutral-400">USD</span>`;
+    };
+    form?.querySelectorAll('input[name="deliveryMethod"]').forEach(r => r.addEventListener('change', updateDeliveryUI));
+
+    // Validación en vivo de RUC / Cédula / Pasaporte
+    const taxTypeEl = form?.querySelector('[name="taxDocType"]');
+    const taxIdEl = form?.querySelector('[name="taxId"]');
+    const checkTaxLive = () => {
+      if (!taxIdEl) return true;
+      const res = authValidators.validateTaxDocument(taxTypeEl?.value || 'RUC', taxIdEl.value);
+      setFieldErr('taxId', res.valid ? '' : res.message, res.valid ? `✓ ${taxTypeEl?.value || 'Documento'} válido` : '');
+      return res.valid;
+    };
+    taxIdEl?.addEventListener('blur', () => { if (taxIdEl.value.trim()) checkTaxLive(); });
+    taxIdEl?.addEventListener('input', () => { if (taxIdEl.value.trim().length >= 10) checkTaxLive(); else setFieldErr('taxId', ''); });
+    taxTypeEl?.addEventListener('change', () => { if (taxIdEl?.value.trim()) checkTaxLive(); });
+
+    // Validación inmediata del comprobante de pago al seleccionar archivo
+    receiptInputEl?.addEventListener('change', () => {
+      const f = receiptInputEl.files?.[0];
+      const check = authValidators.validateFileAttachment(f, { allowedExts: ['jpg', 'jpeg', 'png', 'webp', 'pdf'], maxMb: 10 });
+      if (!check.valid) {
+        if (receiptErrEl) {
+          receiptErrEl.textContent = check.message;
+          receiptErrEl.classList.remove('hidden');
+        }
+        receiptInputEl.value = '';
+      } else if (receiptErrEl) {
+        receiptErrEl.textContent = '';
+        receiptErrEl.classList.add('hidden');
+      }
+    });
 
     if (form) {
+      const originalSubmitHtml = submitBtn ? submitBtn.innerHTML : 'Confirmar pedido';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
+        const deliveryMethod = formData.get('deliveryMethod') === 'retiro' ? 'retiro' : 'envio';
+
+        const rFirst = authValidators.validatePersonName(formData.get('firstName'), 'Nombre');
+        const rLast = authValidators.validatePersonName(formData.get('lastName'), 'Apellido');
+        const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: true });
+        const rPhone = authValidators.validatePhone(formData.get('phone'));
+        const rCompany = authValidators.validateCompany(formData.get('company'));
+        const rCity = deliveryMethod === 'envio'
+          ? authValidators.validateRequiredText(formData.get('city'), 'la ciudad', 2, 80)
+          : { valid: true, value: 'Guayaquil (Oficina)', message: '' };
+        const rAddress = deliveryMethod === 'envio'
+          ? authValidators.validateRequiredText(formData.get('address'), 'la dirección de entrega', 5, 200)
+          : { valid: true, value: 'Retiro en Oficina C.C. San Antonio Local 29', message: '' };
+        const rTaxId = authValidators.validateTaxDocument(formData.get('taxDocType'), formData.get('taxId'));
+        const rTaxName = authValidators.validateRequiredText(formData.get('taxName'), 'la razón social o nombre', 2, 120);
+
+        const checks = [
+          ['firstName', rFirst], ['lastName', rLast], ['email', rEmail], ['phone', rPhone],
+          ['company', rCompany], ['city', rCity], ['address', rAddress], ['taxId', rTaxId], ['taxName', rTaxName]
+        ];
+        let firstInvalid = null;
+        checks.forEach(([k, res]) => {
+          setFieldErr(k, res.valid ? '' : res.message);
+          if (!res.valid && !firstInvalid) firstInvalid = k;
+        });
+
+        const receiptFile = receiptInputEl?.files?.[0] || null;
+        const receiptCheck = authValidators.validateFileAttachment(receiptFile, { allowedExts: ['jpg', 'jpeg', 'png', 'webp', 'pdf'], maxMb: 10 });
+        if (!receiptCheck.valid) {
+          if (receiptErrEl) {
+            receiptErrEl.textContent = receiptCheck.message;
+            receiptErrEl.classList.remove('hidden');
+          }
+          if (!firstInvalid) firstInvalid = 'receipt';
+        }
+
+        if (firstInvalid) {
+          form.querySelector(`[name="${firstInvalid}"]`)?.focus();
+          toast.show({
+            title: 'Revisa los datos del pedido',
+            message: 'Corrige los campos señalados en rojo antes de confirmar.',
+            type: 'warning'
+          });
+          return;
+        }
 
         if (submitBtn) {
           submitBtn.disabled = true;
@@ -9814,10 +11000,9 @@ const checkoutView = {
         }
 
         let receiptUrl = null;
-        const receiptInput = document.getElementById('checkout-receipt-file');
-        if (receiptInput && receiptInput.files && receiptInput.files[0]) {
+        if (receiptFile) {
           try {
-            const up = await store.uploadFile(receiptInput.files[0], 'receipts');
+            const up = await store.uploadFile(receiptFile, 'receipts');
             if (up && up.url) receiptUrl = up.url;
           } catch (err) {
             toast.show({
@@ -9827,40 +11012,45 @@ const checkoutView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Confirmar pedido';
+              submitBtn.innerHTML = originalSubmitHtml;
             }
             return;
           }
         }
 
-        const state = cartStore.getState();
+        const items = cartStore.getItems();
+        const subtotal = cartStore.getSubtotal();
+        const shippingCost = cartStore.getShippingCost(deliveryMethod);
+        const taxes = cartStore.getTaxes();
+        const total = cartStore.getTotal(deliveryMethod);
+
         const baseOrderData = {
           customer: {
-            firstName: formData.get('firstName'),
-            lastName: formData.get('lastName'),
-            email: formData.get('email'),
-            phone: formData.get('phone'),
-            company: formData.get('company')
+            firstName: rFirst.value,
+            lastName: rLast.value,
+            email: rEmail.value,
+            phone: rPhone.value,
+            company: rCompany.value || 'Particular'
           },
           shipping: {
-            method: formData.get('deliveryMethod'),
-            province: formData.get('province'),
-            city: formData.get('city'),
-            address: formData.get('address'),
-            reference: formData.get('reference')
+            method: deliveryMethod,
+            province: deliveryMethod === 'retiro' ? 'Guayas' : formData.get('province'),
+            city: rCity.value,
+            address: rAddress.value,
+            reference: authValidators.normalizeText(formData.get('reference'))
           },
           tax: {
             type: formData.get('taxDocType'),
-            id: formData.get('taxId'),
-            name: formData.get('taxName')
+            id: rTaxId.value,
+            name: rTaxName.value
           },
           paymentMethod: paymentMethod,
           receiptUrl: receiptUrl,
-          items: state.items,
-          subtotal: state.subtotal,
-          shippingCost: state.shipping,
-          taxes: state.taxes,
-          total: state.total
+          items,
+          subtotal,
+          shippingCost,
+          taxes,
+          total
         };
 
         // Si eligió Tarjeta y PayPhone está configurado en Hostinger, redirigir a la pasarela oficial
@@ -9883,13 +11073,13 @@ const checkoutView = {
             });
             if (submitBtn) {
               submitBtn.disabled = false;
-              submitBtn.textContent = 'Confirmar pedido';
+              submitBtn.innerHTML = originalSubmitHtml;
             }
             return;
           }
         }
 
-        setTimeout(() => {
+        setTimeout(async () => {
           const orderNumber = 'ONF-' + Math.floor(1000 + Math.random() * 9000);
           const orderData = {
             orderNumber: orderNumber,
@@ -9897,8 +11087,15 @@ const checkoutView = {
             ...baseOrderData
           };
 
+          const ok = await store.addOrder(orderData);
+          if (!ok) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalSubmitHtml;
+            }
+            return;
+          }
           cartStore.saveOrder(orderData);
-          store.addOrder(orderData);
           store.trackEvent('purchase', {
             transaction_id: orderNumber,
             currency: 'USD',
@@ -9907,7 +11104,7 @@ const checkoutView = {
           cartStore.clearCart();
 
           window.location.hash = '#/confirmacion';
-        }, 600);
+        }, 400);
       });
     }
   }
@@ -10105,6 +11302,8 @@ const confirmationView = {
 
 
 
+
+
 function renderGoogleAuthBlock(buttonId = 'google-auth-btn', buttonText = 'Continuar con Google', dividerText = 'o ingresa con tu correo') {
   return `
     <div class="space-y-4">
@@ -10194,20 +11393,37 @@ const loginView = {
 
               ${renderGoogleAuthBlock('login-google-btn', 'Continuar con Google', 'o ingresa con tu correo')}
 
-              <form id="login-form" class="space-y-4">
+              <form id="login-form" class="space-y-4" novalidate>
+                <div id="login-form-alert" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5" role="alert">
+                  <svg class="w-4 h-4 shrink-0 mt-0.5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"/></svg>
+                  <span id="login-form-alert-text" class="leading-relaxed font-medium"></span>
+                </div>
+
                 <div>
-                  <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico</label>
-                  <input type="email" id="login-email" required placeholder="correo@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <label for="login-email" class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico</label>
+                  <input type="email" id="login-email" autocomplete="email" maxlength="190" required placeholder="correo@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <p id="login-email-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
+                  <button type="button" id="login-email-suggestion" class="hidden mt-1.5 text-[11px] font-semibold text-orange-600 hover:text-orange-700 underline underline-offset-2 cursor-pointer"></button>
                 </div>
 
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
-                    <label class="block text-xs font-semibold text-neutral-700">Contraseña</label>
-                    <button type="button" id="forgot-password-btn" class="text-[11px] font-semibold text-red-600 hover:text-red-700 transition-colors">
+                    <label for="login-password" class="block text-xs font-semibold text-neutral-700">Contraseña</label>
+                    <button type="button" id="forgot-password-btn" class="text-[11px] font-semibold text-red-600 hover:text-red-700 transition-colors cursor-pointer">
                       ¿Olvidaste tu contraseña?
                     </button>
                   </div>
-                  <input type="password" id="login-password" required placeholder="••••••••" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <div class="relative">
+                    <input type="password" id="login-password" autocomplete="current-password" maxlength="128" required placeholder="••••••••" class="w-full text-xs sm:text-sm pl-4 pr-11 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                    <button type="button" id="toggle-login-password" aria-label="Mostrar contraseña" class="absolute inset-y-0 right-0 px-3.5 flex items-center text-neutral-400 hover:text-neutral-700 transition-colors cursor-pointer">
+                      <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                      <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                    </button>
+                  </div>
+                  <p id="login-capslock-warning" class="hidden mt-1.5 text-[11px] font-medium text-amber-700 flex items-center gap-1">
+                    <span>⚠ Bloq Mayús está activado</span>
+                  </p>
+                  <p id="login-password-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
                 </div>
 
                 <div class="flex items-center justify-between text-xs pt-0.5">
@@ -10217,7 +11433,7 @@ const loginView = {
                   </label>
                 </div>
 
-                <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2">
+                <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
                   <span>Iniciar sesión</span>
                   <span class="text-sm">→</span>
                 </button>
@@ -10300,8 +11516,63 @@ const loginView = {
     const form = document.getElementById('login-form');
     const emailInput = document.getElementById('login-email');
     const passwordInput = document.getElementById('login-password');
+    const rememberCheckbox = document.getElementById('login-remember');
+    const emailErrorEl = document.getElementById('login-email-error');
+    const emailSuggestionBtn = document.getElementById('login-email-suggestion');
+    const passwordErrorEl = document.getElementById('login-password-error');
+    const capsWarningEl = document.getElementById('login-capslock-warning');
+    const formAlertEl = document.getElementById('login-form-alert');
+    const formAlertTextEl = document.getElementById('login-form-alert-text');
+    const submitBtn = document.getElementById('login-submit-btn');
+
+    const REMEMBER_EMAIL_KEY = 'onfire_remembered_email';
+    let cooldownTimer = null;
+
+    const setFieldState = (input, errEl, message = '') => {
+      if (!input || !errEl) return;
+      if (message) {
+        input.setAttribute('aria-invalid', 'true');
+        input.classList.remove('border-neutral-200', 'focus:border-red-500');
+        input.classList.add('border-red-500', 'bg-red-50/40');
+        errEl.textContent = message;
+        errEl.classList.remove('hidden');
+      } else {
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('border-red-500', 'bg-red-50/40');
+        input.classList.add('border-neutral-200', 'focus:border-red-500');
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+    };
+
+    const showFormAlert = (msg = '') => {
+      if (!formAlertEl || !formAlertTextEl) return;
+      if (!msg) {
+        formAlertEl.classList.add('hidden');
+        formAlertTextEl.textContent = '';
+        return;
+      }
+      formAlertTextEl.textContent = msg;
+      formAlertEl.classList.remove('hidden');
+    };
+
+    // Cargar correo recordado si el usuario activó "Recordarme" previamente
+    try {
+      const rememberedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
+      if (rememberedEmail && emailInput && !emailInput.value) {
+        emailInput.value = rememberedEmail;
+      }
+    } catch (e) { /* ignore storage errors */ }
 
     const handleSuccess = (user) => {
+      try {
+        if (rememberCheckbox && rememberCheckbox.checked && emailInput?.value.trim()) {
+          localStorage.setItem(REMEMBER_EMAIL_KEY, emailInput.value.trim().toLowerCase());
+        } else if (rememberCheckbox && !rememberCheckbox.checked) {
+          localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
+      } catch (e) { /* ignore storage errors */ }
+
       toast.show({
         title: `¡Bienvenido, ${user.name}!`,
         message: user.role === 'ADMIN' ? 'Sesión iniciada en el Panel Administrativo.' : 'Accediendo a Mi Cuenta.',
@@ -10317,27 +11588,163 @@ const loginView = {
 
     mountGoogleAuthButton('login-google-btn', (user) => handleSuccess(user));
 
+    // Toggle mostrar/ocultar contraseña
+    const togglePwdBtn = document.getElementById('toggle-login-password');
+    if (togglePwdBtn && passwordInput) {
+      togglePwdBtn.addEventListener('click', () => {
+        const show = passwordInput.type === 'password';
+        passwordInput.type = show ? 'text' : 'password';
+        togglePwdBtn.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        togglePwdBtn.querySelector('.eye-open')?.classList.toggle('hidden', show);
+        togglePwdBtn.querySelector('.eye-closed')?.classList.toggle('hidden', !show);
+      });
+    }
+
+    // Detector de Bloq Mayús
+    if (passwordInput && capsWarningEl) {
+      const checkCaps = (ev) => {
+        if (typeof ev.getModifierState === 'function') {
+          capsWarningEl.classList.toggle('hidden', !ev.getModifierState('CapsLock'));
+        }
+      };
+      passwordInput.addEventListener('keydown', checkCaps);
+      passwordInput.addEventListener('keyup', checkCaps);
+      passwordInput.addEventListener('blur', () => capsWarningEl.classList.add('hidden'));
+    }
+
+    // Validación en tiempo real del correo + sugerencia de dominio tipográfico
+    const validateEmailLive = (showErrorOnEmpty = false) => {
+      const raw = emailInput ? emailInput.value : '';
+      if (!raw.trim() && !showErrorOnEmpty) {
+        setFieldState(emailInput, emailErrorEl, '');
+        emailSuggestionBtn?.classList.add('hidden');
+        return false;
+      }
+      const res = authValidators.validateEmail(raw, { allowDisposable: true });
+      setFieldState(emailInput, emailErrorEl, res.valid ? '' : res.message);
+      if (emailSuggestionBtn) {
+        if (res.suggestion) {
+          emailSuggestionBtn.textContent = `¿Quisiste decir ${res.suggestion}?`;
+          emailSuggestionBtn.dataset.suggestion = res.suggestion;
+          emailSuggestionBtn.classList.remove('hidden');
+        } else {
+          emailSuggestionBtn.classList.add('hidden');
+        }
+      }
+      return res.valid;
+    };
+
+    if (emailSuggestionBtn && emailInput) {
+      emailSuggestionBtn.addEventListener('click', () => {
+        const sug = emailSuggestionBtn.dataset.suggestion;
+        if (sug) {
+          emailInput.value = sug;
+          validateEmailLive(true);
+          emailSuggestionBtn.classList.add('hidden');
+        }
+      });
+    }
+
+    if (emailInput) {
+      emailInput.addEventListener('blur', () => validateEmailLive(Boolean(emailInput.value.trim())));
+      emailInput.addEventListener('input', () => {
+        showFormAlert('');
+        if (emailErrorEl && !emailErrorEl.classList.contains('hidden')) {
+          validateEmailLive(true);
+        } else {
+          const quick = authValidators.validateEmail(emailInput.value, { allowDisposable: true });
+          if (emailSuggestionBtn && quick.suggestion) {
+            emailSuggestionBtn.textContent = `¿Quisiste decir ${quick.suggestion}?`;
+            emailSuggestionBtn.dataset.suggestion = quick.suggestion;
+            emailSuggestionBtn.classList.remove('hidden');
+          } else {
+            emailSuggestionBtn?.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    if (passwordInput) {
+      passwordInput.addEventListener('input', () => {
+        showFormAlert('');
+        if (passwordErrorEl && !passwordErrorEl.classList.contains('hidden') && passwordInput.value.length > 0) {
+          setFieldState(passwordInput, passwordErrorEl, passwordInput.value.length > 128 ? 'La contraseña excede la longitud máxima permitida.' : '');
+        }
+      });
+    }
+
+    const startRateLimitCountdown = (seconds) => {
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      let remaining = Math.max(1, Number(seconds) || 60);
+      if (submitBtn) submitBtn.disabled = true;
+      const updateText = () => {
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        const label = mins > 0 ? `${mins}m ${String(secs).padStart(2, '0')}s` : `${secs}s`;
+        showFormAlert(`Demasiados intentos fallidos. Por seguridad, vuelve a intentar en ${label}.`);
+      };
+      updateText();
+      cooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          if (submitBtn) submitBtn.disabled = false;
+          showFormAlert('');
+        } else {
+          updateText();
+        }
+      }, 1000);
+    };
+
     if (form) {
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
-        const submitBtn = document.getElementById('login-submit-btn');
-        if (submitBtn) submitBtn.disabled = true;
+        showFormAlert('');
 
+        const check = authValidators.validateLoginForm({
+          email: emailInput?.value || '',
+          password: passwordInput?.value || ''
+        });
+
+        setFieldState(emailInput, emailErrorEl, check.errors.email || '');
+        setFieldState(passwordInput, passwordErrorEl, check.errors.password || '');
+
+        if (!check.valid) {
+          if (check.firstInvalidField === 'email') emailInput?.focus();
+          else if (check.firstInvalidField === 'password') passwordInput?.focus();
+          return;
+        }
+
+        if (emailInput) emailInput.value = check.normalized.email;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span><span>Verificando acceso...</span>`;
+        }
+
+        let lockedOut = false;
         try {
-          const res = await store.login(email, password);
+          const remember = rememberCheckbox ? rememberCheckbox.checked : true;
+          const res = await store.login(check.normalized.email, check.normalized.password, remember);
           if (res.success) {
             handleSuccess(res.user);
           } else {
-            toast.show({
-              title: 'Error de acceso',
-              message: res.message || 'Credenciales incorrectas.',
-              type: 'error'
-            });
+            if (res.status === 429 && res.retryAfterSeconds > 0) {
+              lockedOut = true;
+              startRateLimitCountdown(res.retryAfterSeconds);
+            } else {
+              if (res.field === 'email') setFieldState(emailInput, emailErrorEl, res.message);
+              if (res.field === 'password') setFieldState(passwordInput, passwordErrorEl, res.message);
+              showFormAlert(res.message || 'Correo electrónico o contraseña incorrectos.');
+            }
           }
         } finally {
-          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtn) {
+            submitBtn.innerHTML = originalBtnHtml;
+            if (!lockedOut) submitBtn.disabled = false;
+          }
         }
       });
     }
@@ -10347,7 +11754,7 @@ const loginView = {
       const demoAdminBtn = document.getElementById('demo-admin-login-btn');
       if (demoAdminBtn) {
         demoAdminBtn.addEventListener('click', async () => {
-          const res = await store.login('admin@onfire.ec', 'admin');
+          const res = await store.login('admin@onfire.ec', 'admin', true);
           if (res.success) handleSuccess(res.user);
         });
       }
@@ -10355,24 +11762,105 @@ const loginView = {
       const demoClientBtn = document.getElementById('demo-client-login-btn');
       if (demoClientBtn) {
         demoClientBtn.addEventListener('click', async () => {
-          const res = await store.login('cliente@empresa.ec', 'cliente');
+          const res = await store.login('cliente@empresa.ec', 'cliente', true);
           if (res.success) handleSuccess(res.user);
         });
       }
     }
 
-    // Forgot password prompt
+    // Modal profesional de recuperación de contraseña (reemplaza browser prompt)
     const forgotBtn = document.getElementById('forgot-password-btn');
     if (forgotBtn) {
       forgotBtn.addEventListener('click', () => {
-        const email = prompt("Ingresa tu correo para restablecer la contraseña:", "contacto@empresa.ec");
-        if (email) {
-          toast.show({
-            title: "Solicitud registrada",
-            message: `Si ${email} está registrado, recibirás instrucciones en tu correo.`,
-            type: "info"
-          });
-        }
+        const initialEmail = emailInput?.value.trim() || '';
+        const existing = document.getElementById('forgot-password-modal');
+        if (existing) existing.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'forgot-password-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-sm';
+        modal.innerHTML = `
+          <div class="w-full max-w-md rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 sm:p-7 space-y-5 text-neutral-900">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-black text-neutral-900">Recuperar contraseña</h3>
+                <p class="text-xs text-neutral-500 mt-1">Ingresa el correo registrado en OnFire para solicitar asistencia o restablecimiento.</p>
+              </div>
+              <button type="button" id="close-forgot-modal" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <form id="forgot-password-form" class="space-y-4" novalidate>
+              <div>
+                <label for="forgot-email-input" class="block text-xs font-semibold text-neutral-700 mb-1.5">Correo electrónico *</label>
+                <input type="email" id="forgot-email-input" value="${store.escapeHtml(initialEmail)}" placeholder="nombre@empresa.ec" class="w-full text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p id="forgot-email-error" class="hidden mt-1.5 text-[11px] font-medium text-red-600"></p>
+              </div>
+
+              <div id="forgot-result-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs leading-relaxed"></div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="submit" id="forgot-submit-btn" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs cursor-pointer">
+                  Enviar solicitud
+                </button>
+                <a href="https://wa.me/${ONFIRE_DATA.company.phoneClean}?text=${encodeURIComponent('Hola OnFire, necesito ayuda para recuperar acceso a mi cuenta.')}" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-xs text-center">
+                  Soporte WhatsApp
+                </a>
+              </div>
+            </form>
+          </div>
+        `;
+        document.body.appendChild(modal);
+
+        const closeModal = () => modal.remove();
+        document.getElementById('close-forgot-modal')?.addEventListener('click', closeModal);
+        modal.addEventListener('click', (ev) => {
+          if (ev.target === modal) closeModal();
+        });
+
+        const fpForm = document.getElementById('forgot-password-form');
+        const fpInput = document.getElementById('forgot-email-input');
+        const fpErr = document.getElementById('forgot-email-error');
+        const fpResult = document.getElementById('forgot-result-box');
+        const fpSubmit = document.getElementById('forgot-submit-btn');
+
+        fpInput?.focus();
+        fpForm?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const v = authValidators.validateEmail(fpInput?.value || '', { allowDisposable: true });
+          if (!v.valid) {
+            if (fpErr) {
+              fpErr.textContent = v.message;
+              fpErr.classList.remove('hidden');
+            }
+            fpInput?.focus();
+            return;
+          }
+          if (fpErr) fpErr.classList.add('hidden');
+          if (fpSubmit) {
+            fpSubmit.disabled = true;
+            fpSubmit.textContent = 'Enviando...';
+          }
+          try {
+            const resp = await store.requestPasswordReset(v.value);
+            if (resp.success) {
+              if (fpResult) {
+                fpResult.textContent = resp.message;
+                fpResult.classList.remove('hidden');
+              }
+              toast.show({ title: 'Solicitud registrada', message: resp.message, type: 'info' });
+            } else if (fpErr) {
+              fpErr.textContent = resp.message || 'No se pudo procesar tu solicitud.';
+              fpErr.classList.remove('hidden');
+            }
+          } finally {
+            if (fpSubmit) {
+              fpSubmit.disabled = false;
+              fpSubmit.textContent = 'Enviar solicitud';
+            }
+          }
+        });
       });
     }
   }
@@ -10385,6 +11873,7 @@ const loginView = {
  * ONFIRE - VISTA DE REGISTRO DE CLIENTES (/registro)
  * Diseño Split Card moderno coherente con Login y Portal Cliente
  */
+
 
 
 
@@ -10422,54 +11911,104 @@ const registerView = {
 
             ${renderGoogleAuthBlock('register-google-btn', 'Registrarse con Google', 'o completa tus datos')}
 
-            <form id="register-form" class="space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
-                  <input type="text" name="firstName" required placeholder="Ej. Fernando" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
-                  <input type="text" name="lastName" required placeholder="Ej. Salgado" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+            <form id="register-form" class="space-y-4" novalidate>
+              <div id="register-form-alert" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5" role="alert">
+                <svg class="w-4 h-4 shrink-0 mt-0.5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"/></svg>
+                <div class="space-y-1">
+                  <span id="register-form-alert-text" class="block font-medium leading-relaxed"></span>
+                  <a href="#/login" id="register-existing-login-link" class="hidden inline-block font-bold text-red-700 underline underline-offset-2">Iniciar sesión con esta cuenta →</a>
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Comercial</label>
-                  <input type="text" name="company" placeholder="Ej. Proyectos & Obras S.A." class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <label for="register-first-name" class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
+                  <input type="text" id="register-first-name" name="firstName" autocomplete="given-name" maxlength="60" required placeholder="Ej. Fernando" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <p id="err-firstName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
-                  <input type="tel" name="phone" required placeholder="0991234567" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <label for="register-last-name" class="block text-xs font-semibold text-neutral-700 mb-1">Apellido *</label>
+                  <input type="text" id="register-last-name" name="lastName" autocomplete="family-name" maxlength="60" required placeholder="Ej. Salgado" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <p id="err-lastName" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="register-company" class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Razón Comercial</label>
+                  <input type="text" id="register-company" name="company" autocomplete="organization" maxlength="120" placeholder="Ej. Proyectos & Obras S.A." class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <p id="err-company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
+                <div>
+                  <label for="register-phone" class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
+                  <input type="tel" id="register-phone" name="phone" autocomplete="tel" maxlength="20" required placeholder="0991234567 o +593 99 123 4567" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                  <p id="err-phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico *</label>
-                <input type="email" name="email" required placeholder="fernando@empresa.ec" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                <label for="register-email" class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico *</label>
+                <input type="email" id="register-email" name="email" autocomplete="email" maxlength="190" required placeholder="fernando@empresa.ec" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                <p id="err-email" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                <button type="button" id="reg-email-suggestion" class="hidden mt-1 text-[11px] font-semibold text-orange-600 hover:text-orange-700 underline underline-offset-2 cursor-pointer"></button>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Contraseña *</label>
-                  <input type="password" name="password" required placeholder="Mínimo 6 caracteres" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <label for="register-password" class="block text-xs font-semibold text-neutral-700 mb-1">Contraseña *</label>
+                  <div class="relative">
+                    <input type="password" id="register-password" name="password" autocomplete="new-password" maxlength="72" required placeholder="Mín. 8 caracteres seguros" class="w-full text-xs sm:text-sm pl-3.5 pr-10 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                    <button type="button" id="toggle-reg-password" aria-label="Mostrar contraseña" class="absolute inset-y-0 right-0 px-3 flex items-center text-neutral-400 hover:text-neutral-700 cursor-pointer">
+                      <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                      <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                    </button>
+                  </div>
+                  <p id="err-password" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Confirmar Contraseña *</label>
-                  <input type="password" name="confirmPassword" required placeholder="Repite la contraseña" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <label for="register-confirm-password" class="block text-xs font-semibold text-neutral-700 mb-1">Confirmar Contraseña *</label>
+                  <div class="relative">
+                    <input type="password" id="register-confirm-password" name="confirmPassword" autocomplete="new-password" maxlength="72" required placeholder="Repite la contraseña" class="w-full text-xs sm:text-sm pl-3.5 pr-10 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:bg-white focus:outline-none focus:border-red-500 transition-colors" />
+                    <button type="button" id="toggle-reg-confirm" aria-label="Mostrar confirmación" class="absolute inset-y-0 right-0 px-3 flex items-center text-neutral-400 hover:text-neutral-700 cursor-pointer">
+                      <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                      <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                    </button>
+                  </div>
+                  <p id="err-confirmPassword" class="hidden mt-1 text-[11px] font-medium"></p>
                 </div>
               </div>
 
-              <div class="pt-1">
-                <label class="flex items-start gap-2.5 cursor-pointer text-xs text-neutral-600">
-                  <input type="checkbox" required class="mt-0.5 w-4 h-4 rounded text-red-600 bg-white border-neutral-300 focus:ring-0" />
-                  <span>Acepto las políticas comerciales y términos de uso de OnFire Ecuador.</span>
-                </label>
+              <!-- Medidor de Seguridad y Lista de Requisitos en Vivo -->
+              <div id="reg-password-security-box" class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200/80 space-y-2.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-neutral-600">Seguridad de contraseña:</span>
+                  <span id="reg-pwd-strength-label" class="font-bold text-neutral-500">Sin ingresar</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5" id="reg-pwd-strength-bars">
+                  <div class="h-1.5 rounded-full bg-neutral-200 transition-colors"></div>
+                  <div class="h-1.5 rounded-full bg-neutral-200 transition-colors"></div>
+                  <div class="h-1.5 rounded-full bg-neutral-200 transition-colors"></div>
+                  <div class="h-1.5 rounded-full bg-neutral-200 transition-colors"></div>
+                </div>
+                <p id="reg-capslock-warning" class="hidden text-[11px] font-medium text-amber-700">⚠ Bloq Mayús está activado</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] pt-0.5">
+                  <div id="chk-minLength" class="text-neutral-500 flex items-center gap-1.5"><span>○</span><span>8 a 72 caracteres</span></div>
+                  <div id="chk-case" class="text-neutral-500 flex items-center gap-1.5"><span>○</span><span>Mayúscula y minúscula</span></div>
+                  <div id="chk-number" class="text-neutral-500 flex items-center gap-1.5"><span>○</span><span>Al menos 1 número</span></div>
+                  <div id="chk-safe" class="text-neutral-500 flex items-center gap-1.5"><span>○</span><span>Sin espacios ni datos personales</span></div>
+                </div>
               </div>
 
-              <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all">
-                Crear cuenta y continuar →
+              <div class="pt-1 space-y-1">
+                <label class="flex items-start gap-2.5 cursor-pointer text-xs text-neutral-600">
+                  <input type="checkbox" id="register-terms" name="acceptTerms" required class="mt-0.5 w-4 h-4 rounded text-red-600 bg-white border-neutral-300 focus:ring-0" />
+                  <span>Acepto las políticas comerciales y términos de uso de OnFire Ecuador.</span>
+                </label>
+                <p id="err-acceptTerms" class="hidden text-[11px] font-medium text-red-600 pl-6"></p>
+              </div>
+
+              <button type="submit" id="register-submit-btn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-md shadow-red-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <span>Crear cuenta y continuar →</span>
               </button>
             </form>
 
@@ -10488,7 +12027,7 @@ const registerView = {
                 <span class="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold flex-shrink-0">🛒</span>
                 <div>
                   <span class="font-bold text-neutral-900 block">Seguimiento de pedidos</span>
-                  <span class="text-neutral-500 text-[11px]">Consulta despachos, facturación SRI y estado de pagos.</span>
+                  <span class="text-neutral-500 text-[11px]">Consulta despachos, facturación comercial y estado de pagos.</span>
                 </div>
               </div>
               <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 flex items-start gap-3">
@@ -10532,49 +12071,363 @@ const registerView = {
     });
 
     const form = document.getElementById('register-form');
-    if (form) {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(form);
+    if (!form) return;
 
-        const password = fd.get('password');
-        const confirm = fd.get('confirmPassword');
+    const fields = {
+      firstName: document.getElementById('register-first-name'),
+      lastName: document.getElementById('register-last-name'),
+      company: document.getElementById('register-company'),
+      phone: document.getElementById('register-phone'),
+      email: document.getElementById('register-email'),
+      password: document.getElementById('register-password'),
+      confirmPassword: document.getElementById('register-confirm-password'),
+      acceptTerms: document.getElementById('register-terms')
+    };
 
-        if (password !== confirm) {
-          toast.show({
-            title: "Error de validación",
-            message: "Las contraseñas no coinciden. Por favor verifícalas.",
-            type: "warning"
-          });
+    const errEls = {
+      firstName: document.getElementById('err-firstName'),
+      lastName: document.getElementById('err-lastName'),
+      company: document.getElementById('err-company'),
+      phone: document.getElementById('err-phone'),
+      email: document.getElementById('err-email'),
+      password: document.getElementById('err-password'),
+      confirmPassword: document.getElementById('err-confirmPassword'),
+      acceptTerms: document.getElementById('err-acceptTerms')
+    };
+
+    const formAlert = document.getElementById('register-form-alert');
+    const formAlertText = document.getElementById('register-form-alert-text');
+    const existingLoginLink = document.getElementById('register-existing-login-link');
+    const emailSuggestionBtn = document.getElementById('reg-email-suggestion');
+    const capsWarning = document.getElementById('reg-capslock-warning');
+    const submitBtn = document.getElementById('register-submit-btn');
+
+    const touched = new Set();
+
+    const setInputStatus = (key, message = '', okText = '') => {
+      const input = fields[key];
+      const errEl = errEls[key];
+      if (!errEl) return;
+
+      if (input && input.type !== 'checkbox') {
+        input.classList.remove('border-neutral-200', 'border-red-500', 'border-emerald-500', 'bg-red-50/40');
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          input.classList.add('border-red-500', 'bg-red-50/40');
+        } else {
+          input.removeAttribute('aria-invalid');
+          input.classList.add(okText ? 'border-emerald-500' : 'border-neutral-200');
+        }
+      }
+
+      if (message) {
+        errEl.className = 'mt-1 text-[11px] font-medium text-red-600';
+        errEl.textContent = message;
+      } else if (okText) {
+        errEl.className = 'mt-1 text-[11px] font-medium text-emerald-700';
+        errEl.textContent = okText;
+      } else {
+        errEl.className = 'hidden mt-1 text-[11px] font-medium text-red-600';
+        errEl.textContent = '';
+      }
+    };
+
+    const showAlert = (msg = '', showExistingLink = false) => {
+      if (!formAlert || !formAlertText) return;
+      if (!msg) {
+        formAlert.classList.add('hidden');
+        formAlertText.textContent = '';
+        existingLoginLink?.classList.add('hidden');
+        return;
+      }
+      formAlertText.textContent = msg;
+      existingLoginLink?.classList.toggle('hidden', !showExistingLink);
+      formAlert.classList.remove('hidden');
+    };
+
+    const updateChecklistItem = (id, passed, hasInput) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const icon = el.querySelector('span:first-child');
+      if (!hasInput) {
+        el.className = 'text-neutral-500 flex items-center gap-1.5';
+        if (icon) icon.textContent = '○';
+      } else if (passed) {
+        el.className = 'text-emerald-700 font-semibold flex items-center gap-1.5';
+        if (icon) icon.textContent = '✓';
+      } else {
+        el.className = 'text-red-600 flex items-center gap-1.5';
+        if (icon) icon.textContent = '✕';
+      }
+    };
+
+    const updatePasswordSecurityUI = () => {
+      const pwd = fields.password?.value || '';
+      const evalRes = authValidators.evaluatePassword(pwd, {
+        firstName: fields.firstName?.value || '',
+        lastName: fields.lastName?.value || '',
+        email: fields.email?.value || ''
+      });
+
+      const labelEl = document.getElementById('reg-pwd-strength-label');
+      const barsEl = document.getElementById('reg-pwd-strength-bars');
+      const labelColors = ['text-red-600', 'text-orange-600', 'text-amber-600', 'text-emerald-600', 'text-emerald-700'];
+      const barColors = ['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-emerald-500', 'bg-emerald-600'];
+
+      if (labelEl) {
+        labelEl.textContent = evalRes.strengthLabel;
+        labelEl.className = `font-bold ${pwd ? labelColors[evalRes.score] : 'text-neutral-500'}`;
+      }
+      if (barsEl) {
+        Array.from(barsEl.children).forEach((bar, idx) => {
+          bar.className = `h-1.5 rounded-full transition-colors ${pwd && idx < evalRes.score ? barColors[evalRes.score] : 'bg-neutral-200'}`;
+        });
+      }
+
+      const hasInput = pwd.length > 0;
+      updateChecklistItem('chk-minLength', evalRes.checks.minLength && evalRes.checks.maxLength, hasInput);
+      updateChecklistItem('chk-case', evalRes.checks.hasUpper && evalRes.checks.hasLower, hasInput);
+      updateChecklistItem('chk-number', evalRes.checks.hasNumber, hasInput);
+      updateChecklistItem('chk-safe', evalRes.checks.noSpaces && evalRes.checks.notCommon && evalRes.checks.notPersonal, hasInput);
+
+      return evalRes;
+    };
+
+    const validateSingleField = (key) => {
+      switch (key) {
+        case 'firstName': {
+          const r = authValidators.validatePersonName(fields.firstName?.value, 'Nombre');
+          setInputStatus('firstName', r.valid ? '' : r.message);
+          return r.valid;
+        }
+        case 'lastName': {
+          const r = authValidators.validatePersonName(fields.lastName?.value, 'Apellido');
+          setInputStatus('lastName', r.valid ? '' : r.message);
+          return r.valid;
+        }
+        case 'company': {
+          const r = authValidators.validateCompany(fields.company?.value);
+          setInputStatus('company', r.valid ? '' : r.message);
+          return r.valid;
+        }
+        case 'phone': {
+          const r = authValidators.validatePhone(fields.phone?.value);
+          setInputStatus('phone', r.valid ? '' : r.message, r.valid ? '✓ Teléfono válido' : '');
+          return r.valid;
+        }
+        case 'email': {
+          const r = authValidators.validateEmail(fields.email?.value, { allowDisposable: false });
+          setInputStatus('email', r.valid ? '' : r.message);
+          if (emailSuggestionBtn) {
+            if (r.suggestion) {
+              emailSuggestionBtn.textContent = `¿Quisiste decir ${r.suggestion}?`;
+              emailSuggestionBtn.dataset.suggestion = r.suggestion;
+              emailSuggestionBtn.classList.remove('hidden');
+            } else {
+              emailSuggestionBtn.classList.add('hidden');
+            }
+          }
+          return r.valid;
+        }
+        case 'password': {
+          const evalRes = updatePasswordSecurityUI();
+          setInputStatus('password', evalRes.valid ? '' : evalRes.message);
+          return evalRes.valid;
+        }
+        case 'confirmPassword': {
+          const pwd = fields.password?.value || '';
+          const conf = fields.confirmPassword?.value || '';
+          if (!conf) {
+            setInputStatus('confirmPassword', 'Confirma tu contraseña.');
+            return false;
+          }
+          if (pwd !== conf) {
+            setInputStatus('confirmPassword', '✕ Las contraseñas no coinciden.');
+            return false;
+          }
+          setInputStatus('confirmPassword', '', '✓ Las contraseñas coinciden');
+          return true;
+        }
+        case 'acceptTerms': {
+          const ok = Boolean(fields.acceptTerms?.checked);
+          setInputStatus('acceptTerms', ok ? '' : 'Debes aceptar las políticas comerciales y términos de uso.');
+          return ok;
+        }
+        default:
+          return true;
+      }
+    };
+
+    // Eye toggles
+    const bindToggle = (btnId, inputEl, showLabel, hideLabel) => {
+      const btn = document.getElementById(btnId);
+      if (!btn || !inputEl) return;
+      btn.addEventListener('click', () => {
+        const show = inputEl.type === 'password';
+        inputEl.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-label', show ? hideLabel : showLabel);
+        btn.querySelector('.eye-open')?.classList.toggle('hidden', show);
+        btn.querySelector('.eye-closed')?.classList.toggle('hidden', !show);
+      });
+    };
+    bindToggle('toggle-reg-password', fields.password, 'Mostrar contraseña', 'Ocultar contraseña');
+    bindToggle('toggle-reg-confirm', fields.confirmPassword, 'Mostrar confirmación', 'Ocultar confirmación');
+
+    // CapsLock detector en campos de contraseña
+    [fields.password, fields.confirmPassword].forEach(el => {
+      if (!el || !capsWarning) return;
+      const checkCaps = (ev) => {
+        if (typeof ev.getModifierState === 'function') {
+          capsWarning.classList.toggle('hidden', !ev.getModifierState('CapsLock'));
+        }
+      };
+      el.addEventListener('keydown', checkCaps);
+      el.addEventListener('keyup', checkCaps);
+      el.addEventListener('blur', () => capsWarning.classList.add('hidden'));
+    });
+
+    // Sugerencia de typo en correo
+    emailSuggestionBtn?.addEventListener('click', () => {
+      const sug = emailSuggestionBtn.dataset.suggestion;
+      if (sug && fields.email) {
+        fields.email.value = sug;
+        touched.add('email');
+        validateSingleField('email');
+        emailSuggestionBtn.classList.add('hidden');
+      }
+    });
+
+    // Eventos blur & input en todos los campos
+    ['firstName', 'lastName', 'company', 'phone', 'email', 'password', 'confirmPassword'].forEach(key => {
+      const input = fields[key];
+      if (!input) return;
+
+      input.addEventListener('blur', () => {
+        if (key === 'company' && !input.value.trim()) {
+          setInputStatus('company', '');
           return;
         }
+        if (input.value.trim() || touched.has(key)) {
+          touched.add(key);
+          validateSingleField(key);
+        }
+      });
 
-        const clientData = {
-          firstName: fd.get('firstName'),
-          lastName: fd.get('lastName'),
-          company: fd.get('company'),
-          phone: fd.get('phone'),
-          email: fd.get('email'),
-          password: password
-        };
+      input.addEventListener('input', () => {
+        showAlert('');
+        if (key === 'password') {
+          updatePasswordSecurityUI();
+          if (touched.has('password')) validateSingleField('password');
+          if ((fields.confirmPassword?.value || '').length > 0) {
+            validateSingleField('confirmPassword');
+          }
+          return;
+        }
+        if (key === 'confirmPassword') {
+          if ((input.value || '').length > 0 || touched.has('confirmPassword')) {
+            touched.add('confirmPassword');
+            validateSingleField('confirmPassword');
+          }
+          return;
+        }
+        if (key === 'firstName' || key === 'lastName' || key === 'email') {
+          if ((fields.password?.value || '').length > 0) {
+            updatePasswordSecurityUI();
+            if (touched.has('password')) validateSingleField('password');
+          }
+        }
+        if (key === 'email' && emailSuggestionBtn) {
+          const quick = authValidators.validateEmail(input.value, { allowDisposable: false });
+          if (quick.suggestion) {
+            emailSuggestionBtn.textContent = `¿Quisiste decir ${quick.suggestion}?`;
+            emailSuggestionBtn.dataset.suggestion = quick.suggestion;
+            emailSuggestionBtn.classList.remove('hidden');
+          } else {
+            emailSuggestionBtn.classList.add('hidden');
+          }
+        }
+        if (touched.has(key)) validateSingleField(key);
+      });
+    });
 
-        const res = await store.registerClient(clientData);
+    fields.acceptTerms?.addEventListener('change', () => {
+      touched.add('acceptTerms');
+      validateSingleField('acceptTerms');
+    });
+
+    const originalSubmitHtml = submitBtn ? submitBtn.innerHTML : '';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAlert('');
+
+      const check = authValidators.validateRegisterForm({
+        firstName: fields.firstName?.value || '',
+        lastName: fields.lastName?.value || '',
+        company: fields.company?.value || '',
+        phone: fields.phone?.value || '',
+        email: fields.email?.value || '',
+        password: fields.password?.value || '',
+        confirmPassword: fields.confirmPassword?.value || '',
+        acceptTerms: Boolean(fields.acceptTerms?.checked)
+      });
+
+      ['firstName', 'lastName', 'company', 'phone', 'email', 'password', 'confirmPassword', 'acceptTerms'].forEach(k => {
+        touched.add(k);
+        if (check.errors[k]) {
+          setInputStatus(k, check.errors[k]);
+        } else {
+          setInputStatus(k, '', k === 'phone' ? '✓ Teléfono válido' : (k === 'confirmPassword' ? '✓ Las contraseñas coinciden' : ''));
+        }
+      });
+      updatePasswordSecurityUI();
+
+      if (!check.valid) {
+        const firstEl = check.firstInvalidField ? fields[check.firstInvalidField] : null;
+        firstEl?.focus();
+        showAlert(check.firstInvalidField ? check.errors[check.firstInvalidField] : 'Revisa los campos señalados.');
+        return;
+      }
+
+      // Sincronizar valores normalizados
+      if (fields.firstName) fields.firstName.value = check.normalized.firstName;
+      if (fields.lastName) fields.lastName.value = check.normalized.lastName;
+      if (fields.phone) fields.phone.value = check.normalized.phone;
+      if (fields.email) fields.email.value = check.normalized.email;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span><span>Creando tu cuenta...</span>`;
+      }
+
+      try {
+        const res = await store.registerClient({
+          ...check.normalized,
+          confirmPassword: fields.confirmPassword?.value || '',
+          acceptTerms: Boolean(fields.acceptTerms?.checked)
+        });
+
         if (res.success) {
           toast.show({
-            title: "¡Cuenta creada exitosamente!",
+            title: '¡Cuenta creada exitosamente!',
             message: `Bienvenido a OnFire, ${res.user.name}.`,
-            type: "success"
+            type: 'success'
           });
           window.location.hash = '#/cuenta';
         } else {
-          toast.show({
-            title: "Error al registrar",
-            message: res.message,
-            type: "error"
-          });
+          if (res.field && fields[res.field]) {
+            setInputStatus(res.field, res.message);
+            fields[res.field].focus();
+          }
+          showAlert(res.message || 'No se pudo completar el registro.', res.status === 409);
         }
-      });
-    }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalSubmitHtml;
+        }
+      }
+    });
   }
 };
 
@@ -10585,6 +12438,7 @@ const registerView = {
  * ONFIRE - PORTAL DE CLIENTE (/cuenta)
  * Diseño Light SaaS pulcro consistente con la plataforma OnFire
  */
+
 
 
 
@@ -10623,15 +12477,15 @@ const customerPortalView = {
     // En producción (backend), bootstrap.php ya filtra estrictamente por el usuario autenticado
     const myOrders = store.isBackendMode
       ? allOrders
-      : allOrders.filter(o =>
-          !o.customer || !o.customer.email || o.customer.email.toLowerCase().includes(user.email.split('@')[0]) || user.role === 'ADMIN' || allOrders.indexOf(o) < 3
-        );
+      : (user.role === 'ADMIN'
+          ? allOrders
+          : allOrders.filter(o => o.customer && o.customer.email && o.customer.email.toLowerCase() === user.email.toLowerCase()));
 
     const myQuotes = store.isBackendMode
       ? allQuotes
-      : allQuotes.filter(q =>
-          !q.email || q.email.toLowerCase().includes(user.email.split('@')[0]) || user.role === 'ADMIN' || allQuotes.indexOf(q) < 3
-        );
+      : (user.role === 'ADMIN'
+          ? allQuotes
+          : allQuotes.filter(q => q.email && q.email.toLowerCase() === user.email.toLowerCase()));
 
     const myTrainings = store.isBackendMode
       ? []
@@ -10877,37 +12731,71 @@ const customerPortalView = {
 
     if (tab === 'perfil') {
       return `
-        <div class="max-w-2xl p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
-          <h3 class="text-lg font-black text-neutral-900 border-b border-neutral-100 pb-3">Información de Perfil</h3>
-          <form id="client-profile-form" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre</label>
-                <input type="text" id="prof-name" value="${store.escapeHtml(user.name)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div class="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+            <h3 class="text-lg font-black text-neutral-900 border-b border-neutral-100 pb-3">Información de Perfil</h3>
+            <form id="client-profile-form" class="space-y-4" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="prof-name" class="block text-xs font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
+                  <input type="text" id="prof-name" maxlength="100" value="${store.escapeHtml(user.name)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-prof-name" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
+                <div>
+                  <label for="prof-company" class="block text-xs font-semibold text-neutral-700 mb-1">Empresa</label>
+                  <input type="text" id="prof-company" maxlength="120" value="${store.escapeHtml(user.company || '')}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-prof-company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa</label>
-                <input type="text" id="prof-company" value="${store.escapeHtml(user.company || '')}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
-              </div>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico</label>
-                <input type="email" disabled value="${store.escapeHtml(user.email)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-neutral-100 border border-neutral-200 text-neutral-500 cursor-not-allowed" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico</label>
+                  <input type="email" disabled value="${store.escapeHtml(user.email)}" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-neutral-100 border border-neutral-200 text-neutral-500 cursor-not-allowed" />
+                </div>
+                <div>
+                  <label for="prof-phone" class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono</label>
+                  <input type="tel" id="prof-phone" maxlength="20" value="${store.escapeHtml(user.phone || '')}" placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-prof-phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono</label>
-                <input type="tel" id="prof-phone" value="${store.escapeHtml(user.phone || '')}" placeholder="0991234567" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
-              </div>
-            </div>
 
-            <div class="pt-2">
-              <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm">
-                Guardar cambios de perfil
-              </button>
-            </div>
-          </form>
+              <div class="pt-2">
+                <button type="submit" id="save-profile-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm cursor-pointer">
+                  Guardar cambios de perfil
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+            <h3 class="text-lg font-black text-neutral-900 border-b border-neutral-100 pb-3">Seguridad de la Cuenta</h3>
+            <form id="client-password-form" class="space-y-4" novalidate>
+              <div>
+                <label for="pwd-current" class="block text-xs font-semibold text-neutral-700 mb-1">Contraseña actual *</label>
+                <input type="password" id="pwd-current" maxlength="128" placeholder="••••••••" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                <p id="err-pwd-current" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="pwd-new" class="block text-xs font-semibold text-neutral-700 mb-1">Nueva contraseña *</label>
+                  <input type="password" id="pwd-new" maxlength="72" placeholder="Mín. 8 caracteres seguros" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-pwd-new" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
+                <div>
+                  <label for="pwd-confirm" class="block text-xs font-semibold text-neutral-700 mb-1">Confirmar nueva *</label>
+                  <input type="password" id="pwd-confirm" maxlength="72" placeholder="Repite nueva contraseña" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:bg-white focus:outline-none focus:border-red-500" />
+                  <p id="err-pwd-confirm" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                </div>
+              </div>
+              <p class="text-[11px] text-neutral-500">Debe incluir 8+ caracteres, mayúscula, minúscula y número, sin espacios ni tus datos personales.</p>
+              <div class="pt-1">
+                <button type="submit" id="save-password-btn" class="px-6 py-2.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer">
+                  Actualizar contraseña
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       `;
     }
@@ -11035,17 +12923,34 @@ const customerPortalView = {
       });
     }
 
-    // Profile form
+    // Profile form with validation
     const profForm = document.getElementById('client-profile-form');
     if (profForm) {
       profForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const newName = document.getElementById('prof-name').value.trim();
-        const newCompany = document.getElementById('prof-company').value.trim();
-        const newPhone = document.getElementById('prof-phone').value.trim();
+        const nameInput = document.getElementById('prof-name');
+        const compInput = document.getElementById('prof-company');
+        const phoneInput = document.getElementById('prof-phone');
+
+        const rName = authValidators.validatePersonName(nameInput?.value, 'Nombre completo');
+        const rComp = authValidators.validateCompany(compInput?.value);
+        const rPhone = (phoneInput?.value || '').trim() ? authValidators.validatePhone(phoneInput?.value) : { valid: true, value: '', message: '' };
+
+        const showProfErr = (elId, msg) => {
+          const el = document.getElementById(elId);
+          if (el) {
+            el.textContent = msg;
+            el.classList.toggle('hidden', !msg);
+          }
+        };
+        showProfErr('err-prof-name', rName.valid ? '' : rName.message);
+        showProfErr('err-prof-company', rComp.valid ? '' : rComp.message);
+        showProfErr('err-prof-phone', rPhone.valid ? '' : rPhone.message);
+
+        if (!rName.valid || !rComp.valid || !rPhone.valid) return;
 
         try {
-          await store.updateProfile({ name: newName, company: newCompany, phone: newPhone });
+          await store.updateProfile({ name: rName.value, company: rComp.value || 'Particular', phone: rPhone.value });
           toast.show({
             title: "Perfil actualizado",
             message: "Tus datos personales se han guardado con éxito.",
@@ -11061,14 +12966,92 @@ const customerPortalView = {
       });
     }
 
-    // Order detail button
+    // Password change form
+    const pwdForm = document.getElementById('client-password-form');
+    if (pwdForm) {
+      pwdForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const curEl = document.getElementById('pwd-current');
+        const newEl = document.getElementById('pwd-new');
+        const confEl = document.getElementById('pwd-confirm');
+        const showPwdErr = (id, msg) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = msg;
+            el.classList.toggle('hidden', !msg);
+          }
+        };
+
+        const cur = curEl?.value || '';
+        const nxt = newEl?.value || '';
+        const cnf = confEl?.value || '';
+        const parts = String(user.name || '').split(/\s+/);
+        const evalRes = authValidators.evaluatePassword(nxt, { firstName: parts[0] || '', lastName: parts[1] || '', email: user.email });
+
+        showPwdErr('err-pwd-current', cur ? '' : 'Ingresa tu contraseña actual.');
+        showPwdErr('err-pwd-new', evalRes.valid ? '' : evalRes.message);
+        showPwdErr('err-pwd-confirm', cnf === nxt ? '' : 'Las nuevas contraseñas no coinciden.');
+
+        if (!cur || !evalRes.valid || cnf !== nxt) return;
+
+        const saveBtn = document.getElementById('save-password-btn');
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          const res = await store.changePassword(cur, nxt, cnf);
+          if (res.success) {
+            pwdForm.reset();
+            toast.show({ title: 'Contraseña actualizada', message: res.message, type: 'success' });
+          } else {
+            if (res.field === 'currentPassword') showPwdErr('err-pwd-current', res.message);
+            else if (res.field === 'newPassword') showPwdErr('err-pwd-new', res.message);
+            else if (res.field === 'confirmPassword') showPwdErr('err-pwd-confirm', res.message);
+            toast.show({ title: 'No se actualizó', message: res.message, type: 'error' });
+          }
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      });
+    }
+
+    // Order detail modal (replaces native browser alert)
     document.querySelectorAll('.view-order-detail-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const orderNum = btn.getAttribute('data-order');
         const order = store.getOrders().find(o => o.orderNumber === orderNum);
-        if (order) {
-          alert(`Detalle del Pedido #${order.orderNumber}\n\nFecha: ${order.date}\nEstado: ${order.status}\nMétodo de Pago: ${order.paymentMethod}\nTotal: $${order.total.toFixed(2)} USD\n\nDirección de Entrega:\n${order.shipping.address}, ${order.shipping.city}`);
-        }
+        if (!order) return;
+        const existing = document.getElementById('client-order-detail-modal');
+        if (existing) existing.remove();
+        const modal = document.createElement('div');
+        modal.id = 'client-order-detail-modal';
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-950/60 backdrop-blur-sm';
+        modal.innerHTML = `
+          <div class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 text-neutral-900 text-xs">
+            <div class="flex items-start justify-between border-b border-neutral-100 pb-3">
+              <div>
+                <span class="font-mono font-bold text-red-600">Pedido #${store.escapeHtml(order.orderNumber)}</span>
+                <h4 class="text-base font-black text-neutral-900 mt-0.5">Detalle de Compra</h4>
+              </div>
+              <button type="button" id="close-order-detail-modal" class="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-2 max-h-48 overflow-y-auto">
+              ${(order.items || []).map(i => `
+                <div class="flex justify-between py-1.5 border-b border-neutral-100">
+                  <span class="font-semibold text-neutral-800">${i.quantity} × ${store.escapeHtml(i.name)}</span>
+                  <span class="font-bold text-neutral-900">$${((Number(i.price) || 0) * (Number(i.quantity) || 1)).toFixed(2)} USD</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1.5">
+              <div class="flex justify-between"><span class="text-neutral-500">Fecha:</span><span class="font-semibold">${store.escapeHtml(order.date)}</span></div>
+              <div class="flex justify-between"><span class="text-neutral-500">Estado:</span><span class="font-semibold">${store.escapeHtml(order.status)}</span></div>
+              <div class="flex justify-between"><span class="text-neutral-500">Entrega:</span><span class="font-semibold">${store.escapeHtml((order.shipping?.address || '') + ', ' + (order.shipping?.city || ''))}</span></div>
+              <div class="flex justify-between border-t border-neutral-200 pt-1.5 font-extrabold text-sm"><span>Total:</span><span class="text-red-600">$${(Number(order.total) || 0).toFixed(2)} USD</span></div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById('close-order-detail-modal')?.addEventListener('click', () => modal.remove());
+        modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.remove(); });
       });
     });
   }

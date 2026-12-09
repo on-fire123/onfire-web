@@ -5,6 +5,7 @@
 
 import { ONFIRE_DATA } from '../data.js';
 import { store } from '../store.js';
+import { authValidators } from '../authValidation.js';
 import { toast } from '../components/toast.js';
 
 export const contactView = {
@@ -40,7 +41,7 @@ export const contactView = {
             
             <!-- Contact Form (7 cols) -->
             <div class="lg:col-span-7" id="contact-form-container">
-              <form id="general-contact-form" class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-5">
+              <form id="general-contact-form" class="p-6 sm:p-8 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-5" novalidate>
                 
                 <div>
                   <label class="block text-xs font-bold text-neutral-700 mb-2">Motivo de contacto *</label>
@@ -57,28 +58,33 @@ export const contactView = {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
-                    <input type="text" name="name" required placeholder="Ej. Fernando Salazar" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="name" maxlength="100" required placeholder="Ej. Fernando Salazar" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="name" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Empresa / Institución</label>
-                    <input type="text" name="company" placeholder="Ej. Corporación Guayas" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="text" name="company" maxlength="120" placeholder="Ej. Corporación Guayas" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="company" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
-                    <input type="email" name="email" required placeholder="fernando@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="email" name="email" maxlength="190" required placeholder="fernando@empresa.ec" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="email" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono Móvil *</label>
-                    <input type="tel" name="phone" required placeholder="0987654321" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <input type="tel" name="phone" maxlength="20" required placeholder="0987654321" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+                    <p data-err-for="phone" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                   </div>
                 </div>
 
                 <div>
                   <label class="block text-xs font-semibold text-neutral-700 mb-1">Mensaje o Requerimiento *</label>
-                  <textarea name="message" rows="4" required placeholder="Escribe aquí tu consulta comercial o técnica..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed"></textarea>
+                  <textarea name="message" rows="4" maxlength="2000" required placeholder="Escribe aquí tu consulta comercial o técnica..." class="w-full text-xs p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 leading-relaxed"></textarea>
+                  <p data-err-for="message" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
                 </div>
 
                 <div class="pt-1">
@@ -176,20 +182,58 @@ export const contactView = {
 
     const form = document.getElementById('general-contact-form');
     const container = document.getElementById('contact-form-container');
+    const submitBtn = document.getElementById('contact-submit-btn');
+
+    const setErr = (name, msg = '') => {
+      const inp = form?.querySelector(`[name="${name}"]`);
+      const err = form?.querySelector(`[data-err-for="${name}"]`);
+      if (inp) {
+        inp.classList.remove('border-neutral-200', 'border-red-500');
+        inp.classList.add(msg ? 'border-red-500' : 'border-neutral-200');
+      }
+      if (err) {
+        err.textContent = msg;
+        err.classList.toggle('hidden', !msg);
+      }
+    };
 
     if (form) {
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : 'Enviar mensaje';
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
 
+        const rName = authValidators.validatePersonName(formData.get('name'), 'Nombre completo');
+        const rComp = authValidators.validateCompany(formData.get('company'));
+        const rEmail = authValidators.validateEmail(formData.get('email'), { allowDisposable: true });
+        const rPhone = authValidators.validatePhone(formData.get('phone'));
+        const rMsg = authValidators.validateRequiredText(formData.get('message'), 'tu mensaje o requerimiento', 8, 2000);
+
+        const list = [['name', rName], ['company', rComp], ['email', rEmail], ['phone', rPhone], ['message', rMsg]];
+        let firstBad = null;
+        list.forEach(([k, res]) => {
+          setErr(k, res.valid ? '' : res.message);
+          if (!res.valid && !firstBad) firstBad = k;
+        });
+
+        if (firstBad) {
+          form.querySelector(`[name="${firstBad}"]`)?.focus();
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Enviando mensaje...';
+        }
+
         const contactData = {
           kind: 'message',
           reason: this.selectedReason,
-          name: formData.get('name'),
-          company: formData.get('company'),
-          email: formData.get('email'),
-          phone: formData.get('phone'),
-          message: formData.get('message'),
+          name: rName.value,
+          company: rComp.value || 'Particular',
+          email: rEmail.value,
+          phone: rPhone.value,
+          message: rMsg.value,
           submittedAt: new Date().toISOString()
         };
 
@@ -197,7 +241,16 @@ export const contactView = {
           await store.submitContactMessage(contactData);
           store.trackEvent('generate_lead', { source: 'contact_form', reason: this.selectedReason });
         } catch (err) {
-          console.error('Error enviando mensaje:', err);
+          toast.show({
+            title: 'Error al enviar',
+            message: err.message || 'No pudimos enviar tu mensaje en este momento.',
+            type: 'error'
+          });
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+          }
+          return;
         }
 
         container.innerHTML = `
@@ -210,12 +263,20 @@ export const contactView = {
               Gracias por comunicarte con OnFire, <strong>${store.escapeHtml(contactData.name)}</strong>. Hemos canalizado tu mensaje al departamento de <strong>${store.escapeHtml(this.selectedReason)}</strong> en Guayaquil.
             </p>
             <div class="pt-2">
-              <button onclick="window.location.reload()" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs transition-colors">
+              <button type="button" id="contact-reset-btn" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-semibold text-xs transition-colors cursor-pointer">
                 Enviar otro mensaje
               </button>
             </div>
           </div>
         `;
+
+        document.getElementById('contact-reset-btn')?.addEventListener('click', () => {
+          const root = document.getElementById('view-content');
+          if (root) {
+            root.innerHTML = this.render();
+            this.mount();
+          }
+        });
 
         toast.show({
           title: 'Mensaje recibido',

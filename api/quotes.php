@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_hubspot.php';
 require_once __DIR__ . '/_whatsapp.php';
 
@@ -23,31 +24,48 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
+    onfireEnforceRateLimit('quotes_ip:' . onfireClientIp(), 10, 900);
     $data = getJsonBody();
 
-    $code = trim((string)($data['code'] ?? '')) ?: ('COT-' . date('Y') . '-' . random_int(1000, 9999));
-    $clientName = trim((string)($data['client'] ?? ($data['contact'] ?? 'Cliente')));
-    $company = trim((string)($data['company'] ?? 'Particular')) ?: 'Particular';
-    $email = strtolower(trim((string)($data['email'] ?? '')));
-    $phone = trim((string)($data['phone'] ?? ''));
-    $city = trim((string)($data['city'] ?? 'Guayaquil'));
+    $code = 'COT-' . date('Y') . '-' . random_int(1000, 9999);
+    $clientName = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['client'] ?? ($data['contact'] ?? '')))));
+    $company = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['company'] ?? 'Particular')))) ?: 'Particular';
+    $rawEmail = (string)($data['email'] ?? '');
+    $rawPhone = (string)($data['phone'] ?? '');
+    $city = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['city'] ?? 'Guayaquil'))));
     $requestType = trim((string)($data['requestType'] ?? 'Proyecto'));
-    $solution = trim((string)($data['solution'] ?? ($data['requirement'] ?? '')));
-    $description = trim((string)($data['description'] ?? ($data['requirement'] ?? '')));
-    $status = trim((string)($data['status'] ?? 'Nueva'));
-    $stage = trim((string)($data['stage'] ?? 'nueva'));
-    $assignedTo = trim((string)($data['assignedTo'] ?? 'Por asignar'));
-    $estimatedValue = (float)($data['estimatedValue'] ?? 0);
-    $quoteDate = trim((string)($data['date'] ?? '')) ?: date('d/m/Y');
-    $preferWa = isset($data['preferWhatsapp']) ? ((bool)$data['preferWhatsapp'] ? 1 : 0) : 1;
-    $hasAttachment = !empty($data['hasAttachment']) || !empty($data['attachmentUrl']) ? 1 : 0;
-    $attachmentName = !empty($data['attachmentName']) ? trim((string)$data['attachmentName']) : null;
-    $attachmentUrl = !empty($data['attachmentUrl']) ? trim((string)$data['attachmentUrl']) : null;
-    $notes = !empty($data['notes']) && is_array($data['notes']) ? $data['notes'] : [];
+    $solution = trim((string)strip_tags((string)($data['solution'] ?? ($data['requirement'] ?? ''))));
+    $description = trim((string)strip_tags((string)($data['description'] ?? ($data['requirement'] ?? ''))));
 
-    if ($email === '') {
-        jsonResponse(['success' => false, 'error' => 'El correo electrónico es obligatorio.'], 400);
+    if (mb_strlen($clientName, 'UTF-8') < 2 || mb_strlen($clientName, 'UTF-8') > 120) {
+        jsonResponse(['success' => false, 'error' => 'Ingresa tu nombre y apellido válidos.', 'message' => 'Ingresa tu nombre y apellido válidos.'], 400);
     }
+    [$emailOk, $email, $emailMsg] = onfireValidEmail($rawEmail, true);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'error' => $emailMsg, 'message' => $emailMsg], 400);
+    }
+    [$phoneOk, $phone, $phoneMsg] = onfireValidPhone($rawPhone);
+    if (!$phoneOk) {
+        jsonResponse(['success' => false, 'error' => $phoneMsg, 'message' => $phoneMsg], 400);
+    }
+    if (mb_strlen($description, 'UTF-8') < 8) {
+        jsonResponse(['success' => false, 'error' => 'Describe brevemente tu requerimiento (mínimo 8 caracteres).', 'message' => 'Describe brevemente tu requerimiento (mínimo 8 caracteres).'], 400);
+    }
+
+    $status = 'Nueva Solicitud';
+    $stage = 'nueva';
+    $assignedTo = 'Por asignar';
+    $estimatedValue = 0.00;
+    $quoteDate = date('d/m/Y H:i');
+    $preferWa = isset($data['preferWhatsapp']) ? ((bool)$data['preferWhatsapp'] ? 1 : 0) : 1;
+    $attachmentName = !empty($data['attachmentName']) ? mb_substr(basename((string)$data['attachmentName']), 0, 180) : null;
+    $attachmentUrl = !empty($data['attachmentUrl']) && preg_match('#^uploads/quotes/[a-zA-Z0-9_.-]+$#', trim((string)$data['attachmentUrl']))
+        ? trim((string)$data['attachmentUrl'])
+        : null;
+    $hasAttachment = $attachmentUrl !== null ? 1 : 0;
+    $notes = [['author' => 'Web Inbound', 'text' => 'Registrado a través del formulario de cotización.', 'date' => date('d/m/Y')]];
+
+    onfireRecordRateLimitHit('quotes_ip:' . onfireClientIp(), 900);
 
     $stmt = $pdo->prepare(
         'INSERT INTO quotes (code, client_name, company, email, phone, city, request_type, solution, description, status, stage, assigned_to, estimated_value, quote_date, prefer_whatsapp, has_attachment, attachment_name, attachment_url, notes_json)

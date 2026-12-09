@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
@@ -41,18 +42,54 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST' && $action === 'register') {
+    onfireEnforceRateLimit('training_reg_ip:' . onfireClientIp(), 10, 900);
     $data = getJsonBody();
     $trainingId = trim((string)($data['trainingId'] ?? ''));
-    $firstName = trim((string)($data['firstName'] ?? ''));
-    $lastName = trim((string)($data['lastName'] ?? ''));
-    $company = trim((string)($data['company'] ?? ''));
-    $jobRole = trim((string)($data['role'] ?? ''));
-    $email = strtolower(trim((string)($data['email'] ?? '')));
-    $phone = trim((string)($data['phone'] ?? ''));
-
-    if ($trainingId === '' || $firstName === '' || $email === '') {
-        jsonResponse(['success' => false, 'error' => 'Completa los campos obligatorios para inscribirte.'], 400);
+    [$firstOk, $firstName, $firstMsg] = onfireValidPersonName((string)($data['firstName'] ?? ''), 'Nombre');
+    if (!$firstOk) {
+        jsonResponse(['success' => false, 'field' => 'firstName', 'error' => $firstMsg, 'message' => $firstMsg], 400);
     }
+    [$lastOk, $lastName, $lastMsg] = onfireValidPersonName((string)($data['lastName'] ?? ''), 'Apellido');
+    if (!$lastOk) {
+        jsonResponse(['success' => false, 'field' => 'lastName', 'error' => $lastMsg, 'message' => $lastMsg], 400);
+    }
+    $company = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['company'] ?? '')))) ?: 'Particular';
+    $jobRole = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['role'] ?? ''))));
+    if (mb_strlen($jobRole, 'UTF-8') < 2) {
+        jsonResponse(['success' => false, 'field' => 'role', 'error' => 'Indica tu cargo o especialidad.', 'message' => 'Indica tu cargo o especialidad.'], 400);
+    }
+    [$emailOk, $email, $emailMsg] = onfireValidEmail((string)($data['email'] ?? ''), false);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'field' => 'email', 'error' => $emailMsg, 'message' => $emailMsg], 400);
+    }
+    [$phoneOk, $phone, $phoneMsg] = onfireValidPhone((string)($data['phone'] ?? ''));
+    if (!$phoneOk) {
+        jsonResponse(['success' => false, 'field' => 'phone', 'error' => $phoneMsg, 'message' => $phoneMsg], 400);
+    }
+    if ($trainingId === '') {
+        jsonResponse(['success' => false, 'error' => 'Actividad no especificada.'], 400);
+    }
+
+    $trStmt = $pdo->prepare('SELECT id, title, status_type, capacity, enrolled FROM trainings WHERE id = ? LIMIT 1');
+    $trStmt->execute([$trainingId]);
+    $trainingRow = $trStmt->fetch();
+    if (!$trainingRow) {
+        jsonResponse(['success' => false, 'error' => 'La capacitación seleccionada no existe.'], 404);
+    }
+    if (($trainingRow['status_type'] ?? 'open') !== 'open') {
+        jsonResponse(['success' => false, 'error' => 'Las inscripciones para esta actividad no están abiertas actualmente.'], 400);
+    }
+    if ((int)$trainingRow['enrolled'] >= (int)$trainingRow['capacity']) {
+        jsonResponse(['success' => false, 'error' => 'Los cupos para esta capacitación ya están completos.'], 409);
+    }
+
+    $dupCheck = $pdo->prepare('SELECT id FROM training_registrations WHERE training_id = ? AND LOWER(email) = ? LIMIT 1');
+    $dupCheck->execute([$trainingId, $email]);
+    if ($dupCheck->fetch()) {
+        jsonResponse(['success' => false, 'field' => 'email', 'error' => 'Este correo ya está inscrito en esta capacitación.', 'message' => 'Este correo ya está inscrito en esta capacitación.'], 409);
+    }
+
+    onfireRecordRateLimitHit('training_reg_ip:' . onfireClientIp(), 900);
 
     $ins = $pdo->prepare(
         'INSERT INTO training_registrations (training_id, first_name, last_name, company, job_role, email, phone)

@@ -805,6 +805,7 @@ export const homeView = {
         const product = store.getProductById(id) || ONFIRE_DATA.products.find(p => p.id === id);
         if (product) {
           cartStore.addItem(product, 1);
+          modals.openCartDrawer();
           toast.show({
             title: 'Producto añadido',
             message: `${product.name} se agregó a tu carrito de compra.`,

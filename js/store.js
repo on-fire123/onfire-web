@@ -5,6 +5,7 @@
 
 import { ONFIRE_DATA } from './data.js';
 import { apiClient } from './api.js';
+import { authValidators } from './authValidation.js';
 
 // Claves de almacenamiento local
 const KEYS = {
@@ -680,13 +681,15 @@ class OnFireStore {
     return this.load(KEYS.ORDERS, DEFAULT_ORDERS);
   }
 
-  addOrder(order) {
+  async addOrder(order) {
     if (this.isBackendMode) {
-      this.memoryState.orders = [order, ...(this.memoryState.orders || [])];
-      this.notify(KEYS.ORDERS, this.memoryState.orders);
-      apiClient.post('orders.php', order)
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error registrando pedido:', err));
+      const res = await apiClient.post('orders.php', order);
+      if (res && res.order) {
+        order.orderNumber = res.order.orderNumber || order.orderNumber;
+        order.total = res.order.total ?? order.total;
+        order.shippingCost = res.order.shippingCost ?? order.shippingCost;
+      }
+      await this.hydrateFromBackend();
       return true;
     }
 
@@ -934,11 +937,22 @@ class OnFireStore {
         .then(res => {
           this.hydrateFromBackend();
           return res;
-        });
+        })
+        .catch(err => ({
+          success: false,
+          field: err.payload?.field || null,
+          message: err.message || 'No se pudo completar la inscripción.'
+        }));
     }
     const trainings = this.getTrainings();
     const idx = trainings.findIndex(t => t.id === regData.trainingId);
     if (idx > -1) {
+      if ((trainings[idx].statusType || 'open') !== 'open') {
+        return Promise.resolve({ success: false, message: 'Las inscripciones para esta actividad no están abiertas.' });
+      }
+      if ((trainings[idx].enrolled || 0) >= (trainings[idx].capacity || 999)) {
+        return Promise.resolve({ success: false, message: 'Los cupos para esta capacitación están completos.' });
+      }
       trainings[idx].enrolled = (trainings[idx].enrolled || 0) + 1;
       this.save(KEYS.TRAININGS, trainings);
     }
@@ -1035,6 +1049,43 @@ class OnFireStore {
       this.save(KEYS.AUTH, user);
     }
     return { success: true, user };
+  }
+
+  async changePassword(currentPassword, newPassword, confirmPassword) {
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
+      return apiClient.post('auth.php?action=change_password', { currentPassword, newPassword, confirmPassword })
+        .catch(err => ({
+          success: false,
+          field: err.payload?.field || null,
+          message: err.message || 'No se pudo actualizar la contraseña.'
+        }));
+    }
+    const current = this.getCurrentUser();
+    if (!current) return { success: false, message: 'Debes iniciar sesión.' };
+    const users = this.getUsers();
+    const idx = users.findIndex(u => u.email.toLowerCase() === current.email.toLowerCase());
+    if (idx === -1 || users[idx].password !== currentPassword) {
+      return { success: false, field: 'currentPassword', message: 'La contraseña actual no es correcta.' };
+    }
+    if (newPassword !== confirmPassword) {
+      return { success: false, field: 'confirmPassword', message: 'Las nuevas contraseñas no coinciden.' };
+    }
+    const parts = String(current.name || '').split(/\s+/);
+    const evalRes = authValidators.evaluatePassword(newPassword, {
+      firstName: parts[0] || '',
+      lastName: parts[1] || '',
+      email: current.email
+    });
+    if (!evalRes.valid) {
+      return { success: false, field: 'newPassword', message: evalRes.message };
+    }
+    if (currentPassword === newPassword) {
+      return { success: false, field: 'newPassword', message: 'La nueva contraseña debe ser diferente a la actual.' };
+    }
+    users[idx].password = newPassword;
+    this.save(KEYS.USERS, users);
+    this.logActivity('Cambió su contraseña personal', current.name);
+    return { success: true, message: 'Tu contraseña se actualizó correctamente.' };
   }
 
   downloadCsv(filename, headers, rows) {
@@ -1570,9 +1621,20 @@ class OnFireStore {
     });
   }
 
-  login(email, password) {
+  login(email, password, remember = true) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const rawPassword = String(password || '');
+
+    if (!cleanEmail || !rawPassword) {
+      return Promise.resolve({
+        success: false,
+        field: !cleanEmail ? 'email' : 'password',
+        message: 'Ingresa tu correo electrónico y contraseña.'
+      });
+    }
+
     if (this.isBackendMode || apiClient.isHttpProtocol()) {
-      return apiClient.post('auth.php?action=login', { email, password })
+      return apiClient.post('auth.php?action=login', { email: cleanEmail, password: rawPassword, remember: !!remember })
         .then(async res => {
           this.isBackendMode = true;
           this.memoryState.user = res.user;
@@ -1581,20 +1643,28 @@ class OnFireStore {
         })
         .catch(err => ({
           success: false,
+          status: err.status || 0,
+          field: err.payload?.field || null,
+          retryAfterSeconds: err.payload?.retryAfterSeconds || 0,
           message: err.message || 'Credenciales inválidas.'
         }));
     }
 
     const users = this.getUsers();
-    const found = users.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
+    const found = users.find(u => u.email.toLowerCase() === cleanEmail);
 
-    if (!found) {
-      return { success: false, message: "Correo electrónico no registrado en OnFire." };
+    if (!found || found.password !== rawPassword) {
+      return {
+        success: false,
+        message: 'Correo electrónico o contraseña incorrectos.'
+      };
     }
 
-    // Para la demo, validación permisiva o password
-    if (password && found.password && found.password !== password) {
-      return { success: false, message: "Contraseña incorrecta." };
+    if ((found.status || 'Activo') !== 'Activo') {
+      return {
+        success: false,
+        message: 'Tu cuenta se encuentra inactiva. Contacta soporte.'
+      };
     }
 
     // Crear sesión
@@ -1615,8 +1685,35 @@ class OnFireStore {
   }
 
   registerClient(clientData) {
+    const check = authValidators.validateRegisterForm({
+      firstName: clientData.firstName,
+      lastName: clientData.lastName,
+      company: clientData.company,
+      phone: clientData.phone,
+      email: clientData.email,
+      password: clientData.password,
+      confirmPassword: clientData.confirmPassword ?? clientData.password,
+      acceptTerms: clientData.acceptTerms !== false
+    });
+
+    if (!check.valid) {
+      const firstErrMsg = check.firstInvalidField ? check.errors[check.firstInvalidField] : 'Revisa los datos ingresados.';
+      return Promise.resolve({
+        success: false,
+        field: check.firstInvalidField,
+        errors: check.errors,
+        message: firstErrMsg
+      });
+    }
+
+    const payload = {
+      ...check.normalized,
+      confirmPassword: check.normalized.password,
+      acceptTerms: clientData.acceptTerms !== false
+    };
+
     if (this.isBackendMode || apiClient.isHttpProtocol()) {
-      return apiClient.post('auth.php?action=register', clientData)
+      return apiClient.post('auth.php?action=register', payload)
         .then(async res => {
           this.isBackendMode = true;
           this.memoryState.user = res.user;
@@ -1625,26 +1722,33 @@ class OnFireStore {
         })
         .catch(err => ({
           success: false,
+          status: err.status || 0,
+          field: err.payload?.field || null,
           message: err.message || 'No se pudo completar el registro.'
         }));
     }
 
     const users = this.getUsers();
-    const exists = users.find(u => u.email.toLowerCase() === clientData.email.trim().toLowerCase());
+    const exists = users.find(u => u.email.toLowerCase() === payload.email);
 
     if (exists) {
-      return { success: false, message: "Este correo ya cuenta con una cuenta registrada." };
+      return {
+        success: false,
+        field: 'email',
+        status: 409,
+        message: "Este correo ya cuenta con una cuenta registrada."
+      };
     }
 
     const newUser = {
       id: "usr-" + Date.now(),
-      name: `${clientData.firstName} ${clientData.lastName}`.trim(),
+      name: `${payload.firstName} ${payload.lastName}`.trim(),
       role: "CLIENTE",
-      email: clientData.email.trim().toLowerCase(),
-      password: clientData.password,
-      company: clientData.company || "Particular",
-      phone: clientData.phone || "",
-      avatar: (clientData.firstName[0] || 'C') + (clientData.lastName[0] || 'L'),
+      email: payload.email,
+      password: payload.password,
+      company: payload.company || "Particular",
+      phone: payload.phone || "",
+      avatar: ((payload.firstName[0] || 'C') + (payload.lastName[0] || 'L')).toUpperCase(),
       roleTitle: "Cliente Registrado",
       status: "Activo",
       lastLogin: new Date().toLocaleDateString('es-EC')
@@ -1656,6 +1760,26 @@ class OnFireStore {
     // Auto login
     this.login(newUser.email, newUser.password);
     return { success: true, user: newUser };
+  }
+
+  requestPasswordReset(email) {
+    const check = authValidators.validateEmail(email, { allowDisposable: true });
+    if (!check.valid) {
+      return Promise.resolve({ success: false, field: 'email', message: check.message });
+    }
+    if (this.isBackendMode || apiClient.isHttpProtocol()) {
+      return apiClient.post('auth.php?action=forgot_password', { email: check.value })
+        .catch(err => ({
+          success: false,
+          status: err.status || 0,
+          message: err.message || 'No se pudo procesar tu solicitud.'
+        }));
+    }
+    this.logActivity(`Solicitud de recuperación de contraseña para ${check.value}`, 'Portal Auth');
+    return Promise.resolve({
+      success: true,
+      message: `Si ${check.value} está registrado en OnFire, enviaremos instrucciones de recuperación a tu correo.`
+    });
   }
 
   logout() {

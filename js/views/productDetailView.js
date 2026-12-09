@@ -6,7 +6,7 @@
 
 import { ONFIRE_DATA } from '../data.js';
 import { store } from '../store.js';
-import { cartStore } from '../cart.js';
+import { cartStore, quoteListStore } from '../cart.js';
 import { toast } from '../components/toast.js';
 import { whatsappWidget } from '../components/whatsapp.js';
 import { modals } from '../components/modals.js';
@@ -169,10 +169,13 @@ export const productDetailView = {
                         <a href="#/cotizacion?producto=${product.id}" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs sm:text-sm text-center shadow-md shadow-red-600/20 transition-all">
                           Solicitar cotización
                         </a>
-                        <button type="button" id="product-advisor-btn" class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-neutral-100 text-neutral-900 font-bold text-xs sm:text-sm border border-neutral-300 transition-colors cursor-pointer">
-                          Hablar con un asesor
+                        <button type="button" id="pdp-toggle-quote-list-btn" class="w-full py-3.5 px-4 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${quoteListStore.hasItem(product.id) ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white hover:bg-neutral-100 text-neutral-900 border-neutral-300'}">
+                          ${quoteListStore.hasItem(product.id) ? `✓ En lista de cotización (${quoteListStore.getCount()})` : '+ Agregar a lista'}
                         </button>
                       </div>
+                      <button type="button" id="product-advisor-btn" class="w-full py-2.5 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-xs transition-colors cursor-pointer">
+                        Hablar con un asesor técnico
+                      </button>
                     </div>
                   `}
 
@@ -413,6 +416,7 @@ export const productDetailView = {
     if (addCartBtn) {
       addCartBtn.addEventListener('click', () => {
         cartStore.addItem(product, this.currentQty);
+        modals.openCartDrawer();
         toast.show({
           title: '¡Añadido al carrito!',
           message: `${this.currentQty} × ${product.name} agregados exitosamente.`,
@@ -440,6 +444,23 @@ export const productDetailView = {
     if (advBtn) {
       advBtn.addEventListener('click', () => {
         whatsappWidget.openWithTopic('Solicitar cotización', `Hola, requiero asesoría y cotización para el producto: ${product.name}.`);
+      });
+    }
+
+    const pdpQuoteListBtn = document.getElementById('pdp-toggle-quote-list-btn');
+    if (pdpQuoteListBtn) {
+      pdpQuoteListBtn.addEventListener('click', () => {
+        const added = quoteListStore.toggleItem(product);
+        const count = quoteListStore.getCount();
+        pdpQuoteListBtn.className = `w-full py-3.5 px-4 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${added ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white hover:bg-neutral-100 text-neutral-900 border-neutral-300'}`;
+        pdpQuoteListBtn.textContent = added ? `✓ En lista de cotización (${count})` : '+ Agregar a lista';
+        toast.show({
+          title: added ? 'Agregado a tu lista' : 'Retirado de tu lista',
+          message: added
+            ? `${product.name} guardado (${count} en lista). Envía todos juntos desde el catálogo o Cotización.`
+            : `${product.name} fue retirado de tu lista de cotización.`,
+          type: added ? 'success' : 'info'
+        });
       });
     }
 

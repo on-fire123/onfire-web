@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
@@ -16,25 +17,42 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
+    onfireEnforceRateLimit('leads_ip:' . onfireClientIp(), 10, 900);
     $data = getJsonBody();
-    $name = trim((string)($data['name'] ?? ''));
-    $email = strtolower(trim((string)($data['email'] ?? '')));
+    $name = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['name'] ?? ''))));
+    $rawEmail = (string)($data['email'] ?? '');
+    $rawPhone = (string)($data['phone'] ?? '');
+    $kind = in_array($data['kind'] ?? 'message', ['lead', 'message'], true) ? $data['kind'] : 'message';
+    $reason = trim((string)strip_tags((string)($data['reason'] ?? 'Consulta Comercial')));
+    $company = trim((string)preg_replace('/\s+/', ' ', strip_tags((string)($data['company'] ?? ''))));
+    $topic = trim((string)strip_tags((string)($data['topic'] ?? $reason)));
+    $message = trim((string)strip_tags((string)($data['message'] ?? '')));
+    $source = trim((string)strip_tags((string)($data['source'] ?? 'Formulario de Contacto')));
 
-    if ($name === '' || $email === '') {
-        jsonResponse(['success' => false, 'error' => 'Nombre y correo electrónico son requeridos.'], 400);
+    if (mb_strlen($name, 'UTF-8') < 2 || mb_strlen($name, 'UTF-8') > 100 || preg_match('/\d/', $name)) {
+        jsonResponse(['success' => false, 'field' => 'name', 'error' => 'Ingresa un nombre válido (sin números).', 'message' => 'Ingresa un nombre válido (sin números).'], 400);
+    }
+    [$emailOk, $email, $emailMsg] = onfireValidEmail($rawEmail, true);
+    if (!$emailOk) {
+        jsonResponse(['success' => false, 'field' => 'email', 'error' => $emailMsg, 'message' => $emailMsg], 400);
+    }
+    $phone = '';
+    if ($rawPhone !== '' || $kind === 'message') {
+        [$phoneOk, $normPhone, $phoneMsg] = onfireValidPhone($rawPhone);
+        if (!$phoneOk) {
+            jsonResponse(['success' => false, 'field' => 'phone', 'error' => $phoneMsg, 'message' => $phoneMsg], 400);
+        }
+        $phone = $normPhone;
+    }
+    if ($kind === 'message' && mb_strlen($message, 'UTF-8') < 8) {
+        jsonResponse(['success' => false, 'field' => 'message', 'error' => 'Escribe un mensaje de al menos 8 caracteres.', 'message' => 'Escribe un mensaje de al menos 8 caracteres.'], 400);
     }
 
-    $id = ($data['kind'] ?? 'message') === 'lead'
+    $id = $kind === 'lead'
         ? ('LED-' . random_int(100, 9999))
         : ('MSG-' . random_int(100, 9999));
 
-    $kind = in_array($data['kind'] ?? 'message', ['lead', 'message'], true) ? $data['kind'] : 'message';
-    $reason = trim((string)($data['reason'] ?? 'Consulta Comercial'));
-    $company = trim((string)($data['company'] ?? ''));
-    $phone = trim((string)($data['phone'] ?? ''));
-    $topic = trim((string)($data['topic'] ?? $reason));
-    $message = trim((string)($data['message'] ?? ''));
-    $source = trim((string)($data['source'] ?? 'Formulario de Contacto'));
+    onfireRecordRateLimitHit('leads_ip:' . onfireClientIp(), 900);
 
     $ins = $pdo->prepare(
         'INSERT INTO leads_messages (id, kind, reason, name, company, email, phone, topic, message, source, status, unread)

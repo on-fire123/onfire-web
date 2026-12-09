@@ -5,6 +5,7 @@ import os
 order = [
     'js/data.js',
     'js/api.js',
+    'js/authValidation.js',
     'js/store.js',
     'js/cart.js',
     'js/components/toast.js',
