@@ -15088,7 +15088,7 @@ const adminIntegrationsView = {
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Integraciones &amp; Conectividad</h1>
               <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">
-                5 servicios
+                6 servicios
               </span>
             </div>
             <p class="text-xs text-neutral-500">APIs externas, sincronización automática de oportunidades comerciales y facturación tributaria.</p>
@@ -15526,6 +15526,80 @@ const adminIntegrationsView = {
               </div>
             </form>
             <div id="google-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-24 overflow-y-auto hidden"></div>
+          </div>
+          <!-- 6. CORREO TRANSACCIONAL SMTP (HOSTINGER / RECUPERACIÓN DE CLAVES) -->
+          <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2 flex-wrap">
+                    Correo SMTP (Hostinger)
+                    <span id="mail-status-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200">
+                      ${store.isBackendMode ? 'Verificando...' : 'Modo Demo'}
+                    </span>
+                  </h3>
+                  <p class="text-[11px] text-neutral-500">Envío real de enlaces de recuperación, pedidos y cotizaciones</p>
+                </div>
+              </div>
+              <button type="button" id="btn-toggle-mail-cfg" class="px-2.5 py-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-[11px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                ${adminIcon('settings', 'w-3.5 h-3.5 text-neutral-500')}
+                <span>Configurar</span>
+              </button>
+            </div>
+            <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2 text-xs">
+              <div class="flex justify-between text-neutral-500">
+                <span>Estado SMTP:</span>
+                <span id="mail-api-status" class="text-neutral-700 font-semibold">${store.isBackendMode ? 'Consultando...' : 'Simulado local'}</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Servidor / Puerto:</span>
+                <span id="mail-host-preview" class="text-neutral-900 font-mono font-medium">smtp.hostinger.com:465</span>
+              </div>
+              <div class="flex justify-between text-neutral-500">
+                <span>Remitente Activo:</span>
+                <span id="mail-user-preview" class="text-neutral-700 font-mono text-[11px]">soporte@onfireprotect.com</span>
+              </div>
+            </div>
+            <form id="mail-config-form" class="hidden p-3.5 rounded-xl bg-blue-50/60 border border-blue-200/80 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Servidor SMTP</label>
+                  <input type="text" id="mail-host-input" value="smtp.hostinger.com" placeholder="smtp.hostinger.com" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Puerto</label>
+                  <select id="mail-port-input" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-blue-500">
+                    <option value="465" selected>465 (SSL)</option>
+                    <option value="587">587 (TLS)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Buzón / Usuario SMTP</label>
+                  <input type="email" id="mail-user-input" value="soporte@onfireprotect.com" placeholder="soporte@onfireprotect.com" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-blue-500" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-neutral-600 mb-1">Contraseña del Buzón</label>
+                  <input type="password" id="mail-pass-input" autocomplete="new-password" placeholder="Contraseña de soporte@onfireprotect.com" class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-300 text-xs font-mono text-neutral-900 focus:outline-none focus:border-blue-500" />
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-2">
+                <button type="submit" id="btn-save-mail" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer">
+                  Guardar SMTP
+                </button>
+              </div>
+            </form>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="email" id="mail-test-to-input" placeholder="Correo de prueba (ej. dazai.stand@gmail.com)" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs text-neutral-900 focus:outline-none focus:border-blue-500" />
+              <button type="button" id="btn-test-mail" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-blue-600 text-white font-semibold text-xs transition-colors cursor-pointer shrink-0">
+                Enviar correo de prueba
+              </button>
+            </div>
+            <div id="mail-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-24 overflow-y-auto hidden"></div>
           </div>
         </div>
       </div>
@@ -16160,6 +16234,97 @@ const adminIntegrationsView = {
         } finally {
           saveGoogleBtn.disabled = false;
           saveGoogleBtn.textContent = 'Guardar Configuración Google';
+        }
+      });
+    }
+    const mailBadge = document.getElementById('mail-status-badge');
+    const mailApiStatus = document.getElementById('mail-api-status');
+    const mailHostPreview = document.getElementById('mail-host-preview');
+    const mailUserPreview = document.getElementById('mail-user-preview');
+    const toggleMailBtn = document.getElementById('btn-toggle-mail-cfg');
+    const mailForm = document.getElementById('mail-config-form');
+    const mailHostInput = document.getElementById('mail-host-input');
+    const mailPortInput = document.getElementById('mail-port-input');
+    const mailUserInput = document.getElementById('mail-user-input');
+    const mailPassInput = document.getElementById('mail-pass-input');
+    const saveMailBtn = document.getElementById('btn-save-mail');
+    const testMailToInput = document.getElementById('mail-test-to-input');
+    const testMailBtn = document.getElementById('btn-test-mail');
+    const mailLogBox = document.getElementById('mail-log-box');
+    const applyMailStatus = (st) => {
+      if (!st) return;
+      if (mailHostPreview) mailHostPreview.textContent = `${st.smtpHost || 'smtp.hostinger.com'}:${st.smtpPort || 465}`;
+      if (mailUserPreview) mailUserPreview.textContent = st.smtpUser || 'soporte@onfireprotect.com';
+      if (mailHostInput && st.smtpHost) mailHostInput.value = st.smtpHost;
+      if (mailPortInput && st.smtpPort) mailPortInput.value = String(st.smtpPort);
+      if (mailUserInput && st.smtpUser) mailUserInput.value = st.smtpUser;
+      if (mailBadge && mailApiStatus) {
+        if (st.configured) {
+          mailBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          mailBadge.textContent = 'Conectado';
+          mailApiStatus.className = 'text-emerald-600 font-semibold';
+          mailApiStatus.textContent = '● SMTP autenticado listo';
+        } else {
+          mailBadge.className = 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          mailBadge.textContent = 'Falta Contraseña';
+          mailApiStatus.className = 'text-amber-600 font-semibold';
+          mailApiStatus.textContent = 'Pendiente configurar clave del buzón';
+        }
+      }
+    };
+    toggleMailBtn?.addEventListener('click', () => mailForm?.classList.toggle('hidden'));
+    if (store.isBackendMode) {
+      apiClient.get('mail.php?action=status')
+        .then(applyMailStatus)
+        .catch(() => { if (mailApiStatus) mailApiStatus.textContent = 'No disponible'; });
+    }
+    if (mailForm && saveMailBtn) {
+      mailForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!store.isBackendMode) {
+          toast.show({ title: 'Modo Demo', message: 'El envío SMTP real requiere servidor PHP.', type: 'info' });
+          return;
+        }
+        saveMailBtn.disabled = true;
+        saveMailBtn.textContent = 'Guardando...';
+        try {
+          const res = await apiClient.post('mail.php?action=save', {
+            smtpHost: mailHostInput?.value.trim() || 'smtp.hostinger.com',
+            smtpPort: Number(mailPortInput?.value || 465),
+            smtpUser: mailUserInput?.value.trim() || 'soporte@onfireprotect.com',
+            smtpPass: mailPassInput?.value || ''
+          });
+          applyMailStatus(res);
+          if (mailPassInput) mailPassInput.value = '';
+          mailForm.classList.add('hidden');
+          toast.show({ title: 'SMTP Guardado', message: 'Credenciales de correo guardadas en el servidor.', type: 'success' });
+        } catch (err) {
+          toast.show({ title: 'Error SMTP', message: err.message || 'No se pudo guardar SMTP.', type: 'error' });
+        } finally {
+          saveMailBtn.disabled = false;
+          saveMailBtn.textContent = 'Guardar SMTP';
+        }
+      });
+    }
+    if (testMailBtn && mailLogBox) {
+      testMailBtn.addEventListener('click', async () => {
+        mailLogBox.classList.remove('hidden');
+        if (!store.isBackendMode) {
+          mailLogBox.innerHTML = `<div class="text-amber-400">&gt; Modo demo local: requiere PHP/Hostinger.</div>`;
+          return;
+        }
+        const toEmail = testMailToInput?.value.trim() || '';
+        testMailBtn.disabled = true;
+        mailLogBox.innerHTML = `<div class="text-neutral-400">&gt; Conectando vía SMTP y enviando prueba...</div>`;
+        try {
+          const res = await apiClient.post('mail.php?action=test', { toEmail });
+          mailLogBox.innerHTML = `<div class="text-emerald-400">&gt; Enviado a ${escapeHtml(res.toEmail)} vía ${escapeHtml(res.via)} (${res.latencyMs}ms).</div>`;
+          toast.show({ title: 'Correo enviado', message: `Revisa la bandeja de ${res.toEmail}.`, type: 'success' });
+        } catch (err) {
+          mailLogBox.innerHTML = `<div class="text-red-400">&gt; Error: ${escapeHtml(err.message)}</div>`;
+          toast.show({ title: 'Error al enviar prueba', message: err.message || 'Verifica clave SMTP.', type: 'error' });
+        } finally {
+          testMailBtn.disabled = false;
         }
       });
     }

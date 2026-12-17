@@ -1,33 +1,76 @@
 <?php
 /**
  * ONFIRE ECUADOR - ENVÍO DE CORREOS TRANSACCIONALES Y DE RECUPERACIÓN
- * Soporta SMTP autenticado opcional (en config/database.php o variables de entorno)
- * y fallback automático a mail() nativo de Hostinger sin bloquear los flujos si falla.
+ * Lee config/mail.php (editable desde Admin -> Integraciones) o config/database.php / env,
+ * soporta SMTP autenticado (SSL:465 / STARTTLS:587) y devuelve diagnóstico detallado.
  */
 
 declare(strict_types=1);
 
-function onfireSendHtmlMail(string $toEmail, string $toName, string $subject, string $htmlBody): bool
+function mailConfigPath(): string
+{
+    return __DIR__ . '/../config/mail.php';
+}
+
+function getMailConfig(): array
 {
     global $ONFIRE_DB_CFG;
 
-    $toEmail = trim($toEmail);
-    if ($toEmail === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
-        return false;
+    $defaults = [
+        'enabled' => true,
+        'smtpHost' => trim((string)(getenv('ONFIRE_SMTP_HOST') ?: ($ONFIRE_DB_CFG['smtp_host'] ?? ''))),
+        'smtpPort' => (int)(getenv('ONFIRE_SMTP_PORT') ?: ($ONFIRE_DB_CFG['smtp_port'] ?? 465)),
+        'smtpUser' => trim((string)(getenv('ONFIRE_SMTP_USER') ?: ($ONFIRE_DB_CFG['smtp_user'] ?? ''))),
+        'smtpPass' => (string)(getenv('ONFIRE_SMTP_PASS') ?: ($ONFIRE_DB_CFG['smtp_pass'] ?? '')),
+        'fromEmail' => trim((string)(getenv('ONFIRE_MAIL_FROM') ?: ($ONFIRE_DB_CFG['mail_from'] ?? 'soporte@onfireprotect.com'))),
+        'fromName' => trim((string)($ONFIRE_DB_CFG['mail_from_name'] ?? 'OnFire Protect Ecuador')),
+        'updatedAt' => null
+    ];
+
+    $path = mailConfigPath();
+    if (file_exists($path)) {
+        $loaded = require $path;
+        if (is_array($loaded)) {
+            $merged = array_merge($defaults, $loaded);
+            if (empty($merged['fromEmail']) && !empty($merged['smtpUser'])) {
+                $merged['fromEmail'] = $merged['smtpUser'];
+            }
+            return $merged;
+        }
     }
 
-    $fromEmail = (string)($ONFIRE_DB_CFG['mail_from'] ?? getenv('ONFIRE_MAIL_FROM') ?: 'soporte@onfireprotect.com');
-    $fromName = (string)($ONFIRE_DB_CFG['mail_from_name'] ?? 'OnFire Protect Ecuador');
+    return $defaults;
+}
 
-    $smtpHost = trim((string)($ONFIRE_DB_CFG['smtp_host'] ?? getenv('ONFIRE_SMTP_HOST') ?: ''));
-    $smtpPort = (int)($ONFIRE_DB_CFG['smtp_port'] ?? getenv('ONFIRE_SMTP_PORT') ?: 465);
-    $smtpUser = trim((string)($ONFIRE_DB_CFG['smtp_user'] ?? getenv('ONFIRE_SMTP_USER') ?: ''));
-    $smtpPass = (string)($ONFIRE_DB_CFG['smtp_pass'] ?? getenv('ONFIRE_SMTP_PASS') ?: '');
+function saveMailConfig(array $cfg): bool
+{
+    $current = getMailConfig();
+    $merged = array_merge($current, $cfg);
+    $dir = dirname(mailConfigPath());
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $content = "<?php\n/**\n * Configuración privada SMTP OnFire (no subir a Git).\n */\n\nreturn " . var_export($merged, true) . ";\n";
+    return file_put_contents(mailConfigPath(), $content, LOCK_EX) !== false;
+}
 
-    if ($smtpHost !== '' && $smtpUser !== '' && $smtpPass !== '') {
-        if (onfireSmtpSend($smtpHost, $smtpPort, $smtpUser, $smtpPass, $fromEmail, $fromName, $toEmail, $toName, $subject, $htmlBody)) {
-            return true;
-        }
+function onfireSendHtmlMailWithResult(string $toEmail, string $toName, string $subject, string $htmlBody): array
+{
+    $toEmail = trim($toEmail);
+    if ($toEmail === '' || !filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        return ['ok' => false, 'via' => 'none', 'error' => 'Correo destinatario inválido.', 'latencyMs' => 0];
+    }
+
+    $cfg = getMailConfig();
+    $smtpHost = trim((string)($cfg['smtpHost'] ?? ''));
+    $smtpPort = (int)($cfg['smtpPort'] ?? 465);
+    $smtpUser = trim((string)($cfg['smtpUser'] ?? ''));
+    $smtpPass = (string)($cfg['smtpPass'] ?? '');
+    $fromEmail = trim((string)($cfg['fromEmail'] ?? ($smtpUser ?: 'soporte@onfireprotect.com')));
+    $fromName = trim((string)($cfg['fromName'] ?? 'OnFire Protect Ecuador'));
+
+    if (!empty($cfg['enabled']) && $smtpHost !== '' && $smtpUser !== '' && $smtpPass !== '') {
+        return onfireSmtpSendDetailed($smtpHost, $smtpPort, $smtpUser, $smtpPass, $fromEmail, $fromName, $toEmail, $toName, $subject, $htmlBody);
     }
 
     $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
@@ -40,14 +83,28 @@ function onfireSendHtmlMail(string $toEmail, string $toName, string $subject, st
         'X-Mailer: PHP/' . phpversion()
     ]);
 
+    $t0 = microtime(true);
+    $ok = false;
     try {
-        return @mail($toEmail, $encodedSubject, $htmlBody, $headers);
+        $ok = @mail($toEmail, $encodedSubject, $htmlBody, $headers);
     } catch (Throwable $e) {
-        return false;
+        $ok = false;
     }
+    return [
+        'ok' => $ok,
+        'via' => 'mail()',
+        'error' => $ok ? '' : 'SMTP no configurado y mail() nativo rechazó o no pudo entregar el envío.',
+        'latencyMs' => (int)round((microtime(true) - $t0) * 1000)
+    ];
 }
 
-function onfireSmtpSend(
+function onfireSendHtmlMail(string $toEmail, string $toName, string $subject, string $htmlBody): bool
+{
+    $res = onfireSendHtmlMailWithResult($toEmail, $toName, $subject, $htmlBody);
+    return !empty($res['ok']);
+}
+
+function onfireSmtpSendDetailed(
     string $host,
     int $port,
     string $user,
@@ -58,70 +115,119 @@ function onfireSmtpSend(
     string $toName,
     string $subject,
     string $htmlBody
-): bool {
+): array {
+    $t0 = microtime(true);
+    $ms = static fn () => (int)round((microtime(true) - $t0) * 1000);
+
     try {
         $scheme = $port === 465 ? 'ssl://' : '';
-        $sock = @stream_socket_client($scheme . $host . ':' . $port, $errno, $errstr, 8);
+        $sock = @stream_socket_client($scheme . $host . ':' . $port, $errno, $errstr, 10);
         if (!$sock) {
-            return false;
+            return ['ok' => false, 'via' => 'smtp', 'error' => "No se pudo conectar a {$host}:{$port} ({$errstr})", 'latencyMs' => $ms()];
         }
-        stream_set_timeout($sock, 8);
+        stream_set_timeout($sock, 10);
 
         $read = static function () use ($sock): string {
             $out = '';
             while ($line = fgets($sock, 515)) {
                 $out .= $line;
-                if (isset($line[3]) && $line[3] === ' ') {
+                if (strlen($line) < 4 || $line[3] === ' ') {
                     break;
                 }
             }
             return $out;
         };
-        $cmd = static function (string $c, string $expectPrefix) use ($sock, $read): bool {
+        $cmd = static function (string $c, string $expectPrefix) use ($sock, $read): array {
             fwrite($sock, $c . "\r\n");
             $resp = $read();
-            return str_starts_with($resp, $expectPrefix);
+            return [str_starts_with($resp, $expectPrefix), trim($resp)];
         };
 
-        if (!str_starts_with($read(), '220')) {
+        $banner = trim($read());
+        if (!str_starts_with($banner, '220')) {
             fclose($sock);
-            return false;
+            return ['ok' => false, 'via' => 'smtp', 'error' => "Saludo SMTP inesperado: {$banner}", 'latencyMs' => $ms()];
         }
-        if (!$cmd('EHLO onfireprotect.com', '250')) {
+        [$ok, $resp] = $cmd('EHLO onfireprotect.com', '250');
+        if (!$ok) {
             fclose($sock);
-            return false;
+            return ['ok' => false, 'via' => 'smtp', 'error' => "EHLO rechazado: {$resp}", 'latencyMs' => $ms()];
         }
         if ($port === 587) {
-            if (!$cmd('STARTTLS', '220') || !@stream_socket_enable_crypto($sock, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
+            [$tlsOk, $tlsResp] = $cmd('STARTTLS', '220');
+            if (!$tlsOk || !@stream_socket_enable_crypto($sock, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
                 fclose($sock);
-                return false;
+                return ['ok' => false, 'via' => 'smtp', 'error' => "Fallo STARTTLS: {$tlsResp}", 'latencyMs' => $ms()];
             }
-            if (!$cmd('EHLO onfireprotect.com', '250')) {
+            [$ehloOk, $ehloResp] = $cmd('EHLO onfireprotect.com', '250');
+            if (!$ehloOk) {
                 fclose($sock);
-                return false;
+                return ['ok' => false, 'via' => 'smtp', 'error' => "EHLO post-TLS falló: {$ehloResp}", 'latencyMs' => $ms()];
             }
-        }
-        if (!$cmd('AUTH LOGIN', '334') || !$cmd(base64_encode($user), '334') || !$cmd(base64_encode($pass), '235')) {
-            fclose($sock);
-            return false;
-        }
-        if (!$cmd("MAIL FROM:<{$fromEmail}>", '250') || !$cmd("RCPT TO:<{$toEmail}>", '250') || !$cmd('DATA', '354')) {
-            fclose($sock);
-            return false;
         }
 
-        $msg = "From: =?UTF-8?B?" . base64_encode($fromName) . "?= <{$fromEmail}>\r\n"
+        [$a1] = $cmd('AUTH LOGIN', '334');
+        $authOk = false;
+        $authResp = '';
+        if ($a1) {
+            [$uOk, $uResp] = $cmd(base64_encode($user), '334');
+            if ($uOk) {
+                [$pOk, $pResp] = $cmd(base64_encode($pass), '235');
+                $authOk = $pOk;
+                $authResp = $pResp;
+            } else {
+                $authResp = $uResp;
+            }
+        } else {
+            $plainToken = base64_encode("\0" . $user . "\0" . $pass);
+            [$authOk, $authResp] = $cmd("AUTH PLAIN {$plainToken}", '235');
+        }
+        if (!$authOk) {
+            fclose($sock);
+            return ['ok' => false, 'via' => 'smtp', 'error' => "Autenticación SMTP fallida (revisa correo/contraseña): {$authResp}", 'latencyMs' => $ms()];
+        }
+
+        $envelopeFrom = filter_var($fromEmail, FILTER_VALIDATE_EMAIL) ? $fromEmail : $user;
+        [$mOk, $mResp] = $cmd("MAIL FROM:<{$envelopeFrom}>", '250');
+        if (!$mOk) {
+            fclose($sock);
+            return ['ok' => false, 'via' => 'smtp', 'error' => "MAIL FROM rechazado: {$mResp}", 'latencyMs' => $ms()];
+        }
+        [$rOk, $rResp] = $cmd("RCPT TO:<{$toEmail}>", '250');
+        if (!$rOk) {
+            fclose($sock);
+            return ['ok' => false, 'via' => 'smtp', 'error' => "RCPT TO rechazado: {$rResp}", 'latencyMs' => $ms()];
+        }
+        [$dOk, $dResp] = $cmd('DATA', '354');
+        if (!$dOk) {
+            fclose($sock);
+            return ['ok' => false, 'via' => 'smtp', 'error' => "DATA rechazado: {$dResp}", 'latencyMs' => $ms()];
+        }
+
+        $normalizedBody = str_replace(["\r\n", "\r"], "\n", $htmlBody);
+        $normalizedBody = preg_replace('/^\./m', '..', $normalizedBody);
+        $normalizedBody = str_replace("\n", "\r\n", (string)$normalizedBody);
+
+        $msg = "From: =?UTF-8?B?" . base64_encode($fromName) . "?= <{$envelopeFrom}>\r\n"
              . "To: =?UTF-8?B?" . base64_encode($toName ?: $toEmail) . "?= <{$toEmail}>\r\n"
+             . "Reply-To: {$envelopeFrom}\r\n"
              . "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n"
+             . "Date: " . date('r') . "\r\n"
+             . "Message-ID: <" . bin2hex(random_bytes(8)) . "@onfireprotect.com>\r\n"
              . "MIME-Version: 1.0\r\n"
              . "Content-Type: text/html; charset=UTF-8\r\n\r\n"
-             . $htmlBody . "\r\n.";
-        $sent = $cmd($msg, '250');
+             . $normalizedBody . "\r\n.";
+        [$sOk, $sResp] = $cmd($msg, '250');
         $cmd('QUIT', '221');
         fclose($sock);
-        return $sent;
+        return [
+            'ok' => $sOk,
+            'via' => 'smtp',
+            'error' => $sOk ? '' : "Servidor SMTP no aceptó el mensaje: {$sResp}",
+            'latencyMs' => $ms()
+        ];
     } catch (Throwable $e) {
-        return false;
+        return ['ok' => false, 'via' => 'smtp', 'error' => $e->getMessage(), 'latencyMs' => $ms()];
     }
 }
 
@@ -143,15 +249,22 @@ function onfireWrapEmailTemplate(string $title, string $bodyHtml): string
          . '</div></div></div>';
 }
 
-function onfireSendResetEmail(string $email, string $name, string $resetUrl): bool
+function onfireSendResetEmailWithResult(string $email, string $name, string $resetUrl): array
 {
     $safeName = htmlspecialchars($name ?: 'Cliente', ENT_QUOTES, 'UTF-8');
     $safeUrl = htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8');
     $body = "<p>Hola <strong>{$safeName}</strong>,</p>"
           . "<p>Recibimos una solicitud para restablecer la contraseña de tu cuenta en OnFire Protect.</p>"
           . "<p style=\"margin:20px 0;\"><a href=\"{$safeUrl}\" style=\"display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px;\">Restablecer mi contraseña</a></p>"
-          . "<p style=\"font-size:12px;color:#4b5563;\">Este enlace expira en <strong>30 minutos</strong> y es de un solo uso. Si no solicitaste este cambio, puedes ignorar este correo con seguridad.</p>";
-    return onfireSendHtmlMail($email, $name, 'Restablecer contraseña — OnFire Protect', onfireWrapEmailTemplate('Restablecer contraseña', $body));
+          . "<p style=\"font-size:12px;color:#4b5563;\">Si el botón no abre, copia y pega este enlace:<br><span style=\"word-break:break-all;color:#dc2626;\">{$safeUrl}</span></p>"
+          . "<p style=\"font-size:12px;color:#4b5563;\">Este enlace expira en <strong>30 minutos</strong> y es de un solo uso.</p>";
+    return onfireSendHtmlMailWithResult($email, $name, 'Restablecer contraseña — OnFire Protect', onfireWrapEmailTemplate('Restablecer contraseña', $body));
+}
+
+function onfireSendResetEmail(string $email, string $name, string $resetUrl): bool
+{
+    $res = onfireSendResetEmailWithResult($email, $name, $resetUrl);
+    return !empty($res['ok']);
 }
 
 function onfireSendOrderConfirmationEmail(array $order): void

@@ -398,8 +398,12 @@ if ($action === 'forgot_password') {
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'https';
         $host = (string)($_SERVER['HTTP_HOST'] ?? 'onfireprotect.com');
         $resetUrl = "{$scheme}://{$host}/#/login?reset_token={$rawToken}&email=" . urlencode($email);
-        onfireSendResetEmail($email, (string)$found['name'], $resetUrl);
-        logActivity($pdo, 'Envió enlace de restablecimiento a ' . $email, (string)$found['name']);
+        $mailRes = onfireSendResetEmailWithResult($email, (string)$found['name'], $resetUrl);
+        if (!empty($mailRes['ok'])) {
+            logActivity($pdo, "Envió enlace de restablecimiento a {$email} vía {$mailRes['via']}", (string)$found['name']);
+        } else {
+            logActivity($pdo, "Error enviando recuperación a {$email}: " . ($mailRes['error'] ?? 'fallo de envío'), (string)$found['name']);
+        }
     }
 
     jsonResponse([
