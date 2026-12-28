@@ -82,6 +82,17 @@ if (is_array($siteConfig)) {
             $siteConfig['home']['hero']['normativeBadge'] = 'NFPA 72, 2001 y 101 · EN 54';
             $cfgChanged = true;
         }
+        $legacyHeroMap = [
+            'assets/images/prod-dod-220.svg' => 'assets/images/products/detnov-dod-220.jpg',
+            'assets/images/prod-cad-150-mini.svg' => 'assets/images/products/detnov-cad-150-mini.jpg',
+            'assets/images/prod-dspa-5-1.svg' => 'assets/images/products/dspa-5-1.png',
+            'assets/images/prod-sgd-010.svg' => 'assets/images/products/detnov-sfd-230.jpg',
+        ];
+        $curHeroImg = (string)($siteConfig['home']['hero']['image'] ?? '');
+        if ($curHeroImg === '' || isset($legacyHeroMap[$curHeroImg])) {
+            $siteConfig['home']['hero']['image'] = $legacyHeroMap[$curHeroImg] ?? 'assets/images/products/detnov-dod-220.jpg';
+            $cfgChanged = true;
+        }
     }
     if (!isset($siteConfig['maintenance']) || !is_array($siteConfig['maintenance'])) {
         $siteConfig['maintenance'] = [
@@ -112,8 +123,8 @@ $flagshipQuoteProducts = [
         'quote',
         null,
         0,
-        'assets/images/brands/bosch.png',
-        json_encode(['assets/images/brands/bosch.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        'assets/images/products/bosch-avenar-panel.jpg',
+        json_encode(['assets/images/products/bosch-avenar-panel.jpg', 'assets/images/products/bosch-avenar-kit.jpg'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         '#fichatecnica-bosch-avenar',
         'Central modular de alta escalabilidad con topología LSN improved, gestión RPS y servicios en la nube.',
         'La familia Bosch AVENAR 2000 y 8000 ofrece arquitectura modular para proyectos comerciales, hospitalarios e industriales críticos.',
@@ -135,8 +146,8 @@ $flagshipQuoteProducts = [
         'quote',
         null,
         0,
-        'assets/images/brands/jadebird.png',
-        json_encode(['assets/images/brands/jadebird.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        'assets/images/products/jade-bird-2loop.webp',
+        json_encode(['assets/images/products/jade-bird-2loop.webp'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         '#fichatecnica-jade-bird',
         'Solución integral de detección direccionable con distribución directa de fábrica en Ecuador.',
         'Centrales direccionables, detectores, módulos y sirenas Jade Bird con respaldo directo de vendedor oficial en Ecuador.',
@@ -158,8 +169,8 @@ $flagshipQuoteProducts = [
         'quote',
         null,
         0,
-        'assets/images/brands/securiton.png',
-        json_encode(['assets/images/brands/securiton.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        'assets/images/products/securiton-asd-535.png',
+        json_encode(['assets/images/products/securiton-asd-535.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         '#fichatecnica-securiton-asd',
         'Detección de humo por muestreo activo de aire para centros de datos, cámaras frías y naves altas.',
         'Sistemas de aspiración Securiton ASD para detección temprana antes de que el humo sea visible.',
@@ -181,8 +192,8 @@ $flagshipQuoteProducts = [
         'quote',
         null,
         0,
-        'assets/images/brands/chemori.png',
-        json_encode(['assets/images/brands/chemori.png'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        'assets/images/products/chemori-fm200.webp',
+        json_encode(['assets/images/products/chemori-fm200.webp'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         '#fichatecnica-agente-limpio',
         'Ingeniería y suministro de sistemas automáticos con agente limpio FM-200, FK 5-1-12 y CO₂.',
         'Sistemas automáticos bajo NFPA 2001 para extinguir incendios en segundos sin dejar residuos en equipamiento crítico.',
@@ -225,6 +236,79 @@ $insProdStmt = $pdo->prepare(
 );
 foreach ($flagshipQuoteProducts as $fp) {
     $insProdStmt->execute($fp);
+}
+
+// 2b. Migrar productos existentes que aún usen ilustraciones SVG o logos de marca genéricos hacia fotos reales de producto
+$realProductImageMap = [
+    'detnov-dod-220' => [
+        'thumb' => 'assets/images/products/detnov-dod-220.jpg',
+        'gallery' => ['assets/images/products/detnov-dod-220.jpg'],
+    ],
+    'detnov-cad-150-1-mini' => [
+        'thumb' => 'assets/images/products/detnov-cad-150-mini.jpg',
+        'gallery' => ['assets/images/products/detnov-cad-150-mini.jpg'],
+    ],
+    'detnov-cad-150-2' => [
+        'thumb' => 'assets/images/products/detnov-cad-150-2.jpg',
+        'gallery' => ['assets/images/products/detnov-cad-150-2.jpg'],
+    ],
+    'detnov-pcd-100' => [
+        'thumb' => 'assets/images/products/detnov-pcd-100.jpg',
+        'gallery' => ['assets/images/products/detnov-pcd-100.jpg'],
+    ],
+    'detnov-sgd-010' => [
+        'thumb' => 'assets/images/products/detnov-sfd-230.jpg',
+        'gallery' => ['assets/images/products/detnov-sfd-230.jpg', 'assets/images/products/detnov-scd-210.jpg'],
+    ],
+    'dspa-5-1' => [
+        'thumb' => 'assets/images/products/dspa-5-1.png',
+        'gallery' => ['assets/images/products/dspa-5-1.png'],
+    ],
+    'dspa-11-1' => [
+        'thumb' => 'assets/images/products/dspa-11-1.jpg',
+        'gallery' => ['assets/images/products/dspa-11-1.jpg'],
+    ],
+    'detnov-mad-401' => [
+        'thumb' => 'assets/images/products/detnov-mad-401.jpg',
+        'gallery' => ['assets/images/products/detnov-mad-401.jpg'],
+    ],
+    'detnov-dtd-210' => [
+        'thumb' => 'assets/images/products/detnov-dtd-210.jpg',
+        'gallery' => ['assets/images/products/detnov-dtd-210.jpg'],
+    ],
+    'detnov-mad-450' => [
+        'thumb' => 'assets/images/products/detnov-scd-600-wvs-r.png',
+        'gallery' => ['assets/images/products/detnov-scd-600-wvs-r.png', 'assets/images/products/detnov-mad-600-cs.png'],
+    ],
+    'bosch-avenar-2000' => [
+        'thumb' => 'assets/images/products/bosch-avenar-panel.jpg',
+        'gallery' => ['assets/images/products/bosch-avenar-panel.jpg', 'assets/images/products/bosch-avenar-kit.jpg'],
+    ],
+    'jade-bird-jbf-control' => [
+        'thumb' => 'assets/images/products/jade-bird-2loop.webp',
+        'gallery' => ['assets/images/products/jade-bird-2loop.webp'],
+    ],
+    'securiton-asd-535' => [
+        'thumb' => 'assets/images/products/securiton-asd-535.png',
+        'gallery' => ['assets/images/products/securiton-asd-535.png'],
+    ],
+    'chemori-agente-limpio-fm200' => [
+        'thumb' => 'assets/images/products/chemori-fm200.webp',
+        'gallery' => ['assets/images/products/chemori-fm200.webp'],
+    ],
+];
+$updProdImgStmt = $pdo->prepare(
+    "UPDATE products
+     SET thumbnail = ?, gallery_json = ?
+     WHERE id = ?
+       AND (thumbnail LIKE 'assets/images/prod-%.svg' OR thumbnail LIKE 'assets/images/brands/%.png' OR thumbnail = '')"
+);
+foreach ($realProductImageMap as $pid => $imgCfg) {
+    $updProdImgStmt->execute([
+        $imgCfg['thumb'],
+        json_encode($imgCfg['gallery'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        $pid
+    ]);
 }
 
 $prodStmt = $pdo->query('SELECT * FROM products ORDER BY featured DESC, created_at DESC');

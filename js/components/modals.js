@@ -177,7 +177,7 @@ export const modals = {
     // Rasterizar logo OnFire e imagen del equipo en paralelo
     const [logoImg, prodImg] = await Promise.all([
       this.rasterizeImageForPdf('assets/images/logo-emblem.png', 160, 160, '#ffffff', 'logo'),
-      this.rasterizeImageForPdf(product.thumbnail || 'assets/images/prod-dod-220.svg', 340, 260, '#f4f5f7', 'none')
+      this.rasterizeImageForPdf(product.thumbnail || 'assets/images/products/detnov-dod-220.jpg', 340, 260, '#f4f5f7', 'none')
     ]);
 
     const pagesCmds = [];
@@ -572,7 +572,7 @@ export const modals = {
 
           <div class="print-hero-row grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div class="md:col-span-1 flex justify-center bg-[#f4f5f7] p-6 rounded-xl border border-neutral-200">
-              <img src="${store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(product.name)}" class="max-h-40 w-auto object-contain" />
+              <img src="${store.safeUrl(product.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(product.name)}" class="max-h-40 w-auto object-contain" />
             </div>
             <div class="md:col-span-2 space-y-2.5">
               <div class="flex items-center gap-2 text-xs">
@@ -980,7 +980,7 @@ export const modals = {
           ` : items.map(item => `
             <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
               <div class="w-16 h-16 rounded-xl bg-[#f4f5f7] p-1.5 flex items-center justify-center flex-shrink-0">
-                <img src="${store.safeUrl(item.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(item.name)}" class="w-full h-full object-contain" />
+                <img src="${store.safeUrl(item.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(item.name)}" class="w-full h-full object-contain" />
               </div>
               <div class="flex-1 min-w-0">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">${store.escapeHtml(item.brand)}</span>
@@ -1148,7 +1148,7 @@ export const modals = {
           <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Productos (${matchedProducts.length})</div>
           ${matchedProducts.map(p => `
             <a href="#/producto/${store.escapeHtml(p.id)}" class="quick-search-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#f8fafc] transition-colors">
-              <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(p.name)}" class="w-10 h-10 object-contain p-1 rounded-lg bg-[#f4f5f7] border border-neutral-200" />
+              <img src="${store.safeUrl(p.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(p.name)}" class="w-10 h-10 object-contain p-1 rounded-lg bg-[#f4f5f7] border border-neutral-200" />
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] font-bold text-red-600">${store.escapeHtml(p.brand)}</span>
@@ -1278,7 +1278,7 @@ export const modals = {
                           <button type="button" class="cmp-remove-btn text-[10px] font-semibold text-neutral-400 hover:text-red-600 cursor-pointer" data-cmp-id="${p.id}">Quitar ✕</button>
                         </div>
                         <div class="h-24 flex items-center justify-center bg-white rounded-lg p-2">
-                          <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(p.name)}" class="max-h-20 w-auto object-contain" />
+                          <img src="${store.safeUrl(p.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(p.name)}" class="max-h-20 w-auto object-contain" />
                         </div>
                         <a href="#/producto/${p.id}" class="cmp-link font-extrabold text-sm text-neutral-900 hover:text-red-600 block leading-snug">${store.escapeHtml(p.name)}</a>
                       </div>

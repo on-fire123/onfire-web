@@ -24,7 +24,7 @@ export const productDetailView = {
       .filter(p => p.id !== product.id && (p.category === product.category || p.brand === product.brand))
       .slice(0, 4);
 
-    const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : [product.thumbnail || 'assets/images/prod-dod-220.svg'];
+    const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : [product.thumbnail || 'assets/images/products/detnov-dod-220.jpg'];
     const features = product.features || [];
     const applications = product.applications || [];
     const specifications = product.specifications || [];
@@ -48,7 +48,7 @@ export const productDetailView = {
     const safeName = store.escapeHtml(product.name);
     const safeBrand = store.escapeHtml(product.brand);
     const safeCat = store.escapeHtml(product.categoryName || product.category);
-    const safeThumb = store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg');
+    const safeThumb = store.safeUrl(product.thumbnail, 'assets/images/products/detnov-dod-220.jpg');
 
     return `
       <div>
@@ -75,7 +75,7 @@ export const productDetailView = {
               <!-- Left Column: Visual Gallery (6 cols) -->
               <div class="lg:col-span-6 space-y-3.5">
                 <div class="rounded-3xl bg-[#f4f5f7] border border-neutral-200/70 p-6 sm:p-10 flex items-center justify-center min-h-[280px] sm:min-h-[360px]">
-                  <img id="main-product-img" src="${safeThumb}" alt="${safeName}" class="max-h-60 sm:max-h-72 w-auto object-contain drop-shadow-xl transition-all duration-300" />
+                  <img id="main-product-img" src="${safeThumb}" alt="${safeName}" class="max-h-60 sm:max-h-72 w-auto object-contain mix-blend-multiply transition-all duration-300" />
                 </div>
 
                 ${gallery.length > 1 ? `
@@ -332,7 +332,7 @@ export const productDetailView = {
                   <div class="group rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 p-4 flex flex-col justify-between transition-all hover:shadow-md">
                     <div>
                       <a href="#/producto/${r.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 mb-3 flex items-center justify-center">
-                        <img src="${store.safeUrl(r.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(r.name)}" class="h-24 w-auto object-contain group-hover:scale-105 transition-transform" />
+                        <img src="${store.safeUrl(r.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(r.name)}" class="h-24 w-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform" />
                       </a>
                       <span class="text-xs text-neutral-500 font-medium block">${store.escapeHtml(r.brand)}</span>
                       <h4 class="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors line-clamp-2 mt-0.5">

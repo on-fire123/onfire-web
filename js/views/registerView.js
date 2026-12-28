@@ -176,7 +176,7 @@ export const registerView = {
             </div>
 
             <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 flex items-center gap-3">
-              <img src="assets/images/prod-cad-150-mini.svg" alt="Central Detnov" class="w-14 h-14 object-contain" />
+              <img src="assets/images/products/detnov-cad-150-mini.jpg" alt="Central Detnov" class="w-14 h-14 object-contain" />
               <div class="text-xs">
                 <span class="font-bold text-neutral-900 block">Atención en Guayaquil y todo Ecuador</span>
                 <span class="text-neutral-500 text-[11px]">Soporte directo con especialistas certificados.</span>

@@ -163,11 +163,9 @@ const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: true,
-      thumbnail: "assets/images/prod-dod-220.svg",
+      thumbnail: "assets/images/products/detnov-dod-220.jpg",
       gallery: [
-        "assets/images/prod-dod-220.svg",
-        "assets/images/prod-dod-220-side.svg",
-        "assets/images/prod-dod-220-base.svg"
+        "assets/images/products/detnov-dod-220.jpg"
       ],
       shortDescription: "Sensor óptico de humo con doble verificación algorítmica y aislador de cortocircuito integrado.",
       description: "El detector direccionable Detnov DOD-220 incorpora una cámara de análisis óptico optimizada que detecta partículas visibles de combustión con máxima inmunidad a falsas alarmas. Su diseño de bajo perfil facilita una integración arquitectónica limpia en oficinas corporativas, áreas comerciales e instalaciones institucionales.",
@@ -211,10 +209,9 @@ const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: true,
-      thumbnail: "assets/images/prod-cad-150-mini.svg",
+      thumbnail: "assets/images/products/detnov-cad-150-mini.jpg",
       gallery: [
-        "assets/images/prod-cad-150-mini.svg",
-        "assets/images/prod-cad-150-open.svg"
+        "assets/images/products/detnov-cad-150-mini.jpg"
       ],
       shortDescription: "Central compacta direccionable para hasta 100/250 elementos con pantalla LCD y memoria histórica.",
       description: "La central CAD-150-1-MINI de Detnov concentra todas las prestaciones de un sistema analógico direccionable en un formato compacto y elegante. Ideal para proyectos pequeños y medianos que demandan supervisión punto a punto sin la complejidad de armarios de gran tamaño.",
@@ -257,10 +254,9 @@ const ONFIRE_DATA = {
       inStock: false,
       badge: "Precio bajo cotización",
       featured: true,
-      thumbnail: "assets/images/prod-cad-150-2.svg",
+      thumbnail: "assets/images/products/detnov-cad-150-2.jpg",
       gallery: [
-        "assets/images/prod-cad-150-2.svg",
-        "assets/images/prod-cad-150-2-inside.svg"
+        "assets/images/products/detnov-cad-150-2.jpg"
       ],
       shortDescription: "Panel modular de 2 bucles analógicos con capacidad de hasta 500 direcciones para proyectos integrales.",
       description: "Diseñada para instalaciones corporativas e industriales con múltiples zonas de riesgo, la CAD-150-2 gestiona hasta 500 elementos de detección, sirenas y módulos de control. Su configuración se adapta a la topología de cableado y los requerimientos de ingeniería de cada proyecto.",
@@ -301,10 +297,9 @@ const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: false,
-      thumbnail: "assets/images/prod-pcd-100.svg",
+      thumbnail: "assets/images/products/detnov-pcd-100.jpg",
       gallery: [
-        "assets/images/prod-pcd-100.svg",
-        "assets/images/prod-pcd-100-key.svg"
+        "assets/images/products/detnov-pcd-100.jpg"
       ],
       shortDescription: "Pulsador convencional rearmable con llave de desbloqueo y tapa de protección abatible.",
       description: "El pulsador PCD-100 permite la activación manual inmediata de las alarmas de incendio en caso de conato visible. Su sistema de membrana plástica flexible rearmable mediante llave evita el reemplazo de cristales rotos y el riesgo de cortes durante pruebas o evacuaciones.",
@@ -345,10 +340,10 @@ const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: true,
-      thumbnail: "assets/images/prod-sgd-010.svg",
+      thumbnail: "assets/images/products/detnov-sfd-230.jpg",
       gallery: [
-        "assets/images/prod-sgd-010.svg",
-        "assets/images/prod-sgd-010-angle.svg"
+        "assets/images/products/detnov-sfd-230.jpg",
+        "assets/images/products/detnov-scd-210.jpg"
       ],
       shortDescription: "Dispositivo de aviso sonoro y óptico de alta potencia (102 dB) para señalización de evacuación.",
       description: "La sirena SGD-010 combina un zumbador piezoeléctrico de alta presión acústica con un destellador LED rojo de alta visibilidad. Diseñada para advertir tanto acústica como visualmente en ambientes de alta afluencia o con presencia de ruido ambiental.",
@@ -389,10 +384,9 @@ const ONFIRE_DATA = {
       inStock: false,
       badge: "Precio bajo cotización",
       featured: true,
-      thumbnail: "assets/images/prod-dspa-5-1.svg",
+      thumbnail: "assets/images/products/dspa-5-1.png",
       gallery: [
-        "assets/images/prod-dspa-5-1.svg",
-        "assets/images/prod-dspa-5-1-use.svg"
+        "assets/images/products/dspa-5-1.png"
       ],
       shortDescription: "Dispositivo portátil de primera respuesta para abatimiento rápido de incendios en recintos de hasta 110 m³.",
       description: "El DSPA 5-1 es una herramienta portátil diseñada para que brigadas de emergencia y personal de primera respuesta puedan extinguir o abatir rápidamente fuegos en desarrollo sin ingresar a la zona de riesgo térmico. No presurizado, ecológico y seguro para equipos electrónicos.",
@@ -434,10 +428,9 @@ const ONFIRE_DATA = {
       inStock: false,
       badge: "Precio bajo cotización",
       featured: true,
-      thumbnail: "assets/images/prod-dspa-11-1.svg",
+      thumbnail: "assets/images/products/dspa-11-1.jpg",
       gallery: [
-        "assets/images/prod-dspa-11-1.svg",
-        "assets/images/prod-dspa-11-1-panel.svg"
+        "assets/images/products/dspa-11-1.jpg"
       ],
       shortDescription: "Generador ultradelgado de 22 mm para supresión focalizada dentro de tableros eléctricos y racks.",
       description: "El DSPA 11-1 está diseñado para ser instalado directamente en el interior de tableros eléctricos, armarios de automatización y racks de telecomunicaciones. Su factor de forma plano permite proteger el origen del riesgo sin ocupar espacio útil y sin necesidad de red de tuberías.",
@@ -479,9 +472,9 @@ const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: false,
-      thumbnail: "assets/images/prod-mad-401.svg",
+      thumbnail: "assets/images/products/detnov-mad-401.jpg",
       gallery: [
-        "assets/images/prod-mad-401.svg"
+        "assets/images/products/detnov-mad-401.jpg"
       ],
       shortDescription: "Módulo de lazo para supervisar contactos libres de potencial externos con aislador de cortocircuito.",
       description: "El módulo MAD-401 supervisa el estado de elementos externos como llaves de corte de rociadores, presostatos de bombas contra incendios, detectores de flujo y puertas cortafuego, comunicando su estado con precisión a la central analógica.",
@@ -519,9 +512,9 @@ const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: false,
-      thumbnail: "assets/images/prod-dtd-210.svg",
+      thumbnail: "assets/images/products/detnov-dtd-210.jpg",
       gallery: [
-        "assets/images/prod-dtd-210.svg"
+        "assets/images/products/detnov-dtd-210.jpg"
       ],
       shortDescription: "Sensor térmico con respuesta combinada por incremento brusco y umbral térmico estático de 58°C.",
       description: "El DTD-210 está optimizado para ambientes donde la presencia de vapor, humo de cocción o polvo impediría el uso de detectores ópticos convencionales. Su termistor de precisión evalúa constantemente la velocidad de incremento térmico.",
@@ -559,9 +552,10 @@ const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: false,
-      thumbnail: "assets/images/prod-mad-450.svg",
+      thumbnail: "assets/images/products/detnov-scd-600-wvs-r.png",
       gallery: [
-        "assets/images/prod-mad-450.svg"
+        "assets/images/products/detnov-scd-600-wvs-r.png",
+        "assets/images/products/detnov-mad-600-cs.png"
       ],
       shortDescription: "Sirena y destellador de lazo direccionable sin requerir cableado auxiliar de potencia.",
       description: "El dispositivo MAD-450 se conecta y alimenta directamente del lazo analógico de Detnov, reduciendo de manera drástica el tendido de tuberías y cables en proyectos comerciales. Permite sincronización de tonos y patrones de destello.",
@@ -599,9 +593,10 @@ const ONFIRE_DATA = {
       inStock: false,
       badge: "Certificación Oficial Bosch",
       featured: true,
-      thumbnail: "assets/images/brands/bosch.png",
+      thumbnail: "assets/images/products/bosch-avenar-panel.jpg",
       gallery: [
-        "assets/images/brands/bosch.png"
+        "assets/images/products/bosch-avenar-panel.jpg",
+        "assets/images/products/bosch-avenar-kit.jpg"
       ],
       shortDescription: "Central modular de alta escalabilidad con topología LSN improved, gestión RPS y servicios en la nube.",
       description: "La familia Bosch AVENAR 2000 y 8000 ofrece arquitectura modular para proyectos comerciales, hospitalarios e industriales críticos. Como centro de capacitación y certificadores autorizados Bosch en Ecuador, brindamos suministro, programación RPS y puesta en marcha.",
@@ -640,9 +635,9 @@ const ONFIRE_DATA = {
       inStock: false,
       badge: "Distribuidor Oficial",
       featured: true,
-      thumbnail: "assets/images/brands/jadebird.png",
+      thumbnail: "assets/images/products/jade-bird-2loop.webp",
       gallery: [
-        "assets/images/brands/jadebird.png"
+        "assets/images/products/jade-bird-2loop.webp"
       ],
       shortDescription: "Solución integral de detección direccionable con distribución directa de fábrica en Ecuador.",
       description: "Como vendedor oficial y distribuidor directo de fábrica de Jade Bird en Ecuador, suministramos centrales direccionables, detectores ópticos/térmicos, módulos de lazo y sirenas certificados para proyectos comerciales e industriales.",
@@ -680,9 +675,9 @@ const ONFIRE_DATA = {
       inStock: false,
       badge: "Detección Temprana",
       featured: false,
-      thumbnail: "assets/images/brands/securiton.png",
+      thumbnail: "assets/images/products/securiton-asd-535.png",
       gallery: [
-        "assets/images/brands/securiton.png"
+        "assets/images/products/securiton-asd-535.png"
       ],
       shortDescription: "Detección de humo por muestreo activo de aire para centros de datos, cámaras frías y naves altas.",
       description: "Los sistemas Securiton ASD aspiran continuamente muestras de aire mediante red de tuberías capilares para detectar combustión incipiente mucho antes de que el humo sea visible, ideales donde detectores puntuales convencionales pierden eficacia.",
@@ -719,9 +714,9 @@ const ONFIRE_DATA = {
       inStock: false,
       badge: "NFPA 2001",
       featured: false,
-      thumbnail: "assets/images/brands/chemori.png",
+      thumbnail: "assets/images/products/chemori-fm200.webp",
       gallery: [
-        "assets/images/brands/chemori.png"
+        "assets/images/products/chemori-fm200.webp"
       ],
       shortDescription: "Ingeniería y suministro de sistemas automáticos con agente limpio FM-200, FK 5-1-12 y CO₂.",
       description: "Sistemas automáticos de inundación total y supresión focalizada diseñados bajo norma NFPA 2001 para extinguir incendios en segundos sin dejar residuos ni dañar equipamiento electrónico de alto valor.",
@@ -1717,7 +1712,7 @@ const DEFAULT_SITE_CONFIG = {
       ctaSecondaryText: "Solicitar cotización",
       ctaSecondaryUrl: "#/cotizacion",
       ctaAdvisorText: "Hablar con un asesor técnico",
-      image: "assets/images/prod-dod-220.svg",
+      image: "assets/images/products/detnov-dod-220.jpg",
       systemStatus: "Sistema Activo 24/7",
       normativeBadge: "NFPA 72, 2001 y 101 · EN 54"
     },
@@ -1794,8 +1789,8 @@ const DEFAULT_ORDERS = [
     paymentStatus: "Pagado",
     status: "Enviado",
     items: [
-      { id: "detnov-dod-220", name: "Detector Óptico de Humo Direccionable DOD-220", brand: "Detnov", price: 68.50, quantity: 6, thumbnail: "assets/images/prod-dod-220.svg" },
-      { id: "detnov-sgd-010", name: "Sirena Óptico-Acústica SGD-010", brand: "Detnov", price: 42.00, quantity: 2, thumbnail: "assets/images/prod-sgd-010.svg" }
+      { id: "detnov-dod-220", name: "Detector Óptico de Humo Direccionable DOD-220", brand: "Detnov", price: 68.50, quantity: 6, thumbnail: "assets/images/products/detnov-dod-220.jpg" },
+      { id: "detnov-sgd-010", name: "Sirena Óptico-Acústica SGD-010", brand: "Detnov", price: 42.00, quantity: 2, thumbnail: "assets/images/products/detnov-sfd-230.jpg" }
     ],
     subtotal: 495.00,
     shippingCost: 0.00,
@@ -1812,8 +1807,8 @@ const DEFAULT_ORDERS = [
     paymentStatus: "Pagado",
     status: "Preparando",
     items: [
-      { id: "detnov-cad-150-1-mini", name: "Central Analógica Direccionable CAD-150-1-MINI", brand: "Detnov", price: 640.00, quantity: 1, thumbnail: "assets/images/prod-cad-150-mini.svg" },
-      { id: "detnov-pcd-100", name: "Pulsador Manual Rearmable PCD-100", brand: "Detnov", price: 26.50, quantity: 4, thumbnail: "assets/images/prod-pcd-100.svg" }
+      { id: "detnov-cad-150-1-mini", name: "Central Analógica Direccionable CAD-150-1-MINI", brand: "Detnov", price: 640.00, quantity: 1, thumbnail: "assets/images/products/detnov-cad-150-mini.jpg" },
+      { id: "detnov-pcd-100", name: "Pulsador Manual Rearmable PCD-100", brand: "Detnov", price: 26.50, quantity: 4, thumbnail: "assets/images/products/detnov-pcd-100.jpg" }
     ],
     subtotal: 746.00,
     shippingCost: 0.00,
@@ -1830,7 +1825,7 @@ const DEFAULT_ORDERS = [
     paymentStatus: "Pagado",
     status: "Entregado",
     items: [
-      { id: "detnov-dod-220", name: "Detector Óptico de Humo DOD-220", brand: "Detnov", price: 68.50, quantity: 12, thumbnail: "assets/images/prod-dod-220.svg" }
+      { id: "detnov-dod-220", name: "Detector Óptico de Humo DOD-220", brand: "Detnov", price: 68.50, quantity: 12, thumbnail: "assets/images/products/detnov-dod-220.jpg" }
     ],
     subtotal: 822.00,
     shippingCost: 0.00,
@@ -1847,8 +1842,8 @@ const DEFAULT_ORDERS = [
     paymentStatus: "Pago pendiente",
     status: "Nuevo",
     items: [
-      { id: "detnov-mad-401", name: "Módulo de Entrada Técnica MAD-401", brand: "Detnov", price: 38.00, quantity: 4, thumbnail: "assets/images/prod-mad-401.svg" },
-      { id: "detnov-sgd-010", name: "Sirena SGD-010", brand: "Detnov", price: 42.00, quantity: 3, thumbnail: "assets/images/prod-sgd-010.svg" }
+      { id: "detnov-mad-401", name: "Módulo de Entrada Técnica MAD-401", brand: "Detnov", price: 38.00, quantity: 4, thumbnail: "assets/images/products/detnov-mad-401.jpg" },
+      { id: "detnov-sgd-010", name: "Sirena SGD-010", brand: "Detnov", price: 42.00, quantity: 3, thumbnail: "assets/images/products/detnov-sfd-230.jpg" }
     ],
     subtotal: 278.00,
     shippingCost: 0.00,
@@ -2256,7 +2251,7 @@ class OnFireStore {
         const assignedId = productData.id || ('prod-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900));
         productData.id = assignedId;
         productData.slug = productData.slug || assignedId;
-        products.unshift({ thumbnail: 'assets/images/prod-dod-220.svg', ...productData });
+        products.unshift({ thumbnail: 'assets/images/products/detnov-dod-220.jpg', ...productData });
       }
       this.memoryState.products = products;
       this.notify(KEYS.PRODUCTS, products);
@@ -2279,8 +2274,8 @@ class OnFireStore {
       const newProd = {
         id: newId,
         slug: productData.slug || newId,
-        thumbnail: productData.thumbnail || "assets/images/prod-dod-220.svg",
-        gallery: [productData.thumbnail || "assets/images/prod-dod-220.svg"],
+        thumbnail: productData.thumbnail || "assets/images/products/detnov-dod-220.jpg",
+        gallery: [productData.thumbnail || "assets/images/products/detnov-dod-220.jpg"],
         features: productData.features || ["Equipo certificado para protección contra incendios."],
         specifications: productData.specifications || [{ label: "Marca", value: productData.brand || "Detnov" }],
         applications: productData.applications || ["Edificaciones comerciales e industriales"],
@@ -2777,11 +2772,11 @@ class OnFireStore {
       return this.memoryState.media || [];
     }
     return this.load(KEYS.MEDIA, [
-      { id: "m-1", name: "prod-dod-220.svg", type: "SVG", size: "3.5 KB", path: "assets/images/prod-dod-220.svg", folder: "assets" },
-      { id: "m-2", name: "prod-cad-150-mini.svg", type: "SVG", size: "5.2 KB", path: "assets/images/prod-cad-150-mini.svg", folder: "assets" },
-      { id: "m-3", name: "prod-dspa-5-1.svg", type: "SVG", size: "4.7 KB", path: "assets/images/prod-dspa-5-1.svg", folder: "assets" },
-      { id: "m-4", name: "prod-sgd-010.svg", type: "SVG", size: "2.3 KB", path: "assets/images/prod-sgd-010.svg", folder: "assets" },
-      { id: "m-5", name: "prod-pcd-100.svg", type: "SVG", size: "3.1 KB", path: "assets/images/prod-pcd-100.svg", folder: "assets" }
+      { id: "m-1", name: "detnov-dod-220.jpg", type: "JPG", size: "63 KB", path: "assets/images/products/detnov-dod-220.jpg", folder: "assets" },
+      { id: "m-2", name: "detnov-cad-150-mini.jpg", type: "JPG", size: "51 KB", path: "assets/images/products/detnov-cad-150-mini.jpg", folder: "assets" },
+      { id: "m-3", name: "dspa-5-1.png", type: "PNG", size: "365 KB", path: "assets/images/products/dspa-5-1.png", folder: "assets" },
+      { id: "m-4", name: "detnov-sfd-230.jpg", type: "JPG", size: "70 KB", path: "assets/images/products/detnov-sfd-230.jpg", folder: "assets" },
+      { id: "m-5", name: "detnov-pcd-100.jpg", type: "JPG", size: "190 KB", path: "assets/images/products/detnov-pcd-100.jpg", folder: "assets" }
     ]);
   }
   async uploadFile(file, folder = 'media') {
@@ -4271,7 +4266,7 @@ const modals = {
     };
     const [logoImg, prodImg] = await Promise.all([
       this.rasterizeImageForPdf('assets/images/logo-emblem.png', 160, 160, '#ffffff', 'logo'),
-      this.rasterizeImageForPdf(product.thumbnail || 'assets/images/prod-dod-220.svg', 340, 260, '#f4f5f7', 'none')
+      this.rasterizeImageForPdf(product.thumbnail || 'assets/images/products/detnov-dod-220.jpg', 340, 260, '#f4f5f7', 'none')
     ]);
     const pagesCmds = [];
     let cmds = [];
@@ -4603,7 +4598,7 @@ const modals = {
           </div>
           <div class="print-hero-row grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div class="md:col-span-1 flex justify-center bg-[#f4f5f7] p-6 rounded-xl border border-neutral-200">
-              <img src="${store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(product.name)}" class="max-h-40 w-auto object-contain" />
+              <img src="${store.safeUrl(product.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(product.name)}" class="max-h-40 w-auto object-contain" />
             </div>
             <div class="md:col-span-2 space-y-2.5">
               <div class="flex items-center gap-2 text-xs">
@@ -4976,7 +4971,7 @@ const modals = {
           ` : items.map(item => `
             <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
               <div class="w-16 h-16 rounded-xl bg-[#f4f5f7] p-1.5 flex items-center justify-center flex-shrink-0">
-                <img src="${store.safeUrl(item.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(item.name)}" class="w-full h-full object-contain" />
+                <img src="${store.safeUrl(item.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(item.name)}" class="w-full h-full object-contain" />
               </div>
               <div class="flex-1 min-w-0">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">${store.escapeHtml(item.brand)}</span>
@@ -5124,7 +5119,7 @@ const modals = {
           <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-neutral-400">Productos (${matchedProducts.length})</div>
           ${matchedProducts.map(p => `
             <a href="#/producto/${store.escapeHtml(p.id)}" class="quick-search-item flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#f8fafc] transition-colors">
-              <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(p.name)}" class="w-10 h-10 object-contain p-1 rounded-lg bg-[#f4f5f7] border border-neutral-200" />
+              <img src="${store.safeUrl(p.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(p.name)}" class="w-10 h-10 object-contain p-1 rounded-lg bg-[#f4f5f7] border border-neutral-200" />
               <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] font-bold text-red-600">${store.escapeHtml(p.brand)}</span>
@@ -5243,7 +5238,7 @@ const modals = {
                           <button type="button" class="cmp-remove-btn text-[10px] font-semibold text-neutral-400 hover:text-red-600 cursor-pointer" data-cmp-id="${p.id}">Quitar ✕</button>
                         </div>
                         <div class="h-24 flex items-center justify-center bg-white rounded-lg p-2">
-                          <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(p.name)}" class="max-h-20 w-auto object-contain" />
+                          <img src="${store.safeUrl(p.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(p.name)}" class="max-h-20 w-auto object-contain" />
                         </div>
                         <a href="#/producto/${p.id}" class="cmp-link font-extrabold text-sm text-neutral-900 hover:text-red-600 block leading-snug">${store.escapeHtml(p.name)}</a>
                       </div>
@@ -6175,7 +6170,7 @@ const homeView = {
             <!-- Right Column: Crisp Pure-White Product Pedestal -->
             <div class="lg:col-span-6">
               <div class="relative mx-auto max-w-md lg:max-w-lg rounded-3xl bg-white border border-neutral-200/80 shadow-sm aspect-[5/4] p-10 sm:p-12 flex items-center justify-center overflow-hidden">
-                <img src="${store.safeUrl(hero.image, 'assets/images/prod-dod-220.svg')}" alt="Equipo OnFire Protect" class="w-52 h-52 sm:w-64 sm:h-64 object-contain drop-shadow-xl transition-transform duration-500 hover:scale-105" />
+                <img src="${store.safeUrl(hero.image, 'assets/images/products/detnov-dod-220.jpg')}" alt="Equipo OnFire Protect" class="w-56 h-56 sm:w-64 sm:h-64 object-contain transition-transform duration-500 hover:scale-105" />
                 <div class="absolute bottom-5 left-6 right-6 flex items-center justify-between text-[11px] text-neutral-500">
                   <span class="inline-flex items-center gap-1.5 font-semibold text-neutral-700">
                     <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
@@ -6445,7 +6440,7 @@ const homeView = {
         <div>
           <!-- Clean Soft-Neutral Image Stage -->
           <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
-            <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${this.escape(p.name)}" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
+            <img src="${p.thumbnail || 'assets/images/products/detnov-dod-220.jpg'}" alt="${this.escape(p.name)}" class="max-h-32 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" />
           </a>
           <!-- Scannable Minimalist Details -->
           <div class="pt-4 space-y-1.5">
@@ -7452,7 +7447,7 @@ const productsView = {
         <div>
           <!-- Clean Image Stage (sin etiquetas encima) -->
           <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
-            <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${safeName}" loading="lazy" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
+            <img src="${store.safeUrl(p.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${safeName}" loading="lazy" class="max-h-32 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" />
           </a>
           <!-- Calm 4-Signal Hierarchy (sin estrellas falsas) -->
           <div class="pt-4 space-y-1.5">
@@ -7775,7 +7770,7 @@ const productDetailView = {
     const related = store.getProducts()
       .filter(p => p.id !== product.id && (p.category === product.category || p.brand === product.brand))
       .slice(0, 4);
-    const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : [product.thumbnail || 'assets/images/prod-dod-220.svg'];
+    const gallery = (product.gallery && product.gallery.length > 0) ? product.gallery : [product.thumbnail || 'assets/images/products/detnov-dod-220.jpg'];
     const features = product.features || [];
     const applications = product.applications || [];
     const specifications = product.specifications || [];
@@ -7796,7 +7791,7 @@ const productDetailView = {
     const safeName = store.escapeHtml(product.name);
     const safeBrand = store.escapeHtml(product.brand);
     const safeCat = store.escapeHtml(product.categoryName || product.category);
-    const safeThumb = store.safeUrl(product.thumbnail, 'assets/images/prod-dod-220.svg');
+    const safeThumb = store.safeUrl(product.thumbnail, 'assets/images/products/detnov-dod-220.jpg');
     return `
       <div>
         <!-- Slim Obsidian Breadcrumb Header -->
@@ -7820,7 +7815,7 @@ const productDetailView = {
               <!-- Left Column: Visual Gallery (6 cols) -->
               <div class="lg:col-span-6 space-y-3.5">
                 <div class="rounded-3xl bg-[#f4f5f7] border border-neutral-200/70 p-6 sm:p-10 flex items-center justify-center min-h-[280px] sm:min-h-[360px]">
-                  <img id="main-product-img" src="${safeThumb}" alt="${safeName}" class="max-h-60 sm:max-h-72 w-auto object-contain drop-shadow-xl transition-all duration-300" />
+                  <img id="main-product-img" src="${safeThumb}" alt="${safeName}" class="max-h-60 sm:max-h-72 w-auto object-contain mix-blend-multiply transition-all duration-300" />
                 </div>
                 ${gallery.length > 1 ? `
                   <div class="flex items-center gap-3 overflow-x-auto pb-1">
@@ -8060,7 +8055,7 @@ const productDetailView = {
                   <div class="group rounded-2xl bg-white border border-neutral-200/80 hover:border-neutral-300 p-4 flex flex-col justify-between transition-all hover:shadow-md">
                     <div>
                       <a href="#/producto/${r.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 mb-3 flex items-center justify-center">
-                        <img src="${store.safeUrl(r.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(r.name)}" class="h-24 w-auto object-contain group-hover:scale-105 transition-transform" />
+                        <img src="${store.safeUrl(r.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(r.name)}" class="h-24 w-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform" />
                       </a>
                       <span class="text-xs text-neutral-500 font-medium block">${store.escapeHtml(r.brand)}</span>
                       <h4 class="text-sm font-bold text-neutral-900 group-hover:text-red-600 transition-colors line-clamp-2 mt-0.5">
@@ -10507,7 +10502,7 @@ const loginView = {
             </div>
             <!-- Clean White Pedestal Illustration -->
             <div class="my-6 w-full max-w-xs rounded-3xl bg-white border border-neutral-200/80 shadow-sm p-8 flex flex-col items-center justify-center space-y-3 relative z-10">
-              <img src="assets/images/prod-dod-220.svg" alt="Tecnología OnFire" class="w-40 h-40 object-contain drop-shadow-lg" />
+              <img src="assets/images/products/detnov-dod-220.jpg" alt="Tecnología OnFire" class="w-40 h-40 object-contain" />
               <div class="w-full pt-3 border-t border-neutral-100 flex items-center justify-between text-[10px] text-neutral-500 font-medium">
                 <span class="flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -11093,7 +11088,7 @@ const registerView = {
               </div>
             </div>
             <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 flex items-center gap-3">
-              <img src="assets/images/prod-cad-150-mini.svg" alt="Central Detnov" class="w-14 h-14 object-contain" />
+              <img src="assets/images/products/detnov-cad-150-mini.jpg" alt="Central Detnov" class="w-14 h-14 object-contain" />
               <div class="text-xs">
                 <span class="font-bold text-neutral-900 block">Atención en Guayaquil y todo Ecuador</span>
                 <span class="text-neutral-500 text-[11px]">Soporte directo con especialistas certificados.</span>
@@ -12541,7 +12536,7 @@ const adminWebConfigView = {
     return adminLayout.render(contentHtml, 'configuracion-web');
   },
   renderInspectorFields(tab, config) {
-    const heroImg = (config.home.hero && config.home.hero.image) || 'assets/images/prod-dod-220.svg';
+    const heroImg = (config.home.hero && config.home.hero.image) || 'assets/images/products/detnov-dod-220.jpg';
     const companyLoc = config.company.location || config.company.address || ONFIRE_DATA.company.location;
     const companyHours = config.company.hours || config.company.schedule || ONFIRE_DATA.company.hours;
     switch (tab) {
@@ -12583,10 +12578,10 @@ const adminWebConfigView = {
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto Hero</label>
               <select id="field-hero-image" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
-                <option value="assets/images/prod-dod-220.svg" ${heroImg.includes('dod-220') ? 'selected' : ''}>Detector Óptico Detnov DOD-220</option>
-                <option value="assets/images/prod-cad-150-mini.svg" ${heroImg.includes('cad-150') ? 'selected' : ''}>Central Analógica Detnov CAD-150</option>
-                <option value="assets/images/prod-dspa-5-1.svg" ${heroImg.includes('dspa') ? 'selected' : ''}>Generador de Aerosol DSPA 5-1</option>
-                <option value="assets/images/prod-sgd-010.svg" ${heroImg.includes('sgd-010') ? 'selected' : ''}>Sirena Direccionable Detnov SGD-010</option>
+                <option value="assets/images/products/detnov-dod-220.jpg" ${heroImg.includes('dod-220') ? 'selected' : ''}>Detector Óptico Detnov DOD-220</option>
+                <option value="assets/images/products/detnov-cad-150-mini.jpg" ${heroImg.includes('cad-150') ? 'selected' : ''}>Central Analógica Detnov CAD-150</option>
+                <option value="assets/images/products/dspa-5-1.png" ${heroImg.includes('dspa') ? 'selected' : ''}>Generador de Aerosol DSPA 5-1</option>
+                <option value="assets/images/products/detnov-sfd-230.jpg" ${heroImg.includes('sgd-010') ? 'selected' : ''}>Sirena Direccionable Detnov SGD-010</option>
                 ${heroImg && heroImg.startsWith('uploads/') ? `<option value="${this.escapeHtml(heroImg)}" selected>Imagen personalizada (${this.escapeHtml(heroImg.split('/').pop())})</option>` : ''}
               </select>
               <div class="mt-2">
@@ -13210,7 +13205,7 @@ const adminProductsView = {
                       <td class="px-4 py-3">
                         <div class="flex items-center gap-3">
                           <div class="w-10 h-10 rounded-xl bg-[#f4f5f7] border border-neutral-200/70 p-1 flex items-center justify-center flex-shrink-0">
-                            <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${p.name}" class="w-8 h-8 object-contain" />
+                            <img src="${p.thumbnail || 'assets/images/products/detnov-dod-220.jpg'}" alt="${p.name}" class="w-8 h-8 object-contain" />
                           </div>
                           <div>
                             <span class="font-bold text-neutral-900 block group-hover:text-red-600 transition-colors">${p.name}</span>
@@ -13310,12 +13305,12 @@ const adminProductsView = {
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto (Preset o Subir)</label>
                   <select id="prod-img" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
-                    <option value="assets/images/prod-dod-220.svg">Detector DOD-220</option>
-                    <option value="assets/images/prod-cad-150-mini.svg">Central CAD-150</option>
-                    <option value="assets/images/prod-dspa-5-1.svg">Generador DSPA</option>
-                    <option value="assets/images/prod-sgd-010.svg">Sirena SGD-010</option>
-                    <option value="assets/images/prod-pcd-100.svg">Pulsador PCD-100</option>
-                    <option value="assets/images/prod-asd-535.svg">Aspiración ASD-535</option>
+                    <option value="assets/images/products/detnov-dod-220.jpg">Detector DOD-220</option>
+                    <option value="assets/images/products/detnov-cad-150-mini.jpg">Central CAD-150</option>
+                    <option value="assets/images/products/dspa-5-1.png">Generador DSPA</option>
+                    <option value="assets/images/products/detnov-sfd-230.jpg">Sirena SGD-010</option>
+                    <option value="assets/images/products/detnov-pcd-100.jpg">Pulsador PCD-100</option>
+                    <option value="assets/images/products/securiton-asd-535.png">Aspiración ASD-535</option>
                   </select>
                   <input type="text" id="prod-img-custom" placeholder="O ruta/URL subida (ej: uploads/products/...)" class="w-full mt-1.5 px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-[11px]" />
                   <input type="file" id="prod-img-file" accept=".jpg,.jpeg,.png,.webp,.svg" class="w-full mt-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-500" />
@@ -13519,9 +13514,9 @@ const adminProductsView = {
       catInput.value = catMatch ? catMatch.id : (ONFIRE_DATA.categories[0]?.id || 'deteccion');
       priceInput.value = prod.price !== null && prod.price !== undefined ? prod.price : '';
       stockInput.value = prod.stock !== undefined ? prod.stock : 20;
-      const thumb = prod.thumbnail || 'assets/images/prod-dod-220.svg';
+      const thumb = prod.thumbnail || 'assets/images/products/detnov-dod-220.jpg';
       const hasOption = Array.from(imgInput.options).some(o => o.value === thumb);
-      imgInput.value = hasOption ? thumb : 'assets/images/prod-dod-220.svg';
+      imgInput.value = hasOption ? thumb : 'assets/images/products/detnov-dod-220.jpg';
       if (imgCustomInput) imgCustomInput.value = hasOption ? '' : thumb;
       if (dsUrlInput) dsUrlInput.value = prod.datasheetUrl || '';
       descInput.value = prod.description || '';
@@ -13535,7 +13530,7 @@ const adminProductsView = {
       catInput.value = 'deteccion';
       priceInput.value = '85.00';
       stockInput.value = '15';
-      imgInput.value = 'assets/images/prod-dod-220.svg';
+      imgInput.value = 'assets/images/products/detnov-dod-220.jpg';
       if (imgCustomInput) imgCustomInput.value = '';
       if (dsUrlInput) dsUrlInput.value = '';
       descInput.value = 'Equipo certificado para protección contra incendios en Guayaquil.';
@@ -16788,7 +16783,7 @@ const adminMediaView = {
                 <div class="w-20 h-20 rounded-xl bg-[#f4f5f7] p-2 flex items-center justify-center overflow-hidden">
                   ${isPdf
                     ? `<span class="text-2xl font-black text-red-600">PDF</span>`
-                    : `<img src="${store.safeUrl(m.path, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(m.name)}" class="w-16 h-16 object-contain group-hover:scale-110 transition-transform" />`
+                    : `<img src="${store.safeUrl(m.path, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(m.name)}" class="w-16 h-16 object-contain group-hover:scale-110 transition-transform" />`
                   }
                 </div>
                 <div class="w-full">

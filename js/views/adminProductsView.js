@@ -106,7 +106,7 @@ export const adminProductsView = {
                       <td class="px-4 py-3">
                         <div class="flex items-center gap-3">
                           <div class="w-10 h-10 rounded-xl bg-[#f4f5f7] border border-neutral-200/70 p-1 flex items-center justify-center flex-shrink-0">
-                            <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${p.name}" class="w-8 h-8 object-contain" />
+                            <img src="${p.thumbnail || 'assets/images/products/detnov-dod-220.jpg'}" alt="${p.name}" class="w-8 h-8 object-contain" />
                           </div>
                           <div>
                             <span class="font-bold text-neutral-900 block group-hover:text-red-600 transition-colors">${p.name}</span>
@@ -216,12 +216,12 @@ export const adminProductsView = {
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto (Preset o Subir)</label>
                   <select id="prod-img" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
-                    <option value="assets/images/prod-dod-220.svg">Detector DOD-220</option>
-                    <option value="assets/images/prod-cad-150-mini.svg">Central CAD-150</option>
-                    <option value="assets/images/prod-dspa-5-1.svg">Generador DSPA</option>
-                    <option value="assets/images/prod-sgd-010.svg">Sirena SGD-010</option>
-                    <option value="assets/images/prod-pcd-100.svg">Pulsador PCD-100</option>
-                    <option value="assets/images/prod-asd-535.svg">Aspiración ASD-535</option>
+                    <option value="assets/images/products/detnov-dod-220.jpg">Detector DOD-220</option>
+                    <option value="assets/images/products/detnov-cad-150-mini.jpg">Central CAD-150</option>
+                    <option value="assets/images/products/dspa-5-1.png">Generador DSPA</option>
+                    <option value="assets/images/products/detnov-sfd-230.jpg">Sirena SGD-010</option>
+                    <option value="assets/images/products/detnov-pcd-100.jpg">Pulsador PCD-100</option>
+                    <option value="assets/images/products/securiton-asd-535.png">Aspiración ASD-535</option>
                   </select>
                   <input type="text" id="prod-img-custom" placeholder="O ruta/URL subida (ej: uploads/products/...)" class="w-full mt-1.5 px-3 py-1.5 rounded-lg bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-[11px]" />
                   <input type="file" id="prod-img-file" accept=".jpg,.jpeg,.png,.webp,.svg" class="w-full mt-1.5 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-500" />
@@ -461,9 +461,9 @@ export const adminProductsView = {
       catInput.value = catMatch ? catMatch.id : (ONFIRE_DATA.categories[0]?.id || 'deteccion');
       priceInput.value = prod.price !== null && prod.price !== undefined ? prod.price : '';
       stockInput.value = prod.stock !== undefined ? prod.stock : 20;
-      const thumb = prod.thumbnail || 'assets/images/prod-dod-220.svg';
+      const thumb = prod.thumbnail || 'assets/images/products/detnov-dod-220.jpg';
       const hasOption = Array.from(imgInput.options).some(o => o.value === thumb);
-      imgInput.value = hasOption ? thumb : 'assets/images/prod-dod-220.svg';
+      imgInput.value = hasOption ? thumb : 'assets/images/products/detnov-dod-220.jpg';
       if (imgCustomInput) imgCustomInput.value = hasOption ? '' : thumb;
       if (dsUrlInput) dsUrlInput.value = prod.datasheetUrl || '';
       descInput.value = prod.description || '';
@@ -477,7 +477,7 @@ export const adminProductsView = {
       catInput.value = 'deteccion';
       priceInput.value = '85.00';
       stockInput.value = '15';
-      imgInput.value = 'assets/images/prod-dod-220.svg';
+      imgInput.value = 'assets/images/products/detnov-dod-220.jpg';
       if (imgCustomInput) imgCustomInput.value = '';
       if (dsUrlInput) dsUrlInput.value = '';
       descInput.value = 'Equipo certificado para protección contra incendios en Guayaquil.';

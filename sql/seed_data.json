@@ -57,7 +57,7 @@
         "ctaPrimaryUrl": "#/productos",
         "ctaSecondaryText": "Solicitar cotización",
         "ctaSecondaryUrl": "#/cotizacion",
-        "image": "assets/images/prod-dod-220.svg",
+        "image": "assets/images/products/detnov-dod-220.jpg",
         "normativeBadge": "Guayaquil · EN 54 & NFPA",
         "subtitle": "Equipos certificados y soluciones técnicas para tu empresa.",
         "systemStatus": "Sistema Activo 24/7",
@@ -200,7 +200,7 @@
           "name": "Detector Óptico de Humo Direccionable DOD-220",
           "price": 68.5,
           "quantity": 6,
-          "thumbnail": "assets/images/prod-dod-220.svg"
+          "thumbnail": "assets/images/products/detnov-dod-220.jpg"
         },
         {
           "brand": "Detnov",
@@ -208,7 +208,7 @@
           "name": "Sirena Óptico-Acústica SGD-010",
           "price": 42,
           "quantity": 2,
-          "thumbnail": "assets/images/prod-sgd-010.svg"
+          "thumbnail": "assets/images/products/detnov-sfd-230.jpg"
         }
       ],
       "orderNumber": "ONF-1024",
@@ -247,7 +247,7 @@
           "name": "Central Analógica Direccionable CAD-150-1-MINI",
           "price": 640,
           "quantity": 1,
-          "thumbnail": "assets/images/prod-cad-150-mini.svg"
+          "thumbnail": "assets/images/products/detnov-cad-150-mini.jpg"
         },
         {
           "brand": "Detnov",
@@ -255,7 +255,7 @@
           "name": "Pulsador Manual Rearmable PCD-100",
           "price": 26.5,
           "quantity": 4,
-          "thumbnail": "assets/images/prod-pcd-100.svg"
+          "thumbnail": "assets/images/products/detnov-pcd-100.jpg"
         }
       ],
       "orderNumber": "ONF-1023",
@@ -294,7 +294,7 @@
           "name": "Detector Óptico de Humo DOD-220",
           "price": 68.5,
           "quantity": 12,
-          "thumbnail": "assets/images/prod-dod-220.svg"
+          "thumbnail": "assets/images/products/detnov-dod-220.jpg"
         }
       ],
       "orderNumber": "ONF-1022",
@@ -333,7 +333,7 @@
           "name": "Módulo de Entrada Técnica MAD-401",
           "price": 38,
           "quantity": 4,
-          "thumbnail": "assets/images/prod-mad-401.svg"
+          "thumbnail": "assets/images/products/detnov-mad-401.jpg"
         },
         {
           "brand": "Detnov",
@@ -341,7 +341,7 @@
           "name": "Sirena SGD-010",
           "price": 42,
           "quantity": 3,
-          "thumbnail": "assets/images/prod-sgd-010.svg"
+          "thumbnail": "assets/images/products/detnov-sfd-230.jpg"
         }
       ],
       "orderNumber": "ONF-1021",
@@ -388,9 +388,7 @@
         "Conexión sin polaridad que agiliza el montaje y evita errores de conexionado."
       ],
       "gallery": [
-        "assets/images/prod-dod-220.svg",
-        "assets/images/prod-dod-220-side.svg",
-        "assets/images/prod-dod-220-base.svg"
+        "assets/images/products/detnov-dod-220.jpg"
       ],
       "id": "detnov-dod-220",
       "inStock": true,
@@ -437,7 +435,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-dod-220",
-      "thumbnail": "assets/images/prod-dod-220.svg",
+      "thumbnail": "assets/images/products/detnov-dod-220.jpg",
       "type": "direct_sale"
     },
     {
@@ -463,8 +461,7 @@
         "Gabinete de ABS ignífugo con llave de seguridad frontal."
       ],
       "gallery": [
-        "assets/images/prod-cad-150-mini.svg",
-        "assets/images/prod-cad-150-open.svg"
+        "assets/images/products/detnov-cad-150-mini.jpg"
       ],
       "id": "detnov-cad-150-1-mini",
       "inStock": true,
@@ -507,7 +504,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-cad-150-mini",
-      "thumbnail": "assets/images/prod-cad-150-mini.svg",
+      "thumbnail": "assets/images/products/detnov-cad-150-mini.jpg",
       "type": "direct_sale"
     },
     {
@@ -532,8 +529,7 @@
         "Programación avanzada de maniobras lógicas de causa y efecto."
       ],
       "gallery": [
-        "assets/images/prod-cad-150-2.svg",
-        "assets/images/prod-cad-150-2-inside.svg"
+        "assets/images/products/detnov-cad-150-2.jpg"
       ],
       "id": "detnov-cad-150-2",
       "inStock": false,
@@ -572,7 +568,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-cad-150-2",
-      "thumbnail": "assets/images/prod-cad-150-2.svg",
+      "thumbnail": "assets/images/products/detnov-cad-150-2.jpg",
       "type": "quote"
     },
     {
@@ -597,8 +593,7 @@
         "Tapa transparente protectora contra activaciones accidentales."
       ],
       "gallery": [
-        "assets/images/prod-pcd-100.svg",
-        "assets/images/prod-pcd-100-key.svg"
+        "assets/images/products/detnov-pcd-100.jpg"
       ],
       "id": "detnov-pcd-100",
       "inStock": true,
@@ -637,7 +632,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-pcd-100",
-      "thumbnail": "assets/images/prod-pcd-100.svg",
+      "thumbnail": "assets/images/products/detnov-pcd-100.jpg",
       "type": "direct_sale"
     },
     {
@@ -662,8 +657,8 @@
         "Carcasa de policarbonato autoextinguible resistente a impactos."
       ],
       "gallery": [
-        "assets/images/prod-sgd-010.svg",
-        "assets/images/prod-sgd-010-angle.svg"
+        "assets/images/products/detnov-sfd-230.jpg",
+        "assets/images/products/detnov-scd-210.jpg"
       ],
       "id": "detnov-sgd-010",
       "inStock": true,
@@ -702,7 +697,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-sgd-010",
-      "thumbnail": "assets/images/prod-sgd-010.svg",
+      "thumbnail": "assets/images/products/detnov-sfd-230.jpg",
       "type": "direct_sale"
     },
     {
@@ -727,8 +722,7 @@
         "Retardo de descarga mecánico de 8 segundos para lanzamiento seguro."
       ],
       "gallery": [
-        "assets/images/prod-dspa-5-1.svg",
-        "assets/images/prod-dspa-5-1-use.svg"
+        "assets/images/products/dspa-5-1.png"
       ],
       "id": "dspa-5-1",
       "inStock": false,
@@ -771,7 +765,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-dspa-5-1",
-      "thumbnail": "assets/images/prod-dspa-5-1.svg",
+      "thumbnail": "assets/images/products/dspa-5-1.png",
       "type": "quote"
     },
     {
@@ -796,8 +790,7 @@
         "Vida útil de hasta 15 años sin recargas periódicas ni pruebas hidrostáticas."
       ],
       "gallery": [
-        "assets/images/prod-dspa-11-1.svg",
-        "assets/images/prod-dspa-11-1-panel.svg"
+        "assets/images/products/dspa-11-1.jpg"
       ],
       "id": "dspa-11-1",
       "inStock": false,
@@ -840,7 +833,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-dspa-11-1",
-      "thumbnail": "assets/images/prod-dspa-11-1.svg",
+      "thumbnail": "assets/images/products/dspa-11-1.jpg",
       "type": "quote"
     },
     {
@@ -864,7 +857,7 @@
         "Alimentación directa a través del lazo analógico (no requiere 24V externos)."
       ],
       "gallery": [
-        "assets/images/prod-mad-401.svg"
+        "assets/images/products/detnov-mad-401.jpg"
       ],
       "id": "detnov-mad-401",
       "inStock": true,
@@ -895,7 +888,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-mad-401",
-      "thumbnail": "assets/images/prod-mad-401.svg",
+      "thumbnail": "assets/images/products/detnov-mad-401.jpg",
       "type": "direct_sale"
     },
     {
@@ -919,7 +912,7 @@
         "Diseño estético en armonía con los detectores ópticos de la serie 200."
       ],
       "gallery": [
-        "assets/images/prod-dtd-210.svg"
+        "assets/images/products/detnov-dtd-210.jpg"
       ],
       "id": "detnov-dtd-210",
       "inStock": true,
@@ -950,7 +943,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-dtd-210",
-      "thumbnail": "assets/images/prod-dtd-210.svg",
+      "thumbnail": "assets/images/products/detnov-dtd-210.jpg",
       "type": "direct_sale"
     },
     {
@@ -973,7 +966,8 @@
         "Programable individualmente o por grupos de evacuación."
       ],
       "gallery": [
-        "assets/images/prod-mad-450.svg"
+        "assets/images/products/detnov-scd-600-wvs-r.png",
+        "assets/images/products/detnov-mad-600-cs.png"
       ],
       "id": "detnov-mad-450",
       "inStock": true,
@@ -1004,7 +998,7 @@
         }
       ],
       "techSheetUrl": "#fichatecnica-mad-450",
-      "thumbnail": "assets/images/prod-mad-450.svg",
+      "thumbnail": "assets/images/products/detnov-scd-600-wvs-r.png",
       "type": "direct_sale"
     }
   ],

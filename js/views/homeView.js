@@ -112,7 +112,7 @@ export const homeView = {
             <!-- Right Column: Crisp Pure-White Product Pedestal -->
             <div class="lg:col-span-6">
               <div class="relative mx-auto max-w-md lg:max-w-lg rounded-3xl bg-white border border-neutral-200/80 shadow-sm aspect-[5/4] p-10 sm:p-12 flex items-center justify-center overflow-hidden">
-                <img src="${store.safeUrl(hero.image, 'assets/images/prod-dod-220.svg')}" alt="Equipo OnFire Protect" class="w-52 h-52 sm:w-64 sm:h-64 object-contain drop-shadow-xl transition-transform duration-500 hover:scale-105" />
+                <img src="${store.safeUrl(hero.image, 'assets/images/products/detnov-dod-220.jpg')}" alt="Equipo OnFire Protect" class="w-56 h-56 sm:w-64 sm:h-64 object-contain transition-transform duration-500 hover:scale-105" />
 
                 <div class="absolute bottom-5 left-6 right-6 flex items-center justify-between text-[11px] text-neutral-500">
                   <span class="inline-flex items-center gap-1.5 font-semibold text-neutral-700">
@@ -420,7 +420,7 @@ export const homeView = {
         <div>
           <!-- Clean Soft-Neutral Image Stage -->
           <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
-            <img src="${p.thumbnail || 'assets/images/prod-dod-220.svg'}" alt="${this.escape(p.name)}" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
+            <img src="${p.thumbnail || 'assets/images/products/detnov-dod-220.jpg'}" alt="${this.escape(p.name)}" class="max-h-32 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" />
           </a>
 
           <!-- Scannable Minimalist Details -->

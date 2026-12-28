@@ -185,7 +185,7 @@ export const loginView = {
 
             <!-- Clean White Pedestal Illustration -->
             <div class="my-6 w-full max-w-xs rounded-3xl bg-white border border-neutral-200/80 shadow-sm p-8 flex flex-col items-center justify-center space-y-3 relative z-10">
-              <img src="assets/images/prod-dod-220.svg" alt="Tecnología OnFire" class="w-40 h-40 object-contain drop-shadow-lg" />
+              <img src="assets/images/products/detnov-dod-220.jpg" alt="Tecnología OnFire" class="w-40 h-40 object-contain" />
               <div class="w-full pt-3 border-t border-neutral-100 flex items-center justify-between text-[10px] text-neutral-500 font-medium">
                 <span class="flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>

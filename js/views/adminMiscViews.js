@@ -245,7 +245,7 @@ export const adminMediaView = {
                 <div class="w-20 h-20 rounded-xl bg-[#f4f5f7] p-2 flex items-center justify-center overflow-hidden">
                   ${isPdf
                     ? `<span class="text-2xl font-black text-red-600">PDF</span>`
-                    : `<img src="${store.safeUrl(m.path, 'assets/images/prod-dod-220.svg')}" alt="${store.escapeHtml(m.name)}" class="w-16 h-16 object-contain group-hover:scale-110 transition-transform" />`
+                    : `<img src="${store.safeUrl(m.path, 'assets/images/products/detnov-dod-220.jpg')}" alt="${store.escapeHtml(m.name)}" class="w-16 h-16 object-contain group-hover:scale-110 transition-transform" />`
                   }
                 </div>
                 <div class="w-full">

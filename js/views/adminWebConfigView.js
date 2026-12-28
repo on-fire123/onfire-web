@@ -267,7 +267,7 @@ export const adminWebConfigView = {
   },
 
   renderInspectorFields(tab, config) {
-    const heroImg = (config.home.hero && config.home.hero.image) || 'assets/images/prod-dod-220.svg';
+    const heroImg = (config.home.hero && config.home.hero.image) || 'assets/images/products/detnov-dod-220.jpg';
     const companyLoc = config.company.location || config.company.address || ONFIRE_DATA.company.location;
     const companyHours = config.company.hours || config.company.schedule || ONFIRE_DATA.company.hours;
 
@@ -315,10 +315,10 @@ export const adminWebConfigView = {
             <div>
               <label class="block font-semibold text-neutral-700 mb-1">Imagen del Producto Hero</label>
               <select id="field-hero-image" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
-                <option value="assets/images/prod-dod-220.svg" ${heroImg.includes('dod-220') ? 'selected' : ''}>Detector Óptico Detnov DOD-220</option>
-                <option value="assets/images/prod-cad-150-mini.svg" ${heroImg.includes('cad-150') ? 'selected' : ''}>Central Analógica Detnov CAD-150</option>
-                <option value="assets/images/prod-dspa-5-1.svg" ${heroImg.includes('dspa') ? 'selected' : ''}>Generador de Aerosol DSPA 5-1</option>
-                <option value="assets/images/prod-sgd-010.svg" ${heroImg.includes('sgd-010') ? 'selected' : ''}>Sirena Direccionable Detnov SGD-010</option>
+                <option value="assets/images/products/detnov-dod-220.jpg" ${heroImg.includes('dod-220') ? 'selected' : ''}>Detector Óptico Detnov DOD-220</option>
+                <option value="assets/images/products/detnov-cad-150-mini.jpg" ${heroImg.includes('cad-150') ? 'selected' : ''}>Central Analógica Detnov CAD-150</option>
+                <option value="assets/images/products/dspa-5-1.png" ${heroImg.includes('dspa') ? 'selected' : ''}>Generador de Aerosol DSPA 5-1</option>
+                <option value="assets/images/products/detnov-sfd-230.jpg" ${heroImg.includes('sgd-010') ? 'selected' : ''}>Sirena Direccionable Detnov SGD-010</option>
                 ${heroImg && heroImg.startsWith('uploads/') ? `<option value="${this.escapeHtml(heroImg)}" selected>Imagen personalizada (${this.escapeHtml(heroImg.split('/').pop())})</option>` : ''}
               </select>
               <div class="mt-2">

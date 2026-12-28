@@ -170,11 +170,9 @@ export const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: true,
-      thumbnail: "assets/images/prod-dod-220.svg",
+      thumbnail: "assets/images/products/detnov-dod-220.jpg",
       gallery: [
-        "assets/images/prod-dod-220.svg",
-        "assets/images/prod-dod-220-side.svg",
-        "assets/images/prod-dod-220-base.svg"
+        "assets/images/products/detnov-dod-220.jpg"
       ],
       shortDescription: "Sensor óptico de humo con doble verificación algorítmica y aislador de cortocircuito integrado.",
       description: "El detector direccionable Detnov DOD-220 incorpora una cámara de análisis óptico optimizada que detecta partículas visibles de combustión con máxima inmunidad a falsas alarmas. Su diseño de bajo perfil facilita una integración arquitectónica limpia en oficinas corporativas, áreas comerciales e instalaciones institucionales.",
@@ -218,10 +216,9 @@ export const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: true,
-      thumbnail: "assets/images/prod-cad-150-mini.svg",
+      thumbnail: "assets/images/products/detnov-cad-150-mini.jpg",
       gallery: [
-        "assets/images/prod-cad-150-mini.svg",
-        "assets/images/prod-cad-150-open.svg"
+        "assets/images/products/detnov-cad-150-mini.jpg"
       ],
       shortDescription: "Central compacta direccionable para hasta 100/250 elementos con pantalla LCD y memoria histórica.",
       description: "La central CAD-150-1-MINI de Detnov concentra todas las prestaciones de un sistema analógico direccionable en un formato compacto y elegante. Ideal para proyectos pequeños y medianos que demandan supervisión punto a punto sin la complejidad de armarios de gran tamaño.",
@@ -264,10 +261,9 @@ export const ONFIRE_DATA = {
       inStock: false,
       badge: "Precio bajo cotización",
       featured: true,
-      thumbnail: "assets/images/prod-cad-150-2.svg",
+      thumbnail: "assets/images/products/detnov-cad-150-2.jpg",
       gallery: [
-        "assets/images/prod-cad-150-2.svg",
-        "assets/images/prod-cad-150-2-inside.svg"
+        "assets/images/products/detnov-cad-150-2.jpg"
       ],
       shortDescription: "Panel modular de 2 bucles analógicos con capacidad de hasta 500 direcciones para proyectos integrales.",
       description: "Diseñada para instalaciones corporativas e industriales con múltiples zonas de riesgo, la CAD-150-2 gestiona hasta 500 elementos de detección, sirenas y módulos de control. Su configuración se adapta a la topología de cableado y los requerimientos de ingeniería de cada proyecto.",
@@ -308,10 +304,9 @@ export const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: false,
-      thumbnail: "assets/images/prod-pcd-100.svg",
+      thumbnail: "assets/images/products/detnov-pcd-100.jpg",
       gallery: [
-        "assets/images/prod-pcd-100.svg",
-        "assets/images/prod-pcd-100-key.svg"
+        "assets/images/products/detnov-pcd-100.jpg"
       ],
       shortDescription: "Pulsador convencional rearmable con llave de desbloqueo y tapa de protección abatible.",
       description: "El pulsador PCD-100 permite la activación manual inmediata de las alarmas de incendio en caso de conato visible. Su sistema de membrana plástica flexible rearmable mediante llave evita el reemplazo de cristales rotos y el riesgo de cortes durante pruebas o evacuaciones.",
@@ -352,10 +347,10 @@ export const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: true,
-      thumbnail: "assets/images/prod-sgd-010.svg",
+      thumbnail: "assets/images/products/detnov-sfd-230.jpg",
       gallery: [
-        "assets/images/prod-sgd-010.svg",
-        "assets/images/prod-sgd-010-angle.svg"
+        "assets/images/products/detnov-sfd-230.jpg",
+        "assets/images/products/detnov-scd-210.jpg"
       ],
       shortDescription: "Dispositivo de aviso sonoro y óptico de alta potencia (102 dB) para señalización de evacuación.",
       description: "La sirena SGD-010 combina un zumbador piezoeléctrico de alta presión acústica con un destellador LED rojo de alta visibilidad. Diseñada para advertir tanto acústica como visualmente en ambientes de alta afluencia o con presencia de ruido ambiental.",
@@ -396,10 +391,9 @@ export const ONFIRE_DATA = {
       inStock: false,
       badge: "Precio bajo cotización",
       featured: true,
-      thumbnail: "assets/images/prod-dspa-5-1.svg",
+      thumbnail: "assets/images/products/dspa-5-1.png",
       gallery: [
-        "assets/images/prod-dspa-5-1.svg",
-        "assets/images/prod-dspa-5-1-use.svg"
+        "assets/images/products/dspa-5-1.png"
       ],
       shortDescription: "Dispositivo portátil de primera respuesta para abatimiento rápido de incendios en recintos de hasta 110 m³.",
       description: "El DSPA 5-1 es una herramienta portátil diseñada para que brigadas de emergencia y personal de primera respuesta puedan extinguir o abatir rápidamente fuegos en desarrollo sin ingresar a la zona de riesgo térmico. No presurizado, ecológico y seguro para equipos electrónicos.",
@@ -441,10 +435,9 @@ export const ONFIRE_DATA = {
       inStock: false,
       badge: "Precio bajo cotización",
       featured: true,
-      thumbnail: "assets/images/prod-dspa-11-1.svg",
+      thumbnail: "assets/images/products/dspa-11-1.jpg",
       gallery: [
-        "assets/images/prod-dspa-11-1.svg",
-        "assets/images/prod-dspa-11-1-panel.svg"
+        "assets/images/products/dspa-11-1.jpg"
       ],
       shortDescription: "Generador ultradelgado de 22 mm para supresión focalizada dentro de tableros eléctricos y racks.",
       description: "El DSPA 11-1 está diseñado para ser instalado directamente en el interior de tableros eléctricos, armarios de automatización y racks de telecomunicaciones. Su factor de forma plano permite proteger el origen del riesgo sin ocupar espacio útil y sin necesidad de red de tuberías.",
@@ -486,9 +479,9 @@ export const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: false,
-      thumbnail: "assets/images/prod-mad-401.svg",
+      thumbnail: "assets/images/products/detnov-mad-401.jpg",
       gallery: [
-        "assets/images/prod-mad-401.svg"
+        "assets/images/products/detnov-mad-401.jpg"
       ],
       shortDescription: "Módulo de lazo para supervisar contactos libres de potencial externos con aislador de cortocircuito.",
       description: "El módulo MAD-401 supervisa el estado de elementos externos como llaves de corte de rociadores, presostatos de bombas contra incendios, detectores de flujo y puertas cortafuego, comunicando su estado con precisión a la central analógica.",
@@ -526,9 +519,9 @@ export const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: false,
-      thumbnail: "assets/images/prod-dtd-210.svg",
+      thumbnail: "assets/images/products/detnov-dtd-210.jpg",
       gallery: [
-        "assets/images/prod-dtd-210.svg"
+        "assets/images/products/detnov-dtd-210.jpg"
       ],
       shortDescription: "Sensor térmico con respuesta combinada por incremento brusco y umbral térmico estático de 58°C.",
       description: "El DTD-210 está optimizado para ambientes donde la presencia de vapor, humo de cocción o polvo impediría el uso de detectores ópticos convencionales. Su termistor de precisión evalúa constantemente la velocidad de incremento térmico.",
@@ -566,9 +559,10 @@ export const ONFIRE_DATA = {
       inStock: true,
       badge: "Compra directa",
       featured: false,
-      thumbnail: "assets/images/prod-mad-450.svg",
+      thumbnail: "assets/images/products/detnov-scd-600-wvs-r.png",
       gallery: [
-        "assets/images/prod-mad-450.svg"
+        "assets/images/products/detnov-scd-600-wvs-r.png",
+        "assets/images/products/detnov-mad-600-cs.png"
       ],
       shortDescription: "Sirena y destellador de lazo direccionable sin requerir cableado auxiliar de potencia.",
       description: "El dispositivo MAD-450 se conecta y alimenta directamente del lazo analógico de Detnov, reduciendo de manera drástica el tendido de tuberías y cables en proyectos comerciales. Permite sincronización de tonos y patrones de destello.",
@@ -606,9 +600,10 @@ export const ONFIRE_DATA = {
       inStock: false,
       badge: "Certificación Oficial Bosch",
       featured: true,
-      thumbnail: "assets/images/brands/bosch.png",
+      thumbnail: "assets/images/products/bosch-avenar-panel.jpg",
       gallery: [
-        "assets/images/brands/bosch.png"
+        "assets/images/products/bosch-avenar-panel.jpg",
+        "assets/images/products/bosch-avenar-kit.jpg"
       ],
       shortDescription: "Central modular de alta escalabilidad con topología LSN improved, gestión RPS y servicios en la nube.",
       description: "La familia Bosch AVENAR 2000 y 8000 ofrece arquitectura modular para proyectos comerciales, hospitalarios e industriales críticos. Como centro de capacitación y certificadores autorizados Bosch en Ecuador, brindamos suministro, programación RPS y puesta en marcha.",
@@ -647,9 +642,9 @@ export const ONFIRE_DATA = {
       inStock: false,
       badge: "Distribuidor Oficial",
       featured: true,
-      thumbnail: "assets/images/brands/jadebird.png",
+      thumbnail: "assets/images/products/jade-bird-2loop.webp",
       gallery: [
-        "assets/images/brands/jadebird.png"
+        "assets/images/products/jade-bird-2loop.webp"
       ],
       shortDescription: "Solución integral de detección direccionable con distribución directa de fábrica en Ecuador.",
       description: "Como vendedor oficial y distribuidor directo de fábrica de Jade Bird en Ecuador, suministramos centrales direccionables, detectores ópticos/térmicos, módulos de lazo y sirenas certificados para proyectos comerciales e industriales.",
@@ -687,9 +682,9 @@ export const ONFIRE_DATA = {
       inStock: false,
       badge: "Detección Temprana",
       featured: false,
-      thumbnail: "assets/images/brands/securiton.png",
+      thumbnail: "assets/images/products/securiton-asd-535.png",
       gallery: [
-        "assets/images/brands/securiton.png"
+        "assets/images/products/securiton-asd-535.png"
       ],
       shortDescription: "Detección de humo por muestreo activo de aire para centros de datos, cámaras frías y naves altas.",
       description: "Los sistemas Securiton ASD aspiran continuamente muestras de aire mediante red de tuberías capilares para detectar combustión incipiente mucho antes de que el humo sea visible, ideales donde detectores puntuales convencionales pierden eficacia.",
@@ -726,9 +721,9 @@ export const ONFIRE_DATA = {
       inStock: false,
       badge: "NFPA 2001",
       featured: false,
-      thumbnail: "assets/images/brands/chemori.png",
+      thumbnail: "assets/images/products/chemori-fm200.webp",
       gallery: [
-        "assets/images/brands/chemori.png"
+        "assets/images/products/chemori-fm200.webp"
       ],
       shortDescription: "Ingeniería y suministro de sistemas automáticos con agente limpio FM-200, FK 5-1-12 y CO₂.",
       description: "Sistemas automáticos de inundación total y supresión focalizada diseñados bajo norma NFPA 2001 para extinguir incendios en segundos sin dejar residuos ni dañar equipamiento electrónico de alto valor.",

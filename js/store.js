@@ -44,7 +44,7 @@ const DEFAULT_SITE_CONFIG = {
       ctaSecondaryText: "Solicitar cotización",
       ctaSecondaryUrl: "#/cotizacion",
       ctaAdvisorText: "Hablar con un asesor técnico",
-      image: "assets/images/prod-dod-220.svg",
+      image: "assets/images/products/detnov-dod-220.jpg",
       systemStatus: "Sistema Activo 24/7",
       normativeBadge: "NFPA 72, 2001 y 101 · EN 54"
     },
@@ -123,8 +123,8 @@ const DEFAULT_ORDERS = [
     paymentStatus: "Pagado",
     status: "Enviado",
     items: [
-      { id: "detnov-dod-220", name: "Detector Óptico de Humo Direccionable DOD-220", brand: "Detnov", price: 68.50, quantity: 6, thumbnail: "assets/images/prod-dod-220.svg" },
-      { id: "detnov-sgd-010", name: "Sirena Óptico-Acústica SGD-010", brand: "Detnov", price: 42.00, quantity: 2, thumbnail: "assets/images/prod-sgd-010.svg" }
+      { id: "detnov-dod-220", name: "Detector Óptico de Humo Direccionable DOD-220", brand: "Detnov", price: 68.50, quantity: 6, thumbnail: "assets/images/products/detnov-dod-220.jpg" },
+      { id: "detnov-sgd-010", name: "Sirena Óptico-Acústica SGD-010", brand: "Detnov", price: 42.00, quantity: 2, thumbnail: "assets/images/products/detnov-sfd-230.jpg" }
     ],
     subtotal: 495.00,
     shippingCost: 0.00,
@@ -141,8 +141,8 @@ const DEFAULT_ORDERS = [
     paymentStatus: "Pagado",
     status: "Preparando",
     items: [
-      { id: "detnov-cad-150-1-mini", name: "Central Analógica Direccionable CAD-150-1-MINI", brand: "Detnov", price: 640.00, quantity: 1, thumbnail: "assets/images/prod-cad-150-mini.svg" },
-      { id: "detnov-pcd-100", name: "Pulsador Manual Rearmable PCD-100", brand: "Detnov", price: 26.50, quantity: 4, thumbnail: "assets/images/prod-pcd-100.svg" }
+      { id: "detnov-cad-150-1-mini", name: "Central Analógica Direccionable CAD-150-1-MINI", brand: "Detnov", price: 640.00, quantity: 1, thumbnail: "assets/images/products/detnov-cad-150-mini.jpg" },
+      { id: "detnov-pcd-100", name: "Pulsador Manual Rearmable PCD-100", brand: "Detnov", price: 26.50, quantity: 4, thumbnail: "assets/images/products/detnov-pcd-100.jpg" }
     ],
     subtotal: 746.00,
     shippingCost: 0.00,
@@ -159,7 +159,7 @@ const DEFAULT_ORDERS = [
     paymentStatus: "Pagado",
     status: "Entregado",
     items: [
-      { id: "detnov-dod-220", name: "Detector Óptico de Humo DOD-220", brand: "Detnov", price: 68.50, quantity: 12, thumbnail: "assets/images/prod-dod-220.svg" }
+      { id: "detnov-dod-220", name: "Detector Óptico de Humo DOD-220", brand: "Detnov", price: 68.50, quantity: 12, thumbnail: "assets/images/products/detnov-dod-220.jpg" }
     ],
     subtotal: 822.00,
     shippingCost: 0.00,
@@ -176,8 +176,8 @@ const DEFAULT_ORDERS = [
     paymentStatus: "Pago pendiente",
     status: "Nuevo",
     items: [
-      { id: "detnov-mad-401", name: "Módulo de Entrada Técnica MAD-401", brand: "Detnov", price: 38.00, quantity: 4, thumbnail: "assets/images/prod-mad-401.svg" },
-      { id: "detnov-sgd-010", name: "Sirena SGD-010", brand: "Detnov", price: 42.00, quantity: 3, thumbnail: "assets/images/prod-sgd-010.svg" }
+      { id: "detnov-mad-401", name: "Módulo de Entrada Técnica MAD-401", brand: "Detnov", price: 38.00, quantity: 4, thumbnail: "assets/images/products/detnov-mad-401.jpg" },
+      { id: "detnov-sgd-010", name: "Sirena SGD-010", brand: "Detnov", price: 42.00, quantity: 3, thumbnail: "assets/images/products/detnov-sfd-230.jpg" }
     ],
     subtotal: 278.00,
     shippingCost: 0.00,
@@ -614,7 +614,7 @@ class OnFireStore {
         const assignedId = productData.id || ('prod-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900));
         productData.id = assignedId;
         productData.slug = productData.slug || assignedId;
-        products.unshift({ thumbnail: 'assets/images/prod-dod-220.svg', ...productData });
+        products.unshift({ thumbnail: 'assets/images/products/detnov-dod-220.jpg', ...productData });
       }
       this.memoryState.products = products;
       this.notify(KEYS.PRODUCTS, products);
@@ -641,8 +641,8 @@ class OnFireStore {
       const newProd = {
         id: newId,
         slug: productData.slug || newId,
-        thumbnail: productData.thumbnail || "assets/images/prod-dod-220.svg",
-        gallery: [productData.thumbnail || "assets/images/prod-dod-220.svg"],
+        thumbnail: productData.thumbnail || "assets/images/products/detnov-dod-220.jpg",
+        gallery: [productData.thumbnail || "assets/images/products/detnov-dod-220.jpg"],
         features: productData.features || ["Equipo certificado para protección contra incendios."],
         specifications: productData.specifications || [{ label: "Marca", value: productData.brand || "Detnov" }],
         applications: productData.applications || ["Edificaciones comerciales e industriales"],
@@ -1194,11 +1194,11 @@ class OnFireStore {
       return this.memoryState.media || [];
     }
     return this.load(KEYS.MEDIA, [
-      { id: "m-1", name: "prod-dod-220.svg", type: "SVG", size: "3.5 KB", path: "assets/images/prod-dod-220.svg", folder: "assets" },
-      { id: "m-2", name: "prod-cad-150-mini.svg", type: "SVG", size: "5.2 KB", path: "assets/images/prod-cad-150-mini.svg", folder: "assets" },
-      { id: "m-3", name: "prod-dspa-5-1.svg", type: "SVG", size: "4.7 KB", path: "assets/images/prod-dspa-5-1.svg", folder: "assets" },
-      { id: "m-4", name: "prod-sgd-010.svg", type: "SVG", size: "2.3 KB", path: "assets/images/prod-sgd-010.svg", folder: "assets" },
-      { id: "m-5", name: "prod-pcd-100.svg", type: "SVG", size: "3.1 KB", path: "assets/images/prod-pcd-100.svg", folder: "assets" }
+      { id: "m-1", name: "detnov-dod-220.jpg", type: "JPG", size: "63 KB", path: "assets/images/products/detnov-dod-220.jpg", folder: "assets" },
+      { id: "m-2", name: "detnov-cad-150-mini.jpg", type: "JPG", size: "51 KB", path: "assets/images/products/detnov-cad-150-mini.jpg", folder: "assets" },
+      { id: "m-3", name: "dspa-5-1.png", type: "PNG", size: "365 KB", path: "assets/images/products/dspa-5-1.png", folder: "assets" },
+      { id: "m-4", name: "detnov-sfd-230.jpg", type: "JPG", size: "70 KB", path: "assets/images/products/detnov-sfd-230.jpg", folder: "assets" },
+      { id: "m-5", name: "detnov-pcd-100.jpg", type: "JPG", size: "190 KB", path: "assets/images/products/detnov-pcd-100.jpg", folder: "assets" }
     ]);
   }
 

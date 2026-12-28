@@ -427,7 +427,7 @@ export const productsView = {
         <div>
           <!-- Clean Image Stage (sin etiquetas encima) -->
           <a href="#/producto/${p.id}" class="block rounded-xl bg-[#f4f5f7] aspect-[4/3] p-5 flex items-center justify-center overflow-hidden transition-colors duration-300 group-hover:bg-[#eceef2]">
-            <img src="${store.safeUrl(p.thumbnail, 'assets/images/prod-dod-220.svg')}" alt="${safeName}" loading="lazy" class="max-h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md" />
+            <img src="${store.safeUrl(p.thumbnail, 'assets/images/products/detnov-dod-220.jpg')}" alt="${safeName}" loading="lazy" class="max-h-32 w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" />
           </a>
 
           <!-- Calm 4-Signal Hierarchy (sin estrellas falsas) -->
