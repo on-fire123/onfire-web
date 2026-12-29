@@ -571,7 +571,7 @@ export const adminContentView = {
                   </div>
                 </div>
                 <h3 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(a.title)}</h3>
-                <p class="text-xs text-neutral-500 line-clamp-2 mt-1">${store.escapeHtml(a.content || a.summary || '')}</p>
+                <p class="text-xs text-neutral-500 line-clamp-2 mt-1">${store.escapeHtml(String(a.summary || a.content || '').replace(/\*\*/g, ''))}</p>
               </div>
               <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
                 <span>${store.escapeHtml(a.date || 'Publicado')}</span>

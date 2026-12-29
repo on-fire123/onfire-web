@@ -6891,8 +6891,8 @@ const homeView = {
                     <span class="font-bold text-red-600 uppercase tracking-wider">${art.category}</span>
                     <span>${art.readTime}</span>
                   </div>
-                  <h3 class="text-base font-bold text-neutral-900 group-hover:text-red-600 transition-colors mb-2 leading-snug">${art.title}</h3>
-                  <p class="text-xs text-neutral-500 leading-relaxed line-clamp-2 mb-5">${art.summary}</p>
+                  <h3 class="text-base font-bold text-neutral-900 group-hover:text-red-600 transition-colors mb-2 leading-snug">${this.escape(art.title)}</h3>
+                  <p class="text-xs text-neutral-500 leading-relaxed line-clamp-2 mb-5">${this.escape(art.summary || String(art.content || '').replace(/\*\*/g, ''))}</p>
                 </div>
                 <div>
                   <button class="open-article-modal-btn text-xs font-bold text-neutral-900 hover:text-red-600 transition-colors inline-flex items-center gap-1" data-id="${art.id}">
@@ -7211,6 +7211,22 @@ const homeView = {
     }
     renderResult();
   },
+  formatArticleHtml(rawContent) {
+    const escaped = this.escape(String(rawContent || ''));
+    const blocks = escaped.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
+    return blocks.map(block => {
+      const lines = block.split('\n');
+      const formattedLines = lines.map(line => {
+        const bolded = line.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-neutral-900">$1</strong>');
+        if (/^\s*[\*\-•]\s+/.test(bolded)) {
+          const cleanBullet = bolded.replace(/^\s*[\*\-•]\s+/, '');
+          return `<div class="flex items-start gap-2 pl-1"><span class="text-red-600 font-bold leading-relaxed">•</span><span>${cleanBullet}</span></div>`;
+        }
+        return bolded;
+      });
+      return `<div class="space-y-1.5">${formattedLines.join('<br>')}</div>`;
+    }).join('');
+  },
   openArticleReaderModal(art) {
     let modal = document.getElementById('onfire-article-modal');
     if (!modal) {
@@ -7223,11 +7239,11 @@ const homeView = {
       <div class="w-full max-w-2xl bg-white text-neutral-900 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div class="p-6 sm:p-8 space-y-4">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-red-600">${this.escape(art.category)} · ${this.escape(art.readTime)}</span>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-red-600">${this.escape(art.category)} · ${this.escape(art.readTime || 'Lectura técnica')}</span>
             <button id="close-article-modal" class="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center font-bold transition-colors">✕</button>
           </div>
           <h3 class="text-xl sm:text-2xl font-extrabold text-neutral-900 leading-tight">${this.escape(art.title)}</h3>
-          <p class="text-sm text-neutral-600 leading-relaxed whitespace-pre-line">${this.escape(art.content)}</p>
+          <div class="text-sm text-neutral-600 leading-relaxed space-y-3 max-h-[60vh] overflow-y-auto pr-1">${this.formatArticleHtml(art.content)}</div>
           <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
             <span class="text-xs text-neutral-400">OnFire Ingeniería · Guayaquil</span>
             <a href="#/cotizacion" id="article-cta-link" class="px-5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors">Consultar con ingeniería →</a>
@@ -17580,7 +17596,7 @@ const adminContentView = {
                   </div>
                 </div>
                 <h3 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(a.title)}</h3>
-                <p class="text-xs text-neutral-500 line-clamp-2 mt-1">${store.escapeHtml(a.content || a.summary || '')}</p>
+                <p class="text-xs text-neutral-500 line-clamp-2 mt-1">${store.escapeHtml(String(a.summary || a.content || '').replace(/\*\*/g, ''))}</p>
               </div>
               <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
                 <span>${store.escapeHtml(a.date || 'Publicado')}</span>
