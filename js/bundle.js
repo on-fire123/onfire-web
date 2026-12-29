@@ -5900,13 +5900,13 @@ const adminLayout = {
       { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', path: '/admin' },
       { id: 'pedidos', label: 'Pedidos', icon: 'orders', path: '/admin/pedidos', badge: ordersCount > 0 ? String(ordersCount) : null },
       { id: 'productos', label: 'Productos', icon: 'products', path: '/admin/productos' },
-      { id: 'inventario', label: 'Inventario', icon: 'inventory', path: '/admin/inventario' },
+      { id: 'inventario', label: 'Inventario', icon: 'inventory', path: '/admin/inventario', badge: lowStockCount > 0 ? String(lowStockCount) : null, badgeAccent: lowStockCount > 0 },
       { id: 'cotizaciones', label: 'Cotizaciones', icon: 'quotes', path: '/admin/cotizaciones', badge: quotesCount > 0 ? String(quotesCount) : null, badgeAccent: true }
     ];
     const crmItems = [
       { id: 'clientes', label: 'Clientes', icon: 'customers', path: '/admin/clientes' },
-      { id: 'leads', label: 'Contactos / Leads', icon: 'leads', path: '/admin/leads' },
-      { id: 'mensajes', label: 'Mensajes', icon: 'messages', path: '/admin/mensajes' },
+      { id: 'leads', label: 'Contactos / Leads', icon: 'leads', path: '/admin/leads', badge: newLeadsCount > 0 ? String(newLeadsCount) : null, badgeAccent: true },
+      { id: 'mensajes', label: 'Mensajes', icon: 'messages', path: '/admin/mensajes', badge: unreadMsgsCount > 0 ? String(unreadMsgsCount) : null, badgeAccent: true },
       { id: 'capacitaciones', label: 'Capacitaciones', icon: 'trainings', path: '/admin/capacitaciones' }
     ];
     const systemItems = [
@@ -17073,6 +17073,7 @@ const adminSettingsView = {
 };
 const adminLeadsView = {
   searchQuery: '',
+  statusFilter: 'all',
   render() {
     const storeLeads = store.getLeads();
     const rawLeads = store.isBackendMode
@@ -17083,13 +17084,22 @@ const adminLeadsView = {
           { id: "LED-103", date: "19/10/2026", name: "Carlos Quintana", company: "Industrias Lácteas Toni", email: "cquintana@toni.ec", phone: "0993456781", topic: "Detección por aspiración para cámaras frías", source: "Página de Soluciones", status: "En Proceso" }
         ]);
     const s = this.searchQuery.trim().toLowerCase();
-    const leads = s ? rawLeads.filter(l =>
-      (l.name || '').toLowerCase().includes(s) ||
-      (l.company || '').toLowerCase().includes(s) ||
-      (l.email || '').toLowerCase().includes(s) ||
-      (l.topic || '').toLowerCase().includes(s)
-    ) : rawLeads;
+    const leads = rawLeads.filter(l => {
+      if (this.statusFilter !== 'all' && (l.status || 'Nuevo') !== this.statusFilter) return false;
+      if (!s) return true;
+      return (l.name || '').toLowerCase().includes(s) ||
+        (l.company || '').toLowerCase().includes(s) ||
+        (l.email || '').toLowerCase().includes(s) ||
+        (l.topic || '').toLowerCase().includes(s);
+    });
     const leadStatuses = ['Nuevo', 'Contactado', 'En Proceso', 'Convertido', 'Descartado'];
+    const filterTabs = [
+      { id: 'all', label: `Todos (${rawLeads.length})` },
+      { id: 'Nuevo', label: `Nuevos (${rawLeads.filter(l => (l.status || 'Nuevo') === 'Nuevo').length})` },
+      { id: 'Contactado', label: `Contactados (${rawLeads.filter(l => l.status === 'Contactado').length})` },
+      { id: 'En Proceso', label: `En Proceso (${rawLeads.filter(l => l.status === 'En Proceso').length})` },
+      { id: 'Convertido', label: `Convertidos (${rawLeads.filter(l => l.status === 'Convertido').length})` }
+    ];
     const contentHtml = `
       <div class="space-y-6">
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
@@ -17112,6 +17122,11 @@ const adminLeadsView = {
               + Nuevo Lead
             </button>
           </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-neutral-200/80 w-fit max-w-full text-xs shadow-xs">
+          ${filterTabs.map(t => `
+            <button data-lead-filter="${t.id}" class="px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap ${this.statusFilter === t.id ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:text-neutral-900'}">${t.label}</button>
+          `).join('')}
         </div>
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
@@ -17187,6 +17202,13 @@ const adminLeadsView = {
         if (app) { app.innerHTML = this.render(); this.mount(); document.getElementById('leads-search-input')?.focus(); }
       });
     }
+    document.querySelectorAll('[data-lead-filter]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        this.statusFilter = tab.getAttribute('data-lead-filter') || 'all';
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      });
+    });
     const newLeadBtn = document.getElementById('btn-new-lead');
     if (newLeadBtn) {
       newLeadBtn.addEventListener('click', () => this.openNewLeadModal());
@@ -17202,6 +17224,8 @@ const adminLeadsView = {
         try {
           await store.updateLeadMessage(id, { status: sel.value, unread: false });
           toast.show({ title: "Lead actualizado", message: `Estado cambiado a '${sel.value}'.`, type: "success" });
+          const app = document.getElementById('app');
+          if (app) { app.innerHTML = this.render(); this.mount(); }
         } catch (err) {
           toast.show({ title: "Error", message: err.message, type: "error" });
         }

@@ -12,6 +12,7 @@ import { toast } from '../components/toast.js';
 // ==========================================
 export const adminLeadsView = {
   searchQuery: '',
+  statusFilter: 'all',
 
   render() {
     const storeLeads = store.getLeads();
@@ -24,14 +25,23 @@ export const adminLeadsView = {
         ]);
 
     const s = this.searchQuery.trim().toLowerCase();
-    const leads = s ? rawLeads.filter(l =>
-      (l.name || '').toLowerCase().includes(s) ||
-      (l.company || '').toLowerCase().includes(s) ||
-      (l.email || '').toLowerCase().includes(s) ||
-      (l.topic || '').toLowerCase().includes(s)
-    ) : rawLeads;
+    const leads = rawLeads.filter(l => {
+      if (this.statusFilter !== 'all' && (l.status || 'Nuevo') !== this.statusFilter) return false;
+      if (!s) return true;
+      return (l.name || '').toLowerCase().includes(s) ||
+        (l.company || '').toLowerCase().includes(s) ||
+        (l.email || '').toLowerCase().includes(s) ||
+        (l.topic || '').toLowerCase().includes(s);
+    });
 
     const leadStatuses = ['Nuevo', 'Contactado', 'En Proceso', 'Convertido', 'Descartado'];
+    const filterTabs = [
+      { id: 'all', label: `Todos (${rawLeads.length})` },
+      { id: 'Nuevo', label: `Nuevos (${rawLeads.filter(l => (l.status || 'Nuevo') === 'Nuevo').length})` },
+      { id: 'Contactado', label: `Contactados (${rawLeads.filter(l => l.status === 'Contactado').length})` },
+      { id: 'En Proceso', label: `En Proceso (${rawLeads.filter(l => l.status === 'En Proceso').length})` },
+      { id: 'Convertido', label: `Convertidos (${rawLeads.filter(l => l.status === 'Convertido').length})` }
+    ];
 
     const contentHtml = `
       <div class="space-y-6">
@@ -55,6 +65,12 @@ export const adminLeadsView = {
               + Nuevo Lead
             </button>
           </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-neutral-200/80 w-fit max-w-full text-xs shadow-xs">
+          ${filterTabs.map(t => `
+            <button data-lead-filter="${t.id}" class="px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap ${this.statusFilter === t.id ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:text-neutral-900'}">${t.label}</button>
+          `).join('')}
         </div>
 
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
@@ -135,6 +151,14 @@ export const adminLeadsView = {
       });
     }
 
+    document.querySelectorAll('[data-lead-filter]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        this.statusFilter = tab.getAttribute('data-lead-filter') || 'all';
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      });
+    });
+
     const newLeadBtn = document.getElementById('btn-new-lead');
     if (newLeadBtn) {
       newLeadBtn.addEventListener('click', () => this.openNewLeadModal());
@@ -151,6 +175,8 @@ export const adminLeadsView = {
         try {
           await store.updateLeadMessage(id, { status: sel.value, unread: false });
           toast.show({ title: "Lead actualizado", message: `Estado cambiado a '${sel.value}'.`, type: "success" });
+          const app = document.getElementById('app');
+          if (app) { app.innerHTML = this.render(); this.mount(); }
         } catch (err) {
           toast.show({ title: "Error", message: err.message, type: "error" });
         }

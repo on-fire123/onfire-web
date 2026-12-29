@@ -104,14 +104,14 @@ export const adminLayout = {
       { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', path: '/admin' },
       { id: 'pedidos', label: 'Pedidos', icon: 'orders', path: '/admin/pedidos', badge: ordersCount > 0 ? String(ordersCount) : null },
       { id: 'productos', label: 'Productos', icon: 'products', path: '/admin/productos' },
-      { id: 'inventario', label: 'Inventario', icon: 'inventory', path: '/admin/inventario' },
+      { id: 'inventario', label: 'Inventario', icon: 'inventory', path: '/admin/inventario', badge: lowStockCount > 0 ? String(lowStockCount) : null, badgeAccent: lowStockCount > 0 },
       { id: 'cotizaciones', label: 'Cotizaciones', icon: 'quotes', path: '/admin/cotizaciones', badge: quotesCount > 0 ? String(quotesCount) : null, badgeAccent: true }
     ];
 
     const crmItems = [
       { id: 'clientes', label: 'Clientes', icon: 'customers', path: '/admin/clientes' },
-      { id: 'leads', label: 'Contactos / Leads', icon: 'leads', path: '/admin/leads' },
-      { id: 'mensajes', label: 'Mensajes', icon: 'messages', path: '/admin/mensajes' },
+      { id: 'leads', label: 'Contactos / Leads', icon: 'leads', path: '/admin/leads', badge: newLeadsCount > 0 ? String(newLeadsCount) : null, badgeAccent: true },
+      { id: 'mensajes', label: 'Mensajes', icon: 'messages', path: '/admin/mensajes', badge: unreadMsgsCount > 0 ? String(unreadMsgsCount) : null, badgeAccent: true },
       { id: 'capacitaciones', label: 'Capacitaciones', icon: 'trainings', path: '/admin/capacitaciones' }
     ];
 
