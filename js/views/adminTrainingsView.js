@@ -26,27 +26,27 @@ export const adminTrainingsView = {
             <p class="text-xs text-neutral-500">Jornadas técnicas presenciales en Guayaquil y talleres online para ingenieros e instaladores.</p>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button id="btn-new-training" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-new-training" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap">
               + Nueva Jornada
             </button>
           </div>
         </div>
 
         <!-- Trainings Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5">
           ${trainings.map(t => {
             const enrolledCount = Number(t.enrolled) || 0;
             const capacityCount = Number(t.capacity) || 25;
             const priceLabel = Number(t.price) > 0 ? `$${Number(t.price).toFixed(2)} USD` : (t.cost || 'Gratuito');
             return `
-              <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs flex flex-col justify-between">
+              <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs flex flex-col justify-between min-w-0">
                 <div class="space-y-3">
-                  <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                  <div class="flex items-start justify-between gap-3">
+                    <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold leading-snug bg-[#f4f5f7] text-neutral-700 border border-neutral-200 min-w-0">
                       ${store.escapeHtml(t.modality || 'Presencial Guayaquil')}
                     </span>
-                    <span class="text-xs font-mono font-bold text-emerald-600">${store.escapeHtml(priceLabel)}</span>
+                    <span class="text-xs font-mono font-bold text-emerald-600 shrink-0 whitespace-nowrap pt-0.5">${store.escapeHtml(priceLabel)}</span>
                   </div>
 
                   <h3 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(t.title)}</h3>
@@ -54,13 +54,13 @@ export const adminTrainingsView = {
                 </div>
 
                 <div class="pt-3 border-t border-neutral-100 space-y-2 text-xs">
-                  <div class="flex justify-between text-neutral-500">
-                    <span>Fecha:</span>
-                    <span class="text-neutral-900 font-medium">${store.escapeHtml(t.date || 'Próxima convocatoria')}</span>
+                  <div class="flex items-baseline justify-between gap-3 text-neutral-500">
+                    <span class="shrink-0">Fecha:</span>
+                    <span class="text-neutral-900 font-medium text-right">${store.escapeHtml(t.date || 'Próxima convocatoria')}</span>
                   </div>
-                  <div class="flex justify-between text-neutral-500">
-                    <span>Cupos Ocupados:</span>
-                    <span class="text-neutral-900 font-mono font-bold">${enrolledCount} / ${capacityCount} participantes</span>
+                  <div class="flex items-baseline justify-between gap-3 text-neutral-500">
+                    <span class="shrink-0">Cupos Ocupados:</span>
+                    <span class="text-neutral-900 font-mono font-bold text-right whitespace-nowrap">${enrolledCount} / ${capacityCount} participantes</span>
                   </div>
                   <div class="flex items-center gap-2 pt-2">
                     <button data-view-attendees="${store.escapeHtml(t.id)}" class="flex-1 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">

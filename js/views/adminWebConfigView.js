@@ -151,10 +151,10 @@ export const adminWebConfigView = {
         </div>
 
         <!-- 3-Column CMS Workspace -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-          <!-- COL 1: SECTIONS TREE & SELECTOR (3 cols) -->
-          <div class="lg:col-span-3 space-y-4">
+          <!-- COL 1: SECTIONS TREE & SELECTOR -->
+          <div class="lg:col-span-5 xl:col-span-3 lg:order-1 space-y-4">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-xs">
               <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-3 px-1">
                 Componentes de la Web
@@ -190,8 +190,8 @@ export const adminWebConfigView = {
             </div>
           </div>
 
-          <!-- COL 2: LIVE RESPONSIVE REAL PREVIEW (5 cols) -->
-          <div class="lg:col-span-5 space-y-3">
+          <!-- COL 2: LIVE RESPONSIVE REAL PREVIEW -->
+          <div class="lg:col-span-12 xl:col-span-5 lg:order-3 xl:order-2 space-y-3">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-3 shadow-xs flex flex-col">
 
               <!-- Preview Toolbar -->
@@ -239,8 +239,8 @@ export const adminWebConfigView = {
             </div>
           </div>
 
-          <!-- COL 3: PROPERTY INSPECTOR & FORM (4 cols) -->
-          <div class="lg:col-span-4 space-y-4">
+          <!-- COL 3: PROPERTY INSPECTOR & FORM -->
+          <div class="lg:col-span-7 xl:col-span-4 lg:order-2 xl:order-3 space-y-4">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
               <div class="flex items-center justify-between pb-3 border-b border-neutral-100 mb-4">
                 <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
@@ -556,8 +556,9 @@ export const adminWebConfigView = {
   renderLivePreviewContent(config) {
     // Render real header (without fixed positioning escaping container) + real Home + real Footer
     const rawHeader = headerComponent.render('/', config)
-      .replace(/class="fixed top-0 left-0 right-0 z-50 /g, 'class="relative z-10 ')
-      .replace(/id="main-header" class="fixed [^"]+"/g, 'id="preview-main-header" class="relative z-10 py-3.5 bg-[#07090e] border-b border-white/[0.06]"');
+      .replace(/id="top-nav-shell" class="fixed [^"]+"/g, 'id="preview-top-nav-shell" class="relative z-10"')
+      .replace(/class="fixed top-0 left-0 right-0 z-\d+ /g, 'class="relative z-10 ')
+      .replace(/id="main-header" class="[^"]+"/g, 'id="preview-main-header" class="relative z-10 py-3.5 bg-[#07090e] border-b border-white/[0.06]"');
 
     const rawHome = homeView.render(config)
       .replace(/pt-32 pb-16 sm:pt-36 sm:pb-20/g, 'pt-14 pb-16 sm:pt-16 sm:pb-20');
@@ -565,7 +566,7 @@ export const adminWebConfigView = {
     const rawFooter = footerComponent.render(config);
 
     return `
-      <div class="pointer-events-none select-none bg-[#07090e] relative">
+      <div class="pointer-events-none select-none bg-[#07090e] relative overflow-hidden">
         ${rawHeader}
         <div id="preview-home-canvas">${rawHome}</div>
         ${rawFooter}

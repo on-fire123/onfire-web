@@ -502,6 +502,74 @@ if ($user) {
         $userRows = $pdo->query('SELECT id, name, email, role, role_title, company, phone, avatar, status, last_login FROM users ORDER BY created_at DESC')->fetchAll();
         $response['users'] = array_map('formatUserRow', $userRows);
 
+        // Sincronización idempotente de leads históricos desde mensajes comerciales, capacitaciones y HubSpot
+        try {
+            $syncMsgLeads = $pdo->query(
+                'SELECT name, company, email, phone, reason, topic, message, source, status, created_at
+                 FROM leads_messages
+                 WHERE kind = "message"
+                   AND reason IN ("Compras", "Cotizaciones", "Capacitaciones", "Consulta Comercial")
+                   AND NOT EXISTS (
+                     SELECT 1 FROM leads_messages lm2
+                     WHERE lm2.kind = "lead" AND LOWER(lm2.email) = LOWER(leads_messages.email)
+                   )
+                 ORDER BY created_at DESC LIMIT 50'
+            )->fetchAll();
+            if ($syncMsgLeads) {
+                $insLm = $pdo->prepare(
+                    'INSERT INTO leads_messages (id, kind, reason, name, company, email, phone, topic, message, source, status, unread, created_at)
+                     VALUES (?, "lead", ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)'
+                );
+                foreach ($syncMsgLeads as $sml) {
+                    $topicStr = trim((string)($sml['topic'] ?: $sml['reason']));
+                    $insLm->execute([
+                        'LED-' . random_int(100, 9999),
+                        $sml['reason'],
+                        $sml['name'],
+                        $sml['company'],
+                        $sml['email'],
+                        $sml['phone'],
+                        $topicStr,
+                        $sml['message'],
+                        $sml['source'] ?: 'Formulario de Contacto',
+                        $sml['status'] ?: 'Nuevo',
+                        $sml['created_at']
+                    ]);
+                }
+            }
+
+            $syncTrLeads = $pdo->query(
+                'SELECT tr.first_name, tr.last_name, tr.company, tr.job_role, tr.email, tr.phone, tr.created_at, COALESCE(t.title, tr.training_id) AS training_title
+                 FROM training_registrations tr
+                 LEFT JOIN trainings t ON t.id = tr.training_id
+                 WHERE NOT EXISTS (
+                   SELECT 1 FROM leads_messages lm2
+                   WHERE lm2.kind = "lead" AND LOWER(lm2.email) = LOWER(tr.email)
+                 )
+                 ORDER BY tr.created_at DESC LIMIT 50'
+            )->fetchAll();
+            if ($syncTrLeads) {
+                $insTr = $pdo->prepare(
+                    'INSERT INTO leads_messages (id, kind, reason, name, company, email, phone, topic, message, source, status, unread, created_at)
+                     VALUES (?, "lead", "Capacitaciones", ?, ?, ?, ?, ?, ?, "Academia / Capacitaciones", "Nuevo", 0, ?)'
+                );
+                foreach ($syncTrLeads as $stl) {
+                    $insTr->execute([
+                        'LED-' . random_int(100, 9999),
+                        trim($stl['first_name'] . ' ' . $stl['last_name']),
+                        $stl['company'] ?: 'Particular',
+                        $stl['email'],
+                        $stl['phone'],
+                        'Inscripción: ' . $stl['training_title'],
+                        'Cargo: ' . ($stl['job_role'] ?: 'Participante'),
+                        $stl['created_at']
+                    ]);
+                }
+            }
+        } catch (Throwable $syncErr) {
+            // No bloquear bootstrap ante errores menores de sincronización histórica
+        }
+
         $lmStmt = $pdo->query('SELECT * FROM leads_messages ORDER BY created_at DESC');
         foreach ($lmStmt->fetchAll() as $row) {
             if ($row['kind'] === 'lead') {

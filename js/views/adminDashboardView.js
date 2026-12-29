@@ -81,7 +81,7 @@ export const adminDashboardView = {
         </div>
 
         <!-- 6 KPI CARDS -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 sm:gap-4">
           
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Ventas</span>

@@ -35,21 +35,24 @@ export const adminLeadsView = {
 
     const contentHtml = `
       <div class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Leads &amp; Contactos Comerciales</h1>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80 tabular-nums">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-neutral-100 text-neutral-600 border border-neutral-200/80 tabular-nums shrink-0">
                 ${rawLeads.length}
               </span>
             </div>
-            <p class="text-xs text-neutral-500">Prospectos captados desde formularios web, calculadora y solicitudes técnicas (sincronizados con HubSpot).</p>
+            <p class="text-xs text-neutral-500 mt-0.5">Prospectos captados desde formularios web, capacitaciones y registro manual (sincronizados con HubSpot).</p>
           </div>
-          <div class="flex items-center gap-2">
-            <input type="text" id="leads-search-input" value="${store.escapeHtml(this.searchQuery)}" placeholder="Buscar lead, empresa, correo..." class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-xs text-neutral-900 focus:border-red-500 outline-none w-56" />
-            <button id="btn-export-leads" class="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs inline-flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <input type="text" id="leads-search-input" value="${store.escapeHtml(this.searchQuery)}" placeholder="Buscar lead, empresa, correo..." class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-xs text-neutral-900 focus:border-red-500 outline-none w-full sm:w-52" />
+            <button id="btn-export-leads" class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs inline-flex items-center gap-1.5 whitespace-nowrap">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
               <span>Exportar Leads</span>
+            </button>
+            <button id="btn-new-lead" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap">
+              + Nuevo Lead
             </button>
           </div>
         </div>
@@ -59,34 +62,43 @@ export const adminLeadsView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Fecha</th>
-                  <th class="px-4 py-3.5">Nombre / Contacto</th>
-                  <th class="px-4 py-3.5">Empresa</th>
-                  <th class="px-4 py-3.5">Interés Técnico</th>
-                  <th class="px-4 py-3.5">Origen</th>
-                  <th class="px-4 py-3.5">Estado</th>
-                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                  <th class="px-3.5 py-3">Fecha</th>
+                  <th class="px-3.5 py-3">Nombre / Contacto</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Empresa</th>
+                  <th class="px-3.5 py-3">Interés Técnico</th>
+                  <th class="px-3.5 py-3 hidden 2xl:table-cell">Origen</th>
+                  <th class="px-3.5 py-3">Estado</th>
+                  <th class="px-3.5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
                 ${leads.length > 0 ? leads.map(l => `
                   <tr class="hover:bg-[#f8fafc] transition-colors">
-                    <td class="px-4 py-3 text-neutral-500 font-mono">${store.escapeHtml(l.date)}</td>
-                    <td class="px-4 py-3 font-bold text-neutral-900">${store.escapeHtml(l.name)}<span class="text-[10px] text-neutral-500 block font-normal">${store.escapeHtml(l.email)}</span></td>
-                    <td class="px-4 py-3 text-neutral-800 font-semibold">${store.escapeHtml(l.company || 'Particular')}</td>
-                    <td class="px-4 py-3 text-neutral-600 max-w-xs truncate" title="${store.escapeHtml(l.topic)}">${store.escapeHtml(l.topic)}</td>
-                    <td class="px-4 py-3 text-neutral-500 text-[11px]">${store.escapeHtml(l.source)}</td>
-                    <td class="px-4 py-3">
+                    <td class="px-3.5 py-3 text-neutral-500 font-mono whitespace-nowrap">${store.escapeHtml(l.date)}</td>
+                    <td class="px-3.5 py-3">
+                      <span class="font-bold text-neutral-900 block">${store.escapeHtml(l.name)}</span>
+                      <span class="text-[10px] text-neutral-500 block truncate max-w-[190px]">${store.escapeHtml(l.email)}</span>
+                      ${l.company ? `<span class="text-[10px] font-semibold text-neutral-600 xl:hidden block">${store.escapeHtml(l.company)}</span>` : ''}
+                    </td>
+                    <td class="px-3.5 py-3 text-neutral-800 font-semibold hidden xl:table-cell">${store.escapeHtml(l.company || 'Particular')}</td>
+                    <td class="px-3.5 py-3 text-neutral-600 max-w-[200px]" title="${store.escapeHtml(l.topic)}">
+                      <span class="block truncate">${store.escapeHtml(l.topic)}</span>
+                      <span class="text-[10px] text-neutral-400 2xl:hidden block truncate">${store.escapeHtml(l.source || 'Web')}</span>
+                    </td>
+                    <td class="px-3.5 py-3 text-neutral-500 text-[11px] hidden 2xl:table-cell">${store.escapeHtml(l.source)}</td>
+                    <td class="px-3.5 py-3">
                       <select data-lead-status="${store.escapeHtml(l.id)}" class="px-2 py-1 rounded-lg bg-[#f4f5f7] border border-neutral-200 text-[11px] font-semibold text-neutral-800 focus:border-red-500 outline-none">
                         ${leadStatuses.map(st => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                       </select>
                     </td>
-                    <td class="px-4 py-3 text-right">
+                    <td class="px-3.5 py-3 text-right whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5">
-                        <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name || '')},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-xs inline-flex items-center gap-1 transition-colors">
-                          ${adminIcon('chat', 'w-3.5 h-3.5')}
-                          <span>WhatsApp</span>
-                        </a>
+                        ${l.phone ? `
+                          <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name || '')},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 transition-colors" title="Escribir por WhatsApp">
+                            ${adminIcon('chat', 'w-3.5 h-3.5')}
+                            <span class="hidden 2xl:inline">WhatsApp</span>
+                          </a>
+                        ` : ''}
                         <button data-lead-delete="${store.escapeHtml(l.id)}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-red-50 text-neutral-500 hover:text-red-600 transition-colors" title="Eliminar lead">
                           ${adminIcon('trash', 'w-3.5 h-3.5')}
                         </button>
@@ -101,6 +113,10 @@ export const adminLeadsView = {
               </tbody>
             </table>
           </div>
+        </div>
+
+        <div id="lead-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="lead-modal-content" class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 text-neutral-900"></div>
         </div>
       </div>
     `;
@@ -118,6 +134,8 @@ export const adminLeadsView = {
         if (app) { app.innerHTML = this.render(); this.mount(); document.getElementById('leads-search-input')?.focus(); }
       });
     }
+
+    document.getElementById('btn-new-lead')?.addEventListener('click', () => this.openNewLeadModal());
 
     document.querySelectorAll('[data-lead-status]').forEach(sel => {
       sel.addEventListener('change', async () => {
@@ -155,6 +173,85 @@ export const adminLeadsView = {
         list.map(l => [l.id, l.date, l.name, l.company, l.email, l.phone, l.topic, l.source, l.status])
       );
       toast.show({ title: "Leads exportados", message: "Descarga leads-onfire.csv generada con éxito.", type: "success" });
+    });
+  },
+
+  openNewLeadModal() {
+    const backdrop = document.getElementById('lead-modal-backdrop');
+    const content = document.getElementById('lead-modal-content');
+    if (!backdrop || !content) return;
+
+    content.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <h3 class="text-sm font-black text-neutral-900">Registrar Nuevo Lead Comercial</h3>
+        <button id="lead-m-close" class="text-neutral-400 hover:text-neutral-900 p-1">✕</button>
+      </div>
+      <form id="lead-new-form" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Nombre completo *</label>
+            <input type="text" id="lf-name" required placeholder="Ej. Ing. Luis Mendoza" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Empresa / Organización</label>
+            <input type="text" id="lf-company" placeholder="Ej. Constructora Pacífico" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Correo electrónico *</label>
+            <input type="email" id="lf-email" required placeholder="contacto@empresa.ec" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp</label>
+            <input type="tel" id="lf-phone" placeholder="0991234567" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Interés técnico / Proyecto *</label>
+          <input type="text" id="lf-topic" required placeholder="Ej. Sistema detección direccionable 48 puntos" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Origen del prospecto</label>
+          <select id="lf-source" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200">
+            <option value="Registro Manual Admin">Registro Manual Admin</option>
+            <option value="WhatsApp Corporativo">WhatsApp Corporativo</option>
+            <option value="Llamada Entrante">Llamada Entrante</option>
+            <option value="Feria / Visita Técnica">Feria / Visita Técnica</option>
+          </select>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button type="button" id="lead-m-cancel" class="px-4 py-2 rounded-xl bg-[#f4f5f7] text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" id="lead-m-submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold transition-colors">Guardar Lead &amp; HubSpot</button>
+        </div>
+      </form>
+    `;
+
+    backdrop.classList.remove('hidden');
+    document.getElementById('lead-m-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('lead-m-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+
+    document.getElementById('lead-new-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('lead-m-submit');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Guardando...'; }
+      try {
+        await store.createLead({
+          name: document.getElementById('lf-name').value.trim(),
+          company: document.getElementById('lf-company').value.trim(),
+          email: document.getElementById('lf-email').value.trim(),
+          phone: document.getElementById('lf-phone').value.trim(),
+          topic: document.getElementById('lf-topic').value.trim(),
+          reason: 'Cotizaciones',
+          source: document.getElementById('lf-source').value
+        });
+        backdrop.classList.add('hidden');
+        toast.show({ title: "Lead guardado", message: "Prospecto registrado y sincronizado con HubSpot CRM.", type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      } catch (err) {
+        toast.show({ title: "Error de validación", message: err.message || 'No se pudo registrar el lead.', type: "error" });
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Guardar Lead & HubSpot'; }
+      }
     });
   }
 };
@@ -418,17 +515,17 @@ export const adminContentView = {
 
     const contentHtml = `
       <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Artículos Técnicos &amp; Blog</h1>
             <p class="text-xs text-neutral-500">Publicaciones de ingeniería contra incendios visibles en la portada web.</p>
           </div>
-          <button id="btn-new-article" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+          <button id="btn-new-article" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap self-start sm:self-auto">
             + Redactar Artículo
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           ${articles.map(a => `
             <div class="p-5 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs flex flex-col justify-between">
               <div>
@@ -571,7 +668,7 @@ export const adminMediaView = {
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
           ${mediaFiles.map(m => {
             const isPdf = (m.type || '').toUpperCase() === 'PDF' || (m.path || '').toLowerCase().endsWith('.pdf');
             return `
@@ -913,12 +1010,12 @@ export const adminUsersView = {
 
     const contentHtml = `
       <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Usuarios y Permisos</h1>
             <p class="text-xs text-neutral-500">Control de acceso al panel administrativo y cuentas de clientes registradas.</p>
           </div>
-          <button id="btn-new-user" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+          <button id="btn-new-user" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap self-start sm:self-auto">
             + Nuevo Usuario
           </button>
         </div>
@@ -928,31 +1025,34 @@ export const adminUsersView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Nombre</th>
-                  <th class="px-4 py-3.5">Correo Electrónico</th>
-                  <th class="px-4 py-3.5">Rol de Acceso</th>
-                  <th class="px-4 py-3.5">Empresa</th>
-                  <th class="px-4 py-3.5">Estado</th>
-                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                  <th class="px-3.5 py-3">Nombre</th>
+                  <th class="px-3.5 py-3">Correo Electrónico</th>
+                  <th class="px-3.5 py-3">Rol de Acceso</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Empresa</th>
+                  <th class="px-3.5 py-3">Estado</th>
+                  <th class="px-3.5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
                 ${users.map(u => `
                   <tr class="hover:bg-[#f8fafc] transition-colors">
-                    <td class="px-4 py-3 font-bold text-neutral-900">${store.escapeHtml(u.name)}</td>
-                    <td class="px-4 py-3 text-neutral-600 font-mono">${store.escapeHtml(u.email)}</td>
-                    <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'ADMIN' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
-                        ${store.escapeHtml(u.role)} (${store.escapeHtml(u.roleTitle || u.role)})
+                    <td class="px-3.5 py-3">
+                      <span class="font-bold text-neutral-900 block">${store.escapeHtml(u.name)}</span>
+                      <span class="text-[10px] text-neutral-500 xl:hidden block">${store.escapeHtml(u.company || 'OnFire')}</span>
+                    </td>
+                    <td class="px-3.5 py-3 text-neutral-600 font-mono text-[11px]">${store.escapeHtml(u.email)}</td>
+                    <td class="px-3.5 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap inline-block ${u.role === 'ADMIN' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                        ${store.escapeHtml(u.role)} · ${store.escapeHtml(u.roleTitle || u.role)}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-neutral-600">${store.escapeHtml(u.company || 'OnFire')}</td>
-                    <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'Inactivo' ? 'bg-neutral-100 text-neutral-500 border border-neutral-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                    <td class="px-3.5 py-3 text-neutral-600 hidden xl:table-cell">${store.escapeHtml(u.company || 'OnFire')}</td>
+                    <td class="px-3.5 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${u.status === 'Inactivo' ? 'bg-neutral-100 text-neutral-500 border border-neutral-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                         ${store.escapeHtml(u.status || 'Activo')}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-right">
+                    <td class="px-3.5 py-3 text-right whitespace-nowrap">
                       <button data-toggle-user="${store.escapeHtml(u.id)}" data-next-status="${u.status === 'Inactivo' ? 'Activo' : 'Inactivo'}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white text-[11px] font-semibold transition-colors">
                         ${u.status === 'Inactivo' ? 'Activar' : 'Desactivar'}
                       </button>

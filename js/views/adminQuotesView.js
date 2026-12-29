@@ -69,17 +69,17 @@ export const adminQuotesView = {
               </button>
             </div>
 
-            <button id="btn-new-quote" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
+            <button id="btn-new-quote" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0">
               <span>+ Nueva Cotización</span>
             </button>
           </div>
         </div>
 
         <!-- Summary KPI Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Pipeline Total Estimado</span>
-            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
+            <span class="text-base xl:text-lg font-black text-neutral-900 tabular-nums mt-0.5 block whitespace-nowrap">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Nuevas sin Atender</span>
@@ -126,7 +126,7 @@ export const adminQuotesView = {
 
   renderKanbanView(quotes) {
     return `
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-start overflow-x-auto pb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4 items-start pb-4">
         ${this.stages.map(st => {
           const stageQuotes = quotes.filter(q => (q.stage || 'nueva') === st.id);
           const stageTotal = stageQuotes.reduce((acc, q) => acc + (q.estimatedValue || 0), 0);

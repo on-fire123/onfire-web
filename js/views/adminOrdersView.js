@@ -102,14 +102,14 @@ export const adminOrdersView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Pedido #</th>
-                  <th class="px-4 py-3.5">Fecha</th>
-                  <th class="px-4 py-3.5">Cliente / Empresa</th>
-                  <th class="px-4 py-3.5">Entrega</th>
-                  <th class="px-4 py-3.5">Pago</th>
-                  <th class="px-4 py-3.5">Total</th>
-                  <th class="px-4 py-3.5">Estado Despacho</th>
-                  <th class="px-4 py-3.5 text-right">Detalle</th>
+                  <th class="px-3.5 py-3">Pedido #</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Fecha</th>
+                  <th class="px-3.5 py-3">Cliente / Empresa</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Entrega</th>
+                  <th class="px-3.5 py-3">Pago</th>
+                  <th class="px-3.5 py-3">Total</th>
+                  <th class="px-3.5 py-3">Estado Despacho</th>
+                  <th class="px-3.5 py-3 text-right">Detalle</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
@@ -120,36 +120,39 @@ export const adminOrdersView = {
                     'Entregado': 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     'Cancelado': 'bg-red-50 text-red-700 border-red-200'
                   };
+                  const deliveryLabel = o.shipping.method === 'retiro' ? 'Retiro en Oficina' : `${o.shipping.city || 'Guayaquil'}`;
 
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors">
-                      <td class="px-4 py-3 font-mono font-bold text-red-600">
-                        #${o.orderNumber}
+                      <td class="px-3.5 py-3 whitespace-nowrap">
+                        <span class="font-mono font-bold text-red-600 block">#${o.orderNumber}</span>
+                        <span class="text-[10px] text-neutral-500 xl:hidden block">${o.date}</span>
                       </td>
-                      <td class="px-4 py-3 text-neutral-500">
+                      <td class="px-3.5 py-3 text-neutral-500 hidden xl:table-cell whitespace-nowrap">
                         ${o.date}
                       </td>
-                      <td class="px-4 py-3">
+                      <td class="px-3.5 py-3">
                         <span class="font-bold text-neutral-900 block">${o.customer.firstName} ${o.customer.lastName}</span>
                         <span class="text-[10px] text-neutral-500">${o.customer.company || 'Particular'}</span>
                       </td>
-                      <td class="px-4 py-3 text-neutral-700">
-                        ${o.shipping.method === 'retiro' ? 'Retiro en Oficina' : `${o.shipping.city || 'Guayaquil'}`}
+                      <td class="px-3.5 py-3 text-neutral-700 hidden xl:table-cell">
+                        ${deliveryLabel}
                       </td>
-                      <td class="px-4 py-3">
+                      <td class="px-3.5 py-3">
                         <span class="text-[10px] text-neutral-700 block font-medium">${o.paymentMethod}</span>
                         <span class="text-[9px] text-emerald-600 font-bold">● ${o.paymentStatus || 'Pagado'}</span>
+                        <span class="text-[10px] text-neutral-500 xl:hidden block">${deliveryLabel}</span>
                       </td>
-                      <td class="px-4 py-3 font-mono font-black text-neutral-900">
+                      <td class="px-3.5 py-3 font-mono font-black text-neutral-900 whitespace-nowrap">
                         $${o.total.toFixed(2)}
                       </td>
-                      <td class="px-4 py-3">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusColors[o.status] || 'bg-neutral-100 text-neutral-700 border-neutral-200'}">
+                      <td class="px-3.5 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${statusColors[o.status] || 'bg-neutral-100 text-neutral-700 border-neutral-200'}">
                           ${o.status}
                         </span>
                       </td>
-                      <td class="px-4 py-3 text-right">
-                        <button data-view-order="${o.orderNumber}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors">
+                      <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                        <button data-view-order="${o.orderNumber}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors whitespace-nowrap">
                           Ver orden ↗
                         </button>
                       </td>

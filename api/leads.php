@@ -60,7 +60,24 @@ if ($method === 'POST') {
     );
     $ins->execute([$id, $kind, $reason, $name, $company, $email, $phone, $topic, $message, $source]);
 
-    logActivity($pdo, "Nuevo mensaje de contacto ($reason): $name", $name);
+    $leadId = null;
+    if ($kind === 'message' && in_array($reason, ['Compras', 'Cotizaciones', 'Capacitaciones', 'Consulta Comercial'], true)) {
+        $leadTopic = ($topic !== '' && $topic !== $reason) ? "$reason · $topic" : "$reason · Consulta Comercial";
+        $dupLeadStmt = $pdo->prepare(
+            'SELECT id FROM leads_messages WHERE kind = "lead" AND LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 1'
+        );
+        $dupLeadStmt->execute([$email]);
+        if (!$dupLeadStmt->fetch()) {
+            $leadId = 'LED-' . random_int(100, 9999);
+            $insLead = $pdo->prepare(
+                'INSERT INTO leads_messages (id, kind, reason, name, company, email, phone, topic, message, source, status, unread)
+                 VALUES (?, "lead", ?, ?, ?, ?, ?, ?, ?, ?, "Nuevo", 1)'
+            );
+            $insLead->execute([$leadId, $reason, $name, $company, $email, $phone, $leadTopic, $message, $source ?: 'Formulario Web']);
+        }
+    }
+
+    logActivity($pdo, ($kind === 'lead' ? "Nuevo lead comercial" : "Nuevo mensaje de contacto ($reason)") . ": $name", $name);
     hubspotSafeRun(static function () use ($id, $kind, $reason, $name, $company, $email, $phone, $topic, $message, $source): void {
         $cid = hubspotUpsertContact([
             'name' => $name,
@@ -83,7 +100,7 @@ if ($method === 'POST') {
             hubspotCreateNote(implode("\n", array_filter($noteLines, static fn($l) => $l !== null)), $cid);
         }
     });
-    jsonResponse(['success' => true, 'id' => $id], 201);
+    jsonResponse(['success' => true, 'id' => $id, 'leadId' => $leadId], 201);
 }
 
 if ($method === 'PATCH' || $method === 'PUT') {

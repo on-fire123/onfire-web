@@ -92,14 +92,14 @@ export const adminInventoryView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">SKU</th>
-                  <th class="px-4 py-3.5">Producto</th>
-                  <th class="px-4 py-3.5">Marca</th>
-                  ${this.currentWarehouse !== 'daule' ? '<th class="px-4 py-3.5">Bodega Guayaquil</th>' : ''}
-                  ${this.currentWarehouse !== 'gye' ? '<th class="px-4 py-3.5">Bodega Daule</th>' : ''}
-                  <th class="px-4 py-3.5">Stock ${this.currentWarehouse === 'gye' ? 'Guayaquil' : this.currentWarehouse === 'daule' ? 'Daule' : 'Total'}</th>
-                  <th class="px-4 py-3.5">Mínimo Req.</th>
-                  <th class="px-4 py-3.5 text-right">Ajuste Rápido</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">SKU</th>
+                  <th class="px-3.5 py-3">Producto</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Marca</th>
+                  ${this.currentWarehouse !== 'daule' ? '<th class="px-3.5 py-3">Guayaquil</th>' : ''}
+                  ${this.currentWarehouse !== 'gye' ? '<th class="px-3.5 py-3">Daule</th>' : ''}
+                  <th class="px-3.5 py-3">Stock ${this.currentWarehouse === 'gye' ? 'Gye' : this.currentWarehouse === 'daule' ? 'Daule' : 'Total'}</th>
+                  <th class="px-3.5 py-3 hidden sm:table-cell">Mínimo</th>
+                  <th class="px-3.5 py-3 text-right">Ajuste</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
@@ -111,25 +111,29 @@ export const adminInventoryView = {
 
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors">
-                      <td class="px-4 py-3 font-mono font-bold text-neutral-700">
+                      <td class="px-3.5 py-3 font-mono font-bold text-neutral-700 hidden xl:table-cell whitespace-nowrap">
                         ${store.escapeHtml(p.sku || p.id)}
                       </td>
-                      <td class="px-4 py-3">
-                        <span class="font-bold text-neutral-900 block">${store.escapeHtml(p.name)}</span>
-                        <span class="text-[10px] text-neutral-500">${store.escapeHtml(p.categoryName || p.category)}</span>
+                      <td class="px-3.5 py-3">
+                        <span class="font-bold text-neutral-900 block leading-snug">${store.escapeHtml(p.name)}</span>
+                        <span class="text-[10px] text-neutral-500 block">
+                          <span class="xl:hidden font-semibold text-neutral-700">${store.escapeHtml(p.brand)} · </span>
+                          <span class="xl:hidden font-mono">${store.escapeHtml(p.sku || p.id)} · </span>
+                          ${store.escapeHtml(p.categoryName || p.category)}
+                        </span>
                       </td>
-                      <td class="px-4 py-3 font-bold text-neutral-700">
+                      <td class="px-3.5 py-3 font-bold text-neutral-700 hidden xl:table-cell">
                         ${store.escapeHtml(p.brand)}
                       </td>
-                      ${this.currentWarehouse !== 'daule' ? `<td class="px-4 py-3 font-mono text-neutral-700">${gyeStock} un.</td>` : ''}
-                      ${this.currentWarehouse !== 'gye' ? `<td class="px-4 py-3 font-mono text-neutral-700">${dauleStock} un.</td>` : ''}
-                      <td class="px-4 py-3 font-mono font-black ${activeStock <= 5 ? 'text-amber-600' : 'text-emerald-600'}">
+                      ${this.currentWarehouse !== 'daule' ? `<td class="px-3.5 py-3 font-mono text-neutral-700 whitespace-nowrap">${gyeStock} un.</td>` : ''}
+                      ${this.currentWarehouse !== 'gye' ? `<td class="px-3.5 py-3 font-mono text-neutral-700 whitespace-nowrap">${dauleStock} un.</td>` : ''}
+                      <td class="px-3.5 py-3 font-mono font-black whitespace-nowrap ${activeStock <= 5 ? 'text-amber-600' : 'text-emerald-600'}">
                         ${activeStock} un.
                       </td>
-                      <td class="px-4 py-3 font-mono text-neutral-400">
+                      <td class="px-3.5 py-3 font-mono text-neutral-400 hidden sm:table-cell whitespace-nowrap">
                         5 un.
                       </td>
-                      <td class="px-4 py-3 text-right">
+                      <td class="px-3.5 py-3 text-right whitespace-nowrap">
                         <div class="flex items-center justify-end gap-1">
                           <button data-adjust-stock="${p.id}" data-change="-5" class="px-2 py-1 rounded bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-mono text-xs" title="Restar 5 unidades">
                             -5

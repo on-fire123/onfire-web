@@ -38,16 +38,16 @@ export const adminCustomersView = {
             <p class="text-xs text-neutral-500">Visión 360° de empresas compradoras, instaladores certificados y clientes finales.</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-sync-customers-crm" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs" title="Sincronizar contactos en tiempo real con HubSpot CRM">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-sync-customers-crm" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap" title="Sincronizar contactos en tiempo real con HubSpot CRM">
               ${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500')}
               <span>Sincronizar CRM</span>
             </button>
-            <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+            <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
-              <span>Exportar contactos</span>
+              <span>Exportar</span>
             </button>
-            <button id="btn-new-customer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+            <button id="btn-new-customer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap">
               + Nuevo Cliente
             </button>
           </div>
@@ -68,52 +68,53 @@ export const adminCustomersView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Cliente / Contacto</th>
-                  <th class="px-4 py-3.5">Empresa</th>
-                  <th class="px-4 py-3.5">Ciudad</th>
-                  <th class="px-4 py-3.5">Pedidos</th>
-                  <th class="px-4 py-3.5">Total Facturado</th>
-                  <th class="px-4 py-3.5">Cotizaciones</th>
-                  <th class="px-4 py-3.5">Tipo</th>
-                  <th class="px-4 py-3.5 text-right">Ficha 360°</th>
+                  <th class="px-3.5 py-3">Cliente / Contacto</th>
+                  <th class="px-3.5 py-3">Empresa</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Ciudad</th>
+                  <th class="px-3.5 py-3">Pedidos</th>
+                  <th class="px-3.5 py-3">Facturado</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Cotiz.</th>
+                  <th class="px-3.5 py-3 hidden lg:table-cell">Tipo</th>
+                  <th class="px-3.5 py-3 text-right">Ficha 360°</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
                 ${filtered.map(c => `
                   <tr class="hover:bg-[#f8fafc] transition-colors">
-                    <td class="px-4 py-3">
+                    <td class="px-3.5 py-3">
                       <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-[#f4f5f7] border border-neutral-200 flex items-center justify-center font-bold text-neutral-700 text-xs">
+                        <div class="w-8 h-8 rounded-lg bg-[#f4f5f7] border border-neutral-200 flex items-center justify-center font-bold text-neutral-700 text-xs shrink-0">
                           ${c.name.split(' ').map(n=>n[0]).join('').slice(0,2)}
                         </div>
-                        <div>
+                        <div class="min-w-0">
                           <span class="font-bold text-neutral-900 block">${c.name}</span>
-                          <span class="text-[10px] text-neutral-500">${c.email}</span>
+                          <span class="text-[10px] text-neutral-500 block truncate max-w-[180px]">${c.email}</span>
                         </div>
                       </div>
                     </td>
-                    <td class="px-4 py-3 font-semibold text-neutral-800">
-                      ${c.company}
+                    <td class="px-3.5 py-3">
+                      <span class="font-semibold text-neutral-800 block">${c.company}</span>
+                      <span class="text-[10px] text-neutral-500 xl:hidden block">${c.city || 'Guayaquil'} · ${c.quotesCount || 0} cotiz.</span>
                     </td>
-                    <td class="px-4 py-3 text-neutral-600">
+                    <td class="px-3.5 py-3 text-neutral-600 hidden xl:table-cell">
                       ${c.city}
                     </td>
-                    <td class="px-4 py-3 font-mono font-bold text-neutral-800">
+                    <td class="px-3.5 py-3 font-mono font-bold text-neutral-800">
                       ${c.ordersCount || 0}
                     </td>
-                    <td class="px-4 py-3 font-mono font-black text-emerald-600">
+                    <td class="px-3.5 py-3 font-mono font-black text-emerald-600 whitespace-nowrap">
                       $${(c.totalSpent || 0).toFixed(2)}
                     </td>
-                    <td class="px-4 py-3 font-mono text-neutral-600">
+                    <td class="px-3.5 py-3 font-mono text-neutral-600 hidden xl:table-cell">
                       ${c.quotesCount || 0}
                     </td>
-                    <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                    <td class="px-3.5 py-3 hidden lg:table-cell">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200 whitespace-nowrap">
                         ${c.type || 'Cliente'}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-right">
-                      <button data-customer-view="${c.id}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors">
+                    <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                      <button data-customer-view="${c.id}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors whitespace-nowrap">
                         Ver perfil ↗
                       </button>
                     </td>

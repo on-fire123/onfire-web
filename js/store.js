@@ -1188,7 +1188,7 @@ class OnFireStore {
         });
     }
     const msgs = this.getMessages();
-    msgs.unshift({
+    const newMsg = {
       id: 'MSG-' + Date.now(),
       from: contactData.name,
       company: contactData.company || '',
@@ -1200,9 +1200,50 @@ class OnFireStore {
       status: 'Nuevo',
       date: new Date().toLocaleDateString('es-EC'),
       unread: true
-    });
+    };
+    msgs.unshift(newMsg);
     this.save(KEYS.MESSAGES, msgs);
+    if (['Compras', 'Cotizaciones', 'Capacitaciones', 'Consulta Comercial'].includes(newMsg.reason)) {
+      const leads = this.getLeads();
+      leads.unshift({
+        id: 'LED-' + Date.now(),
+        date: newMsg.date,
+        name: contactData.name,
+        company: contactData.company || 'Particular',
+        email: contactData.email,
+        phone: contactData.phone || '',
+        topic: contactData.topic || newMsg.reason,
+        source: contactData.source || 'Formulario de Contacto',
+        status: 'Nuevo'
+      });
+      this.save(KEYS.LEADS, leads);
+    }
     return Promise.resolve({ success: true });
+  }
+
+  async createLead(leadData) {
+    if (this.isBackendMode) {
+      return apiClient.post('leads.php', { ...leadData, kind: 'lead' })
+        .then(res => {
+          this.hydrateFromBackend();
+          return res;
+        });
+    }
+    const leads = this.getLeads();
+    const newLead = {
+      id: 'LED-' + Date.now(),
+      date: new Date().toLocaleDateString('es-EC'),
+      name: leadData.name,
+      company: leadData.company || 'Particular',
+      email: leadData.email,
+      phone: leadData.phone || '',
+      topic: leadData.topic || 'Asesoría técnica contra incendios',
+      source: leadData.source || 'Registro Manual Admin',
+      status: 'Nuevo'
+    };
+    leads.unshift(newLead);
+    this.save(KEYS.LEADS, leads);
+    return { success: true, id: newLead.id };
   }
 
   async updateLeadMessage(id, patch = {}) {

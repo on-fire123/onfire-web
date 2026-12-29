@@ -2766,7 +2766,7 @@ class OnFireStore {
         });
     }
     const msgs = this.getMessages();
-    msgs.unshift({
+    const newMsg = {
       id: 'MSG-' + Date.now(),
       from: contactData.name,
       company: contactData.company || '',
@@ -2778,9 +2778,49 @@ class OnFireStore {
       status: 'Nuevo',
       date: new Date().toLocaleDateString('es-EC'),
       unread: true
-    });
+    };
+    msgs.unshift(newMsg);
     this.save(KEYS.MESSAGES, msgs);
+    if (['Compras', 'Cotizaciones', 'Capacitaciones', 'Consulta Comercial'].includes(newMsg.reason)) {
+      const leads = this.getLeads();
+      leads.unshift({
+        id: 'LED-' + Date.now(),
+        date: newMsg.date,
+        name: contactData.name,
+        company: contactData.company || 'Particular',
+        email: contactData.email,
+        phone: contactData.phone || '',
+        topic: contactData.topic || newMsg.reason,
+        source: contactData.source || 'Formulario de Contacto',
+        status: 'Nuevo'
+      });
+      this.save(KEYS.LEADS, leads);
+    }
     return Promise.resolve({ success: true });
+  }
+  async createLead(leadData) {
+    if (this.isBackendMode) {
+      return apiClient.post('leads.php', { ...leadData, kind: 'lead' })
+        .then(res => {
+          this.hydrateFromBackend();
+          return res;
+        });
+    }
+    const leads = this.getLeads();
+    const newLead = {
+      id: 'LED-' + Date.now(),
+      date: new Date().toLocaleDateString('es-EC'),
+      name: leadData.name,
+      company: leadData.company || 'Particular',
+      email: leadData.email,
+      phone: leadData.phone || '',
+      topic: leadData.topic || 'Asesoría técnica contra incendios',
+      source: leadData.source || 'Registro Manual Admin',
+      status: 'Nuevo'
+    };
+    leads.unshift(newLead);
+    this.save(KEYS.LEADS, leads);
+    return { success: true, id: newLead.id };
   }
   async updateLeadMessage(id, patch = {}) {
     if (this.isBackendMode) {
@@ -5895,7 +5935,7 @@ const adminLayout = {
             </button>
           </div>
           <!-- Navigation Links -->
-          <nav id="admin-nav-links" class="flex-1 overflow-y-auto px-3 py-3.5 space-y-4 text-xs">
+          <nav id="admin-nav-links" class="flex-1 overflow-y-auto px-3 py-3 pb-5 space-y-3.5 text-xs">
             <div class="space-y-0.5">
               ${primaryItems.map(renderNavLink).join('')}
             </div>
@@ -12152,7 +12192,7 @@ const adminDashboardView = {
           </div>
         </div>
         <!-- 6 KPI CARDS -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5 sm:gap-4">
           <div class="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-1">
             <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Ventas</span>
             <div class="text-xl sm:text-2xl font-black text-neutral-900 tabular-nums">$${totalSales.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</div>
@@ -12526,9 +12566,9 @@ const adminWebConfigView = {
           </div>
         </div>
         <!-- 3-Column CMS Workspace -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- COL 1: SECTIONS TREE & SELECTOR (3 cols) -->
-          <div class="lg:col-span-3 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- COL 1: SECTIONS TREE & SELECTOR -->
+          <div class="lg:col-span-5 xl:col-span-3 lg:order-1 space-y-4">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-xs">
               <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block mb-3 px-1">
                 Componentes de la Web
@@ -12562,8 +12602,8 @@ const adminWebConfigView = {
               </p>
             </div>
           </div>
-          <!-- COL 2: LIVE RESPONSIVE REAL PREVIEW (5 cols) -->
-          <div class="lg:col-span-5 space-y-3">
+          <!-- COL 2: LIVE RESPONSIVE REAL PREVIEW -->
+          <div class="lg:col-span-12 xl:col-span-5 lg:order-3 xl:order-2 space-y-3">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-3 shadow-xs flex flex-col">
               <!-- Preview Toolbar -->
               <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100 text-xs">
@@ -12606,8 +12646,8 @@ const adminWebConfigView = {
               </div>
             </div>
           </div>
-          <!-- COL 3: PROPERTY INSPECTOR & FORM (4 cols) -->
-          <div class="lg:col-span-4 space-y-4">
+          <!-- COL 3: PROPERTY INSPECTOR & FORM -->
+          <div class="lg:col-span-7 xl:col-span-4 lg:order-2 xl:order-3 space-y-4">
             <div class="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
               <div class="flex items-center justify-between pb-3 border-b border-neutral-100 mb-4">
                 <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-2">
@@ -12883,13 +12923,14 @@ const adminWebConfigView = {
   },
   renderLivePreviewContent(config) {
     const rawHeader = headerComponent.render('/', config)
-      .replace(/class="fixed top-0 left-0 right-0 z-50 /g, 'class="relative z-10 ')
-      .replace(/id="main-header" class="fixed [^"]+"/g, 'id="preview-main-header" class="relative z-10 py-3.5 bg-[#07090e] border-b border-white/[0.06]"');
+      .replace(/id="top-nav-shell" class="fixed [^"]+"/g, 'id="preview-top-nav-shell" class="relative z-10"')
+      .replace(/class="fixed top-0 left-0 right-0 z-\d+ /g, 'class="relative z-10 ')
+      .replace(/id="main-header" class="[^"]+"/g, 'id="preview-main-header" class="relative z-10 py-3.5 bg-[#07090e] border-b border-white/[0.06]"');
     const rawHome = homeView.render(config)
       .replace(/pt-32 pb-16 sm:pt-36 sm:pb-20/g, 'pt-14 pb-16 sm:pt-16 sm:pb-20');
     const rawFooter = footerComponent.render(config);
     return `
-      <div class="pointer-events-none select-none bg-[#07090e] relative">
+      <div class="pointer-events-none select-none bg-[#07090e] relative overflow-hidden">
         ${rawHeader}
         <div id="preview-home-canvas">${rawHome}</div>
         ${rawFooter}
@@ -13272,14 +13313,14 @@ const adminProductsView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Equipo / Producto</th>
-                  <th class="px-4 py-3.5">SKU / Modelo</th>
-                  <th class="px-4 py-3.5">Marca</th>
-                  <th class="px-4 py-3.5">Categoría</th>
-                  <th class="px-4 py-3.5">Precio USD</th>
-                  <th class="px-4 py-3.5">Stock</th>
-                  <th class="px-4 py-3.5">Estado</th>
-                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                  <th class="px-3.5 py-3">Equipo / Producto</th>
+                  <th class="px-3.5 py-3 hidden 2xl:table-cell">SKU / Modelo</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Marca</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Categoría</th>
+                  <th class="px-3.5 py-3">Precio USD</th>
+                  <th class="px-3.5 py-3">Stock</th>
+                  <th class="px-3.5 py-3">Estado</th>
+                  <th class="px-3.5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
@@ -13295,44 +13336,48 @@ const adminProductsView = {
                   const isOut = stock === 0;
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors group">
-                      <td class="px-4 py-3">
+                      <td class="px-3.5 py-3">
                         <div class="flex items-center gap-3">
                           <div class="w-10 h-10 rounded-xl bg-[#f4f5f7] border border-neutral-200/70 p-1 flex items-center justify-center flex-shrink-0">
                             <img src="${p.thumbnail || 'assets/images/products/detnov-dod-220.jpg'}" alt="${p.name}" class="w-8 h-8 object-contain" />
                           </div>
-                          <div>
-                            <span class="font-bold text-neutral-900 block group-hover:text-red-600 transition-colors">${p.name}</span>
-                            <span class="text-[10px] text-neutral-500">${p.type || 'Equipo Certificado'}</span>
+                          <div class="min-w-0">
+                            <span class="font-bold text-neutral-900 block group-hover:text-red-600 transition-colors leading-snug">${p.name}</span>
+                            <span class="text-[10px] text-neutral-500 block">
+                              <span class="xl:hidden font-semibold text-neutral-700">${p.brand} · </span>
+                              <span class="2xl:hidden font-mono">${p.sku || p.id} · </span>
+                              ${p.type || 'Equipo Certificado'}
+                            </span>
                           </div>
                         </div>
                       </td>
-                      <td class="px-4 py-3 font-mono font-semibold text-neutral-700">
+                      <td class="px-3.5 py-3 font-mono font-semibold text-neutral-700 hidden 2xl:table-cell">
                         ${p.sku || p.id}
                       </td>
-                      <td class="px-4 py-3 font-bold text-neutral-800">
+                      <td class="px-3.5 py-3 font-bold text-neutral-800 hidden xl:table-cell">
                         ${p.brand}
                       </td>
-                      <td class="px-4 py-3 text-neutral-500">
+                      <td class="px-3.5 py-3 text-neutral-500 hidden xl:table-cell">
                         ${p.categoryName || p.category}
                       </td>
-                      <td class="px-4 py-3 font-black text-neutral-900">
+                      <td class="px-3.5 py-3 font-black text-neutral-900 whitespace-nowrap">
                         ${p.price != null ? `$${Number(p.price).toFixed(2)}` : '<span class="text-orange-600 text-[11px] font-semibold">Cotización</span>'}
                       </td>
-                      <td class="px-4 py-3 font-mono font-bold ${isOut ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-neutral-800'}">
+                      <td class="px-3.5 py-3 font-mono font-bold whitespace-nowrap ${isOut ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-neutral-800'}">
                         ${stock} un.
                       </td>
-                      <td class="px-4 py-3">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      <td class="px-3.5 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
                           isOut
                             ? 'bg-red-50 text-red-700 border border-red-200'
                             : isLow
                             ? 'bg-amber-50 text-amber-700 border border-amber-200'
                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         }">
-                          ${isOut ? 'Agotado' : isLow ? 'Stock Crítico' : 'Disponible'}
+                          ${isOut ? 'Agotado' : isLow ? 'Crítico' : 'Disponible'}
                         </span>
                       </td>
-                      <td class="px-4 py-3 text-right">
+                      <td class="px-3.5 py-3 text-right whitespace-nowrap">
                         <div class="flex items-center justify-end gap-1.5">
                           <button data-edit-prod="${p.id}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 transition-colors" title="Editar producto">
                             ${adminIcon('edit', 'w-3.5 h-3.5')}
@@ -13697,16 +13742,16 @@ const adminQuotesView = {
                 <span>Tabla</span>
               </button>
             </div>
-            <button id="btn-new-quote" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
+            <button id="btn-new-quote" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0">
               <span>+ Nueva Cotización</span>
             </button>
           </div>
         </div>
         <!-- Summary KPI Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Pipeline Total Estimado</span>
-            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
+            <span class="text-base xl:text-lg font-black text-neutral-900 tabular-nums mt-0.5 block whitespace-nowrap">$${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })} USD</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Nuevas sin Atender</span>
@@ -13747,7 +13792,7 @@ const adminQuotesView = {
   },
   renderKanbanView(quotes) {
     return `
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 items-start overflow-x-auto pb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-4 items-start pb-4">
         ${this.stages.map(st => {
           const stageQuotes = quotes.filter(q => (q.stage || 'nueva') === st.id);
           const stageTotal = stageQuotes.reduce((acc, q) => acc + (q.estimatedValue || 0), 0);
@@ -14230,14 +14275,14 @@ const adminOrdersView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Pedido #</th>
-                  <th class="px-4 py-3.5">Fecha</th>
-                  <th class="px-4 py-3.5">Cliente / Empresa</th>
-                  <th class="px-4 py-3.5">Entrega</th>
-                  <th class="px-4 py-3.5">Pago</th>
-                  <th class="px-4 py-3.5">Total</th>
-                  <th class="px-4 py-3.5">Estado Despacho</th>
-                  <th class="px-4 py-3.5 text-right">Detalle</th>
+                  <th class="px-3.5 py-3">Pedido #</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Fecha</th>
+                  <th class="px-3.5 py-3">Cliente / Empresa</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Entrega</th>
+                  <th class="px-3.5 py-3">Pago</th>
+                  <th class="px-3.5 py-3">Total</th>
+                  <th class="px-3.5 py-3">Estado Despacho</th>
+                  <th class="px-3.5 py-3 text-right">Detalle</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
@@ -14248,35 +14293,38 @@ const adminOrdersView = {
                     'Entregado': 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     'Cancelado': 'bg-red-50 text-red-700 border-red-200'
                   };
+                  const deliveryLabel = o.shipping.method === 'retiro' ? 'Retiro en Oficina' : `${o.shipping.city || 'Guayaquil'}`;
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors">
-                      <td class="px-4 py-3 font-mono font-bold text-red-600">
-                        #${o.orderNumber}
+                      <td class="px-3.5 py-3 whitespace-nowrap">
+                        <span class="font-mono font-bold text-red-600 block">#${o.orderNumber}</span>
+                        <span class="text-[10px] text-neutral-500 xl:hidden block">${o.date}</span>
                       </td>
-                      <td class="px-4 py-3 text-neutral-500">
+                      <td class="px-3.5 py-3 text-neutral-500 hidden xl:table-cell whitespace-nowrap">
                         ${o.date}
                       </td>
-                      <td class="px-4 py-3">
+                      <td class="px-3.5 py-3">
                         <span class="font-bold text-neutral-900 block">${o.customer.firstName} ${o.customer.lastName}</span>
                         <span class="text-[10px] text-neutral-500">${o.customer.company || 'Particular'}</span>
                       </td>
-                      <td class="px-4 py-3 text-neutral-700">
-                        ${o.shipping.method === 'retiro' ? 'Retiro en Oficina' : `${o.shipping.city || 'Guayaquil'}`}
+                      <td class="px-3.5 py-3 text-neutral-700 hidden xl:table-cell">
+                        ${deliveryLabel}
                       </td>
-                      <td class="px-4 py-3">
+                      <td class="px-3.5 py-3">
                         <span class="text-[10px] text-neutral-700 block font-medium">${o.paymentMethod}</span>
                         <span class="text-[9px] text-emerald-600 font-bold">● ${o.paymentStatus || 'Pagado'}</span>
+                        <span class="text-[10px] text-neutral-500 xl:hidden block">${deliveryLabel}</span>
                       </td>
-                      <td class="px-4 py-3 font-mono font-black text-neutral-900">
+                      <td class="px-3.5 py-3 font-mono font-black text-neutral-900 whitespace-nowrap">
                         $${o.total.toFixed(2)}
                       </td>
-                      <td class="px-4 py-3">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusColors[o.status] || 'bg-neutral-100 text-neutral-700 border-neutral-200'}">
+                      <td class="px-3.5 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${statusColors[o.status] || 'bg-neutral-100 text-neutral-700 border-neutral-200'}">
                           ${o.status}
                         </span>
                       </td>
-                      <td class="px-4 py-3 text-right">
-                        <button data-view-order="${o.orderNumber}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors">
+                      <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                        <button data-view-order="${o.orderNumber}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors whitespace-nowrap">
                           Ver orden ↗
                         </button>
                       </td>
@@ -14593,16 +14641,16 @@ const adminCustomersView = {
             </div>
             <p class="text-xs text-neutral-500">Visión 360° de empresas compradoras, instaladores certificados y clientes finales.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-sync-customers-crm" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs" title="Sincronizar contactos en tiempo real con HubSpot CRM">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-sync-customers-crm" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap" title="Sincronizar contactos en tiempo real con HubSpot CRM">
               ${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500')}
               <span>Sincronizar CRM</span>
             </button>
-            <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+            <button id="btn-export-customers" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
-              <span>Exportar contactos</span>
+              <span>Exportar</span>
             </button>
-            <button id="btn-new-customer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+            <button id="btn-new-customer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap">
               + Nuevo Cliente
             </button>
           </div>
@@ -14621,52 +14669,53 @@ const adminCustomersView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Cliente / Contacto</th>
-                  <th class="px-4 py-3.5">Empresa</th>
-                  <th class="px-4 py-3.5">Ciudad</th>
-                  <th class="px-4 py-3.5">Pedidos</th>
-                  <th class="px-4 py-3.5">Total Facturado</th>
-                  <th class="px-4 py-3.5">Cotizaciones</th>
-                  <th class="px-4 py-3.5">Tipo</th>
-                  <th class="px-4 py-3.5 text-right">Ficha 360°</th>
+                  <th class="px-3.5 py-3">Cliente / Contacto</th>
+                  <th class="px-3.5 py-3">Empresa</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Ciudad</th>
+                  <th class="px-3.5 py-3">Pedidos</th>
+                  <th class="px-3.5 py-3">Facturado</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Cotiz.</th>
+                  <th class="px-3.5 py-3 hidden lg:table-cell">Tipo</th>
+                  <th class="px-3.5 py-3 text-right">Ficha 360°</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
                 ${filtered.map(c => `
                   <tr class="hover:bg-[#f8fafc] transition-colors">
-                    <td class="px-4 py-3">
+                    <td class="px-3.5 py-3">
                       <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-[#f4f5f7] border border-neutral-200 flex items-center justify-center font-bold text-neutral-700 text-xs">
+                        <div class="w-8 h-8 rounded-lg bg-[#f4f5f7] border border-neutral-200 flex items-center justify-center font-bold text-neutral-700 text-xs shrink-0">
                           ${c.name.split(' ').map(n=>n[0]).join('').slice(0,2)}
                         </div>
-                        <div>
+                        <div class="min-w-0">
                           <span class="font-bold text-neutral-900 block">${c.name}</span>
-                          <span class="text-[10px] text-neutral-500">${c.email}</span>
+                          <span class="text-[10px] text-neutral-500 block truncate max-w-[180px]">${c.email}</span>
                         </div>
                       </div>
                     </td>
-                    <td class="px-4 py-3 font-semibold text-neutral-800">
-                      ${c.company}
+                    <td class="px-3.5 py-3">
+                      <span class="font-semibold text-neutral-800 block">${c.company}</span>
+                      <span class="text-[10px] text-neutral-500 xl:hidden block">${c.city || 'Guayaquil'} · ${c.quotesCount || 0} cotiz.</span>
                     </td>
-                    <td class="px-4 py-3 text-neutral-600">
+                    <td class="px-3.5 py-3 text-neutral-600 hidden xl:table-cell">
                       ${c.city}
                     </td>
-                    <td class="px-4 py-3 font-mono font-bold text-neutral-800">
+                    <td class="px-3.5 py-3 font-mono font-bold text-neutral-800">
                       ${c.ordersCount || 0}
                     </td>
-                    <td class="px-4 py-3 font-mono font-black text-emerald-600">
+                    <td class="px-3.5 py-3 font-mono font-black text-emerald-600 whitespace-nowrap">
                       $${(c.totalSpent || 0).toFixed(2)}
                     </td>
-                    <td class="px-4 py-3 font-mono text-neutral-600">
+                    <td class="px-3.5 py-3 font-mono text-neutral-600 hidden xl:table-cell">
                       ${c.quotesCount || 0}
                     </td>
-                    <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                    <td class="px-3.5 py-3 hidden lg:table-cell">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200 whitespace-nowrap">
                         ${c.type || 'Cliente'}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-right">
-                      <button data-customer-view="${c.id}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors">
+                    <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                      <button data-customer-view="${c.id}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white font-semibold text-[11px] transition-colors whitespace-nowrap">
                         Ver perfil ↗
                       </button>
                     </td>
@@ -14985,14 +15034,14 @@ const adminInventoryView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">SKU</th>
-                  <th class="px-4 py-3.5">Producto</th>
-                  <th class="px-4 py-3.5">Marca</th>
-                  ${this.currentWarehouse !== 'daule' ? '<th class="px-4 py-3.5">Bodega Guayaquil</th>' : ''}
-                  ${this.currentWarehouse !== 'gye' ? '<th class="px-4 py-3.5">Bodega Daule</th>' : ''}
-                  <th class="px-4 py-3.5">Stock ${this.currentWarehouse === 'gye' ? 'Guayaquil' : this.currentWarehouse === 'daule' ? 'Daule' : 'Total'}</th>
-                  <th class="px-4 py-3.5">Mínimo Req.</th>
-                  <th class="px-4 py-3.5 text-right">Ajuste Rápido</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">SKU</th>
+                  <th class="px-3.5 py-3">Producto</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Marca</th>
+                  ${this.currentWarehouse !== 'daule' ? '<th class="px-3.5 py-3">Guayaquil</th>' : ''}
+                  ${this.currentWarehouse !== 'gye' ? '<th class="px-3.5 py-3">Daule</th>' : ''}
+                  <th class="px-3.5 py-3">Stock ${this.currentWarehouse === 'gye' ? 'Gye' : this.currentWarehouse === 'daule' ? 'Daule' : 'Total'}</th>
+                  <th class="px-3.5 py-3 hidden sm:table-cell">Mínimo</th>
+                  <th class="px-3.5 py-3 text-right">Ajuste</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
@@ -15003,25 +15052,29 @@ const adminInventoryView = {
                   const activeStock = this.currentWarehouse === 'gye' ? gyeStock : this.currentWarehouse === 'daule' ? dauleStock : stockTotal;
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors">
-                      <td class="px-4 py-3 font-mono font-bold text-neutral-700">
+                      <td class="px-3.5 py-3 font-mono font-bold text-neutral-700 hidden xl:table-cell whitespace-nowrap">
                         ${store.escapeHtml(p.sku || p.id)}
                       </td>
-                      <td class="px-4 py-3">
-                        <span class="font-bold text-neutral-900 block">${store.escapeHtml(p.name)}</span>
-                        <span class="text-[10px] text-neutral-500">${store.escapeHtml(p.categoryName || p.category)}</span>
+                      <td class="px-3.5 py-3">
+                        <span class="font-bold text-neutral-900 block leading-snug">${store.escapeHtml(p.name)}</span>
+                        <span class="text-[10px] text-neutral-500 block">
+                          <span class="xl:hidden font-semibold text-neutral-700">${store.escapeHtml(p.brand)} · </span>
+                          <span class="xl:hidden font-mono">${store.escapeHtml(p.sku || p.id)} · </span>
+                          ${store.escapeHtml(p.categoryName || p.category)}
+                        </span>
                       </td>
-                      <td class="px-4 py-3 font-bold text-neutral-700">
+                      <td class="px-3.5 py-3 font-bold text-neutral-700 hidden xl:table-cell">
                         ${store.escapeHtml(p.brand)}
                       </td>
-                      ${this.currentWarehouse !== 'daule' ? `<td class="px-4 py-3 font-mono text-neutral-700">${gyeStock} un.</td>` : ''}
-                      ${this.currentWarehouse !== 'gye' ? `<td class="px-4 py-3 font-mono text-neutral-700">${dauleStock} un.</td>` : ''}
-                      <td class="px-4 py-3 font-mono font-black ${activeStock <= 5 ? 'text-amber-600' : 'text-emerald-600'}">
+                      ${this.currentWarehouse !== 'daule' ? `<td class="px-3.5 py-3 font-mono text-neutral-700 whitespace-nowrap">${gyeStock} un.</td>` : ''}
+                      ${this.currentWarehouse !== 'gye' ? `<td class="px-3.5 py-3 font-mono text-neutral-700 whitespace-nowrap">${dauleStock} un.</td>` : ''}
+                      <td class="px-3.5 py-3 font-mono font-black whitespace-nowrap ${activeStock <= 5 ? 'text-amber-600' : 'text-emerald-600'}">
                         ${activeStock} un.
                       </td>
-                      <td class="px-4 py-3 font-mono text-neutral-400">
+                      <td class="px-3.5 py-3 font-mono text-neutral-400 hidden sm:table-cell whitespace-nowrap">
                         5 un.
                       </td>
-                      <td class="px-4 py-3 text-right">
+                      <td class="px-3.5 py-3 text-right whitespace-nowrap">
                         <div class="flex items-center justify-end gap-1">
                           <button data-adjust-stock="${p.id}" data-change="-5" class="px-2 py-1 rounded bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-mono text-xs" title="Restar 5 unidades">
                             -5
@@ -15110,38 +15163,38 @@ const adminTrainingsView = {
             </div>
             <p class="text-xs text-neutral-500">Jornadas técnicas presenciales en Guayaquil y talleres online para ingenieros e instaladores.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-new-training" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-new-training" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap">
               + Nueva Jornada
             </button>
           </div>
         </div>
         <!-- Trainings Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5">
           ${trainings.map(t => {
             const enrolledCount = Number(t.enrolled) || 0;
             const capacityCount = Number(t.capacity) || 25;
             const priceLabel = Number(t.price) > 0 ? `$${Number(t.price).toFixed(2)} USD` : (t.cost || 'Gratuito');
             return `
-              <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs flex flex-col justify-between">
+              <div class="rounded-2xl bg-white border border-neutral-200/80 p-5 space-y-4 shadow-xs flex flex-col justify-between min-w-0">
                 <div class="space-y-3">
-                  <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                  <div class="flex items-start justify-between gap-3">
+                    <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold leading-snug bg-[#f4f5f7] text-neutral-700 border border-neutral-200 min-w-0">
                       ${store.escapeHtml(t.modality || 'Presencial Guayaquil')}
                     </span>
-                    <span class="text-xs font-mono font-bold text-emerald-600">${store.escapeHtml(priceLabel)}</span>
+                    <span class="text-xs font-mono font-bold text-emerald-600 shrink-0 whitespace-nowrap pt-0.5">${store.escapeHtml(priceLabel)}</span>
                   </div>
                   <h3 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(t.title)}</h3>
                   <p class="text-xs text-neutral-500 line-clamp-2">${store.escapeHtml(t.summary || t.description || t.targetAudience || 'Formación técnica especializada para profesionales.')}</p>
                 </div>
                 <div class="pt-3 border-t border-neutral-100 space-y-2 text-xs">
-                  <div class="flex justify-between text-neutral-500">
-                    <span>Fecha:</span>
-                    <span class="text-neutral-900 font-medium">${store.escapeHtml(t.date || 'Próxima convocatoria')}</span>
+                  <div class="flex items-baseline justify-between gap-3 text-neutral-500">
+                    <span class="shrink-0">Fecha:</span>
+                    <span class="text-neutral-900 font-medium text-right">${store.escapeHtml(t.date || 'Próxima convocatoria')}</span>
                   </div>
-                  <div class="flex justify-between text-neutral-500">
-                    <span>Cupos Ocupados:</span>
-                    <span class="text-neutral-900 font-mono font-bold">${enrolledCount} / ${capacityCount} participantes</span>
+                  <div class="flex items-baseline justify-between gap-3 text-neutral-500">
+                    <span class="shrink-0">Cupos Ocupados:</span>
+                    <span class="text-neutral-900 font-mono font-bold text-right whitespace-nowrap">${enrolledCount} / ${capacityCount} participantes</span>
                   </div>
                   <div class="flex items-center gap-2 pt-2">
                     <button data-view-attendees="${store.escapeHtml(t.id)}" class="flex-1 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-800 hover:text-white text-xs font-semibold transition-colors">
@@ -15536,15 +15589,17 @@ const adminIntegrationsView = {
             </form>
             <!-- Prueba real de envío Meta API + acceso rápido wa.me -->
             <div class="space-y-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <input type="text" id="wa-test-phone-input" placeholder="Destino ej: +593991234567" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
-                <button type="button" id="btn-send-wa-api" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors">
-                  ${adminIcon('send', 'w-3.5 h-3.5')}
-                  <span>Enviar Prueba API</span>
-                </button>
-                <button type="button" id="btn-test-whatsapp" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white text-xs font-semibold transition-colors" title="Abrir chat wa.me">
-                  wa.me ↗
-                </button>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <input type="text" id="wa-test-phone-input" placeholder="Destino ej: +593991234567" class="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="btn-send-wa-api" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors whitespace-nowrap">
+                    ${adminIcon('send', 'w-3.5 h-3.5')}
+                    <span>Probar API</span>
+                  </button>
+                  <button type="button" id="btn-test-whatsapp" class="px-2.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white text-xs font-semibold transition-colors whitespace-nowrap" title="Abrir chat wa.me">
+                    wa.me ↗
+                  </button>
+                </div>
               </div>
               <div id="wa-log-box" class="p-3 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-[11px] text-neutral-400 space-y-1 max-h-32 overflow-y-auto hidden"></div>
             </div>
@@ -16871,21 +16926,24 @@ const adminLeadsView = {
     const leadStatuses = ['Nuevo', 'Contactado', 'En Proceso', 'Convertido', 'Descartado'];
     const contentHtml = `
       <div class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div class="flex items-center gap-2">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Leads &amp; Contactos Comerciales</h1>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80 tabular-nums">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-neutral-100 text-neutral-600 border border-neutral-200/80 tabular-nums shrink-0">
                 ${rawLeads.length}
               </span>
             </div>
-            <p class="text-xs text-neutral-500">Prospectos captados desde formularios web, calculadora y solicitudes técnicas (sincronizados con HubSpot).</p>
+            <p class="text-xs text-neutral-500 mt-0.5">Prospectos captados desde formularios web, capacitaciones y registro manual (sincronizados con HubSpot).</p>
           </div>
-          <div class="flex items-center gap-2">
-            <input type="text" id="leads-search-input" value="${store.escapeHtml(this.searchQuery)}" placeholder="Buscar lead, empresa, correo..." class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-xs text-neutral-900 focus:border-red-500 outline-none w-56" />
-            <button id="btn-export-leads" class="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs inline-flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <input type="text" id="leads-search-input" value="${store.escapeHtml(this.searchQuery)}" placeholder="Buscar lead, empresa, correo..." class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-xs text-neutral-900 focus:border-red-500 outline-none w-full sm:w-52" />
+            <button id="btn-export-leads" class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs inline-flex items-center gap-1.5 whitespace-nowrap">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
               <span>Exportar Leads</span>
+            </button>
+            <button id="btn-new-lead" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap">
+              + Nuevo Lead
             </button>
           </div>
         </div>
@@ -16894,34 +16952,43 @@ const adminLeadsView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Fecha</th>
-                  <th class="px-4 py-3.5">Nombre / Contacto</th>
-                  <th class="px-4 py-3.5">Empresa</th>
-                  <th class="px-4 py-3.5">Interés Técnico</th>
-                  <th class="px-4 py-3.5">Origen</th>
-                  <th class="px-4 py-3.5">Estado</th>
-                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                  <th class="px-3.5 py-3">Fecha</th>
+                  <th class="px-3.5 py-3">Nombre / Contacto</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Empresa</th>
+                  <th class="px-3.5 py-3">Interés Técnico</th>
+                  <th class="px-3.5 py-3 hidden 2xl:table-cell">Origen</th>
+                  <th class="px-3.5 py-3">Estado</th>
+                  <th class="px-3.5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
                 ${leads.length > 0 ? leads.map(l => `
                   <tr class="hover:bg-[#f8fafc] transition-colors">
-                    <td class="px-4 py-3 text-neutral-500 font-mono">${store.escapeHtml(l.date)}</td>
-                    <td class="px-4 py-3 font-bold text-neutral-900">${store.escapeHtml(l.name)}<span class="text-[10px] text-neutral-500 block font-normal">${store.escapeHtml(l.email)}</span></td>
-                    <td class="px-4 py-3 text-neutral-800 font-semibold">${store.escapeHtml(l.company || 'Particular')}</td>
-                    <td class="px-4 py-3 text-neutral-600 max-w-xs truncate" title="${store.escapeHtml(l.topic)}">${store.escapeHtml(l.topic)}</td>
-                    <td class="px-4 py-3 text-neutral-500 text-[11px]">${store.escapeHtml(l.source)}</td>
-                    <td class="px-4 py-3">
+                    <td class="px-3.5 py-3 text-neutral-500 font-mono whitespace-nowrap">${store.escapeHtml(l.date)}</td>
+                    <td class="px-3.5 py-3">
+                      <span class="font-bold text-neutral-900 block">${store.escapeHtml(l.name)}</span>
+                      <span class="text-[10px] text-neutral-500 block truncate max-w-[190px]">${store.escapeHtml(l.email)}</span>
+                      ${l.company ? `<span class="text-[10px] font-semibold text-neutral-600 xl:hidden block">${store.escapeHtml(l.company)}</span>` : ''}
+                    </td>
+                    <td class="px-3.5 py-3 text-neutral-800 font-semibold hidden xl:table-cell">${store.escapeHtml(l.company || 'Particular')}</td>
+                    <td class="px-3.5 py-3 text-neutral-600 max-w-[200px]" title="${store.escapeHtml(l.topic)}">
+                      <span class="block truncate">${store.escapeHtml(l.topic)}</span>
+                      <span class="text-[10px] text-neutral-400 2xl:hidden block truncate">${store.escapeHtml(l.source || 'Web')}</span>
+                    </td>
+                    <td class="px-3.5 py-3 text-neutral-500 text-[11px] hidden 2xl:table-cell">${store.escapeHtml(l.source)}</td>
+                    <td class="px-3.5 py-3">
                       <select data-lead-status="${store.escapeHtml(l.id)}" class="px-2 py-1 rounded-lg bg-[#f4f5f7] border border-neutral-200 text-[11px] font-semibold text-neutral-800 focus:border-red-500 outline-none">
                         ${leadStatuses.map(st => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                       </select>
                     </td>
-                    <td class="px-4 py-3 text-right">
+                    <td class="px-3.5 py-3 text-right whitespace-nowrap">
                       <div class="inline-flex items-center gap-1.5">
-                        <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name || '')},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-xs inline-flex items-center gap-1 transition-colors">
-                          ${adminIcon('chat', 'w-3.5 h-3.5')}
-                          <span>WhatsApp</span>
-                        </a>
+                        ${l.phone ? `
+                          <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name || '')},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 transition-colors" title="Escribir por WhatsApp">
+                            ${adminIcon('chat', 'w-3.5 h-3.5')}
+                            <span class="hidden 2xl:inline">WhatsApp</span>
+                          </a>
+                        ` : ''}
                         <button data-lead-delete="${store.escapeHtml(l.id)}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-red-50 text-neutral-500 hover:text-red-600 transition-colors" title="Eliminar lead">
                           ${adminIcon('trash', 'w-3.5 h-3.5')}
                         </button>
@@ -16937,6 +17004,9 @@ const adminLeadsView = {
             </table>
           </div>
         </div>
+        <div id="lead-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="lead-modal-content" class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 text-neutral-900"></div>
+        </div>
       </div>
     `;
     return adminLayout.render(contentHtml, 'leads');
@@ -16951,6 +17021,7 @@ const adminLeadsView = {
         if (app) { app.innerHTML = this.render(); this.mount(); document.getElementById('leads-search-input')?.focus(); }
       });
     }
+    document.getElementById('btn-new-lead')?.addEventListener('click', () => this.openNewLeadModal());
     document.querySelectorAll('[data-lead-status]').forEach(sel => {
       sel.addEventListener('change', async () => {
         const id = sel.getAttribute('data-lead-status');
@@ -16985,6 +17056,81 @@ const adminLeadsView = {
         list.map(l => [l.id, l.date, l.name, l.company, l.email, l.phone, l.topic, l.source, l.status])
       );
       toast.show({ title: "Leads exportados", message: "Descarga leads-onfire.csv generada con éxito.", type: "success" });
+    });
+  },
+  openNewLeadModal() {
+    const backdrop = document.getElementById('lead-modal-backdrop');
+    const content = document.getElementById('lead-modal-content');
+    if (!backdrop || !content) return;
+    content.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <h3 class="text-sm font-black text-neutral-900">Registrar Nuevo Lead Comercial</h3>
+        <button id="lead-m-close" class="text-neutral-400 hover:text-neutral-900 p-1">✕</button>
+      </div>
+      <form id="lead-new-form" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Nombre completo *</label>
+            <input type="text" id="lf-name" required placeholder="Ej. Ing. Luis Mendoza" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Empresa / Organización</label>
+            <input type="text" id="lf-company" placeholder="Ej. Constructora Pacífico" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Correo electrónico *</label>
+            <input type="email" id="lf-email" required placeholder="contacto@empresa.ec" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp</label>
+            <input type="tel" id="lf-phone" placeholder="0991234567" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Interés técnico / Proyecto *</label>
+          <input type="text" id="lf-topic" required placeholder="Ej. Sistema detección direccionable 48 puntos" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Origen del prospecto</label>
+          <select id="lf-source" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200">
+            <option value="Registro Manual Admin">Registro Manual Admin</option>
+            <option value="WhatsApp Corporativo">WhatsApp Corporativo</option>
+            <option value="Llamada Entrante">Llamada Entrante</option>
+            <option value="Feria / Visita Técnica">Feria / Visita Técnica</option>
+          </select>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button type="button" id="lead-m-cancel" class="px-4 py-2 rounded-xl bg-[#f4f5f7] text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" id="lead-m-submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold transition-colors">Guardar Lead &amp; HubSpot</button>
+        </div>
+      </form>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('lead-m-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('lead-m-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('lead-new-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById('lead-m-submit');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Guardando...'; }
+      try {
+        await store.createLead({
+          name: document.getElementById('lf-name').value.trim(),
+          company: document.getElementById('lf-company').value.trim(),
+          email: document.getElementById('lf-email').value.trim(),
+          phone: document.getElementById('lf-phone').value.trim(),
+          topic: document.getElementById('lf-topic').value.trim(),
+          reason: 'Cotizaciones',
+          source: document.getElementById('lf-source').value
+        });
+        backdrop.classList.add('hidden');
+        toast.show({ title: "Lead guardado", message: "Prospecto registrado y sincronizado con HubSpot CRM.", type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      } catch (err) {
+        toast.show({ title: "Error de validación", message: err.message || 'No se pudo registrar el lead.', type: "error" });
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Guardar Lead & HubSpot'; }
+      }
     });
   }
 };
@@ -17215,16 +17361,16 @@ const adminContentView = {
     const articles = store.getArticles();
     const contentHtml = `
       <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Artículos Técnicos &amp; Blog</h1>
             <p class="text-xs text-neutral-500">Publicaciones de ingeniería contra incendios visibles en la portada web.</p>
           </div>
-          <button id="btn-new-article" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+          <button id="btn-new-article" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap self-start sm:self-auto">
             + Redactar Artículo
           </button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           ${articles.map(a => `
             <div class="p-5 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs flex flex-col justify-between">
               <div>
@@ -17353,7 +17499,7 @@ const adminMediaView = {
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4">
           ${mediaFiles.map(m => {
             const isPdf = (m.type || '').toUpperCase() === 'PDF' || (m.path || '').toLowerCase().endsWith('.pdf');
             return `
@@ -17660,12 +17806,12 @@ const adminUsersView = {
     const users = store.getUsers();
     const contentHtml = `
       <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Usuarios y Permisos</h1>
             <p class="text-xs text-neutral-500">Control de acceso al panel administrativo y cuentas de clientes registradas.</p>
           </div>
-          <button id="btn-new-user" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
+          <button id="btn-new-user" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm whitespace-nowrap self-start sm:self-auto">
             + Nuevo Usuario
           </button>
         </div>
@@ -17674,31 +17820,34 @@ const adminUsersView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Nombre</th>
-                  <th class="px-4 py-3.5">Correo Electrónico</th>
-                  <th class="px-4 py-3.5">Rol de Acceso</th>
-                  <th class="px-4 py-3.5">Empresa</th>
-                  <th class="px-4 py-3.5">Estado</th>
-                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                  <th class="px-3.5 py-3">Nombre</th>
+                  <th class="px-3.5 py-3">Correo Electrónico</th>
+                  <th class="px-3.5 py-3">Rol de Acceso</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Empresa</th>
+                  <th class="px-3.5 py-3">Estado</th>
+                  <th class="px-3.5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
                 ${users.map(u => `
                   <tr class="hover:bg-[#f8fafc] transition-colors">
-                    <td class="px-4 py-3 font-bold text-neutral-900">${store.escapeHtml(u.name)}</td>
-                    <td class="px-4 py-3 text-neutral-600 font-mono">${store.escapeHtml(u.email)}</td>
-                    <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'ADMIN' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
-                        ${store.escapeHtml(u.role)} (${store.escapeHtml(u.roleTitle || u.role)})
+                    <td class="px-3.5 py-3">
+                      <span class="font-bold text-neutral-900 block">${store.escapeHtml(u.name)}</span>
+                      <span class="text-[10px] text-neutral-500 xl:hidden block">${store.escapeHtml(u.company || 'OnFire')}</span>
+                    </td>
+                    <td class="px-3.5 py-3 text-neutral-600 font-mono text-[11px]">${store.escapeHtml(u.email)}</td>
+                    <td class="px-3.5 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap inline-block ${u.role === 'ADMIN' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                        ${store.escapeHtml(u.role)} · ${store.escapeHtml(u.roleTitle || u.role)}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-neutral-600">${store.escapeHtml(u.company || 'OnFire')}</td>
-                    <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'Inactivo' ? 'bg-neutral-100 text-neutral-500 border border-neutral-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                    <td class="px-3.5 py-3 text-neutral-600 hidden xl:table-cell">${store.escapeHtml(u.company || 'OnFire')}</td>
+                    <td class="px-3.5 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${u.status === 'Inactivo' ? 'bg-neutral-100 text-neutral-500 border border-neutral-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                         ${store.escapeHtml(u.status || 'Activo')}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-right">
+                    <td class="px-3.5 py-3 text-right whitespace-nowrap">
                       <button data-toggle-user="${store.escapeHtml(u.id)}" data-next-status="${u.status === 'Inactivo' ? 'Activo' : 'Inactivo'}" class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-900 text-neutral-700 hover:text-white text-[11px] font-semibold transition-colors">
                         ${u.status === 'Inactivo' ? 'Activar' : 'Desactivar'}
                       </button>

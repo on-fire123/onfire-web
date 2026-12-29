@@ -161,7 +161,7 @@ export const adminLayout = {
           </div>
 
           <!-- Navigation Links -->
-          <nav id="admin-nav-links" class="flex-1 overflow-y-auto px-3 py-3.5 space-y-4 text-xs">
+          <nav id="admin-nav-links" class="flex-1 overflow-y-auto px-3 py-3 pb-5 space-y-3.5 text-xs">
             <div class="space-y-0.5">
               ${primaryItems.map(renderNavLink).join('')}
             </div>

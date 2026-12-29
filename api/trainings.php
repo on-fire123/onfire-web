@@ -100,6 +100,14 @@ if ($method === 'POST' && $action === 'register') {
     $upd = $pdo->prepare('UPDATE trainings SET enrolled = enrolled + 1 WHERE id = ?');
     $upd->execute([$trainingId]);
 
+    $tTitle = (string)($trainingRow['title'] ?? 'Capacitación OnFire');
+    $leadId = 'LED-' . random_int(100, 9999);
+    $leadIns = $pdo->prepare(
+        'INSERT INTO leads_messages (id, kind, reason, name, company, email, phone, topic, message, source, status, unread)
+         VALUES (?, "lead", "Capacitaciones", ?, ?, ?, ?, ?, ?, "Academia / Capacitaciones", "Nuevo", 1)'
+    );
+    $leadIns->execute([$leadId, "$firstName $lastName", $company, $email, $phone, "Inscripción: $tTitle", "Cargo: $jobRole"]);
+
     logActivity($pdo, "Nueva inscripción a capacitación ($trainingId): $firstName $lastName", "$firstName $lastName");
     hubspotSafeRun(static function () use ($firstName, $lastName, $email, $phone, $company, $jobRole, $trainingRow): void {
         $cid = hubspotUpsertContact([

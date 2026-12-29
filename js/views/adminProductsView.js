@@ -79,14 +79,14 @@ export const adminProductsView = {
             <table class="w-full text-left text-xs">
               <thead class="bg-[#f8fafc] text-neutral-500 uppercase text-[10px] font-bold tracking-wider border-b border-neutral-200">
                 <tr>
-                  <th class="px-4 py-3.5">Equipo / Producto</th>
-                  <th class="px-4 py-3.5">SKU / Modelo</th>
-                  <th class="px-4 py-3.5">Marca</th>
-                  <th class="px-4 py-3.5">Categoría</th>
-                  <th class="px-4 py-3.5">Precio USD</th>
-                  <th class="px-4 py-3.5">Stock</th>
-                  <th class="px-4 py-3.5">Estado</th>
-                  <th class="px-4 py-3.5 text-right">Acciones</th>
+                  <th class="px-3.5 py-3">Equipo / Producto</th>
+                  <th class="px-3.5 py-3 hidden 2xl:table-cell">SKU / Modelo</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Marca</th>
+                  <th class="px-3.5 py-3 hidden xl:table-cell">Categoría</th>
+                  <th class="px-3.5 py-3">Precio USD</th>
+                  <th class="px-3.5 py-3">Stock</th>
+                  <th class="px-3.5 py-3">Estado</th>
+                  <th class="px-3.5 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
@@ -103,44 +103,48 @@ export const adminProductsView = {
 
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors group">
-                      <td class="px-4 py-3">
+                      <td class="px-3.5 py-3">
                         <div class="flex items-center gap-3">
                           <div class="w-10 h-10 rounded-xl bg-[#f4f5f7] border border-neutral-200/70 p-1 flex items-center justify-center flex-shrink-0">
                             <img src="${p.thumbnail || 'assets/images/products/detnov-dod-220.jpg'}" alt="${p.name}" class="w-8 h-8 object-contain" />
                           </div>
-                          <div>
-                            <span class="font-bold text-neutral-900 block group-hover:text-red-600 transition-colors">${p.name}</span>
-                            <span class="text-[10px] text-neutral-500">${p.type || 'Equipo Certificado'}</span>
+                          <div class="min-w-0">
+                            <span class="font-bold text-neutral-900 block group-hover:text-red-600 transition-colors leading-snug">${p.name}</span>
+                            <span class="text-[10px] text-neutral-500 block">
+                              <span class="xl:hidden font-semibold text-neutral-700">${p.brand} · </span>
+                              <span class="2xl:hidden font-mono">${p.sku || p.id} · </span>
+                              ${p.type || 'Equipo Certificado'}
+                            </span>
                           </div>
                         </div>
                       </td>
-                      <td class="px-4 py-3 font-mono font-semibold text-neutral-700">
+                      <td class="px-3.5 py-3 font-mono font-semibold text-neutral-700 hidden 2xl:table-cell">
                         ${p.sku || p.id}
                       </td>
-                      <td class="px-4 py-3 font-bold text-neutral-800">
+                      <td class="px-3.5 py-3 font-bold text-neutral-800 hidden xl:table-cell">
                         ${p.brand}
                       </td>
-                      <td class="px-4 py-3 text-neutral-500">
+                      <td class="px-3.5 py-3 text-neutral-500 hidden xl:table-cell">
                         ${p.categoryName || p.category}
                       </td>
-                      <td class="px-4 py-3 font-black text-neutral-900">
+                      <td class="px-3.5 py-3 font-black text-neutral-900 whitespace-nowrap">
                         ${p.price != null ? `$${Number(p.price).toFixed(2)}` : '<span class="text-orange-600 text-[11px] font-semibold">Cotización</span>'}
                       </td>
-                      <td class="px-4 py-3 font-mono font-bold ${isOut ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-neutral-800'}">
+                      <td class="px-3.5 py-3 font-mono font-bold whitespace-nowrap ${isOut ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-neutral-800'}">
                         ${stock} un.
                       </td>
-                      <td class="px-4 py-3">
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      <td class="px-3.5 py-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
                           isOut
                             ? 'bg-red-50 text-red-700 border border-red-200'
                             : isLow
                             ? 'bg-amber-50 text-amber-700 border border-amber-200'
                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         }">
-                          ${isOut ? 'Agotado' : isLow ? 'Stock Crítico' : 'Disponible'}
+                          ${isOut ? 'Agotado' : isLow ? 'Crítico' : 'Disponible'}
                         </span>
                       </td>
-                      <td class="px-4 py-3 text-right">
+                      <td class="px-3.5 py-3 text-right whitespace-nowrap">
                         <div class="flex items-center justify-end gap-1.5">
                           <button data-edit-prod="${p.id}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 transition-colors" title="Editar producto">
                             ${adminIcon('edit', 'w-3.5 h-3.5')}
