@@ -5862,7 +5862,18 @@ const adminLayout = {
     const user = store.getCurrentUser();
     const ordersCount = store.getOrders().length;
     const quotesCount = store.getQuotes().length;
-    const recentNotifs = store.getActivity().slice(0, 3);
+    const recentNotifs = store.getActivity().slice(0, 4);
+    const unreadMsgsCount = store.getMessages().filter(m => m.unread).length;
+    const newLeadsCount = store.getLeads().filter(l => (l.status || 'Nuevo') === 'Nuevo').length;
+    const pendingQuotesCount = store.getQuotes().filter(q => (q.stage || 'nueva') === 'nueva').length;
+    const lowStockCount = store.getProducts().filter(p => (p.stock !== undefined ? p.stock : 20) <= 5).length;
+    const alertItems = [
+      unreadMsgsCount > 0 ? { label: `${unreadMsgsCount} mensaje(s) sin leer`, href: '#/admin/mensajes', tone: 'text-red-600' } : null,
+      newLeadsCount > 0 ? { label: `${newLeadsCount} lead(s) nuevo(s) por contactar`, href: '#/admin/leads', tone: 'text-amber-600' } : null,
+      pendingQuotesCount > 0 ? { label: `${pendingQuotesCount} cotización(es) nuevas en Kanban`, href: '#/admin/cotizaciones', tone: 'text-blue-600' } : null,
+      lowStockCount > 0 ? { label: `${lowStockCount} producto(s) con stock bajo (≤5)`, href: '#/admin/inventario', tone: 'text-orange-600' } : null
+    ].filter(Boolean);
+    const hasUnreadAlerts = alertItems.length > 0;
     const collapsed = this.isCollapsed();
     const webSubItems = [
       { id: 'configuracion-web', label: 'Configuración Web (CMS)', path: '/admin/configuracion-web' },
@@ -6004,8 +6015,9 @@ const adminLayout = {
               </button>
               <!-- Global Search Bar -->
               <div class="flex-1 max-w-md relative hidden sm:block">
-                <input type="text" id="admin-global-search" placeholder="Buscar pedidos, cotizaciones, clientes, SKU..." class="w-full text-xs pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
+                <input type="text" id="admin-global-search" autocomplete="off" placeholder="Buscar pedidos, cotizaciones, clientes, leads, SKU..." class="w-full text-xs pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
                 <span class="text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2">${adminIcon('seo', 'w-4 h-4')}</span>
+                <div id="admin-global-search-results" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-neutral-200 rounded-2xl shadow-xl p-2 z-50 max-h-80 overflow-y-auto space-y-1 text-xs"></div>
               </div>
             </div>
             <!-- Right Controls -->
@@ -6018,18 +6030,27 @@ const adminLayout = {
               <div class="relative">
                 <button id="admin-notif-btn" class="p-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-600 hover:text-neutral-900 relative transition-colors" title="Notificaciones">
                   ${adminIcon('bell', 'w-4 h-4')}
-                  <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                  ${hasUnreadAlerts ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>` : ''}
                 </button>
-                <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-neutral-200 shadow-xl p-3 z-50 space-y-2">
+                <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-neutral-200 shadow-xl p-3 z-50 space-y-2.5">
                   <div class="flex items-center justify-between pb-2 border-b border-neutral-100 text-xs">
-                    <span class="font-bold text-neutral-900">Notificaciones</span>
-                    <button class="text-[10px] text-neutral-400 hover:text-neutral-900">Recientes</button>
+                    <span class="font-bold text-neutral-900">Alertas y Actividad</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${hasUnreadAlerts ? 'bg-red-50 text-red-700' : 'bg-neutral-100 text-neutral-500'}">${alertItems.length} pendiente(s)</span>
                   </div>
+                  ${alertItems.length > 0 ? `
+                    <div class="space-y-1 text-xs">
+                      ${alertItems.map(al => `
+                        <a href="${al.href}" class="block p-2 rounded-xl bg-red-50/40 hover:bg-neutral-100 border border-neutral-200/70 transition-colors">
+                          <span class="${al.tone} font-bold text-[11px] block">${al.label} →</span>
+                        </a>
+                      `).join('')}
+                    </div>
+                  ` : ''}
                   <div class="space-y-1.5 text-xs">
                     ${recentNotifs.length > 0 ? recentNotifs.map(n => `
                       <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
-                        <span class="text-red-600 font-bold block">${store.escapeHtml(n.admin)} · ${store.escapeHtml(n.date)}</span>
-                        <span class="text-neutral-600 text-[11px]">${store.escapeHtml(n.action)}</span>
+                        <span class="text-neutral-900 font-bold block text-[11px]">${store.escapeHtml(n.admin)} · <span class="text-neutral-400 font-normal">${store.escapeHtml(n.date)}</span></span>
+                        <span class="text-neutral-600 text-[11px] block mt-0.5">${store.escapeHtml(n.action)}</span>
                       </div>
                     `).join('') : `
                       <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 text-center text-neutral-500 text-[11px]">
@@ -6052,14 +6073,20 @@ const adminLayout = {
                   <a href="#/admin/cotizaciones?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
                     <span class="text-neutral-500">${adminIcon('quotes', 'w-4 h-4')}</span><span>Nueva cotización</span>
                   </a>
+                  <a href="#/admin/leads?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('leads', 'w-4 h-4')}</span><span>Nuevo lead</span>
+                  </a>
+                  <a href="#/admin/clientes?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('customers', 'w-4 h-4')}</span><span>Nuevo cliente</span>
+                  </a>
                   <a href="#/admin/capacitaciones?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
                     <span class="text-neutral-500">${adminIcon('trainings', 'w-4 h-4')}</span><span>Nueva capacitación</span>
                   </a>
-                  <a href="#/admin/clientes?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
-                    <span class="text-neutral-500">${adminIcon('users', 'w-4 h-4')}</span><span>Nuevo cliente</span>
-                  </a>
                   <a href="#/admin/contenido?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
                     <span class="text-neutral-500">${adminIcon('blog', 'w-4 h-4')}</span><span>Nuevo artículo</span>
+                  </a>
+                  <a href="#/admin/usuarios?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('users', 'w-4 h-4')}</span><span>Nuevo usuario</span>
                   </a>
                 </div>
               </div>
@@ -6163,13 +6190,72 @@ const adminLayout = {
       });
     }
     const searchInput = document.getElementById('admin-global-search');
-    if (searchInput) {
+    const searchPanel = document.getElementById('admin-global-search-results');
+    if (searchInput && searchPanel) {
+      const findMatches = (rawQuery) => {
+        const q = rawQuery.trim().toLowerCase();
+        if (!q) return [];
+        const matches = [];
+        store.getOrders().forEach(o => {
+          const cust = `${o.customer?.firstName || ''} ${o.customer?.lastName || ''} ${o.customer?.company || ''}`.trim();
+          if (`#${o.orderNumber} ${cust}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Pedido', title: `#${o.orderNumber} · ${cust || 'Cliente'}`, sub: `$${Number(o.total || 0).toFixed(2)} · ${o.status}`, href: `#/admin/pedidos?order=${encodeURIComponent(o.orderNumber)}` });
+          }
+        });
+        store.getQuotes().forEach(qt => {
+          if (`${qt.code} ${qt.company} ${qt.contact} ${qt.solution}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Cotización', title: `${qt.code} · ${qt.company}`, sub: `${qt.contact} · ${qt.status || qt.stage}`, href: `#/admin/cotizaciones` });
+          }
+        });
+        store.getCustomers().forEach(c => {
+          if (`${c.name} ${c.company} ${c.email} ${c.city}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Cliente', title: `${c.name}`, sub: `${c.company || c.email} · ${c.city || 'Ecuador'}`, href: `#/admin/clientes` });
+          }
+        });
+        store.getLeads().forEach(l => {
+          if (`${l.name} ${l.company} ${l.email} ${l.topic}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Lead', title: `${l.name}`, sub: `${l.topic || l.company} · ${l.status}`, href: `#/admin/leads` });
+          }
+        });
+        store.getProducts().forEach(p => {
+          if (`${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Producto', title: `${p.name}`, sub: `${p.brand} · ${p.sku || p.id}`, href: `#/admin/productos?search=${encodeURIComponent(rawQuery.trim())}` });
+          }
+        });
+        return matches.slice(0, 8);
+      };
+      const renderMatches = () => {
+        const list = findMatches(searchInput.value);
+        if (!searchInput.value.trim()) {
+          searchPanel.classList.add('hidden');
+          return;
+        }
+        searchPanel.innerHTML = list.length > 0 ? list.map(item => `
+          <a href="${item.href}" class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] transition-colors">
+            <div class="min-w-0">
+              <span class="font-bold text-neutral-900 block truncate">${store.escapeHtml(item.title)}</span>
+              <span class="text-[11px] text-neutral-500 block truncate">${store.escapeHtml(item.sub)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-100 text-neutral-600 shrink-0">${store.escapeHtml(item.kind)}</span>
+          </a>
+        `).join('') : `
+          <div class="p-3 text-center text-neutral-400">Sin coincidencias en pedidos, clientes, leads o catálogo.</div>
+        `;
+        searchPanel.classList.remove('hidden');
+      };
+      searchInput.addEventListener('input', renderMatches);
+      searchInput.addEventListener('focus', renderMatches);
+      searchInput.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', () => searchPanel.classList.add('hidden'));
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           const val = searchInput.value.trim();
-          if (val) {
-            window.location.hash = `#/admin/productos?search=${encodeURIComponent(val)}`;
-          }
+          if (!val) return;
+          const matches = findMatches(val);
+          searchPanel.classList.add('hidden');
+          window.location.hash = matches.length > 0
+            ? matches[0].href
+            : `#/admin/productos?search=${encodeURIComponent(val)}`;
         }
       });
     }
@@ -12150,22 +12236,67 @@ const adminDashboardView = {
     const stagePropuesta = quotes.filter(q => q.stage === 'propuesta' || q.stage === 'negociacion').length;
     const wonQuotes = quotes.filter(q => q.stage === 'ganada');
     const wonTotal = wonQuotes.reduce((acc, q) => acc + (Number(q.estimatedValue) || 0), 0);
+    const parseOrderDateMs = (o) => {
+      if (o.createdAt) {
+        const t = Date.parse(o.createdAt);
+        if (!Number.isNaN(t)) return t;
+      }
+      const raw = String(o.date || '').split(' ')[0];
+      const parts = raw.split('/');
+      if (parts.length === 3) {
+        const [d, m, y] = parts.map(Number);
+        if (d && m && y) return new Date(y, m - 1, d, 12, 0, 0).getTime();
+      }
+      return Date.now();
+    };
+    const periodDaysMap = { '7d': 7, '30d': 30, '3m': 90, '12m': 365 };
+    const periodLabels = { '7d': '7 días', '30d': '30 días', '3m': '3 meses', '12m': '12 meses' };
+    const daysWindow = periodDaysMap[this.selectedPeriod] || 30;
+    const nowMs = Date.now();
+    const cutoffMs = nowMs - daysWindow * 86400000;
     const isDemoLocal = !store.isBackendMode;
-    const chartBars = isDemoLocal
-      ? [
+    let chartBars = [];
+    if (isDemoLocal) {
+      const demoSets = {
+        '7d': [
+          { label: "Lun", val: 45, amount: "$680" },
+          { label: "Mar", val: 72, amount: "$1,150" },
+          { label: "Mié", val: 38, amount: "$520" },
+          { label: "Jue", val: 88, amount: "$1,640" },
+          { label: "Vie", val: 95, amount: "$1,890" },
+          { label: "Sáb", val: 52, amount: "$840" },
+          { label: "Hoy", val: 68, amount: "$1,120" }
+        ],
+        '30d': [
           { label: "Sem 1", val: 65, amount: "$2,450" },
           { label: "Sem 2", val: 40, amount: "$1,620" },
           { label: "Sem 3", val: 85, amount: "$3,890" },
-          { label: "Sem 4", val: 95, amount: "$4,280" },
-          { label: "Sem 5", val: 55, amount: "$2,100" },
-          { label: "Sem 6", val: 75, amount: "$3,340" },
-          { label: "Sem 7", val: 90, amount: "$4,150" }
+          { label: "Sem 4", val: 95, amount: "$4,280" }
+        ],
+        '3m': [
+          { label: "Mes -2", val: 58, amount: "$8,420" },
+          { label: "Mes -1", val: 76, amount: "$11,180" },
+          { label: "Actual", val: 94, amount: "$14,290" }
+        ],
+        '12m': [
+          { label: "T1", val: 52, amount: "$22,100" },
+          { label: "T2", val: 68, amount: "$28,600" },
+          { label: "T3", val: 81, amount: "$34,400" },
+          { label: "T4", val: 96, amount: "$41,850" }
         ]
-      : orders.slice(0, 7).reverse().map((o, i) => ({
-          label: `#${o.orderNumber.replace('ONF-', '')}`,
-          val: Math.max(18, Math.min(100, Math.round(((Number(o.total) || 0) / Math.max(totalSales, 1)) * 100))),
-          amount: `$${(Number(o.total) || 0).toFixed(0)}`
-        }));
+      };
+      chartBars = demoSets[this.selectedPeriod] || demoSets['30d'];
+    } else {
+      const periodOrders = orders
+        .filter(o => o.status !== 'Cancelado')
+        .filter(o => parseOrderDateMs(o) >= cutoffMs);
+      const maxBarTotal = Math.max(...periodOrders.map(o => Number(o.total) || 0), 1);
+      chartBars = periodOrders.slice(0, 10).reverse().map(o => ({
+        label: `#${String(o.orderNumber || '').replace('ONF-', '')}`,
+        val: Math.max(18, Math.min(100, Math.round(((Number(o.total) || 0) / maxBarTotal) * 100))),
+        amount: `$${(Number(o.total) || 0).toFixed(0)}`
+      }));
+    }
     const innerHtml = `
       <div class="space-y-8">
         <!-- Header & Top Highlight CTA -->
@@ -12253,10 +12384,10 @@ const adminDashboardView = {
                 `).join('')}
               </div>
             ` : `
-              <div class="h-56 flex flex-col items-center justify-center text-center text-xs text-neutral-400 bg-[#f8fafc] rounded-xl border border-dashed border-neutral-200">
+              <div class="h-56 flex flex-col items-center justify-center text-center text-xs text-neutral-400 bg-[#f8fafc] rounded-xl border border-dashed border-neutral-200 px-4">
                 <span class="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200/70 text-neutral-500 flex items-center justify-center mb-2.5">${adminIcon('reports', 'w-5 h-5')}</span>
-                <p class="font-semibold text-neutral-600">Aún no hay ventas registradas</p>
-                <p class="text-[11px] text-neutral-400 mt-0.5">El gráfico se actualizará automáticamente con los pedidos reales.</p>
+                <p class="font-semibold text-neutral-600">Sin pedidos en los últimos ${periodLabels[this.selectedPeriod] || '30 días'}</p>
+                <p class="text-[11px] text-neutral-400 mt-0.5">Prueba otro rango (3 meses o 12 meses) o registra nuevas ventas.</p>
               </div>
             `}
           </div>
@@ -12325,7 +12456,7 @@ const adminDashboardView = {
                 </thead>
                 <tbody class="divide-y divide-neutral-100">
                   ${orders.length > 0 ? orders.slice(0, 5).map(o => `
-                    <tr class="hover:bg-[#f8fafc] transition-colors">
+                    <tr data-dash-order="${store.escapeHtml(o.orderNumber)}" class="hover:bg-[#f8fafc] transition-colors cursor-pointer" title="Ver detalle del pedido #${store.escapeHtml(o.orderNumber)}">
                       <td class="py-3 px-3 font-mono font-bold text-red-600">#${o.orderNumber}</td>
                       <td class="py-3 px-3 font-semibold text-neutral-900">${o.customer.firstName} ${o.customer.lastName}</td>
                       <td class="py-3 px-3 text-neutral-500">${o.date.split(' ')[0]}</td>
@@ -12439,6 +12570,12 @@ const adminDashboardView = {
           main.innerHTML = this.render();
           this.mount();
         }
+      });
+    });
+    document.querySelectorAll('[data-dash-order]').forEach(row => {
+      row.addEventListener('click', () => {
+        const ord = row.getAttribute('data-dash-order');
+        if (ord) window.location.hash = `#/admin/pedidos?order=${encodeURIComponent(ord)}`;
       });
     });
   }
@@ -14371,6 +14508,13 @@ const adminOrdersView = {
         if (found) this.openOrderDetailModal(found);
       });
     });
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    const targetOrder = urlParams.get('order');
+    if (targetOrder) {
+      window.history.replaceState(null, '', '#/admin/pedidos');
+      const found = store.getOrders().find(o => o.orderNumber === targetOrder);
+      if (found) setTimeout(() => this.openOrderDetailModal(found), 40);
+    }
     // Export button
     const exportBtn = document.getElementById('btn-export-orders');
     if (exportBtn) {
@@ -14958,22 +15102,20 @@ const adminCustomersView = {
   }
 };
 const adminInventoryView = {
-  currentWarehouse: 'all',
+  currentFilter: 'all',
   render() {
     const products = store.getProducts();
-    const lowStock = products.filter(p => (p.stock || 20) <= 5);
-    const totalUnits = products.reduce((acc, p) => {
-      const s = p.stock !== undefined ? p.stock : 20;
-      const gye = Math.ceil(s * 0.65);
-      const daule = s - gye;
-      return acc + (this.currentWarehouse === 'gye' ? gye : this.currentWarehouse === 'daule' ? daule : s);
-    }, 0);
+    const lowStock = products.filter(p => (p.stock !== undefined ? p.stock : 20) <= 5);
+    const optimalStock = products.filter(p => (p.stock !== undefined ? p.stock : 20) > 5);
+    const filteredProducts = this.currentFilter === 'low'
+      ? lowStock
+      : this.currentFilter === 'optimal'
+      ? optimalStock
+      : products;
+    const totalUnits = products.reduce((acc, p) => acc + (p.stock !== undefined ? p.stock : 20), 0);
     const totalInventoryValue = products.reduce((acc, p) => {
       const s = p.stock !== undefined ? p.stock : 20;
-      const gye = Math.ceil(s * 0.65);
-      const daule = s - gye;
-      const unitCount = this.currentWarehouse === 'gye' ? gye : this.currentWarehouse === 'daule' ? daule : s;
-      return acc + (unitCount * (p.price != null ? p.price : 120));
+      return acc + (s * (p.price != null ? p.price : 120));
     }, 0);
     const contentHtml = `
       <div class="space-y-6">
@@ -14981,17 +15123,17 @@ const adminInventoryView = {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Inventario y Bodegas</h1>
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Inventario y Bodega</h1>
               <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80">
-                Guayaquil &amp; Daule
+                Guayaquil
               </span>
             </div>
-            <p class="text-xs text-neutral-500">Control de existencias físicas para proyectos y reposición inmediata de equipamiento contra incendios.</p>
+            <p class="text-xs text-neutral-500">Control de existencias físicas en Bodega Matriz Guayaquil y reposición de equipamiento contra incendios.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-sync-inventory" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-sync-inventory" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap">
               ${adminIcon('refresh', 'w-3.5 h-3.5 text-neutral-500')}
-              <span>Sincronizar ERP</span>
+              <span>Sincronizar Stock</span>
             </button>
           </div>
         </div>
@@ -15010,22 +15152,21 @@ const adminInventoryView = {
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">${lowStock.length} productos</span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
-            <span class="text-neutral-500 font-semibold text-[11px] block">Centros Logísticos</span>
-            <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">2 Bodegas</span>
+            <span class="text-neutral-500 font-semibold text-[11px] block">Centro Logístico</span>
+            <span class="text-lg font-black text-neutral-900 mt-0.5 block">Bodega Guayaquil</span>
           </div>
         </div>
-        <!-- Warehouse Tabs -->
+        <!-- Stock Filter Tabs -->
         <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-neutral-200/80 text-xs w-fit shadow-xs">
-          <button data-wh="all" class="wh-tab px-3.5 py-1.5 rounded-xl font-bold transition-all ${this.currentWarehouse === 'all' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-            Todas las Bodegas (${products.length})
-          </button>
-          <button data-wh="gye" class="wh-tab px-3.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1.5 transition-all ${this.currentWarehouse === 'gye' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+          <button data-wh="all" class="wh-tab px-3.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1.5 transition-all ${this.currentFilter === 'all' ? 'bg-neutral-900 text-white shadow-xs font-bold' : 'text-neutral-500 hover:text-neutral-900'}">
             ${adminIcon('location', 'w-3.5 h-3.5')}
-            <span>Bodega Matriz Guayaquil</span>
+            <span>Bodega Matriz Guayaquil (${products.length})</span>
           </button>
-          <button data-wh="daule" class="wh-tab px-3.5 py-1.5 rounded-xl font-semibold inline-flex items-center gap-1.5 transition-all ${this.currentWarehouse === 'daule' ? 'bg-neutral-900 text-white shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-            ${adminIcon('location', 'w-3.5 h-3.5')}
-            <span>Bodega Parque Logístico Daule</span>
+          <button data-wh="optimal" class="wh-tab px-3.5 py-1.5 rounded-xl font-semibold transition-all ${this.currentFilter === 'optimal' ? 'bg-neutral-900 text-white shadow-xs font-bold' : 'text-neutral-500 hover:text-neutral-900'}">
+            Stock Óptimo (${optimalStock.length})
+          </button>
+          <button data-wh="low" class="wh-tab px-3.5 py-1.5 rounded-xl font-semibold transition-all ${this.currentFilter === 'low' ? 'bg-neutral-900 text-white shadow-xs font-bold' : 'text-neutral-500 hover:text-neutral-900'}">
+            Stock Crítico (${lowStock.length})
           </button>
         </div>
         <!-- Inventory Table -->
@@ -15037,19 +15178,15 @@ const adminInventoryView = {
                   <th class="px-3.5 py-3 hidden xl:table-cell">SKU</th>
                   <th class="px-3.5 py-3">Producto</th>
                   <th class="px-3.5 py-3 hidden xl:table-cell">Marca</th>
-                  ${this.currentWarehouse !== 'daule' ? '<th class="px-3.5 py-3">Guayaquil</th>' : ''}
-                  ${this.currentWarehouse !== 'gye' ? '<th class="px-3.5 py-3">Daule</th>' : ''}
-                  <th class="px-3.5 py-3">Stock ${this.currentWarehouse === 'gye' ? 'Gye' : this.currentWarehouse === 'daule' ? 'Daule' : 'Total'}</th>
-                  <th class="px-3.5 py-3 hidden sm:table-cell">Mínimo</th>
+                  <th class="px-3.5 py-3 hidden lg:table-cell">Ubicación</th>
+                  <th class="px-3.5 py-3">Stock Guayaquil</th>
+                  <th class="px-3.5 py-3 hidden sm:table-cell">Mínimo Req.</th>
                   <th class="px-3.5 py-3 text-right">Ajuste</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
-                ${products.map(p => {
-                  const stockTotal = p.stock !== undefined ? p.stock : 20;
-                  const gyeStock = Math.ceil(stockTotal * 0.65);
-                  const dauleStock = stockTotal - gyeStock;
-                  const activeStock = this.currentWarehouse === 'gye' ? gyeStock : this.currentWarehouse === 'daule' ? dauleStock : stockTotal;
+                ${filteredProducts.length > 0 ? filteredProducts.map(p => {
+                  const activeStock = p.stock !== undefined ? p.stock : 20;
                   return `
                     <tr class="hover:bg-[#f8fafc] transition-colors">
                       <td class="px-3.5 py-3 font-mono font-bold text-neutral-700 hidden xl:table-cell whitespace-nowrap">
@@ -15066,8 +15203,9 @@ const adminInventoryView = {
                       <td class="px-3.5 py-3 font-bold text-neutral-700 hidden xl:table-cell">
                         ${store.escapeHtml(p.brand)}
                       </td>
-                      ${this.currentWarehouse !== 'daule' ? `<td class="px-3.5 py-3 font-mono text-neutral-700 whitespace-nowrap">${gyeStock} un.</td>` : ''}
-                      ${this.currentWarehouse !== 'gye' ? `<td class="px-3.5 py-3 font-mono text-neutral-700 whitespace-nowrap">${dauleStock} un.</td>` : ''}
+                      <td class="px-3.5 py-3 text-neutral-600 hidden lg:table-cell whitespace-nowrap">
+                        Matriz Guayaquil
+                      </td>
                       <td class="px-3.5 py-3 font-mono font-black whitespace-nowrap ${activeStock <= 5 ? 'text-amber-600' : 'text-emerald-600'}">
                         ${activeStock} un.
                       </td>
@@ -15086,7 +15224,11 @@ const adminInventoryView = {
                       </td>
                     </tr>
                   `;
-                }).join('')}
+                }).join('') : `
+                  <tr>
+                    <td colspan="7" class="px-4 py-10 text-center text-neutral-400">No hay productos con stock crítico en Bodega Guayaquil.</td>
+                  </tr>
+                `}
               </tbody>
             </table>
           </div>
@@ -15099,7 +15241,7 @@ const adminInventoryView = {
     adminLayout.mount();
     document.querySelectorAll('.wh-tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        this.currentWarehouse = btn.getAttribute('data-wh');
+        this.currentFilter = btn.getAttribute('data-wh') || 'all';
         this.reload();
       });
     });
@@ -15115,7 +15257,7 @@ const adminInventoryView = {
           store.saveProduct({ ...p, stock: updated });
           toast.show({
             title: "Stock ajustado",
-            message: `${p.name}: nuevo stock = ${updated} un.`,
+            message: `${p.name}: nuevo stock = ${updated} un. (Guayaquil)`,
             type: "info"
           });
           this.reload();
@@ -15131,8 +15273,8 @@ const adminInventoryView = {
           syncBtn.disabled = false;
         }
         toast.show({
-          title: "Sincronización de Bodegas",
-          message: "Inventario actualizado con existencias reales de base de datos.",
+          title: "Inventario Guayaquil sincronizado",
+          message: "Existencias actualizadas con los registros reales de base de datos.",
           type: "success"
         });
         this.reload();
@@ -17021,7 +17163,15 @@ const adminLeadsView = {
         if (app) { app.innerHTML = this.render(); this.mount(); document.getElementById('leads-search-input')?.focus(); }
       });
     }
-    document.getElementById('btn-new-lead')?.addEventListener('click', () => this.openNewLeadModal());
+    const newLeadBtn = document.getElementById('btn-new-lead');
+    if (newLeadBtn) {
+      newLeadBtn.addEventListener('click', () => this.openNewLeadModal());
+      const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      if (urlParams.get('action') === 'new') {
+        window.history.replaceState(null, '', '#/admin/leads');
+        setTimeout(() => newLeadBtn.click(), 50);
+      }
+    }
     document.querySelectorAll('[data-lead-status]').forEach(sel => {
       sel.addEventListener('change', async () => {
         const id = sel.getAttribute('data-lead-status');
@@ -17868,7 +18018,14 @@ const adminUsersView = {
   mount() {
     adminLayout.mount();
     const btn = document.getElementById('btn-new-user');
-    if (btn) btn.addEventListener('click', () => this.openNewUserModal());
+    if (btn) {
+      btn.addEventListener('click', () => this.openNewUserModal());
+      const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      if (urlParams.get('action') === 'new') {
+        window.history.replaceState(null, '', '#/admin/usuarios');
+        setTimeout(() => btn.click(), 50);
+      }
+    }
     document.querySelectorAll('[data-toggle-user]').forEach(toggleBtn => {
       toggleBtn.addEventListener('click', async () => {
         const id = toggleBtn.getAttribute('data-toggle-user');

@@ -135,7 +135,15 @@ export const adminLeadsView = {
       });
     }
 
-    document.getElementById('btn-new-lead')?.addEventListener('click', () => this.openNewLeadModal());
+    const newLeadBtn = document.getElementById('btn-new-lead');
+    if (newLeadBtn) {
+      newLeadBtn.addEventListener('click', () => this.openNewLeadModal());
+      const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      if (urlParams.get('action') === 'new') {
+        window.history.replaceState(null, '', '#/admin/leads');
+        setTimeout(() => newLeadBtn.click(), 50);
+      }
+    }
 
     document.querySelectorAll('[data-lead-status]').forEach(sel => {
       sel.addEventListener('change', async () => {
@@ -1074,7 +1082,14 @@ export const adminUsersView = {
   mount() {
     adminLayout.mount();
     const btn = document.getElementById('btn-new-user');
-    if (btn) btn.addEventListener('click', () => this.openNewUserModal());
+    if (btn) {
+      btn.addEventListener('click', () => this.openNewUserModal());
+      const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+      if (urlParams.get('action') === 'new') {
+        window.history.replaceState(null, '', '#/admin/usuarios');
+        setTimeout(() => btn.click(), 50);
+      }
+    }
 
     document.querySelectorAll('[data-toggle-user]').forEach(toggleBtn => {
       toggleBtn.addEventListener('click', async () => {

@@ -77,7 +77,19 @@ export const adminLayout = {
     const user = store.getCurrentUser();
     const ordersCount = store.getOrders().length;
     const quotesCount = store.getQuotes().length;
-    const recentNotifs = store.getActivity().slice(0, 3);
+    const recentNotifs = store.getActivity().slice(0, 4);
+    const unreadMsgsCount = store.getMessages().filter(m => m.unread).length;
+    const newLeadsCount = store.getLeads().filter(l => (l.status || 'Nuevo') === 'Nuevo').length;
+    const pendingQuotesCount = store.getQuotes().filter(q => (q.stage || 'nueva') === 'nueva').length;
+    const lowStockCount = store.getProducts().filter(p => (p.stock !== undefined ? p.stock : 20) <= 5).length;
+
+    const alertItems = [
+      unreadMsgsCount > 0 ? { label: `${unreadMsgsCount} mensaje(s) sin leer`, href: '#/admin/mensajes', tone: 'text-red-600' } : null,
+      newLeadsCount > 0 ? { label: `${newLeadsCount} lead(s) nuevo(s) por contactar`, href: '#/admin/leads', tone: 'text-amber-600' } : null,
+      pendingQuotesCount > 0 ? { label: `${pendingQuotesCount} cotización(es) nuevas en Kanban`, href: '#/admin/cotizaciones', tone: 'text-blue-600' } : null,
+      lowStockCount > 0 ? { label: `${lowStockCount} producto(s) con stock bajo (≤5)`, href: '#/admin/inventario', tone: 'text-orange-600' } : null
+    ].filter(Boolean);
+    const hasUnreadAlerts = alertItems.length > 0;
     const collapsed = this.isCollapsed();
 
     const webSubItems = [
@@ -238,8 +250,9 @@ export const adminLayout = {
 
               <!-- Global Search Bar -->
               <div class="flex-1 max-w-md relative hidden sm:block">
-                <input type="text" id="admin-global-search" placeholder="Buscar pedidos, cotizaciones, clientes, SKU..." class="w-full text-xs pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
+                <input type="text" id="admin-global-search" autocomplete="off" placeholder="Buscar pedidos, cotizaciones, clientes, leads, SKU..." class="w-full text-xs pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500 transition-colors" />
                 <span class="text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2">${adminIcon('seo', 'w-4 h-4')}</span>
+                <div id="admin-global-search-results" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-neutral-200 rounded-2xl shadow-xl p-2 z-50 max-h-80 overflow-y-auto space-y-1 text-xs"></div>
               </div>
             </div>
 
@@ -254,19 +267,28 @@ export const adminLayout = {
               <div class="relative">
                 <button id="admin-notif-btn" class="p-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200/70 border border-neutral-200 text-neutral-600 hover:text-neutral-900 relative transition-colors" title="Notificaciones">
                   ${adminIcon('bell', 'w-4 h-4')}
-                  <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                  ${hasUnreadAlerts ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>` : ''}
                 </button>
 
-                <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-neutral-200 shadow-xl p-3 z-50 space-y-2">
+                <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white border border-neutral-200 shadow-xl p-3 z-50 space-y-2.5">
                   <div class="flex items-center justify-between pb-2 border-b border-neutral-100 text-xs">
-                    <span class="font-bold text-neutral-900">Notificaciones</span>
-                    <button class="text-[10px] text-neutral-400 hover:text-neutral-900">Recientes</button>
+                    <span class="font-bold text-neutral-900">Alertas y Actividad</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${hasUnreadAlerts ? 'bg-red-50 text-red-700' : 'bg-neutral-100 text-neutral-500'}">${alertItems.length} pendiente(s)</span>
                   </div>
+                  ${alertItems.length > 0 ? `
+                    <div class="space-y-1 text-xs">
+                      ${alertItems.map(al => `
+                        <a href="${al.href}" class="block p-2 rounded-xl bg-red-50/40 hover:bg-neutral-100 border border-neutral-200/70 transition-colors">
+                          <span class="${al.tone} font-bold text-[11px] block">${al.label} →</span>
+                        </a>
+                      `).join('')}
+                    </div>
+                  ` : ''}
                   <div class="space-y-1.5 text-xs">
                     ${recentNotifs.length > 0 ? recentNotifs.map(n => `
                       <div class="p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200/70">
-                        <span class="text-red-600 font-bold block">${store.escapeHtml(n.admin)} · ${store.escapeHtml(n.date)}</span>
-                        <span class="text-neutral-600 text-[11px]">${store.escapeHtml(n.action)}</span>
+                        <span class="text-neutral-900 font-bold block text-[11px]">${store.escapeHtml(n.admin)} · <span class="text-neutral-400 font-normal">${store.escapeHtml(n.date)}</span></span>
+                        <span class="text-neutral-600 text-[11px] block mt-0.5">${store.escapeHtml(n.action)}</span>
                       </div>
                     `).join('') : `
                       <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200/70 text-center text-neutral-500 text-[11px]">
@@ -291,14 +313,20 @@ export const adminLayout = {
                   <a href="#/admin/cotizaciones?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
                     <span class="text-neutral-500">${adminIcon('quotes', 'w-4 h-4')}</span><span>Nueva cotización</span>
                   </a>
+                  <a href="#/admin/leads?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('leads', 'w-4 h-4')}</span><span>Nuevo lead</span>
+                  </a>
+                  <a href="#/admin/clientes?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('customers', 'w-4 h-4')}</span><span>Nuevo cliente</span>
+                  </a>
                   <a href="#/admin/capacitaciones?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
                     <span class="text-neutral-500">${adminIcon('trainings', 'w-4 h-4')}</span><span>Nueva capacitación</span>
                   </a>
-                  <a href="#/admin/clientes?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
-                    <span class="text-neutral-500">${adminIcon('users', 'w-4 h-4')}</span><span>Nuevo cliente</span>
-                  </a>
                   <a href="#/admin/contenido?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
                     <span class="text-neutral-500">${adminIcon('blog', 'w-4 h-4')}</span><span>Nuevo artículo</span>
+                  </a>
+                  <a href="#/admin/usuarios?action=new" class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#f4f5f7] text-neutral-700 hover:text-neutral-900 font-medium">
+                    <span class="text-neutral-500">${adminIcon('users', 'w-4 h-4')}</span><span>Nuevo usuario</span>
                   </a>
                 </div>
               </div>
@@ -419,15 +447,76 @@ export const adminLayout = {
       });
     }
 
-    // Global Search trigger
+    // Unified Global Search (live dropdown + Enter navigation)
     const searchInput = document.getElementById('admin-global-search');
-    if (searchInput) {
+    const searchPanel = document.getElementById('admin-global-search-results');
+    if (searchInput && searchPanel) {
+      const findMatches = (rawQuery) => {
+        const q = rawQuery.trim().toLowerCase();
+        if (!q) return [];
+        const matches = [];
+        store.getOrders().forEach(o => {
+          const cust = `${o.customer?.firstName || ''} ${o.customer?.lastName || ''} ${o.customer?.company || ''}`.trim();
+          if (`#${o.orderNumber} ${cust}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Pedido', title: `#${o.orderNumber} · ${cust || 'Cliente'}`, sub: `$${Number(o.total || 0).toFixed(2)} · ${o.status}`, href: `#/admin/pedidos?order=${encodeURIComponent(o.orderNumber)}` });
+          }
+        });
+        store.getQuotes().forEach(qt => {
+          if (`${qt.code} ${qt.company} ${qt.contact} ${qt.solution}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Cotización', title: `${qt.code} · ${qt.company}`, sub: `${qt.contact} · ${qt.status || qt.stage}`, href: `#/admin/cotizaciones` });
+          }
+        });
+        store.getCustomers().forEach(c => {
+          if (`${c.name} ${c.company} ${c.email} ${c.city}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Cliente', title: `${c.name}`, sub: `${c.company || c.email} · ${c.city || 'Ecuador'}`, href: `#/admin/clientes` });
+          }
+        });
+        store.getLeads().forEach(l => {
+          if (`${l.name} ${l.company} ${l.email} ${l.topic}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Lead', title: `${l.name}`, sub: `${l.topic || l.company} · ${l.status}`, href: `#/admin/leads` });
+          }
+        });
+        store.getProducts().forEach(p => {
+          if (`${p.name} ${p.sku} ${p.brand}`.toLowerCase().includes(q)) {
+            matches.push({ kind: 'Producto', title: `${p.name}`, sub: `${p.brand} · ${p.sku || p.id}`, href: `#/admin/productos?search=${encodeURIComponent(rawQuery.trim())}` });
+          }
+        });
+        return matches.slice(0, 8);
+      };
+
+      const renderMatches = () => {
+        const list = findMatches(searchInput.value);
+        if (!searchInput.value.trim()) {
+          searchPanel.classList.add('hidden');
+          return;
+        }
+        searchPanel.innerHTML = list.length > 0 ? list.map(item => `
+          <a href="${item.href}" class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-[#f4f5f7] transition-colors">
+            <div class="min-w-0">
+              <span class="font-bold text-neutral-900 block truncate">${store.escapeHtml(item.title)}</span>
+              <span class="text-[11px] text-neutral-500 block truncate">${store.escapeHtml(item.sub)}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-100 text-neutral-600 shrink-0">${store.escapeHtml(item.kind)}</span>
+          </a>
+        `).join('') : `
+          <div class="p-3 text-center text-neutral-400">Sin coincidencias en pedidos, clientes, leads o catálogo.</div>
+        `;
+        searchPanel.classList.remove('hidden');
+      };
+
+      searchInput.addEventListener('input', renderMatches);
+      searchInput.addEventListener('focus', renderMatches);
+      searchInput.addEventListener('click', (e) => e.stopPropagation());
+      document.addEventListener('click', () => searchPanel.classList.add('hidden'));
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           const val = searchInput.value.trim();
-          if (val) {
-            window.location.hash = `#/admin/productos?search=${encodeURIComponent(val)}`;
-          }
+          if (!val) return;
+          const matches = findMatches(val);
+          searchPanel.classList.add('hidden');
+          window.location.hash = matches.length > 0
+            ? matches[0].href
+            : `#/admin/productos?search=${encodeURIComponent(val)}`;
         }
       });
     }

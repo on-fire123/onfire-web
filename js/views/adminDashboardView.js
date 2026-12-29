@@ -35,22 +35,69 @@ export const adminDashboardView = {
     const wonQuotes = quotes.filter(q => q.stage === 'ganada');
     const wonTotal = wonQuotes.reduce((acc, q) => acc + (Number(q.estimatedValue) || 0), 0);
 
+    const parseOrderDateMs = (o) => {
+      if (o.createdAt) {
+        const t = Date.parse(o.createdAt);
+        if (!Number.isNaN(t)) return t;
+      }
+      const raw = String(o.date || '').split(' ')[0];
+      const parts = raw.split('/');
+      if (parts.length === 3) {
+        const [d, m, y] = parts.map(Number);
+        if (d && m && y) return new Date(y, m - 1, d, 12, 0, 0).getTime();
+      }
+      return Date.now();
+    };
+
+    const periodDaysMap = { '7d': 7, '30d': 30, '3m': 90, '12m': 365 };
+    const periodLabels = { '7d': '7 días', '30d': '30 días', '3m': '3 meses', '12m': '12 meses' };
+    const daysWindow = periodDaysMap[this.selectedPeriod] || 30;
+    const nowMs = Date.now();
+    const cutoffMs = nowMs - daysWindow * 86400000;
+
     const isDemoLocal = !store.isBackendMode;
-    const chartBars = isDemoLocal
-      ? [
+    let chartBars = [];
+    if (isDemoLocal) {
+      const demoSets = {
+        '7d': [
+          { label: "Lun", val: 45, amount: "$680" },
+          { label: "Mar", val: 72, amount: "$1,150" },
+          { label: "Mié", val: 38, amount: "$520" },
+          { label: "Jue", val: 88, amount: "$1,640" },
+          { label: "Vie", val: 95, amount: "$1,890" },
+          { label: "Sáb", val: 52, amount: "$840" },
+          { label: "Hoy", val: 68, amount: "$1,120" }
+        ],
+        '30d': [
           { label: "Sem 1", val: 65, amount: "$2,450" },
           { label: "Sem 2", val: 40, amount: "$1,620" },
           { label: "Sem 3", val: 85, amount: "$3,890" },
-          { label: "Sem 4", val: 95, amount: "$4,280" },
-          { label: "Sem 5", val: 55, amount: "$2,100" },
-          { label: "Sem 6", val: 75, amount: "$3,340" },
-          { label: "Sem 7", val: 90, amount: "$4,150" }
+          { label: "Sem 4", val: 95, amount: "$4,280" }
+        ],
+        '3m': [
+          { label: "Mes -2", val: 58, amount: "$8,420" },
+          { label: "Mes -1", val: 76, amount: "$11,180" },
+          { label: "Actual", val: 94, amount: "$14,290" }
+        ],
+        '12m': [
+          { label: "T1", val: 52, amount: "$22,100" },
+          { label: "T2", val: 68, amount: "$28,600" },
+          { label: "T3", val: 81, amount: "$34,400" },
+          { label: "T4", val: 96, amount: "$41,850" }
         ]
-      : orders.slice(0, 7).reverse().map((o, i) => ({
-          label: `#${o.orderNumber.replace('ONF-', '')}`,
-          val: Math.max(18, Math.min(100, Math.round(((Number(o.total) || 0) / Math.max(totalSales, 1)) * 100))),
-          amount: `$${(Number(o.total) || 0).toFixed(0)}`
-        }));
+      };
+      chartBars = demoSets[this.selectedPeriod] || demoSets['30d'];
+    } else {
+      const periodOrders = orders
+        .filter(o => o.status !== 'Cancelado')
+        .filter(o => parseOrderDateMs(o) >= cutoffMs);
+      const maxBarTotal = Math.max(...periodOrders.map(o => Number(o.total) || 0), 1);
+      chartBars = periodOrders.slice(0, 10).reverse().map(o => ({
+        label: `#${String(o.orderNumber || '').replace('ONF-', '')}`,
+        val: Math.max(18, Math.min(100, Math.round(((Number(o.total) || 0) / maxBarTotal) * 100))),
+        amount: `$${(Number(o.total) || 0).toFixed(0)}`
+      }));
+    }
 
     const innerHtml = `
       <div class="space-y-8">
@@ -152,10 +199,10 @@ export const adminDashboardView = {
                 `).join('')}
               </div>
             ` : `
-              <div class="h-56 flex flex-col items-center justify-center text-center text-xs text-neutral-400 bg-[#f8fafc] rounded-xl border border-dashed border-neutral-200">
+              <div class="h-56 flex flex-col items-center justify-center text-center text-xs text-neutral-400 bg-[#f8fafc] rounded-xl border border-dashed border-neutral-200 px-4">
                 <span class="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200/70 text-neutral-500 flex items-center justify-center mb-2.5">${adminIcon('reports', 'w-5 h-5')}</span>
-                <p class="font-semibold text-neutral-600">Aún no hay ventas registradas</p>
-                <p class="text-[11px] text-neutral-400 mt-0.5">El gráfico se actualizará automáticamente con los pedidos reales.</p>
+                <p class="font-semibold text-neutral-600">Sin pedidos en los últimos ${periodLabels[this.selectedPeriod] || '30 días'}</p>
+                <p class="text-[11px] text-neutral-400 mt-0.5">Prueba otro rango (3 meses o 12 meses) o registra nuevas ventas.</p>
               </div>
             `}
           </div>
@@ -234,7 +281,7 @@ export const adminDashboardView = {
                 </thead>
                 <tbody class="divide-y divide-neutral-100">
                   ${orders.length > 0 ? orders.slice(0, 5).map(o => `
-                    <tr class="hover:bg-[#f8fafc] transition-colors">
+                    <tr data-dash-order="${store.escapeHtml(o.orderNumber)}" class="hover:bg-[#f8fafc] transition-colors cursor-pointer" title="Ver detalle del pedido #${store.escapeHtml(o.orderNumber)}">
                       <td class="py-3 px-3 font-mono font-bold text-red-600">#${o.orderNumber}</td>
                       <td class="py-3 px-3 font-semibold text-neutral-900">${o.customer.firstName} ${o.customer.lastName}</td>
                       <td class="py-3 px-3 text-neutral-500">${o.date.split(' ')[0]}</td>
@@ -356,6 +403,13 @@ export const adminDashboardView = {
           main.innerHTML = this.render();
           this.mount();
         }
+      });
+    });
+
+    document.querySelectorAll('[data-dash-order]').forEach(row => {
+      row.addEventListener('click', () => {
+        const ord = row.getAttribute('data-dash-order');
+        if (ord) window.location.hash = `#/admin/pedidos?order=${encodeURIComponent(ord)}`;
       });
     });
   }

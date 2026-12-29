@@ -207,6 +207,14 @@ export const adminOrdersView = {
       });
     });
 
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    const targetOrder = urlParams.get('order');
+    if (targetOrder) {
+      window.history.replaceState(null, '', '#/admin/pedidos');
+      const found = store.getOrders().find(o => o.orderNumber === targetOrder);
+      if (found) setTimeout(() => this.openOrderDetailModal(found), 40);
+    }
+
     // Export button
     const exportBtn = document.getElementById('btn-export-orders');
     if (exportBtn) {
