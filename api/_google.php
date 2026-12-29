@@ -208,18 +208,33 @@ function googleCallGeminiGenerate(string $apiKey, array $payload, int $timeoutSe
         return ['ok' => false, 'model' => null, 'latencyMs' => 0, 'text' => '', 'error' => 'API Key o cURL no disponible'];
     }
 
-    $models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+    $models = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
     $lastError = 'No se pudo obtener respuesta de Gemini';
     $lastLatency = 0;
 
     foreach ($models as $model) {
-        $attemptPayloads = [$payload];
-        if (!isset($payload['generationConfig']['thinkingConfig'])) {
+        $isGemini3 = str_starts_with($model, 'gemini-3');
+        $cleanPayload = $payload;
+        if ($isGemini3) {
+            if (isset($cleanPayload['generationConfig']) && is_array($cleanPayload['generationConfig'])) {
+                unset(
+                    $cleanPayload['generationConfig']['temperature'],
+                    $cleanPayload['generationConfig']['topP'],
+                    $cleanPayload['generationConfig']['topK']
+                );
+                if (!isset($cleanPayload['generationConfig']['thinkingConfig'])) {
+                    $cleanPayload['generationConfig']['thinkingConfig'] = ['thinkingLevel' => 'low'];
+                }
+            }
+            $attemptPayloads = [$cleanPayload];
+        } else {
             $withZeroThinking = $payload;
-            $withZeroThinking['generationConfig'] = array_merge(
-                $payload['generationConfig'] ?? [],
-                ['thinkingConfig' => ['thinkingBudget' => 0]]
-            );
+            if (!isset($withZeroThinking['generationConfig']['thinkingConfig'])) {
+                $withZeroThinking['generationConfig'] = array_merge(
+                    $withZeroThinking['generationConfig'] ?? [],
+                    ['thinkingConfig' => ['thinkingBudget' => 0]]
+                );
+            }
             $attemptPayloads = [$withZeroThinking, $payload];
         }
 

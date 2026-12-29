@@ -123,7 +123,7 @@ export class HeaderComponent {
         </div>
 
         <!-- Mobile Drawer Menu -->
-        <div id="mobile-drawer" class="xl:hidden hidden absolute inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+        <div id="mobile-drawer" class="xl:hidden hidden absolute inset-x-0 top-full bg-[#07090e] border-b border-white/10 p-6 shadow-2xl max-h-[calc(100vh-80px)] overflow-y-auto transition-all duration-300">
           <nav class="flex flex-col space-y-2">
             ${navItems.map(item => {
               const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));

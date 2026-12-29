@@ -4116,16 +4116,30 @@ class WhatsAppWidget {
     if (tabWa) tabWa.addEventListener('click', () => switchTab('wa'));
     if (tabAi) tabAi.addEventListener('click', () => switchTab('ai'));
     const formatAiReplyHtml = (rawText) => {
-      const escaped = store.escapeHtml(String(rawText || ''));
-      return escaped
+      let text = String(rawText || '');
+      text = text.replace(/\[(#\/[a-zA-Z0-9_/-]+)\]/g, '$1');
+      const mdLinks = [];
+      text = text.replace(/\[([^\]]+)\]\((#\/[a-zA-Z0-9_/-]+)\)/g, (_, label, route) => {
+        const idx = mdLinks.length;
+        mdLinks.push(
+          `<a href="${store.escapeHtml(route)}" class="inline-flex items-center gap-1 text-red-400 underline underline-offset-2 hover:text-red-300 font-semibold">${store.escapeHtml(label)} ↗</a>`
+        );
+        return `@@MDLINK_${idx}@@`;
+      });
+      let html = store.escapeHtml(text)
         .replace(/^(\s*)[-*]\s+/gm, '$1• ')
         .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>')
         .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>')
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-neutral-900 text-neutral-100 font-mono text-[11px]">$1</code>')
         .replace(/#\/producto\/([a-zA-Z0-9_-]+)/g, '<a href="#/producto/$1" class="text-red-400 underline hover:text-red-300 font-semibold">Ver ficha ↗</a>')
         .replace(/#\/capacitaciones/g, '<a href="#/capacitaciones" class="text-red-400 underline hover:text-red-300 font-semibold">Ver capacitaciones ↗</a>')
         .replace(/#\/cotizacion/g, '<a href="#/cotizacion" class="text-red-400 underline hover:text-red-300 font-semibold">Solicitar cotización</a>')
         .replace(/#\/productos/g, '<a href="#/productos" class="text-red-400 underline hover:text-red-300 font-semibold">Ver catálogo</a>')
         .replace(/#\/contacto/g, '<a href="#/contacto" class="text-red-400 underline hover:text-red-300 font-semibold">Contacto</a>');
+      mdLinks.forEach((anchorHtml, idx) => {
+        html = html.replace(`@@MDLINK_${idx}@@`, anchorHtml);
+      });
+      return html;
     };
     const appendBubble = (role, text) => {
       if (!aiThread) return;
@@ -5533,7 +5547,7 @@ class HeaderComponent {
           </div>
         </div>
         <!-- Mobile Drawer Menu -->
-        <div id="mobile-drawer" class="xl:hidden hidden absolute inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+        <div id="mobile-drawer" class="xl:hidden hidden absolute inset-x-0 top-full bg-[#07090e] border-b border-white/10 p-6 shadow-2xl max-h-[calc(100vh-80px)] overflow-y-auto transition-all duration-300">
           <nav class="flex flex-col space-y-2">
             ${navItems.map(item => {
               const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));

@@ -310,16 +310,35 @@ export class WhatsAppWidget {
     if (tabAi) tabAi.addEventListener('click', () => switchTab('ai'));
 
     const formatAiReplyHtml = (rawText) => {
-      const escaped = store.escapeHtml(String(rawText || ''));
-      return escaped
+      let text = String(rawText || '');
+      // Limpia posibles corchetes alrededor de rutas sueltas como [#/cotizacion]
+      text = text.replace(/\[(#\/[a-zA-Z0-9_/-]+)\]/g, '$1');
+
+      const mdLinks = [];
+      // Protege enlaces Markdown reales [Texto](#/ruta) o [Texto](https://...) antes de escapar HTML
+      text = text.replace(/\[([^\]]+)\]\((#\/[a-zA-Z0-9_/-]+)\)/g, (_, label, route) => {
+        const idx = mdLinks.length;
+        mdLinks.push(
+          `<a href="${store.escapeHtml(route)}" class="inline-flex items-center gap-1 text-red-400 underline underline-offset-2 hover:text-red-300 font-semibold">${store.escapeHtml(label)} ↗</a>`
+        );
+        return `@@MDLINK_${idx}@@`;
+      });
+
+      let html = store.escapeHtml(text)
         .replace(/^(\s*)[-*]\s+/gm, '$1• ')
         .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>')
         .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>')
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-neutral-900 text-neutral-100 font-mono text-[11px]">$1</code>')
         .replace(/#\/producto\/([a-zA-Z0-9_-]+)/g, '<a href="#/producto/$1" class="text-red-400 underline hover:text-red-300 font-semibold">Ver ficha ↗</a>')
         .replace(/#\/capacitaciones/g, '<a href="#/capacitaciones" class="text-red-400 underline hover:text-red-300 font-semibold">Ver capacitaciones ↗</a>')
         .replace(/#\/cotizacion/g, '<a href="#/cotizacion" class="text-red-400 underline hover:text-red-300 font-semibold">Solicitar cotización</a>')
         .replace(/#\/productos/g, '<a href="#/productos" class="text-red-400 underline hover:text-red-300 font-semibold">Ver catálogo</a>')
         .replace(/#\/contacto/g, '<a href="#/contacto" class="text-red-400 underline hover:text-red-300 font-semibold">Contacto</a>');
+
+      mdLinks.forEach((anchorHtml, idx) => {
+        html = html.replace(`@@MDLINK_${idx}@@`, anchorHtml);
+      });
+      return html;
     };
 
     const appendBubble = (role, text) => {
