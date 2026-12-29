@@ -81,6 +81,33 @@ if ($method === 'POST') {
 
     logActivity($pdo, "Nueva solicitud de cotización: #$code ($company)", $clientName);
 
+    // Sincronizar también en Directorio de Clientes y Bandeja de Leads
+    $custCheck = $pdo->prepare('SELECT id FROM customers WHERE LOWER(email) = ? LIMIT 1');
+    $custCheck->execute([$email]);
+    $existingCust = $custCheck->fetch();
+    if ($existingCust) {
+        $pdo->prepare('UPDATE customers SET quotes_count = quotes_count + 1 WHERE id = ?')->execute([$existingCust['id']]);
+    } else {
+        $custId = 'CLI-' . random_int(100, 999) . '-' . bin2hex(random_bytes(2));
+        $pdo->prepare(
+            'INSERT INTO customers (id, name, company, email, phone, city, address, status, customer_type, quotes_count, notes)
+             VALUES (?, ?, ?, ?, ?, ?, "", "Activo", "Prospecto Cotización", 1, "Registrado automáticamente desde formulario de cotización.")'
+        )->execute([$custId, $clientName, $company, $email, $phone, $city]);
+    }
+
+    $dupLead = $pdo->prepare(
+        'SELECT id FROM leads_messages WHERE kind = "lead" AND LOWER(email) = LOWER(?) AND created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 1'
+    );
+    $dupLead->execute([$email]);
+    if (!$dupLead->fetch()) {
+        $leadId = 'LED-' . random_int(100, 9999);
+        $leadTopic = trim($requestType . ($solution !== '' ? " · $solution" : ' · Cotización Web'));
+        $pdo->prepare(
+            'INSERT INTO leads_messages (id, kind, reason, name, company, email, phone, topic, message, source, status, unread)
+             VALUES (?, "lead", "Cotizaciones", ?, ?, ?, ?, ?, ?, "Formulario de Cotización", "Nuevo", 1)'
+        )->execute([$leadId, $clientName, $company, $email, $phone, $leadTopic, $description]);
+    }
+
     $fetch = $pdo->prepare('SELECT * FROM quotes WHERE code = ? LIMIT 1');
     $fetch->execute([$code]);
     $saved = $fetch->fetch();

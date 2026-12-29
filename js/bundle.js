@@ -2359,20 +2359,20 @@ class OnFireStore {
     }
     return this.load(KEYS.QUOTES, DEFAULT_QUOTES);
   }
-  addQuote(quote) {
+  async addQuote(quote) {
     if (this.isBackendMode) {
-      this.memoryState.quotes = [quote, ...(this.memoryState.quotes || [])];
+      const res = await apiClient.post('quotes.php', quote);
+      const savedQuote = (res && res.quote) ? res.quote : quote;
+      this.memoryState.quotes = [savedQuote, ...(this.memoryState.quotes || [])];
       this.notify(KEYS.QUOTES, this.memoryState.quotes);
-      apiClient.post('quotes.php', quote)
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error guardando cotización:', err));
-      return true;
+      await this.hydrateFromBackend();
+      return res || { success: true, quote: savedQuote };
     }
     const quotes = this.getQuotes();
     quotes.unshift(quote);
     this.save(KEYS.QUOTES, quotes);
     this.logActivity(`Nueva solicitud de cotización recibida: #${quote.code} (${quote.company})`);
-    return true;
+    return { success: true, quote };
   }
   updateQuoteStatus(code, newStatus, newStage = null) {
     if (this.isBackendMode) {
@@ -7025,11 +7025,11 @@ const homeView = {
         if (training) modals.openTrainingModal(training);
       });
     });
-    // Clean Technical Article Modal (replaces native browser alert)
+    // Clean Technical Article Modal (reads live edited/created CMS articles first)
     document.querySelectorAll('.open-article-modal-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
-        const art = ONFIRE_DATA.articles.find(a => a.id === id);
+        const art = store.getArticles().find(a => a.id === id) || ONFIRE_DATA.articles.find(a => a.id === id);
         if (art) this.openArticleReaderModal(art);
       });
     });
@@ -8833,29 +8833,28 @@ const quoteView = {
             return;
           }
         }
-        setTimeout(() => {
-          const quoteCode = 'COT-2026-' + Math.floor(1000 + Math.random() * 9000);
-          const crmQuoteData = {
-            hs_lead_id: quoteCode,
-            firstname: rFirst.value,
-            lastname: rLast.value,
-            company: rCompany.value,
-            city: rCity.value,
-            email: rEmail.value,
-            phone: rPhone.value,
-            requirement_type: formData.get('requestType'),
-            message: rDesc.value,
-            has_attachment: !!attachedFile,
-            attachment_name: attachedFile ? attachedFile.name : null,
-            attachment_url: uploadedAttachmentUrl,
-            prefer_whatsapp: formData.get('preferWhatsapp') === 'yes',
-            lifecycle_stage: 'salesqualifiedlead',
-            lead_source: 'Website Quote Form - Guayaquil',
-            submitted_at: new Date().toISOString()
-          };
-          console.log('[HubSpot CRM Integration Payload Prepared]:', crmQuoteData);
-          store.addQuote({
-            code: quoteCode,
+        const draftCode = 'COT-2026-' + Math.floor(1000 + Math.random() * 9000);
+        const crmQuoteData = {
+          hs_lead_id: draftCode,
+          firstname: rFirst.value,
+          lastname: rLast.value,
+          company: rCompany.value,
+          city: rCity.value,
+          email: rEmail.value,
+          phone: rPhone.value,
+          requirement_type: formData.get('requestType'),
+          message: rDesc.value,
+          has_attachment: !!attachedFile,
+          attachment_name: attachedFile ? attachedFile.name : null,
+          attachment_url: uploadedAttachmentUrl,
+          prefer_whatsapp: formData.get('preferWhatsapp') === 'yes',
+          lifecycle_stage: 'salesqualifiedlead',
+          lead_source: 'Website Quote Form - Guayaquil',
+          submitted_at: new Date().toISOString()
+        };
+        try {
+          const quoteRes = await store.addQuote({
+            code: draftCode,
             date: new Date().toLocaleDateString('es-EC') + ' ' + new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }),
             company: crmQuoteData.company || 'Empresa Particular',
             contact: `${crmQuoteData.firstname} ${crmQuoteData.lastname}`,
@@ -8875,6 +8874,7 @@ const quoteView = {
             stage: "nueva",
             notes: [{ author: "Web Inbound", text: "Registrado a través del formulario de cotización.", date: new Date().toLocaleDateString('es-EC') }]
           });
+          const quoteCode = (quoteRes && quoteRes.quote && quoteRes.quote.code) ? quoteRes.quote.code : draftCode;
           container.innerHTML = `
             <div class="p-8 sm:p-12 rounded-2xl bg-white border border-neutral-200 text-center space-y-6 shadow-xs animate-in fade-in duration-300">
               <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
@@ -8882,21 +8882,21 @@ const quoteView = {
               </div>
               <div class="space-y-2">
                 <span class="inline-block px-3.5 py-1 rounded-full bg-orange-50 text-orange-600 font-mono text-xs font-bold">
-                  Código de Solicitud #${quoteCode}
+                  Código de Solicitud #${store.escapeHtml(quoteCode)}
                 </span>
                 <h2 class="text-3xl font-extrabold text-neutral-900">Solicitud recibida</h2>
                 <p class="text-xs sm:text-sm text-neutral-600 max-w-md mx-auto leading-relaxed">
-                  Gracias por contactarnos, <strong>${crmQuoteData.firstname} ${crmQuoteData.lastname}</strong>. Hemos recibido correctamente tu información y requerimiento comercial.
+                  Gracias por contactarnos, <strong>${store.escapeHtml(crmQuoteData.firstname)} ${store.escapeHtml(crmQuoteData.lastname)}</strong>. Hemos recibido correctamente tu información y requerimiento comercial.
                 </p>
               </div>
               <div class="p-5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-left text-xs space-y-2.5 max-w-md mx-auto">
                 <div class="flex justify-between border-b border-neutral-200 pb-2">
                   <span class="text-neutral-500">Empresa:</span>
-                  <span class="text-neutral-900 font-semibold">${crmQuoteData.company} (${crmQuoteData.city})</span>
+                  <span class="text-neutral-900 font-semibold">${store.escapeHtml(crmQuoteData.company)} (${store.escapeHtml(crmQuoteData.city)})</span>
                 </div>
                 <div class="flex justify-between border-b border-neutral-200 pb-2">
                   <span class="text-neutral-500">Requerimiento:</span>
-                  <span class="text-orange-600 font-semibold">${crmQuoteData.requirement_type}</span>
+                  <span class="text-orange-600 font-semibold">${store.escapeHtml(crmQuoteData.requirement_type)}</span>
                 </div>
                 <div class="flex justify-between">
                   <span class="text-neutral-500">Canal preferente:</span>
@@ -8927,7 +8927,17 @@ const quoteView = {
             request_type: crmQuoteData.requirement_type || 'Proyecto'
           });
           window.scrollTo({ top: 120, behavior: 'smooth' });
-        }, 1200);
+        } catch (err) {
+          toast.show({
+            title: 'No se pudo enviar la solicitud',
+            message: err.message || 'Verifica tus datos e intenta nuevamente.',
+            type: 'error'
+          });
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalSubmitHtml;
+          }
+        }
       });
     }
   }

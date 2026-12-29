@@ -744,21 +744,21 @@ class OnFireStore {
     return this.load(KEYS.QUOTES, DEFAULT_QUOTES);
   }
 
-  addQuote(quote) {
+  async addQuote(quote) {
     if (this.isBackendMode) {
-      this.memoryState.quotes = [quote, ...(this.memoryState.quotes || [])];
+      const res = await apiClient.post('quotes.php', quote);
+      const savedQuote = (res && res.quote) ? res.quote : quote;
+      this.memoryState.quotes = [savedQuote, ...(this.memoryState.quotes || [])];
       this.notify(KEYS.QUOTES, this.memoryState.quotes);
-      apiClient.post('quotes.php', quote)
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error guardando cotización:', err));
-      return true;
+      await this.hydrateFromBackend();
+      return res || { success: true, quote: savedQuote };
     }
 
     const quotes = this.getQuotes();
     quotes.unshift(quote);
     this.save(KEYS.QUOTES, quotes);
     this.logActivity(`Nueva solicitud de cotización recibida: #${quote.code} (${quote.company})`);
-    return true;
+    return { success: true, quote };
   }
 
   updateQuoteStatus(code, newStatus, newStage = null) {

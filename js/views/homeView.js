@@ -884,11 +884,11 @@ export const homeView = {
       });
     });
 
-    // Clean Technical Article Modal (replaces native browser alert)
+    // Clean Technical Article Modal (reads live edited/created CMS articles first)
     document.querySelectorAll('.open-article-modal-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
-        const art = ONFIRE_DATA.articles.find(a => a.id === id);
+        const art = store.getArticles().find(a => a.id === id) || ONFIRE_DATA.articles.find(a => a.id === id);
         if (art) this.openArticleReaderModal(art);
       });
     });
