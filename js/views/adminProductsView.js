@@ -189,8 +189,12 @@ export const adminProductsView = {
                   <label class="block font-semibold text-neutral-700 mb-1">Marca *</label>
                   <select id="prod-brand" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
                     <option value="Detnov">Detnov</option>
+                    <option value="Bosch">Bosch</option>
+                    <option value="Jade Bird">Jade Bird</option>
                     <option value="Securiton">Securiton</option>
                     <option value="DSPA">DSPA</option>
+                    <option value="Chemori">Chemori</option>
+                    <option value="OnFire">OnFire</option>
                     <option value="FirePro">FirePro</option>
                     <option value="Kidde">Kidde</option>
                   </select>
@@ -204,8 +208,8 @@ export const adminProductsView = {
                 </div>
 
                 <div>
-                  <label class="block font-semibold text-neutral-700 mb-1">Precio Unitario ($ USD) *</label>
-                  <input type="number" step="0.01" id="prod-price" required placeholder="65.00" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
+                  <label class="block font-semibold text-neutral-700 mb-1">Precio USD (Vacío = Cotización)</label>
+                  <input type="number" step="0.01" id="prod-price" placeholder="65.00 o vacío para cotización" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
                 </div>
 
                 <div>

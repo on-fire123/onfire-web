@@ -296,42 +296,105 @@ export const adminQuotesView = {
       });
     });
 
-    // New quote quick button
+    // New quote modal (replaces native prompt)
     const newBtn = document.getElementById('btn-new-quote');
     if (newBtn) {
-      newBtn.addEventListener('click', () => {
-        const newCode = 'COT-2026-' + Math.floor(1000 + Math.random() * 9000);
-        const comp = prompt("Nombre de la Empresa / Cliente:", "Nueva Empresa S.A.");
-        if (comp) {
-          const newQuote = {
-            code: newCode,
-            date: new Date().toLocaleDateString('es-EC') + ' 10:00',
-            company: comp,
-            contact: "Ing. Responsable",
-            email: "contacto@" + comp.toLowerCase().replace(/[^a-z]/g, '') + ".ec",
-            phone: "0991234567",
-            city: "Guayaquil",
-            requirement: "Cotización de sistema de protección contra incendios",
-            estimatedValue: 4500.00,
-            status: "Nueva Solicitud",
-            stage: "nueva",
-            notes: [{ author: "Admin", text: "Registrado manualmente en el panel", date: new Date().toLocaleDateString('es-EC') }]
-          };
-          store.addQuote(newQuote);
-          toast.show({
-            title: "Cotización creada",
-            message: `Se ha generado la cotización #${newCode}.`,
-            type: "success"
-          });
-          this.reload();
-        }
-      });
+      newBtn.addEventListener('click', () => this.openNewQuoteModal());
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
       if (urlParams.get('action') === 'new') {
         window.history.replaceState(null, '', '#/admin/cotizaciones');
         setTimeout(() => newBtn.click(), 50);
       }
     }
+  },
+
+  openNewQuoteModal() {
+    const backdrop = document.getElementById('quote-modal-backdrop');
+    const container = document.getElementById('quote-modal-content');
+    if (!backdrop || !container) return;
+
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-orange-600 font-mono font-bold text-[10px] uppercase">Pipeline CRM · HubSpot</span>
+          <h3 class="text-base font-bold text-neutral-900">Nueva Cotización Manual</h3>
+        </div>
+        <button id="nq-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <form id="new-quote-admin-form" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Empresa / Razón Social *</label>
+            <input type="text" id="nq-company" required placeholder="Ej. Constructora Guayas S.A." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Nombre de Contacto *</label>
+            <input type="text" id="nq-client" required placeholder="Ej. Ing. Carlos Mendoza" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+            <input type="email" id="nq-email" required placeholder="contacto@empresa.ec" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
+            <input type="tel" id="nq-phone" required value="0991234567" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Ciudad</label>
+            <input type="text" id="nq-city" value="Guayaquil" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Valor Estimado ($ USD)</label>
+            <input type="number" step="0.01" id="nq-amount" value="2500" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Requerimiento Técnico *</label>
+          <textarea id="nq-desc" rows="3" required placeholder="Detalle de equipos, lazos o solución contra incendios..." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none"></textarea>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button id="nq-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold shadow-sm">Crear Cotización</button>
+        </div>
+      </form>
+    `;
+
+    backdrop.classList.remove('hidden');
+    document.getElementById('nq-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('nq-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+
+    document.getElementById('new-quote-admin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newCode = 'COT-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+      const company = document.getElementById('nq-company').value.trim();
+      const client = document.getElementById('nq-client').value.trim();
+      const email = document.getElementById('nq-email').value.trim().toLowerCase();
+      const phone = document.getElementById('nq-phone').value.trim();
+      const city = document.getElementById('nq-city').value.trim() || 'Guayaquil';
+      const amount = parseFloat(document.getElementById('nq-amount').value) || 0;
+      const description = document.getElementById('nq-desc').value.trim();
+
+      store.addQuote({
+        code: newCode,
+        date: new Date().toLocaleDateString('es-EC') + ' 10:00',
+        company,
+        client,
+        contact: client,
+        email,
+        phone,
+        city,
+        requestType: 'Proyecto',
+        solution: description.slice(0, 80),
+        description,
+        estimatedValue: amount,
+        status: 'Nueva Solicitud',
+        stage: 'nueva',
+        notes: [{ author: 'Admin', text: 'Registrado manualmente en el panel', date: new Date().toLocaleDateString('es-EC') }]
+      });
+      backdrop.classList.add('hidden');
+      toast.show({ title: 'Cotización creada', message: `Se registró #${newCode} y se sincronizó con HubSpot CRM.`, type: 'success' });
+      this.reload();
+    });
   },
 
   advanceQuoteStage(code) {

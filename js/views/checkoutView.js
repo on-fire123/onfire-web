@@ -203,8 +203,17 @@ export const checkoutView = {
                     <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">4</span>
                     <div>
                       <h3 class="text-sm font-bold text-neutral-900">Método de Pago</h3>
-                      <p class="text-[11px] text-neutral-500">Transferencia bancaria directa con validación comercial</p>
+                      <p class="text-[11px] text-neutral-500">Elige pago en línea con tarjeta vía PayPhone o transferencia bancaria directa</p>
                     </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" id="tab-payment-bank" class="payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all">
+                      <span>🏦 Transferencia Bancaria Directa</span>
+                    </button>
+                    <button type="button" id="tab-payment-card" class="payment-method-btn p-3 rounded-xl border border-neutral-200 bg-[#f8fafc] text-neutral-600 hover:text-neutral-900 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                      <span>💳 Tarjeta / PayPhone Ecuador</span>
+                    </button>
                   </div>
 
                   <div id="bank-payment-panel" class="space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
@@ -219,6 +228,18 @@ export const checkoutView = {
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>
                       <input type="file" id="checkout-receipt-file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-600" />
                       <p id="chk-receipt-error" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                    </div>
+                  </div>
+
+                  <div id="card-payment-panel" class="hidden space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+                    <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-neutral-900 font-bold">Pago Seguro con PayPhone Ecuador</span>
+                        <span id="payphone-live-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">Verificando pasarela...</span>
+                      </div>
+                      <p class="text-neutral-600 leading-relaxed">
+                        Acepta tarjetas <strong>Visa, Mastercard, Diners y Discover</strong> o saldo PayPhone. Al confirmar el pedido serás redirigido de forma segura a la pasarela oficial de PayPhone.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -282,7 +303,22 @@ export const checkoutView = {
   },
 
   mount() {
-    const paymentMethod = 'Transferencia Bancaria Directa';
+    let paymentMethod = 'Transferencia Bancaria Directa';
+    let payphoneConfigured = false;
+    if (store.isBackendMode) {
+      apiClient.get('payphone.php?action=public_status').then(res => {
+        payphoneConfigured = !!(res && res.configured);
+        const badge = document.getElementById('payphone-live-badge');
+        if (badge) {
+          badge.textContent = payphoneConfigured
+            ? (res.mode === 'production' ? 'Activo · Producción' : 'Activo · Pruebas')
+            : 'Pendiente Token en Admin';
+          badge.className = payphoneConfigured
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+        }
+      }).catch(() => {});
+    }
 
     const stateOnMount = cartStore.getState();
     store.trackEvent('begin_checkout', {
@@ -545,6 +581,17 @@ export const checkoutView = {
                 window.location.href = prep.payUrl;
                 return;
               }
+            } else {
+              toast.show({
+                title: 'PayPhone pendiente de activación',
+                message: 'Configura el Token y Store ID en Admin → Integraciones → PayPhone, o usa Transferencia Bancaria.',
+                type: 'warning'
+              });
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalSubmitHtml;
+              }
+              return;
             }
           } catch (err) {
             toast.show({

@@ -520,9 +520,14 @@ if ($user) {
                 $response['messages'][] = [
                     'id' => $row['id'],
                     'from' => $row['name'],
+                    'company' => $row['company'],
                     'email' => $row['email'],
+                    'phone' => $row['phone'],
+                    'reason' => $row['reason'],
                     'subject' => $row['topic'] ?: $row['reason'],
                     'message' => $row['message'],
+                    'source' => $row['source'],
+                    'status' => $row['status'] ?: ((int)$row['unread'] ? 'Nuevo' : 'Leído'),
                     'date' => date('d/m/Y H:i', strtotime($row['created_at'])),
                     'unread' => (bool)$row['unread']
                 ];

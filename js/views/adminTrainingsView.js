@@ -100,51 +100,118 @@ export const adminTrainingsView = {
       });
     });
 
-    // Edit training
+    // Edit training via clean modal
     document.querySelectorAll('[data-edit-training]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-edit-training');
         const tr = store.getTrainings().find(item => item.id === id);
-        if (!tr) return;
-        const newTitle = prompt('Título de la capacitación:', tr.title);
-        if (newTitle === null) return;
-        const newDate = prompt('Fecha / Convocatoria:', tr.date || 'Próximamente');
-        if (newDate === null) return;
-        store.saveTraining({ ...tr, title: newTitle.trim() || tr.title, date: newDate.trim() || tr.date });
-        toast.show({ title: "Capacitación actualizada", message: "Los cambios fueron guardados.", type: "success" });
-        this.reload();
+        if (tr) this.openTrainingFormModal(tr);
       });
     });
 
-    // New Training
+    // New Training via clean modal
     const newBtn = document.getElementById('btn-new-training');
     if (newBtn) {
-      newBtn.addEventListener('click', () => {
-        const title = prompt("Título del curso o taller:", "Certificación Técnica en Detección Analógica Detnov CAD-150");
-        if (title) {
-          const newT = {
-            id: 'cap-' + Date.now(),
-            title: title,
-            date: "15 de Noviembre, 2026",
-            modality: "Presencial Guayaquil",
-            price: 0,
-            capacity: 25,
-            enrolled: 0,
-            status: "Inscripciones Abiertas",
-            statusType: "open",
-            targetAudience: "Ingenieros e integradores de sistemas."
-          };
-          store.saveTraining(newT);
-          toast.show({ title: "Capacitación creada", message: `Se agendó '${title}'.`, type: "success" });
-          this.reload();
-        }
-      });
+      newBtn.addEventListener('click', () => this.openTrainingFormModal(null));
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
       if (urlParams.get('action') === 'new') {
         window.history.replaceState(null, '', '#/admin/capacitaciones');
         setTimeout(() => newBtn.click(), 50);
       }
     }
+  },
+
+  openTrainingFormModal(tr = null) {
+    const backdrop = document.getElementById('training-modal-backdrop');
+    const container = document.getElementById('training-modal-content');
+    if (!backdrop || !container) return;
+
+    const isEdit = !!tr;
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-red-600 font-mono text-[10px] font-bold uppercase">Academia OnFire</span>
+          <h3 class="text-base font-bold text-neutral-900">${isEdit ? 'Editar Capacitación' : 'Nueva Jornada / Curso'}</h3>
+        </div>
+        <button id="tf-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <form id="training-admin-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Título del Curso o Webinar *</label>
+          <input type="text" id="tf-title" required value="${store.escapeHtml(tr?.title || '')}" placeholder="Ej. Certificación Detnov CAD-150" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Fecha / Convocatoria *</label>
+            <input type="text" id="tf-date" required value="${store.escapeHtml(tr?.date || 'Próxima convocatoria')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Modalidad</label>
+            <input type="text" id="tf-modality" value="${store.escapeHtml(tr?.modality || 'Presencial · Guayaquil')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Horario</label>
+            <input type="text" id="tf-time" value="${store.escapeHtml(tr?.time || '09:00 - 13:00')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Precio ($ USD, 0 = Gratuito)</label>
+            <input type="number" step="0.01" min="0" id="tf-price" value="${Number(tr?.price || 0)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Cupos Máximos</label>
+            <input type="number" min="1" id="tf-cap" value="${Number(tr?.capacity || 25)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Estado</label>
+            <select id="tf-status" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">
+              <option value="open" ${(tr?.statusType || 'open') === 'open' ? 'selected' : ''}>Inscripciones Abiertas</option>
+              <option value="upcoming" ${tr?.statusType === 'upcoming' ? 'selected' : ''}>Próximamente</option>
+              <option value="closed" ${tr?.statusType === 'closed' ? 'selected' : ''}>Cerrada</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Dirigido a / Descripción</label>
+          <textarea id="tf-audience" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">${store.escapeHtml(tr?.targetAudience || tr?.description || 'Ingenieros, proyectistas e integradores de sistemas contra incendios.')}</textarea>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button id="tf-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold shadow-sm">${isEdit ? 'Guardar Cambios' : 'Crear Capacitación'}</button>
+        </div>
+      </form>
+    `;
+
+    backdrop.classList.remove('hidden');
+    document.getElementById('tf-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('tf-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+
+    document.getElementById('training-admin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const statusType = document.getElementById('tf-status').value;
+      const statusLabel = statusType === 'open' ? 'Inscripciones Abiertas' : (statusType === 'upcoming' ? 'Próximamente' : 'Cerrada');
+      const payload = {
+        ...(tr || {}),
+        id: tr?.id || ('cap-' + Date.now()),
+        title: document.getElementById('tf-title').value.trim(),
+        date: document.getElementById('tf-date').value.trim() || 'Próxima convocatoria',
+        modality: document.getElementById('tf-modality').value.trim() || 'Presencial · Guayaquil',
+        time: document.getElementById('tf-time').value.trim() || '09:00 - 13:00',
+        price: parseFloat(document.getElementById('tf-price').value) || 0,
+        capacity: Math.max(1, parseInt(document.getElementById('tf-cap').value, 10) || 25),
+        enrolled: tr?.enrolled || 0,
+        status: statusLabel,
+        statusType,
+        targetAudience: document.getElementById('tf-audience').value.trim()
+      };
+      store.saveTraining(payload);
+      backdrop.classList.add('hidden');
+      toast.show({
+        title: isEdit ? 'Capacitación actualizada' : 'Capacitación creada',
+        message: `'${payload.title}' guardada correctamente.`,
+        type: 'success'
+      });
+      this.reload();
+    });
   },
 
   async openAttendeesModal(trainingId) {

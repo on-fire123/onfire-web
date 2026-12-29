@@ -251,7 +251,7 @@ if ($method === 'POST' && $action === 'confirm') {
         if ($updatedOrder) {
             $formatted = formatOrderRow($updatedOrder);
             logActivity($pdo, "Pago PayPhone aprobado para pedido #$clientTxId (Tx #$txId)", 'PayPhone');
-            hubspotSafeRun(static fn() => hubspotSyncOrder($formatted));
+            hubspotSafeRun(static fn() => hubspotSyncOrder($formatted, true));
             whatsappSafeRun(static fn() => whatsappNotifyOrder($formatted));
             jsonResponse(['success' => true, 'approved' => true, 'transactionStatus' => $txStatus, 'order' => $formatted]);
         }

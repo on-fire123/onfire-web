@@ -61,16 +61,71 @@ if ($method === 'POST') {
     $ins->execute([$id, $kind, $reason, $name, $company, $email, $phone, $topic, $message, $source]);
 
     logActivity($pdo, "Nuevo mensaje de contacto ($reason): $name", $name);
-    hubspotSafeRun(static function () use ($name, $email, $phone, $company): void {
-        hubspotUpsertContact([
+    hubspotSafeRun(static function () use ($id, $kind, $reason, $name, $company, $email, $phone, $topic, $message, $source): void {
+        $cid = hubspotUpsertContact([
             'name' => $name,
             'email' => $email,
             'phone' => $phone,
             'company' => $company,
             'lifecycle' => 'lead'
         ]);
+        if ($cid !== null) {
+            $kindLabel = $kind === 'lead' ? 'Lead Comercial Web' : 'Formulario de Contacto Web';
+            $noteLines = [
+                "✉️ $kindLabel [$id]",
+                "Motivo: $reason",
+                "Origen: $source",
+                $company !== '' ? "Empresa: $company" : null,
+                $phone !== '' ? "Teléfono: $phone" : null,
+                $topic !== '' && $topic !== $reason ? "Tema / Interés: $topic" : null,
+                $message !== '' ? "Mensaje:\n$message" : null
+            ];
+            hubspotCreateNote(implode("\n", array_filter($noteLines, static fn($l) => $l !== null)), $cid);
+        }
     });
     jsonResponse(['success' => true, 'id' => $id], 201);
+}
+
+if ($method === 'PATCH' || $method === 'PUT') {
+    $admin = requireAdmin();
+    $data = getJsonBody();
+    $id = trim((string)($data['id'] ?? ''));
+    if ($id === '') {
+        jsonResponse(['success' => false, 'error' => 'ID de registro requerido.'], 400);
+    }
+
+    $sel = $pdo->prepare('SELECT * FROM leads_messages WHERE id = ? LIMIT 1');
+    $sel->execute([$id]);
+    $row = $sel->fetch();
+    if (!$row) {
+        jsonResponse(['success' => false, 'error' => 'Registro no encontrado.'], 404);
+    }
+
+    $newStatus = isset($data['status']) ? trim((string)strip_tags((string)$data['status'])) : (string)$row['status'];
+    $newUnread = array_key_exists('unread', $data) ? ((bool)$data['unread'] ? 1 : 0) : (int)$row['unread'];
+
+    $upd = $pdo->prepare('UPDATE leads_messages SET status = ?, unread = ? WHERE id = ?');
+    $upd->execute([$newStatus, $newUnread, $id]);
+
+    logActivity($pdo, "Actualizó mensaje/lead $id a '$newStatus'", $admin['name']);
+    jsonResponse(['success' => true, 'id' => $id, 'status' => $newStatus, 'unread' => (bool)$newUnread]);
+}
+
+if ($method === 'DELETE') {
+    $admin = requireAdmin();
+    $id = trim((string)($_GET['id'] ?? ''));
+    if ($id === '') {
+        $data = getJsonBody();
+        $id = trim((string)($data['id'] ?? ''));
+    }
+    if ($id === '') {
+        jsonResponse(['success' => false, 'error' => 'ID requerido para eliminar.'], 400);
+    }
+
+    $del = $pdo->prepare('DELETE FROM leads_messages WHERE id = ?');
+    $del->execute([$id]);
+    logActivity($pdo, "Eliminó mensaje/lead $id", $admin['name']);
+    jsonResponse(['success' => true, 'id' => $id]);
 }
 
 jsonResponse(['success' => false, 'error' => 'Método no permitido.'], 405);

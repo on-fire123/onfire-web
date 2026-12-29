@@ -1025,7 +1025,8 @@ class OnFireStore {
 
   saveArticle(article) {
     const cfg = JSON.parse(JSON.stringify(this.getSiteConfig()));
-    const current = this.getArticles();
+    const current = [...this.getArticles()];
+    const existingIdx = article.id ? current.findIndex(a => a.id === article.id) : -1;
     const newArt = {
       id: article.id || 'art-' + Date.now(),
       title: article.title,
@@ -1036,7 +1037,18 @@ class OnFireStore {
       content: article.content || article.summary || 'Artículo técnico publicado por OnFire Ingeniería.',
       status: 'Publicado'
     };
-    cfg.articles = [newArt, ...current];
+    if (existingIdx > -1) {
+      current[existingIdx] = { ...current[existingIdx], ...newArt };
+      cfg.articles = current;
+    } else {
+      cfg.articles = [newArt, ...current];
+    }
+    return this.saveSiteConfig(cfg);
+  }
+
+  deleteArticle(articleId) {
+    const cfg = JSON.parse(JSON.stringify(this.getSiteConfig()));
+    cfg.articles = this.getArticles().filter(a => a.id !== articleId);
     return this.saveSiteConfig(cfg);
   }
 
@@ -1179,14 +1191,53 @@ class OnFireStore {
     msgs.unshift({
       id: 'MSG-' + Date.now(),
       from: contactData.name,
+      company: contactData.company || '',
       email: contactData.email,
+      phone: contactData.phone || '',
+      reason: contactData.reason || 'Consulta Comercial',
       subject: contactData.reason || contactData.topic,
       message: contactData.message,
+      status: 'Nuevo',
       date: new Date().toLocaleDateString('es-EC'),
       unread: true
     });
     this.save(KEYS.MESSAGES, msgs);
     return Promise.resolve({ success: true });
+  }
+
+  async updateLeadMessage(id, patch = {}) {
+    if (this.isBackendMode) {
+      const updateList = (list) => (list || []).map(item => item.id === id ? { ...item, ...patch } : item);
+      this.memoryState.messages = updateList(this.memoryState.messages);
+      this.memoryState.leads = updateList(this.memoryState.leads);
+      this.notify(KEYS.MESSAGES, this.memoryState.messages);
+      this.notify(KEYS.LEADS, this.memoryState.leads);
+      return apiClient.patch('leads.php', { id, ...patch }).then(res => {
+        this.hydrateFromBackend();
+        return res;
+      });
+    }
+    const msgs = this.getMessages().map(m => m.id === id ? { ...m, ...patch } : m);
+    this.save(KEYS.MESSAGES, msgs);
+    const leads = this.getLeads().map(l => l.id === id ? { ...l, ...patch } : l);
+    this.save(KEYS.LEADS, leads);
+    return { success: true };
+  }
+
+  async deleteLeadMessage(id) {
+    if (this.isBackendMode) {
+      this.memoryState.messages = (this.memoryState.messages || []).filter(m => m.id !== id);
+      this.memoryState.leads = (this.memoryState.leads || []).filter(l => l.id !== id);
+      this.notify(KEYS.MESSAGES, this.memoryState.messages);
+      this.notify(KEYS.LEADS, this.memoryState.leads);
+      return apiClient.del(`leads.php?id=${encodeURIComponent(id)}`).then(res => {
+        this.hydrateFromBackend();
+        return res;
+      });
+    }
+    this.save(KEYS.MESSAGES, this.getMessages().filter(m => m.id !== id));
+    this.save(KEYS.LEADS, this.getLeads().filter(l => l.id !== id));
+    return { success: true };
   }
 
   getMedia() {

@@ -2615,7 +2615,8 @@ class OnFireStore {
   }
   saveArticle(article) {
     const cfg = JSON.parse(JSON.stringify(this.getSiteConfig()));
-    const current = this.getArticles();
+    const current = [...this.getArticles()];
+    const existingIdx = article.id ? current.findIndex(a => a.id === article.id) : -1;
     const newArt = {
       id: article.id || 'art-' + Date.now(),
       title: article.title,
@@ -2626,7 +2627,17 @@ class OnFireStore {
       content: article.content || article.summary || 'Artículo técnico publicado por OnFire Ingeniería.',
       status: 'Publicado'
     };
-    cfg.articles = [newArt, ...current];
+    if (existingIdx > -1) {
+      current[existingIdx] = { ...current[existingIdx], ...newArt };
+      cfg.articles = current;
+    } else {
+      cfg.articles = [newArt, ...current];
+    }
+    return this.saveSiteConfig(cfg);
+  }
+  deleteArticle(articleId) {
+    const cfg = JSON.parse(JSON.stringify(this.getSiteConfig()));
+    cfg.articles = this.getArticles().filter(a => a.id !== articleId);
     return this.saveSiteConfig(cfg);
   }
   async createUser(userData) {
@@ -2758,14 +2769,51 @@ class OnFireStore {
     msgs.unshift({
       id: 'MSG-' + Date.now(),
       from: contactData.name,
+      company: contactData.company || '',
       email: contactData.email,
+      phone: contactData.phone || '',
+      reason: contactData.reason || 'Consulta Comercial',
       subject: contactData.reason || contactData.topic,
       message: contactData.message,
+      status: 'Nuevo',
       date: new Date().toLocaleDateString('es-EC'),
       unread: true
     });
     this.save(KEYS.MESSAGES, msgs);
     return Promise.resolve({ success: true });
+  }
+  async updateLeadMessage(id, patch = {}) {
+    if (this.isBackendMode) {
+      const updateList = (list) => (list || []).map(item => item.id === id ? { ...item, ...patch } : item);
+      this.memoryState.messages = updateList(this.memoryState.messages);
+      this.memoryState.leads = updateList(this.memoryState.leads);
+      this.notify(KEYS.MESSAGES, this.memoryState.messages);
+      this.notify(KEYS.LEADS, this.memoryState.leads);
+      return apiClient.patch('leads.php', { id, ...patch }).then(res => {
+        this.hydrateFromBackend();
+        return res;
+      });
+    }
+    const msgs = this.getMessages().map(m => m.id === id ? { ...m, ...patch } : m);
+    this.save(KEYS.MESSAGES, msgs);
+    const leads = this.getLeads().map(l => l.id === id ? { ...l, ...patch } : l);
+    this.save(KEYS.LEADS, leads);
+    return { success: true };
+  }
+  async deleteLeadMessage(id) {
+    if (this.isBackendMode) {
+      this.memoryState.messages = (this.memoryState.messages || []).filter(m => m.id !== id);
+      this.memoryState.leads = (this.memoryState.leads || []).filter(l => l.id !== id);
+      this.notify(KEYS.MESSAGES, this.memoryState.messages);
+      this.notify(KEYS.LEADS, this.memoryState.leads);
+      return apiClient.del(`leads.php?id=${encodeURIComponent(id)}`).then(res => {
+        this.hydrateFromBackend();
+        return res;
+      });
+    }
+    this.save(KEYS.MESSAGES, this.getMessages().filter(m => m.id !== id));
+    this.save(KEYS.LEADS, this.getLeads().filter(l => l.id !== id));
+    return { success: true };
   }
   getMedia() {
     if (this.isBackendMode) {
@@ -9840,8 +9888,16 @@ const checkoutView = {
                     <span class="w-7 h-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-xs">4</span>
                     <div>
                       <h3 class="text-sm font-bold text-neutral-900">Método de Pago</h3>
-                      <p class="text-[11px] text-neutral-500">Transferencia bancaria directa con validación comercial</p>
+                      <p class="text-[11px] text-neutral-500">Elige pago en línea con tarjeta vía PayPhone o transferencia bancaria directa</p>
                     </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" id="tab-payment-bank" class="payment-method-btn active p-3 rounded-xl border border-red-600 bg-red-50/70 text-neutral-900 font-bold text-xs flex items-center justify-center gap-2 transition-all">
+                      <span>🏦 Transferencia Bancaria Directa</span>
+                    </button>
+                    <button type="button" id="tab-payment-card" class="payment-method-btn p-3 rounded-xl border border-neutral-200 bg-[#f8fafc] text-neutral-600 hover:text-neutral-900 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
+                      <span>💳 Tarjeta / PayPhone Ecuador</span>
+                    </button>
                   </div>
                   <div id="bank-payment-panel" class="space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
                     <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1.5">
@@ -9855,6 +9911,17 @@ const checkoutView = {
                       <label class="block text-xs font-semibold text-neutral-700 mb-1">Adjuntar comprobante de transferencia (JPG, PNG o PDF - Opcional)</label>
                       <input type="file" id="checkout-receipt-file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-neutral-900 file:text-white file:font-semibold hover:file:bg-red-600 text-neutral-600" />
                       <p id="chk-receipt-error" class="hidden mt-1 text-[11px] font-medium text-red-600"></p>
+                    </div>
+                  </div>
+                  <div id="card-payment-panel" class="hidden space-y-3 p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+                    <div class="p-3 rounded-lg bg-white border border-neutral-200 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-neutral-900 font-bold">Pago Seguro con PayPhone Ecuador</span>
+                        <span id="payphone-live-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">Verificando pasarela...</span>
+                      </div>
+                      <p class="text-neutral-600 leading-relaxed">
+                        Acepta tarjetas <strong>Visa, Mastercard, Diners y Discover</strong> o saldo PayPhone. Al confirmar el pedido serás redirigido de forma segura a la pasarela oficial de PayPhone.
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -9911,7 +9978,22 @@ const checkoutView = {
     `;
   },
   mount() {
-    const paymentMethod = 'Transferencia Bancaria Directa';
+    let paymentMethod = 'Transferencia Bancaria Directa';
+    let payphoneConfigured = false;
+    if (store.isBackendMode) {
+      apiClient.get('payphone.php?action=public_status').then(res => {
+        payphoneConfigured = !!(res && res.configured);
+        const badge = document.getElementById('payphone-live-badge');
+        if (badge) {
+          badge.textContent = payphoneConfigured
+            ? (res.mode === 'production' ? 'Activo · Producción' : 'Activo · Pruebas')
+            : 'Pendiente Token en Admin';
+          badge.className = payphoneConfigured
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+        }
+      }).catch(() => {});
+    }
     const stateOnMount = cartStore.getState();
     store.trackEvent('begin_checkout', {
       currency: 'USD',
@@ -10148,6 +10230,17 @@ const checkoutView = {
                 window.location.href = prep.payUrl;
                 return;
               }
+            } else {
+              toast.show({
+                title: 'PayPhone pendiente de activación',
+                message: 'Configura el Token y Store ID en Admin → Integraciones → PayPhone, o usa Transferencia Bancaria.',
+                type: 'warning'
+              });
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalSubmitHtml;
+              }
+              return;
             }
           } catch (err) {
             toast.show({
@@ -13282,8 +13375,12 @@ const adminProductsView = {
                   <label class="block font-semibold text-neutral-700 mb-1">Marca *</label>
                   <select id="prod-brand" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs">
                     <option value="Detnov">Detnov</option>
+                    <option value="Bosch">Bosch</option>
+                    <option value="Jade Bird">Jade Bird</option>
                     <option value="Securiton">Securiton</option>
                     <option value="DSPA">DSPA</option>
+                    <option value="Chemori">Chemori</option>
+                    <option value="OnFire">OnFire</option>
                     <option value="FirePro">FirePro</option>
                     <option value="Kidde">Kidde</option>
                   </select>
@@ -13295,8 +13392,8 @@ const adminProductsView = {
                   </select>
                 </div>
                 <div>
-                  <label class="block font-semibold text-neutral-700 mb-1">Precio Unitario ($ USD) *</label>
-                  <input type="number" step="0.01" id="prod-price" required placeholder="65.00" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
+                  <label class="block font-semibold text-neutral-700 mb-1">Precio USD (Vacío = Cotización)</label>
+                  <input type="number" step="0.01" id="prod-price" placeholder="65.00 o vacío para cotización" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-900 focus:outline-none focus:bg-white focus:border-red-500 text-xs" />
                 </div>
                 <div>
                   <label class="block font-semibold text-neutral-700 mb-1">Stock Inicial *</label>
@@ -13804,42 +13901,100 @@ const adminQuotesView = {
         if (found) this.openQuoteModal(found);
       });
     });
-    // New quote quick button
+    // New quote modal (replaces native prompt)
     const newBtn = document.getElementById('btn-new-quote');
     if (newBtn) {
-      newBtn.addEventListener('click', () => {
-        const newCode = 'COT-2026-' + Math.floor(1000 + Math.random() * 9000);
-        const comp = prompt("Nombre de la Empresa / Cliente:", "Nueva Empresa S.A.");
-        if (comp) {
-          const newQuote = {
-            code: newCode,
-            date: new Date().toLocaleDateString('es-EC') + ' 10:00',
-            company: comp,
-            contact: "Ing. Responsable",
-            email: "contacto@" + comp.toLowerCase().replace(/[^a-z]/g, '') + ".ec",
-            phone: "0991234567",
-            city: "Guayaquil",
-            requirement: "Cotización de sistema de protección contra incendios",
-            estimatedValue: 4500.00,
-            status: "Nueva Solicitud",
-            stage: "nueva",
-            notes: [{ author: "Admin", text: "Registrado manualmente en el panel", date: new Date().toLocaleDateString('es-EC') }]
-          };
-          store.addQuote(newQuote);
-          toast.show({
-            title: "Cotización creada",
-            message: `Se ha generado la cotización #${newCode}.`,
-            type: "success"
-          });
-          this.reload();
-        }
-      });
+      newBtn.addEventListener('click', () => this.openNewQuoteModal());
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
       if (urlParams.get('action') === 'new') {
         window.history.replaceState(null, '', '#/admin/cotizaciones');
         setTimeout(() => newBtn.click(), 50);
       }
     }
+  },
+  openNewQuoteModal() {
+    const backdrop = document.getElementById('quote-modal-backdrop');
+    const container = document.getElementById('quote-modal-content');
+    if (!backdrop || !container) return;
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-orange-600 font-mono font-bold text-[10px] uppercase">Pipeline CRM · HubSpot</span>
+          <h3 class="text-base font-bold text-neutral-900">Nueva Cotización Manual</h3>
+        </div>
+        <button id="nq-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <form id="new-quote-admin-form" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Empresa / Razón Social *</label>
+            <input type="text" id="nq-company" required placeholder="Ej. Constructora Guayas S.A." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Nombre de Contacto *</label>
+            <input type="text" id="nq-client" required placeholder="Ej. Ing. Carlos Mendoza" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+            <input type="email" id="nq-email" required placeholder="contacto@empresa.ec" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
+            <input type="tel" id="nq-phone" required value="0991234567" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Ciudad</label>
+            <input type="text" id="nq-city" value="Guayaquil" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Valor Estimado ($ USD)</label>
+            <input type="number" step="0.01" id="nq-amount" value="2500" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Requerimiento Técnico *</label>
+          <textarea id="nq-desc" rows="3" required placeholder="Detalle de equipos, lazos o solución contra incendios..." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none"></textarea>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button id="nq-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold shadow-sm">Crear Cotización</button>
+        </div>
+      </form>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('nq-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('nq-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('new-quote-admin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newCode = 'COT-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+      const company = document.getElementById('nq-company').value.trim();
+      const client = document.getElementById('nq-client').value.trim();
+      const email = document.getElementById('nq-email').value.trim().toLowerCase();
+      const phone = document.getElementById('nq-phone').value.trim();
+      const city = document.getElementById('nq-city').value.trim() || 'Guayaquil';
+      const amount = parseFloat(document.getElementById('nq-amount').value) || 0;
+      const description = document.getElementById('nq-desc').value.trim();
+      store.addQuote({
+        code: newCode,
+        date: new Date().toLocaleDateString('es-EC') + ' 10:00',
+        company,
+        client,
+        contact: client,
+        email,
+        phone,
+        city,
+        requestType: 'Proyecto',
+        solution: description.slice(0, 80),
+        description,
+        estimatedValue: amount,
+        status: 'Nueva Solicitud',
+        stage: 'nueva',
+        notes: [{ author: 'Admin', text: 'Registrado manualmente en el panel', date: new Date().toLocaleDateString('es-EC') }]
+      });
+      backdrop.classList.add('hidden');
+      toast.show({ title: 'Cotización creada', message: `Se registró #${newCode} y se sincronizó con HubSpot CRM.`, type: 'success' });
+      this.reload();
+    });
   },
   advanceQuoteStage(code) {
     const quotes = store.getQuotes();
@@ -14576,36 +14731,7 @@ const adminCustomersView = {
     });
     const newBtn = document.getElementById('btn-new-customer');
     if (newBtn) {
-      newBtn.addEventListener('click', () => {
-        const name = prompt("Nombre completo del nuevo cliente:", "Ing. Javier Torres");
-        if (name) {
-          const comp = prompt("Empresa / Institución:", "Ingeniería & Proyectos Cía. Ltda.");
-          const defaultEmail = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + "@empresa.ec";
-          const email = prompt("Correo electrónico (para sincronizar con HubSpot CRM):", defaultEmail);
-          if (!email) return;
-          const phone = prompt("Teléfono / WhatsApp:", "0998765432") || "";
-          const newCust = {
-            id: "CLI-" + Math.floor(100 + Math.random() * 900),
-            name: name,
-            company: comp || "Particular",
-            email: email.trim().toLowerCase(),
-            phone: phone.trim(),
-            city: "Guayaquil",
-            address: "Parque Industrial Inmaconsa",
-            status: "Activo",
-            type: "Cliente Corporativo",
-            ordersCount: 0,
-            totalSpent: 0,
-            lastOrder: "-",
-            quotesCount: 0,
-            trainingsCount: 0,
-            notes: "Cliente registrado desde consola administrativa."
-          };
-          store.saveCustomer(newCust);
-          toast.show({ title: "Cliente agregado", message: `Se registró y envió a HubSpot CRM la cuenta de ${name}.`, type: "success" });
-          this.reload(true);
-        }
-      });
+      newBtn.addEventListener('click', () => this.openNewCustomerModal());
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
       if (urlParams.get('action') === 'new') {
         window.history.replaceState(null, '', '#/admin/clientes');
@@ -14624,6 +14750,89 @@ const adminCustomersView = {
         toast.show({ title: "Contactos exportados", message: "Archivo clientes-onfire.csv descargado.", type: "success" });
       });
     }
+  },
+  openNewCustomerModal() {
+    const backdrop = document.getElementById('customer-modal-backdrop');
+    const container = document.getElementById('customer-modal-content');
+    if (!backdrop || !container) return;
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-blue-600 font-mono font-bold text-[10px] uppercase">Directorio + HubSpot Sync</span>
+          <h3 class="text-base font-bold text-neutral-900">Registrar Nuevo Cliente</h3>
+        </div>
+        <button id="nc-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <form id="new-customer-admin-form" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
+            <input type="text" id="nc-name" required placeholder="Ej. Ing. Javier Torres" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Empresa / Institución</label>
+            <input type="text" id="nc-company" placeholder="Ej. Ingeniería & Proyectos S.A." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+            <input type="email" id="nc-email" required placeholder="correo@empresa.ec" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp</label>
+            <input type="tel" id="nc-phone" placeholder="0998765432" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Ciudad</label>
+            <input type="text" id="nc-city" value="Guayaquil" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Tipo de Cuenta</label>
+            <select id="nc-type" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">
+              <option value="Cliente Corporativo">Cliente Corporativo</option>
+              <option value="Integrador">Integrador</option>
+              <option value="Cliente Online">Cliente Online</option>
+              <option value="Prospecto">Prospecto / Lead</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button id="nc-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold shadow-sm">Guardar y Sincronizar</button>
+        </div>
+      </form>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('nc-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('nc-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('new-customer-admin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('nc-name').value.trim();
+      const company = document.getElementById('nc-company').value.trim() || 'Particular';
+      const email = document.getElementById('nc-email').value.trim().toLowerCase();
+      const phone = document.getElementById('nc-phone').value.trim();
+      const city = document.getElementById('nc-city').value.trim() || 'Guayaquil';
+      const type = document.getElementById('nc-type').value;
+      store.saveCustomer({
+        id: 'CLI-' + Math.floor(100 + Math.random() * 900),
+        name,
+        company,
+        email,
+        phone,
+        city,
+        address: '',
+        status: 'Activo',
+        type,
+        ordersCount: 0,
+        totalSpent: 0,
+        lastOrder: '-',
+        quotesCount: 0,
+        trainingsCount: 0,
+        notes: 'Cliente registrado desde consola administrativa.'
+      });
+      backdrop.classList.add('hidden');
+      toast.show({ title: 'Cliente agregado', message: `Se registró y envió a HubSpot CRM la cuenta de ${name}.`, type: 'success' });
+      this.reload(true);
+    });
   },
   openCustomerModal(c) {
     const backdrop = document.getElementById('customer-modal-backdrop');
@@ -14862,12 +15071,18 @@ const adminInventoryView = {
     });
     const syncBtn = document.getElementById('btn-sync-inventory');
     if (syncBtn) {
-      syncBtn.addEventListener('click', () => {
+      syncBtn.addEventListener('click', async () => {
+        if (store.isBackendMode) {
+          syncBtn.disabled = true;
+          await store.hydrateFromBackend();
+          syncBtn.disabled = false;
+        }
         toast.show({
           title: "Sincronización de Bodegas",
-          message: "Inventario conciliado con bodegas físicas en Guayaquil.",
+          message: "Inventario actualizado con existencias reales de base de datos.",
           type: "success"
         });
+        this.reload();
       });
     }
   },
@@ -14963,44 +15178,107 @@ const adminTrainingsView = {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-edit-training');
         const tr = store.getTrainings().find(item => item.id === id);
-        if (!tr) return;
-        const newTitle = prompt('Título de la capacitación:', tr.title);
-        if (newTitle === null) return;
-        const newDate = prompt('Fecha / Convocatoria:', tr.date || 'Próximamente');
-        if (newDate === null) return;
-        store.saveTraining({ ...tr, title: newTitle.trim() || tr.title, date: newDate.trim() || tr.date });
-        toast.show({ title: "Capacitación actualizada", message: "Los cambios fueron guardados.", type: "success" });
-        this.reload();
+        if (tr) this.openTrainingFormModal(tr);
       });
     });
     const newBtn = document.getElementById('btn-new-training');
     if (newBtn) {
-      newBtn.addEventListener('click', () => {
-        const title = prompt("Título del curso o taller:", "Certificación Técnica en Detección Analógica Detnov CAD-150");
-        if (title) {
-          const newT = {
-            id: 'cap-' + Date.now(),
-            title: title,
-            date: "15 de Noviembre, 2026",
-            modality: "Presencial Guayaquil",
-            price: 0,
-            capacity: 25,
-            enrolled: 0,
-            status: "Inscripciones Abiertas",
-            statusType: "open",
-            targetAudience: "Ingenieros e integradores de sistemas."
-          };
-          store.saveTraining(newT);
-          toast.show({ title: "Capacitación creada", message: `Se agendó '${title}'.`, type: "success" });
-          this.reload();
-        }
-      });
+      newBtn.addEventListener('click', () => this.openTrainingFormModal(null));
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
       if (urlParams.get('action') === 'new') {
         window.history.replaceState(null, '', '#/admin/capacitaciones');
         setTimeout(() => newBtn.click(), 50);
       }
     }
+  },
+  openTrainingFormModal(tr = null) {
+    const backdrop = document.getElementById('training-modal-backdrop');
+    const container = document.getElementById('training-modal-content');
+    if (!backdrop || !container) return;
+    const isEdit = !!tr;
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-red-600 font-mono text-[10px] font-bold uppercase">Academia OnFire</span>
+          <h3 class="text-base font-bold text-neutral-900">${isEdit ? 'Editar Capacitación' : 'Nueva Jornada / Curso'}</h3>
+        </div>
+        <button id="tf-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <form id="training-admin-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Título del Curso o Webinar *</label>
+          <input type="text" id="tf-title" required value="${store.escapeHtml(tr?.title || '')}" placeholder="Ej. Certificación Detnov CAD-150" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Fecha / Convocatoria *</label>
+            <input type="text" id="tf-date" required value="${store.escapeHtml(tr?.date || 'Próxima convocatoria')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Modalidad</label>
+            <input type="text" id="tf-modality" value="${store.escapeHtml(tr?.modality || 'Presencial · Guayaquil')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Horario</label>
+            <input type="text" id="tf-time" value="${store.escapeHtml(tr?.time || '09:00 - 13:00')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Precio ($ USD, 0 = Gratuito)</label>
+            <input type="number" step="0.01" min="0" id="tf-price" value="${Number(tr?.price || 0)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Cupos Máximos</label>
+            <input type="number" min="1" id="tf-cap" value="${Number(tr?.capacity || 25)}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Estado</label>
+            <select id="tf-status" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">
+              <option value="open" ${(tr?.statusType || 'open') === 'open' ? 'selected' : ''}>Inscripciones Abiertas</option>
+              <option value="upcoming" ${tr?.statusType === 'upcoming' ? 'selected' : ''}>Próximamente</option>
+              <option value="closed" ${tr?.statusType === 'closed' ? 'selected' : ''}>Cerrada</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Dirigido a / Descripción</label>
+          <textarea id="tf-audience" rows="2" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">${store.escapeHtml(tr?.targetAudience || tr?.description || 'Ingenieros, proyectistas e integradores de sistemas contra incendios.')}</textarea>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button id="tf-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold shadow-sm">${isEdit ? 'Guardar Cambios' : 'Crear Capacitación'}</button>
+        </div>
+      </form>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('tf-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('tf-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('training-admin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const statusType = document.getElementById('tf-status').value;
+      const statusLabel = statusType === 'open' ? 'Inscripciones Abiertas' : (statusType === 'upcoming' ? 'Próximamente' : 'Cerrada');
+      const payload = {
+        ...(tr || {}),
+        id: tr?.id || ('cap-' + Date.now()),
+        title: document.getElementById('tf-title').value.trim(),
+        date: document.getElementById('tf-date').value.trim() || 'Próxima convocatoria',
+        modality: document.getElementById('tf-modality').value.trim() || 'Presencial · Guayaquil',
+        time: document.getElementById('tf-time').value.trim() || '09:00 - 13:00',
+        price: parseFloat(document.getElementById('tf-price').value) || 0,
+        capacity: Math.max(1, parseInt(document.getElementById('tf-cap').value, 10) || 25),
+        enrolled: tr?.enrolled || 0,
+        status: statusLabel,
+        statusType,
+        targetAudience: document.getElementById('tf-audience').value.trim()
+      };
+      store.saveTraining(payload);
+      backdrop.classList.add('hidden');
+      toast.show({
+        title: isEdit ? 'Capacitación actualizada' : 'Capacitación creada',
+        message: `'${payload.title}' guardada correctamente.`,
+        type: 'success'
+      });
+      this.reload();
+    });
   },
   async openAttendeesModal(trainingId) {
     const backdrop = document.getElementById('training-modal-backdrop');
@@ -16573,26 +16851,43 @@ const adminSettingsView = {
   }
 };
 const adminLeadsView = {
+  searchQuery: '',
   render() {
     const storeLeads = store.getLeads();
-    const leads = store.isBackendMode
+    const rawLeads = store.isBackendMode
       ? storeLeads
       : (storeLeads && storeLeads.length ? storeLeads : [
           { id: "LED-101", date: "21/10/2026", name: "Ing. Xavier Morales", company: "Almacenes De Prati", email: "xmorales@deprati.com.ec", phone: "0994567890", topic: "Revisión de lazo analógico CAD-150", source: "Formulario de Contacto", status: "Nuevo" },
           { id: "LED-102", date: "20/10/2026", name: "Arq. Mónica Cevallos", company: "Inmobiliaria Samborondón", email: "mcevallos@isamborondon.ec", phone: "0981234567", topic: "Asesoría para edificio de 14 pisos", source: "Botón WhatsApp Hero", status: "Contactado" },
           { id: "LED-103", date: "19/10/2026", name: "Carlos Quintana", company: "Industrias Lácteas Toni", email: "cquintana@toni.ec", phone: "0993456781", topic: "Detección por aspiración para cámaras frías", source: "Página de Soluciones", status: "En Proceso" }
         ]);
+    const s = this.searchQuery.trim().toLowerCase();
+    const leads = s ? rawLeads.filter(l =>
+      (l.name || '').toLowerCase().includes(s) ||
+      (l.company || '').toLowerCase().includes(s) ||
+      (l.email || '').toLowerCase().includes(s) ||
+      (l.topic || '').toLowerCase().includes(s)
+    ) : rawLeads;
+    const leadStatuses = ['Nuevo', 'Contactado', 'En Proceso', 'Convertido', 'Descartado'];
     const contentHtml = `
       <div class="space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Leads &amp; Contactos Comerciales</h1>
-            <p class="text-xs text-neutral-500">Prospectos captados a través de formularios web y solicitudes de asesoría técnica.</p>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Leads &amp; Contactos Comerciales</h1>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/80 tabular-nums">
+                ${rawLeads.length}
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500">Prospectos captados desde formularios web, calculadora y solicitudes técnicas (sincronizados con HubSpot).</p>
           </div>
-          <button id="btn-export-leads" class="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs inline-flex items-center gap-1.5">
-            ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
-            <span>Exportar Leads</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <input type="text" id="leads-search-input" value="${store.escapeHtml(this.searchQuery)}" placeholder="Buscar lead, empresa, correo..." class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-xs text-neutral-900 focus:border-red-500 outline-none w-56" />
+            <button id="btn-export-leads" class="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-100 shadow-xs inline-flex items-center gap-1.5">
+              ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
+              <span>Exportar Leads</span>
+            </button>
+          </div>
         </div>
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
@@ -16605,7 +16900,7 @@ const adminLeadsView = {
                   <th class="px-4 py-3.5">Interés Técnico</th>
                   <th class="px-4 py-3.5">Origen</th>
                   <th class="px-4 py-3.5">Estado</th>
-                  <th class="px-4 py-3.5 text-right">Contactar</th>
+                  <th class="px-4 py-3.5 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
@@ -16613,19 +16908,24 @@ const adminLeadsView = {
                   <tr class="hover:bg-[#f8fafc] transition-colors">
                     <td class="px-4 py-3 text-neutral-500 font-mono">${store.escapeHtml(l.date)}</td>
                     <td class="px-4 py-3 font-bold text-neutral-900">${store.escapeHtml(l.name)}<span class="text-[10px] text-neutral-500 block font-normal">${store.escapeHtml(l.email)}</span></td>
-                    <td class="px-4 py-3 text-neutral-800 font-semibold">${store.escapeHtml(l.company)}</td>
-                    <td class="px-4 py-3 text-neutral-600">${store.escapeHtml(l.topic)}</td>
+                    <td class="px-4 py-3 text-neutral-800 font-semibold">${store.escapeHtml(l.company || 'Particular')}</td>
+                    <td class="px-4 py-3 text-neutral-600 max-w-xs truncate" title="${store.escapeHtml(l.topic)}">${store.escapeHtml(l.topic)}</td>
                     <td class="px-4 py-3 text-neutral-500 text-[11px]">${store.escapeHtml(l.source)}</td>
                     <td class="px-4 py-3">
-                      <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${l.status === 'Nuevo' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
-                        ${store.escapeHtml(l.status)}
-                      </span>
+                      <select data-lead-status="${store.escapeHtml(l.id)}" class="px-2 py-1 rounded-lg bg-[#f4f5f7] border border-neutral-200 text-[11px] font-semibold text-neutral-800 focus:border-red-500 outline-none">
+                        ${leadStatuses.map(st => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
                     </td>
                     <td class="px-4 py-3 text-right">
-                      <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name)},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-xs inline-flex items-center gap-1 transition-colors">
-                        ${adminIcon('chat', 'w-3.5 h-3.5')}
-                        <span>WhatsApp</span>
-                      </a>
+                      <div class="inline-flex items-center gap-1.5">
+                        <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name || '')},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-xs inline-flex items-center gap-1 transition-colors">
+                          ${adminIcon('chat', 'w-3.5 h-3.5')}
+                          <span>WhatsApp</span>
+                        </a>
+                        <button data-lead-delete="${store.escapeHtml(l.id)}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-red-50 text-neutral-500 hover:text-red-600 transition-colors" title="Eliminar lead">
+                          ${adminIcon('trash', 'w-3.5 h-3.5')}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 `).join('') : `
@@ -16643,6 +16943,39 @@ const adminLeadsView = {
   },
   mount() {
     adminLayout.mount();
+    const searchInput = document.getElementById('leads-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value;
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); document.getElementById('leads-search-input')?.focus(); }
+      });
+    }
+    document.querySelectorAll('[data-lead-status]').forEach(sel => {
+      sel.addEventListener('change', async () => {
+        const id = sel.getAttribute('data-lead-status');
+        try {
+          await store.updateLeadMessage(id, { status: sel.value, unread: false });
+          toast.show({ title: "Lead actualizado", message: `Estado cambiado a '${sel.value}'.`, type: "success" });
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message, type: "error" });
+        }
+      });
+    });
+    document.querySelectorAll('[data-lead-delete]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-lead-delete');
+        if (!id || !confirm('¿Eliminar este prospecto del listado?')) return;
+        try {
+          await store.deleteLeadMessage(id);
+          toast.show({ title: "Lead eliminado", message: "Registro retirado correctamente.", type: "info" });
+          const app = document.getElementById('app');
+          if (app) { app.innerHTML = this.render(); this.mount(); }
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message, type: "error" });
+        }
+      });
+    });
     const btn = document.getElementById('btn-export-leads');
     if (btn) btn.addEventListener('click', () => {
       const list = store.getLeads();
@@ -16656,44 +16989,82 @@ const adminLeadsView = {
   }
 };
 const adminMessagesView = {
+  filterMode: 'all',
+  searchQuery: '',
   render() {
     const storeMsgs = store.getMessages();
-    const msgs = store.isBackendMode
+    const rawMsgs = store.isBackendMode
       ? storeMsgs
       : (storeMsgs && storeMsgs.length ? storeMsgs : [
-          { id: "MSG-01", from: "Ing. Pablo Rivas", email: "pablo.rivas@constructora.ec", subject: "Disponibilidad de centrales Detnov CAD-150-1-MINI", date: "Hoy, 10:45 AM", unread: true },
-          { id: "MSG-02", from: "Lcda. Sonia Hurtado", email: "shurtado@hospital.gob.ec", subject: "Certificados de homologación para hospital en Guayaquil", date: "Ayer, 16:20 PM", unread: false },
-          { id: "MSG-03", from: "Téc. Manuel Guamán", email: "manuel@seguridadtotal.ec", subject: "Próximas fechas para taller de extinción por aerosol", date: "18 Oct 2026", unread: false }
+          { id: "MSG-01", from: "Ing. Pablo Rivas", company: "Constructora Rivas", email: "pablo.rivas@constructora.ec", phone: "0994567890", reason: "Compras", subject: "Disponibilidad de centrales Detnov CAD-150-1-MINI", message: "Estimados, requerimos confirmar stock y precio por volumen para 4 centrales CAD-150-1-MINI en Guayaquil.", status: "Nuevo", date: "Hoy, 10:45 AM", unread: true },
+          { id: "MSG-02", from: "Lcda. Sonia Hurtado", company: "Hospital del Día Sur", email: "shurtado@hospital.gob.ec", phone: "0987654321", reason: "Soporte", subject: "Certificados de homologación para hospital en Guayaquil", message: "Necesitamos fichas técnicas y certificados EN 54 para auditoría bomberil.", status: "Respondido", date: "Ayer, 16:20 PM", unread: false }
         ]);
+    const unreadCount = rawMsgs.filter(m => m.unread).length;
+    const s = this.searchQuery.trim().toLowerCase();
+    const msgs = rawMsgs.filter(m => {
+      if (this.filterMode === 'unread' && !m.unread) return false;
+      if (this.filterMode === 'attended' && m.unread) return false;
+      if (!s) return true;
+      return (m.from || '').toLowerCase().includes(s) ||
+        (m.email || '').toLowerCase().includes(s) ||
+        (m.company || '').toLowerCase().includes(s) ||
+        (m.subject || '').toLowerCase().includes(s) ||
+        (m.message || '').toLowerCase().includes(s);
+    });
     const contentHtml = `
       <div class="space-y-6">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Buzón de Mensajes</h1>
-          <p class="text-xs text-neutral-500">Consultas directas recibidas desde la página de contacto de OnFire.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Buzón de Mensajes</h1>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${unreadCount > 0 ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-neutral-100 text-neutral-600 border border-neutral-200/80'}">
+                ${unreadCount} sin leer
+              </span>
+            </div>
+            <p class="text-xs text-neutral-500">Haz clic en cualquier consulta recibida desde Contacto para leerla completa, responder o convertirla en cotización.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="msgs-search-input" value="${store.escapeHtml(this.searchQuery)}" placeholder="Buscar remitente, correo o tema..." class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-xs text-neutral-900 focus:border-red-500 outline-none w-56" />
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-neutral-200/80 w-fit text-xs shadow-xs">
+          ${[
+            { id: 'all', label: `Todos (${rawMsgs.length})` },
+            { id: 'unread', label: `Sin leer (${unreadCount})` },
+            { id: 'attended', label: `Atendidos (${rawMsgs.length - unreadCount})` }
+          ].map(t => `
+            <button data-msg-filter="${t.id}" class="px-3 py-1.5 rounded-xl font-bold transition-all ${this.filterMode === t.id ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:text-neutral-900'}">${t.label}</button>
+          `).join('')}
         </div>
         <div class="space-y-3">
           ${msgs.length > 0 ? msgs.map(m => `
-            <div class="p-4 rounded-2xl bg-white border ${m.unread ? 'border-red-300' : 'border-neutral-200/80'} flex items-center justify-between gap-4 transition-all hover:border-neutral-300 shadow-xs">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full ${m.unread ? 'bg-red-500 animate-pulse' : 'bg-neutral-300'}"></span>
+            <div data-open-msg="${store.escapeHtml(m.id)}" class="p-4 rounded-2xl bg-white border ${m.unread ? 'border-red-300' : 'border-neutral-200/80'} flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all hover:border-red-400 hover:shadow-md cursor-pointer shadow-xs">
+              <div class="flex items-start gap-3 min-w-0">
+                <span class="mt-1.5 w-2.5 h-2.5 rounded-full flex-shrink-0 ${m.unread ? 'bg-red-500 animate-pulse' : 'bg-neutral-300'}"></span>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="font-bold text-neutral-900 text-xs">${store.escapeHtml(m.from)}</span>
                     <span class="text-[10px] text-neutral-500">(${store.escapeHtml(m.email)})</span>
+                    ${m.company ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 font-medium">${store.escapeHtml(m.company)}</span>` : ''}
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${m.unread ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${store.escapeHtml(m.status || (m.unread ? 'Nuevo' : 'Leído'))}</span>
                   </div>
-                  <p class="text-xs text-neutral-600 font-medium truncate mt-0.5">${store.escapeHtml(m.subject)}</p>
-                  ${m.message ? `<p class="text-[11px] text-neutral-400 truncate mt-0.5">${store.escapeHtml(m.message)}</p>` : ''}
+                  <p class="text-xs text-neutral-800 font-semibold mt-1">${store.escapeHtml(m.subject || m.reason)}</p>
+                  ${m.message ? `<p class="text-[11px] text-neutral-500 line-clamp-1 mt-0.5">${store.escapeHtml(m.message)}</p>` : ''}
                 </div>
               </div>
-              <div class="flex items-center gap-3 flex-shrink-0">
+              <div class="flex items-center gap-2 flex-shrink-0">
                 <span class="text-[11px] text-neutral-400 font-mono">${store.escapeHtml(m.date)}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#f4f5f7] text-neutral-700 font-semibold text-[11px]">Abrir ↗</span>
               </div>
             </div>
           `).join('') : `
             <div class="p-10 rounded-2xl bg-white border border-neutral-200/80 text-center text-xs text-neutral-400 shadow-xs">
-              No hay mensajes recibidos en el buzón todavía.
+              No hay mensajes que coincidan con el filtro seleccionado.
             </div>
           `}
+        </div>
+        <div id="msg-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="msg-modal-content" class="w-full max-w-xl rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto text-neutral-900"></div>
         </div>
       </div>
     `;
@@ -16701,6 +17072,142 @@ const adminMessagesView = {
   },
   mount() {
     adminLayout.mount();
+    const searchInput = document.getElementById('msgs-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.searchQuery = e.target.value;
+        this.reload();
+        document.getElementById('msgs-search-input')?.focus();
+      });
+    }
+    document.querySelectorAll('[data-msg-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.filterMode = btn.getAttribute('data-msg-filter');
+        this.reload();
+      });
+    });
+    document.querySelectorAll('[data-open-msg]').forEach(card => {
+      card.addEventListener('click', async () => {
+        const id = card.getAttribute('data-open-msg');
+        const list = store.getMessages();
+        const fallbackList = list.length ? list : [
+          { id: "MSG-01", from: "Ing. Pablo Rivas", company: "Constructora Rivas", email: "pablo.rivas@constructora.ec", phone: "0994567890", reason: "Compras", subject: "Disponibilidad de centrales Detnov CAD-150-1-MINI", message: "Estimados, requerimos confirmar stock y precio por volumen para 4 centrales CAD-150-1-MINI en Guayaquil.", status: "Nuevo", date: "Hoy, 10:45 AM", unread: true },
+          { id: "MSG-02", from: "Lcda. Sonia Hurtado", company: "Hospital del Día Sur", email: "shurtado@hospital.gob.ec", phone: "0987654321", reason: "Soporte", subject: "Certificados de homologación para hospital en Guayaquil", message: "Necesitamos fichas técnicas y certificados EN 54 para auditoría bomberil.", status: "Respondido", date: "Ayer, 16:20 PM", unread: false }
+        ];
+        const found = fallbackList.find(item => item.id === id);
+        if (!found) return;
+        if (found.unread) {
+          try {
+            await store.updateLeadMessage(found.id, { unread: false, status: found.status === 'Nuevo' ? 'Leído' : found.status });
+            found.unread = false;
+            if (found.status === 'Nuevo') found.status = 'Leído';
+          } catch (_) {}
+        }
+        this.openMessageModal(found);
+      });
+    });
+  },
+  openMessageModal(m) {
+    const backdrop = document.getElementById('msg-modal-backdrop');
+    const container = document.getElementById('msg-modal-content');
+    if (!backdrop || !container) return;
+    const cleanPhone = String(m.phone || '').replace(/[^0-9]/g, '');
+    const waHref = cleanPhone
+      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Hola ${m.from}, recibimos tu mensaje sobre "${m.subject || m.reason}" en OnFire Ecuador.`)}`
+      : `https://wa.me/593989921290`;
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-red-600 font-mono font-bold text-[10px] uppercase">${store.escapeHtml(m.id)} · ${store.escapeHtml(m.reason || m.subject || 'Contacto Web')}</span>
+          <h3 class="text-base font-bold text-neutral-900">${store.escapeHtml(m.from)}</h3>
+        </div>
+        <button id="msg-modal-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+        <div><span class="text-neutral-400 block">Correo Electrónico:</span><span class="font-semibold text-neutral-900 break-all">${store.escapeHtml(m.email)}</span></div>
+        <div><span class="text-neutral-400 block">Teléfono / WhatsApp:</span><span class="font-semibold text-neutral-900">${store.escapeHtml(m.phone || 'No especificado')}</span></div>
+        <div><span class="text-neutral-400 block">Empresa:</span><span class="font-semibold text-neutral-900">${store.escapeHtml(m.company || 'Particular')}</span></div>
+        <div><span class="text-neutral-400 block">Fecha de envío:</span><span class="font-semibold text-neutral-900">${store.escapeHtml(m.date)}</span></div>
+      </div>
+      <div class="space-y-1.5 text-xs">
+        <span class="font-bold text-neutral-900 block">Mensaje Completo:</span>
+        <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-800 whitespace-pre-wrap leading-relaxed">${store.escapeHtml(m.message || m.subject || 'Sin contenido adicional.')}</div>
+      </div>
+      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
+        <span class="font-bold text-neutral-900">Estado de Atención:</span>
+        <select id="msg-status-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 font-semibold text-neutral-900">
+          ${['Nuevo', 'Leído', 'Respondido', 'En Proceso', 'Convertido', 'Archivado'].map(st => `<option value="${st}" ${(m.status || 'Leído') === st ? 'selected' : ''}>${st}</option>`).join('')}
+        </select>
+      </div>
+      <div class="pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5">
+            ${adminIcon('chat', 'w-3.5 h-3.5')}<span>WhatsApp</span>
+          </a>
+          <a href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Consulta OnFire Protect'))}" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold">
+            Responder Correo
+          </a>
+          <button id="msg-convert-quote" type="button" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white border border-orange-200 font-bold transition-colors">
+            + Pasar a Cotización
+          </button>
+        </div>
+        <button id="msg-delete-btn" type="button" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-semibold transition-colors">
+          Eliminar
+        </button>
+      </div>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('msg-modal-close')?.addEventListener('click', () => {
+      backdrop.classList.add('hidden');
+      this.reload();
+    });
+    document.getElementById('msg-status-select')?.addEventListener('change', async (e) => {
+      try {
+        await store.updateLeadMessage(m.id, { status: e.target.value, unread: false });
+        toast.show({ title: "Mensaje actualizado", message: `Marcado como '${e.target.value}'.`, type: "success" });
+      } catch (err) {
+        toast.show({ title: "Error", message: err.message, type: "error" });
+      }
+    });
+    document.getElementById('msg-convert-quote')?.addEventListener('click', async () => {
+      const code = 'COT-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+      store.addQuote({
+        code,
+        date: new Date().toLocaleDateString('es-EC') + ' 10:00',
+        company: m.company || m.from,
+        client: m.from,
+        contact: m.from,
+        email: m.email,
+        phone: m.phone || '',
+        city: 'Guayaquil',
+        requestType: m.reason || 'Proyecto',
+        solution: (m.subject || 'Consulta web').slice(0, 80),
+        description: m.message || m.subject || 'Convertido desde Buzón de Mensajes.',
+        estimatedValue: 0,
+        status: 'Nueva Solicitud',
+        stage: 'nueva',
+        notes: [{ author: 'Admin', text: `Convertido desde mensaje ${m.id}`, date: new Date().toLocaleDateString('es-EC') }]
+      });
+      await store.updateLeadMessage(m.id, { status: 'Convertido', unread: false });
+      backdrop.classList.add('hidden');
+      toast.show({ title: "Convertido a Cotización", message: `Se creó #${code} en el Pipeline Kanban y HubSpot.`, type: "success" });
+      window.location.hash = '#/admin/cotizaciones';
+    });
+    document.getElementById('msg-delete-btn')?.addEventListener('click', async () => {
+      if (!confirm('¿Eliminar permanentemente este mensaje?')) return;
+      try {
+        await store.deleteLeadMessage(m.id);
+        backdrop.classList.add('hidden');
+        toast.show({ title: "Mensaje eliminado", message: "El registro fue retirado del buzón.", type: "info" });
+        this.reload();
+      } catch (err) {
+        toast.show({ title: "Error", message: err.message, type: "error" });
+      }
+    });
+  },
+  reload() {
+    const app = document.getElementById('app');
+    if (app) { app.innerHTML = this.render(); this.mount(); }
   }
 };
 const adminContentView = {
@@ -16711,7 +17218,7 @@ const adminContentView = {
         <div class="flex items-center justify-between">
           <div>
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Artículos Técnicos &amp; Blog</h1>
-            <p class="text-xs text-neutral-500">Publicaciones de ingeniería contra incendios para posicionamiento y autoridad de OnFire.</p>
+            <p class="text-xs text-neutral-500">Publicaciones de ingeniería contra incendios visibles en la portada web.</p>
           </div>
           <button id="btn-new-article" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold text-xs shadow-sm">
             + Redactar Artículo
@@ -16721,8 +17228,15 @@ const adminContentView = {
           ${articles.map(a => `
             <div class="p-5 rounded-2xl bg-white border border-neutral-200/80 space-y-3 shadow-xs flex flex-col justify-between">
               <div>
-                <span class="text-[10px] font-bold text-red-600 uppercase tracking-wider block mb-1">${store.escapeHtml(a.category)}</span>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[10px] font-bold text-red-600 uppercase tracking-wider">${store.escapeHtml(a.category)}</span>
+                  <div class="flex items-center gap-1">
+                    <button data-edit-art="${store.escapeHtml(a.id)}" class="p-1 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700" title="Editar artículo">${adminIcon('edit', 'w-3 h-3')}</button>
+                    <button data-del-art="${store.escapeHtml(a.id)}" class="p-1 rounded-lg bg-[#f4f5f7] hover:bg-red-50 text-neutral-500 hover:text-red-600" title="Eliminar artículo">${adminIcon('trash', 'w-3 h-3')}</button>
+                  </div>
+                </div>
                 <h3 class="text-sm font-bold text-neutral-900 leading-snug">${store.escapeHtml(a.title)}</h3>
+                <p class="text-xs text-neutral-500 line-clamp-2 mt-1">${store.escapeHtml(a.content || a.summary || '')}</p>
               </div>
               <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
                 <span>${store.escapeHtml(a.date || 'Publicado')}</span>
@@ -16730,6 +17244,9 @@ const adminContentView = {
               </div>
             </div>
           `).join('')}
+        </div>
+        <div id="art-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="art-modal-content" class="w-full max-w-lg rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 text-neutral-900"></div>
         </div>
       </div>
     `;
@@ -16739,22 +17256,83 @@ const adminContentView = {
     adminLayout.mount();
     const btn = document.getElementById('btn-new-article');
     if (btn) {
-      btn.addEventListener('click', () => {
-        const title = prompt("Título del artículo técnico:", "Guía de diseño de lazos direccionables EN 54");
-        if (!title || !title.trim()) return;
-        const category = prompt("Categoría:", "Ingeniería & Normativa") || "Ingeniería & Normativa";
-        const content = prompt("Contenido / resumen técnico:", "Documento técnico elaborado por el equipo de ingeniería de OnFire Guayaquil.") || "";
-        store.saveArticle({ title: title.trim(), category: category.trim(), content });
-        toast.show({ title: "Artículo publicado", message: `'${title}' se guardó correctamente.`, type: "success" });
-        const app = document.getElementById('app');
-        if (app) { app.innerHTML = this.render(); this.mount(); }
-      });
+      btn.addEventListener('click', () => this.openArticleModal(null));
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
       if (urlParams.get('action') === 'new') {
         window.history.replaceState(null, '', '#/admin/contenido');
         setTimeout(() => btn.click(), 50);
       }
     }
+    document.querySelectorAll('[data-edit-art]').forEach(eb => {
+      eb.addEventListener('click', () => {
+        const found = store.getArticles().find(a => a.id === eb.getAttribute('data-edit-art'));
+        if (found) this.openArticleModal(found);
+      });
+    });
+    document.querySelectorAll('[data-del-art]').forEach(db => {
+      db.addEventListener('click', () => {
+        if (!confirm('¿Eliminar este artículo técnico?')) return;
+        store.deleteArticle(db.getAttribute('data-del-art'));
+        toast.show({ title: "Artículo eliminado", message: "La publicación fue retirada.", type: "info" });
+        this.reload();
+      });
+    });
+  },
+  openArticleModal(art = null) {
+    const backdrop = document.getElementById('art-modal-backdrop');
+    const container = document.getElementById('art-modal-content');
+    if (!backdrop || !container) return;
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <h3 class="text-base font-bold text-neutral-900">${art ? 'Editar Artículo' : 'Redactar Artículo Técnico'}</h3>
+        <button id="art-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <form id="art-admin-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Título *</label>
+          <input type="text" id="art-title" required value="${store.escapeHtml(art?.title || '')}" placeholder="Ej. Guía de diseño de lazos direccionables EN 54" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Categoría</label>
+            <input type="text" id="art-cat" value="${store.escapeHtml(art?.category || 'Ingeniería & Normativa')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Tiempo de lectura</label>
+            <input type="text" id="art-read" value="${store.escapeHtml(art?.readTime || '5 min lectura')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Contenido / Resumen Técnico *</label>
+          <textarea id="art-body" rows="4" required class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">${store.escapeHtml(art?.content || art?.summary || '')}</textarea>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button id="art-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold shadow-sm">Guardar Artículo</button>
+        </div>
+      </form>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('art-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('art-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('art-admin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('art-title').value.trim();
+      store.saveArticle({
+        ...(art || {}),
+        title,
+        category: document.getElementById('art-cat').value.trim() || 'Ingeniería & Normativa',
+        readTime: document.getElementById('art-read').value.trim() || '5 min lectura',
+        content: document.getElementById('art-body').value.trim()
+      });
+      backdrop.classList.add('hidden');
+      toast.show({ title: art ? "Artículo actualizado" : "Artículo publicado", message: `'${title}' guardado correctamente.`, type: "success" });
+      this.reload();
+    });
+  },
+  reload() {
+    const app = document.getElementById('app');
+    if (app) { app.innerHTML = this.render(); this.mount(); }
   }
 };
 const adminMediaView = {
@@ -16996,9 +17574,15 @@ const adminReportsView = {
     const topBrandPct = products.length > 0 ? Math.round((topBrandEntry[1] / products.length) * 100) : 0;
     const contentHtml = `
       <div class="space-y-6">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Reportes &amp; Desempeño Comercial</h1>
-          <p class="text-xs text-neutral-500">Métricas reales consolidadas de ventas, cotizaciones aprobadas y rotación de equipamiento.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Reportes &amp; Desempeño Comercial</h1>
+            <p class="text-xs text-neutral-500">Métricas reales consolidadas de ventas, cotizaciones aprobadas y rotación de equipamiento.</p>
+          </div>
+          <button id="btn-export-reports" class="px-3.5 py-2 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-700 text-xs font-semibold shadow-xs inline-flex items-center gap-1.5 w-fit">
+            ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
+            <span>Exportar Resumen CSV</span>
+          </button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
@@ -17048,6 +17632,24 @@ const adminReportsView = {
   },
   mount() {
     adminLayout.mount();
+    const expBtn = document.getElementById('btn-export-reports');
+    if (expBtn) expBtn.addEventListener('click', () => {
+      const orders = store.getOrders().filter(o => o.status !== 'Cancelado');
+      const quotes = store.getQuotes();
+      const totalRev = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+      const wonCount = quotes.filter(q => q.stage === 'ganada').length;
+      store.downloadCsv(
+        'reporte-comercial-onfire.csv',
+        ['Indicador', 'Valor', 'Detalle'],
+        [
+          ['Pedidos Validos', orders.length, 'Ordenes activas o entregadas'],
+          ['Facturacion Total USD', totalRev.toFixed(2), 'Incluye IVA e importes de envio'],
+          ['Cotizaciones Totales', quotes.length, `${wonCount} aprobadas`],
+          ['Productos Catalogo', store.getProducts().length, 'Equipos activos']
+        ]
+      );
+      toast.show({ title: "Reporte exportado", message: "Archivo reporte-comercial-onfire.csv generado.", type: "success" });
+    });
   }
 };
 // ==========================================
@@ -17107,6 +17709,9 @@ const adminUsersView = {
             </table>
           </div>
         </div>
+        <div id="user-modal-backdrop" class="fixed inset-0 bg-neutral-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div id="user-modal-content" class="w-full max-w-md rounded-2xl bg-white border border-neutral-200 shadow-2xl p-6 space-y-4 text-neutral-900"></div>
+        </div>
       </div>
     `;
     return adminLayout.render(contentHtml, 'usuarios');
@@ -17114,24 +17719,7 @@ const adminUsersView = {
   mount() {
     adminLayout.mount();
     const btn = document.getElementById('btn-new-user');
-    if (btn) btn.addEventListener('click', async () => {
-      const name = prompt("Nombre completo del usuario:", "Equipo Operaciones OnFire");
-      if (!name || !name.trim()) return;
-      const email = prompt("Correo electrónico:", "operaciones@onfire.ec");
-      if (!email || !email.trim()) return;
-      const roleInput = (prompt("Rol (ADMIN o CLIENTE):", "ADMIN") || "CLIENTE").trim().toUpperCase();
-      const role = roleInput === 'ADMIN' ? 'ADMIN' : 'CLIENTE';
-      const password = prompt("Contraseña inicial (mínimo 6 caracteres):", "OnFire2026!");
-      if (!password || password.length < 6) return;
-      try {
-        await store.createUser({ name: name.trim(), email: email.trim(), role, password, company: 'OnFire' });
-        toast.show({ title: "Usuario creado", message: `Acceso habilitado para ${email}.`, type: "success" });
-        const app = document.getElementById('app');
-        if (app) { app.innerHTML = this.render(); this.mount(); }
-      } catch (err) {
-        toast.show({ title: "Error", message: err.message || "No se pudo crear el usuario.", type: "error" });
-      }
-    });
+    if (btn) btn.addEventListener('click', () => this.openNewUserModal());
     document.querySelectorAll('[data-toggle-user]').forEach(toggleBtn => {
       toggleBtn.addEventListener('click', async () => {
         const id = toggleBtn.getAttribute('data-toggle-user');
@@ -17145,6 +17733,68 @@ const adminUsersView = {
           toast.show({ title: "No permitido", message: err.message, type: "error" });
         }
       });
+    });
+  },
+  openNewUserModal() {
+    const backdrop = document.getElementById('user-modal-backdrop');
+    const container = document.getElementById('user-modal-content');
+    if (!backdrop || !container) return;
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <h3 class="text-base font-bold text-neutral-900">Nuevo Usuario / Acceso</h3>
+        <button id="nu-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <form id="new-user-admin-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
+          <input type="text" id="nu-name" required placeholder="Ej. Ing. Operaciones OnFire" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+          <input type="email" id="nu-email" required placeholder="operaciones@onfireprotect.com" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Rol de Acceso</label>
+            <select id="nu-role" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">
+              <option value="ADMIN">ADMIN (Consola)</option>
+              <option value="CLIENTE">CLIENTE (Portal)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Empresa</label>
+            <input type="text" id="nu-company" value="OnFire" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Contraseña Inicial *</label>
+          <input type="text" id="nu-pwd" required placeholder="Mín. 8 chars, mayúscula, minúscula y número" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button id="nu-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold shadow-sm">Crear Usuario</button>
+        </div>
+      </form>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('nu-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('nu-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('new-user-admin-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('nu-name').value.trim();
+      const email = document.getElementById('nu-email').value.trim();
+      const role = document.getElementById('nu-role').value;
+      const company = document.getElementById('nu-company').value.trim() || 'OnFire';
+      const password = document.getElementById('nu-pwd').value;
+      try {
+        await store.createUser({ name, email, role, company, password });
+        backdrop.classList.add('hidden');
+        toast.show({ title: "Usuario creado", message: `Acceso habilitado para ${email}.`, type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      } catch (err) {
+        toast.show({ title: "Error", message: err.message || "No se pudo crear el usuario.", type: "error" });
+      }
     });
   }
 };

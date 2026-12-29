@@ -194,7 +194,7 @@ if ($method === 'POST') {
     if ($saved) {
         $formattedOrder = formatOrderRow($saved);
         hubspotSafeRun(static function () use ($formattedOrder): void {
-            hubspotSyncOrder($formattedOrder);
+            hubspotSyncOrder($formattedOrder, true);
         });
         whatsappSafeRun(static function () use ($formattedOrder): void {
             whatsappNotifyOrder($formattedOrder);

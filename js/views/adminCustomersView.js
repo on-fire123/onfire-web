@@ -188,39 +188,10 @@ export const adminCustomersView = {
       });
     });
 
-    // New Customer
+    // New Customer modal (replaces native prompt)
     const newBtn = document.getElementById('btn-new-customer');
     if (newBtn) {
-      newBtn.addEventListener('click', () => {
-        const name = prompt("Nombre completo del nuevo cliente:", "Ing. Javier Torres");
-        if (name) {
-          const comp = prompt("Empresa / Institución:", "Ingeniería & Proyectos Cía. Ltda.");
-          const defaultEmail = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) + "@empresa.ec";
-          const email = prompt("Correo electrónico (para sincronizar con HubSpot CRM):", defaultEmail);
-          if (!email) return;
-          const phone = prompt("Teléfono / WhatsApp:", "0998765432") || "";
-          const newCust = {
-            id: "CLI-" + Math.floor(100 + Math.random() * 900),
-            name: name,
-            company: comp || "Particular",
-            email: email.trim().toLowerCase(),
-            phone: phone.trim(),
-            city: "Guayaquil",
-            address: "Parque Industrial Inmaconsa",
-            status: "Activo",
-            type: "Cliente Corporativo",
-            ordersCount: 0,
-            totalSpent: 0,
-            lastOrder: "-",
-            quotesCount: 0,
-            trainingsCount: 0,
-            notes: "Cliente registrado desde consola administrativa."
-          };
-          store.saveCustomer(newCust);
-          toast.show({ title: "Cliente agregado", message: `Se registró y envió a HubSpot CRM la cuenta de ${name}.`, type: "success" });
-          this.reload(true);
-        }
-      });
+      newBtn.addEventListener('click', () => this.openNewCustomerModal());
       const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
       if (urlParams.get('action') === 'new') {
         window.history.replaceState(null, '', '#/admin/clientes');
@@ -241,6 +212,94 @@ export const adminCustomersView = {
         toast.show({ title: "Contactos exportados", message: "Archivo clientes-onfire.csv descargado.", type: "success" });
       });
     }
+  },
+
+  openNewCustomerModal() {
+    const backdrop = document.getElementById('customer-modal-backdrop');
+    const container = document.getElementById('customer-modal-content');
+    if (!backdrop || !container) return;
+
+    container.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-blue-600 font-mono font-bold text-[10px] uppercase">Directorio + HubSpot Sync</span>
+          <h3 class="text-base font-bold text-neutral-900">Registrar Nuevo Cliente</h3>
+        </div>
+        <button id="nc-close" type="button" class="text-neutral-400 hover:text-neutral-900">✕</button>
+      </div>
+      <form id="new-customer-admin-form" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Nombre Completo *</label>
+            <input type="text" id="nc-name" required placeholder="Ej. Ing. Javier Torres" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Empresa / Institución</label>
+            <input type="text" id="nc-company" placeholder="Ej. Ingeniería & Proyectos S.A." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
+            <input type="email" id="nc-email" required placeholder="correo@empresa.ec" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp</label>
+            <input type="tel" id="nc-phone" placeholder="0998765432" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Ciudad</label>
+            <input type="text" id="nc-city" value="Guayaquil" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Tipo de Cuenta</label>
+            <select id="nc-type" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">
+              <option value="Cliente Corporativo">Cliente Corporativo</option>
+              <option value="Integrador">Integrador</option>
+              <option value="Cliente Online">Cliente Online</option>
+              <option value="Prospecto">Prospecto / Lead</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button id="nc-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold shadow-sm">Guardar y Sincronizar</button>
+        </div>
+      </form>
+    `;
+
+    backdrop.classList.remove('hidden');
+    document.getElementById('nc-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('nc-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+
+    document.getElementById('new-customer-admin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('nc-name').value.trim();
+      const company = document.getElementById('nc-company').value.trim() || 'Particular';
+      const email = document.getElementById('nc-email').value.trim().toLowerCase();
+      const phone = document.getElementById('nc-phone').value.trim();
+      const city = document.getElementById('nc-city').value.trim() || 'Guayaquil';
+      const type = document.getElementById('nc-type').value;
+
+      store.saveCustomer({
+        id: 'CLI-' + Math.floor(100 + Math.random() * 900),
+        name,
+        company,
+        email,
+        phone,
+        city,
+        address: '',
+        status: 'Activo',
+        type,
+        ordersCount: 0,
+        totalSpent: 0,
+        lastOrder: '-',
+        quotesCount: 0,
+        trainingsCount: 0,
+        notes: 'Cliente registrado desde consola administrativa.'
+      });
+      backdrop.classList.add('hidden');
+      toast.show({ title: 'Cliente agregado', message: `Se registró y envió a HubSpot CRM la cuenta de ${name}.`, type: 'success' });
+      this.reload(true);
+    });
   },
 
   openCustomerModal(c) {

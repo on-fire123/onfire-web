@@ -88,7 +88,7 @@ if ($method === 'POST') {
     if ($saved) {
         $formattedQuote = formatQuoteRow($saved);
         hubspotSafeRun(static function () use ($formattedQuote): void {
-            hubspotSyncQuote($formattedQuote);
+            hubspotSyncQuote($formattedQuote, true);
         });
         whatsappSafeRun(static function () use ($formattedQuote): void {
             whatsappNotifyQuote($formattedQuote);

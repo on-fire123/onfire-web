@@ -101,8 +101,8 @@ if ($method === 'POST' && $action === 'register') {
     $upd->execute([$trainingId]);
 
     logActivity($pdo, "Nueva inscripción a capacitación ($trainingId): $firstName $lastName", "$firstName $lastName");
-    hubspotSafeRun(static function () use ($firstName, $lastName, $email, $phone, $company): void {
-        hubspotUpsertContact([
+    hubspotSafeRun(static function () use ($firstName, $lastName, $email, $phone, $company, $jobRole, $trainingRow): void {
+        $cid = hubspotUpsertContact([
             'firstName' => $firstName,
             'lastName' => $lastName,
             'email' => $email,
@@ -110,6 +110,13 @@ if ($method === 'POST' && $action === 'register') {
             'company' => $company,
             'lifecycle' => 'lead'
         ]);
+        if ($cid !== null) {
+            $tTitle = (string)($trainingRow['title'] ?? 'Capacitación OnFire');
+            hubspotCreateNote(
+                "🎓 Inscripción a Capacitación Web\nCurso: $tTitle\nCargo / Especialidad: $jobRole\nEmpresa: $company\nTeléfono: $phone",
+                $cid
+            );
+        }
     });
     jsonResponse(['success' => true], 201);
 }

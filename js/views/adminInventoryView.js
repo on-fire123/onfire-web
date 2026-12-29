@@ -188,12 +188,18 @@ export const adminInventoryView = {
     // Sync button
     const syncBtn = document.getElementById('btn-sync-inventory');
     if (syncBtn) {
-      syncBtn.addEventListener('click', () => {
+      syncBtn.addEventListener('click', async () => {
+        if (store.isBackendMode) {
+          syncBtn.disabled = true;
+          await store.hydrateFromBackend();
+          syncBtn.disabled = false;
+        }
         toast.show({
           title: "Sincronización de Bodegas",
-          message: "Inventario conciliado con bodegas físicas en Guayaquil.",
+          message: "Inventario actualizado con existencias reales de base de datos.",
           type: "success"
         });
+        this.reload();
       });
     }
   },
