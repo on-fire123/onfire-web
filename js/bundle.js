@@ -5475,11 +5475,11 @@ class HeaderComponent {
               </div>
             </a>
             <!-- Desktop Navigation Links -->
-            <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
+            <nav class="hidden xl:flex items-center gap-0.5 xl:gap-1.5">
               ${navItems.map(item => {
                 const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));
                 return `
-                  <a href="#${item.path}" class="relative px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
+                  <a href="#${item.path}" class="relative px-2.5 xl:px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
                     isActive
                       ? 'text-white font-semibold'
                       : 'text-neutral-300 hover:text-white'
@@ -5526,14 +5526,14 @@ class HeaderComponent {
                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </a>
               <!-- Mobile Hamburger Toggle -->
-              <button id="mobile-menu-toggle" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.1] transition-colors" aria-label="Menú principal">
+              <button id="mobile-menu-toggle" class="xl:hidden w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.1] transition-colors" aria-label="Menú principal">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
               </button>
             </div>
           </div>
         </div>
         <!-- Mobile Drawer Menu -->
-        <div id="mobile-drawer" class="lg:hidden hidden absolute inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+        <div id="mobile-drawer" class="xl:hidden hidden absolute inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
           <nav class="flex flex-col space-y-2">
             ${navItems.map(item => {
               const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));
@@ -6774,7 +6774,7 @@ const homeView = {
             ${ONFIRE_DATA.brands.map(brand => `
               <div class="group rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 px-4 py-4 flex flex-col items-center justify-center text-center transition-all hover:shadow-xs min-h-[96px]">
                 ${brand.logo ? `
-                  <img src="${brand.logo}" alt="${this.escape(brand.name)}" loading="lazy" class="h-9 sm:h-11 max-w-[140px] w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
+                  <img src="${brand.logo}" alt="${this.escape(brand.name)}" class="h-9 sm:h-11 max-w-[140px] w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
                 ` : `
                   <div class="text-base font-black text-neutral-900 tracking-wider">${this.escape(brand.name.toUpperCase())}</div>
                 `}
@@ -7432,7 +7432,7 @@ const productsView = {
                       </div>
                       <span class="text-[11px] text-neutral-500">Agrega o cotiza en 1 clic</span>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                       ${ONFIRE_DATA.kits.map(kit => {
                         const kitPrice = kit.type === 'direct_sale' && Array.isArray(kit.items)
                           ? kit.items.reduce((sum, entry) => {
@@ -7443,9 +7443,9 @@ const productsView = {
                         return `
                           <div class="rounded-xl bg-[#f8fafc] border border-neutral-200/80 p-3.5 flex flex-col justify-between gap-3">
                             <div class="space-y-1">
-                              <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white border border-neutral-200 text-neutral-700">${store.escapeHtml(kit.badge)}</span>
-                                ${kitPrice ? `<span class="text-xs font-extrabold text-neutral-900 tabular-nums">$${kitPrice.toFixed(2)} USD</span>` : ''}
+                              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white border border-neutral-200 text-neutral-700 whitespace-nowrap">${store.escapeHtml(kit.badge)}</span>
+                                ${kitPrice ? `<span class="text-xs font-extrabold text-neutral-900 tabular-nums whitespace-nowrap">$${kitPrice.toFixed(2)} USD</span>` : ''}
                               </div>
                               <h3 class="text-xs font-extrabold text-neutral-900 leading-snug pt-1">${store.escapeHtml(kit.title)}</h3>
                               <p class="text-[11px] text-neutral-500 leading-snug">${store.escapeHtml(kit.subtitle)}</p>

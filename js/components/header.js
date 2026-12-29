@@ -59,11 +59,11 @@ export class HeaderComponent {
             </a>
 
             <!-- Desktop Navigation Links -->
-            <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
+            <nav class="hidden xl:flex items-center gap-0.5 xl:gap-1.5">
               ${navItems.map(item => {
                 const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));
                 return `
-                  <a href="#${item.path}" class="relative px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
+                  <a href="#${item.path}" class="relative px-2.5 xl:px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
                     isActive
                       ? 'text-white font-semibold'
                       : 'text-neutral-300 hover:text-white'
@@ -115,7 +115,7 @@ export class HeaderComponent {
               </a>
 
               <!-- Mobile Hamburger Toggle -->
-              <button id="mobile-menu-toggle" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.1] transition-colors" aria-label="Menú principal">
+              <button id="mobile-menu-toggle" class="xl:hidden w-10 h-10 flex items-center justify-center rounded-xl text-neutral-300 hover:text-white bg-white/[0.05] border border-white/[0.08] hover:bg-white/[0.1] transition-colors" aria-label="Menú principal">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
               </button>
             </div>
@@ -123,7 +123,7 @@ export class HeaderComponent {
         </div>
 
         <!-- Mobile Drawer Menu -->
-        <div id="mobile-drawer" class="lg:hidden hidden absolute inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
+        <div id="mobile-drawer" class="xl:hidden hidden absolute inset-x-0 top-full bg-neutral-950/98 border-b border-neutral-800 p-6 shadow-2xl backdrop-blur-2xl transition-all duration-300">
           <nav class="flex flex-col space-y-2">
             ${navItems.map(item => {
               const isActive = activeRoute === item.path || (item.path !== '/' && activeRoute.startsWith(item.path));

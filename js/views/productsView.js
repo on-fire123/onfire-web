@@ -212,7 +212,7 @@ export const productsView = {
                       </div>
                       <span class="text-[11px] text-neutral-500">Agrega o cotiza en 1 clic</span>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                       ${ONFIRE_DATA.kits.map(kit => {
                         const kitPrice = kit.type === 'direct_sale' && Array.isArray(kit.items)
                           ? kit.items.reduce((sum, entry) => {
@@ -223,9 +223,9 @@ export const productsView = {
                         return `
                           <div class="rounded-xl bg-[#f8fafc] border border-neutral-200/80 p-3.5 flex flex-col justify-between gap-3">
                             <div class="space-y-1">
-                              <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white border border-neutral-200 text-neutral-700">${store.escapeHtml(kit.badge)}</span>
-                                ${kitPrice ? `<span class="text-xs font-extrabold text-neutral-900 tabular-nums">$${kitPrice.toFixed(2)} USD</span>` : ''}
+                              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white border border-neutral-200 text-neutral-700 whitespace-nowrap">${store.escapeHtml(kit.badge)}</span>
+                                ${kitPrice ? `<span class="text-xs font-extrabold text-neutral-900 tabular-nums whitespace-nowrap">$${kitPrice.toFixed(2)} USD</span>` : ''}
                               </div>
                               <h3 class="text-xs font-extrabold text-neutral-900 leading-snug pt-1">${store.escapeHtml(kit.title)}</h3>
                               <p class="text-[11px] text-neutral-500 leading-snug">${store.escapeHtml(kit.subtitle)}</p>

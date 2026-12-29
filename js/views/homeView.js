@@ -604,7 +604,7 @@ export const homeView = {
             ${ONFIRE_DATA.brands.map(brand => `
               <div class="group rounded-2xl bg-[#f8fafc] hover:bg-white border border-neutral-200/70 hover:border-neutral-300 px-4 py-4 flex flex-col items-center justify-center text-center transition-all hover:shadow-xs min-h-[96px]">
                 ${brand.logo ? `
-                  <img src="${brand.logo}" alt="${this.escape(brand.name)}" loading="lazy" class="h-9 sm:h-11 max-w-[140px] w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
+                  <img src="${brand.logo}" alt="${this.escape(brand.name)}" class="h-9 sm:h-11 max-w-[140px] w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
                 ` : `
                   <div class="text-base font-black text-neutral-900 tracking-wider">${this.escape(brand.name.toUpperCase())}</div>
                 `}
