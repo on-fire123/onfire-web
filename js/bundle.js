@@ -1886,14 +1886,14 @@ const DEFAULT_QUOTES = [
     description: "Ampliación de sistema de detección en 4 pisos de oficinas nuevas con 180 puntos direccionables y enlace a central existente.",
     status: "Cotización enviada",
     stage: "propuesta",
-    assignedTo: "Carlos Méndez",
+    assignedTo: "Lourdes Chávez",
     estimatedValue: 6200,
     date: "19/10/2026",
     preferWhatsapp: true,
     hasAttachment: true,
     attachmentName: "Especificaciones_Pisos_Plaza100.pdf",
     notes: [
-      { author: "Carlos M.", text: "Propuesta formal enviada en PDF al correo del cliente.", date: "19/10/2026 14:30" }
+      { author: "Lourdes Ch.", text: "Propuesta formal enviada en PDF al correo del cliente.", date: "19/10/2026 14:30" }
     ]
   },
   {
@@ -1929,13 +1929,13 @@ const DEFAULT_QUOTES = [
     description: "Suministro de 2 generadores portátiles de primera intervención DSPA 5-1 para brigada interna de emergencia.",
     status: "Ganada",
     stage: "ganada",
-    assignedTo: "Carlos Méndez",
+    assignedTo: "Lourdes Chávez",
     estimatedValue: 2400,
     date: "16/10/2026",
     preferWhatsapp: false,
     hasAttachment: false,
     notes: [
-      { author: "Carlos M.", text: "Orden de compra recibida. Factura en proceso de emisión.", date: "17/10/2026 12:00" }
+      { author: "Lourdes Ch.", text: "Orden de compra recibida. Factura en proceso de emisión.", date: "17/10/2026 12:00" }
     ]
   },
   {
@@ -2053,11 +2053,11 @@ const DEFAULT_CUSTOMERS = [
 const DEFAULT_USERS = [
   {
     id: "usr-admin",
-    name: "Carlos Méndez",
+    name: "Lourdes Chávez",
     role: "ADMIN",
     email: "admin@onfire.ec",
     password: "admin",
-    avatar: "CM",
+    avatar: "LC",
     roleTitle: "Administrador General",
     status: "Activo",
     lastLogin: "21/10/2026 07:15"
@@ -2077,10 +2077,10 @@ const DEFAULT_USERS = [
   }
 ];
 const DEFAULT_ACTIVITY = [
-  { id: "act-1", admin: "Carlos Méndez", action: "Publicó cambios en Página de Inicio (Hero)", date: "21/10/2026 07:10", ip: "190.152.14.88" },
+  { id: "act-1", admin: "Lourdes Chávez", action: "Publicó cambios en Página de Inicio (Hero)", date: "21/10/2026 07:10", ip: "190.152.14.88" },
   { id: "act-2", admin: "Sistema", action: "Nuevo pedido #ONF-1024 registrado por Roberto Alvarado", date: "20/10/2026 15:42", ip: "186.42.110.12" },
-  { id: "act-3", admin: "Carlos Méndez", action: "Actualizó estado de cotización COT-2026-8809 a 'Ganada'", date: "20/10/2026 12:00", ip: "190.152.14.88" },
-  { id: "act-4", admin: "Carlos Méndez", action: "Creó nueva capacitación técnica 'Supresión DSPA'", date: "19/10/2026 16:20", ip: "190.152.14.88" }
+  { id: "act-3", admin: "Lourdes Chávez", action: "Actualizó estado de cotización COT-2026-8809 a 'Ganada'", date: "20/10/2026 12:00", ip: "190.152.14.88" },
+  { id: "act-4", admin: "Lourdes Chávez", action: "Creó nueva capacitación técnica 'Supresión DSPA'", date: "19/10/2026 16:20", ip: "190.152.14.88" }
 ];
 class OnFireStore {
   constructor() {
@@ -2414,7 +2414,7 @@ class OnFireStore {
       .filter(u => u.role === 'ADMIN' && u.status !== 'Inactivo')
       .map(u => String(u.name || '').trim())
       .filter(Boolean);
-    const defaults = ['Carlos Méndez', 'Ing. Paúl Chávez', 'Asesor Comercial Guayaquil'];
+    const defaults = ['Lourdes Chávez', 'Ing. Paúl Chávez', 'Asesor Comercial Guayaquil'];
     return [...new Set([...adminUsers, ...defaults])];
   }
   getUpcomingFollowUps() {
