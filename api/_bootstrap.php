@@ -277,7 +277,10 @@ function formatQuoteRow(array $row): array
         'requirement' => $row['description'] ?: ($row['solution'] ?: 'Sistema contra incendios'),
         'status' => $row['status'],
         'stage' => $row['stage'],
-        'assignedTo' => $row['assigned_to'],
+        'assignedTo' => $row['assigned_to'] ?: 'Por asignar',
+        'followUpAt' => onfireFormatDatetimeLocal($row['follow_up_at'] ?? null),
+        'followUpNote' => $row['follow_up_note'] ?: '',
+        'followUpDone' => (bool)($row['follow_up_done'] ?? 0),
         'estimatedValue' => (float)$row['estimated_value'],
         'date' => $row['quote_date'],
         'preferWhatsapp' => (bool)$row['prefer_whatsapp'],
@@ -328,4 +331,58 @@ function formatTrainingRow(array $row): array
         'status' => $row['status'],
         'statusType' => $row['status_type']
     ];
+}
+
+function onfireFormatDatetimeLocal(?string $mysqlDt): string
+{
+    $raw = trim((string)$mysqlDt);
+    if ($raw === '' || $raw === '0000-00-00 00:00:00') {
+        return '';
+    }
+    $ts = strtotime($raw);
+    return $ts ? date('Y-m-d\TH:i', $ts) : '';
+}
+
+function onfireNormalizeFollowUpAt($rawVal): ?string
+{
+    $str = trim((string)$rawVal);
+    if ($str === '') {
+        return null;
+    }
+    $clean = str_replace('T', ' ', $str);
+    $ts = strtotime($clean);
+    if (!$ts) {
+        return null;
+    }
+    return date('Y-m-d H:i:s', $ts);
+}
+
+function onfireEnsureCrmTrackingColumns(PDO $pdo): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+
+    $migrations = [
+        ['quotes', 'follow_up_at', 'ALTER TABLE quotes ADD COLUMN follow_up_at DATETIME NULL DEFAULT NULL'],
+        ['quotes', 'follow_up_note', 'ALTER TABLE quotes ADD COLUMN follow_up_note VARCHAR(255) NULL DEFAULT NULL'],
+        ['quotes', 'follow_up_done', 'ALTER TABLE quotes ADD COLUMN follow_up_done TINYINT(1) NOT NULL DEFAULT 0'],
+        ['leads_messages', 'assigned_to', "ALTER TABLE leads_messages ADD COLUMN assigned_to VARCHAR(120) NOT NULL DEFAULT 'Por asignar'"],
+        ['leads_messages', 'follow_up_at', 'ALTER TABLE leads_messages ADD COLUMN follow_up_at DATETIME NULL DEFAULT NULL'],
+        ['leads_messages', 'follow_up_note', 'ALTER TABLE leads_messages ADD COLUMN follow_up_note VARCHAR(255) NULL DEFAULT NULL'],
+        ['leads_messages', 'follow_up_done', 'ALTER TABLE leads_messages ADD COLUMN follow_up_done TINYINT(1) NOT NULL DEFAULT 0'],
+    ];
+
+    foreach ($migrations as [$table, $col, $sql]) {
+        try {
+            $colCheck = $pdo->query("SHOW COLUMNS FROM `$table` LIKE '$col'");
+            if ($colCheck && !$colCheck->fetch()) {
+                $pdo->exec($sql);
+            }
+        } catch (Throwable $e) {
+            // No interrumpir peticiones ante restricciones de esquema
+        }
+    }
 }

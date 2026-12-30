@@ -10,6 +10,7 @@ import { toast } from '../components/toast.js';
 export const adminQuotesView = {
   viewMode: 'kanban', // 'kanban' o 'table'
   searchQuery: '',
+  assigneeFilter: 'all',
   activeQuote: null,
 
   stages: [
@@ -23,8 +24,14 @@ export const adminQuotesView = {
 
   render() {
     const quotes = store.getQuotes();
+    const teamList = store.getTeamAssignees();
 
     const filtered = quotes.filter(q => {
+      if (this.assigneeFilter === 'unassigned') {
+        if ((q.assignedTo || 'Por asignar') !== 'Por asignar') return false;
+      } else if (this.assigneeFilter !== 'all') {
+        if ((q.assignedTo || 'Por asignar') !== this.assigneeFilter) return false;
+      }
       if (!this.searchQuery) return true;
       const s = this.searchQuery.toLowerCase();
       const clientName = q.client || q.contact || '';
@@ -32,6 +39,7 @@ export const adminQuotesView = {
       return q.code.toLowerCase().includes(s) ||
         (q.company && q.company.toLowerCase().includes(s)) ||
         clientName.toLowerCase().includes(s) ||
+        (q.assignedTo && q.assignedTo.toLowerCase().includes(s)) ||
         reqText.toLowerCase().includes(s);
     });
 
@@ -100,12 +108,19 @@ export const adminQuotesView = {
         </div>
 
         <!-- Filter / Search input -->
-        <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between gap-3 text-xs">
-          <div class="w-full sm:w-80 relative">
-            <input type="text" id="quotes-search-input" value="${this.searchQuery}" placeholder="Buscar por código, empresa o contacto..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
-            <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+            <div class="w-full sm:w-72 relative">
+              <input type="text" id="quotes-search-input" value="${this.searchQuery}" placeholder="Buscar por código, empresa, contacto..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+              <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <select id="quotes-assignee-filter" class="px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-800 font-semibold text-xs focus:outline-none focus:bg-white focus:border-red-500">
+              <option value="all" ${this.assigneeFilter === 'all' ? 'selected' : ''}>Todos los responsables</option>
+              <option value="unassigned" ${this.assigneeFilter === 'unassigned' ? 'selected' : ''}>Sin asignar</option>
+              ${teamList.map(name => `<option value="${store.escapeHtml(name)}" ${this.assigneeFilter === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
+            </select>
           </div>
-          <span class="text-neutral-500 text-[11px] hidden sm:block">Haz clic en la tarjeta o flecha para avanzar de etapa comercial</span>
+          <span class="text-neutral-500 text-[11px] hidden lg:block">Haz clic para asignar responsable o programar seguimiento</span>
         </div>
 
         <!-- VIEW MODE CONTENT -->
@@ -155,6 +170,10 @@ export const adminQuotesView = {
                   const clientName = q.client || q.contact || 'Contacto Registrado';
                   const reqText = q.description || q.solution || q.requirement || 'Sistema de detección y extinción';
                   const phoneClean = (q.phone || '0987654321').replace(/[^0-9]/g, '');
+                  const owner = q.assignedTo || 'Por asignar';
+                  const hasPendingRem = Boolean(q.followUpAt && !q.followUpDone);
+                  const isOverdueRem = hasPendingRem && Date.parse(q.followUpAt) < Date.now();
+                  const remLabel = hasPendingRem ? new Date(q.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 
                   return `
                   <div data-quote-card="${q.code}" class="p-3 rounded-xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs space-y-2.5 cursor-pointer hover:shadow-md transition-all group">
@@ -170,6 +189,17 @@ export const adminQuotesView = {
 
                     <div class="p-2 rounded-lg bg-[#f4f5f7] text-[10px] text-neutral-600 line-clamp-2">
                       ${reqText}
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span class="px-2 py-0.5 rounded-md font-semibold ${owner === 'Por asignar' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-neutral-100 text-neutral-700 border border-neutral-200'} truncate max-w-full">
+                        👤 ${store.escapeHtml(owner)}
+                      </span>
+                      ${hasPendingRem ? `
+                        <span class="px-2 py-0.5 rounded-md font-semibold ${isOverdueRem ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                          🔔 ${store.escapeHtml(remLabel)}
+                        </span>
+                      ` : ''}
                     </div>
 
                     <div class="flex items-center justify-between pt-2 border-t border-neutral-100 text-[11px]">
@@ -204,44 +234,49 @@ export const adminQuotesView = {
               <tr>
                 <th class="px-4 py-3.5">Código</th>
                 <th class="px-4 py-3.5">Fecha</th>
-                <th class="px-4 py-3.5">Empresa / Cliente</th>
-                <th class="px-4 py-3.5">Ciudad</th>
-                <th class="px-4 py-3.5">Requerimiento</th>
-                <th class="px-4 py-3.5">Valor Estimado</th>
-                <th class="px-4 py-3.5">Etapa Actual</th>
-                <th class="px-4 py-3.5 text-right">Acciones</th>
+                <th class="px-3.5 py-3">Empresa / Cliente</th>
+                <th class="px-3.5 py-3 hidden xl:table-cell">Responsable</th>
+                <th class="px-3.5 py-3">Seguimiento</th>
+                <th class="px-3.5 py-3">Valor Estimado</th>
+                <th class="px-3.5 py-3">Etapa Actual</th>
+                <th class="px-3.5 py-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-neutral-100">
-              ${quotes.map(q => `
+              ${quotes.map(q => {
+                const owner = q.assignedTo || 'Por asignar';
+                const hasRem = Boolean(q.followUpAt && !q.followUpDone);
+                const remText = hasRem ? new Date(q.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                return `
                 <tr class="hover:bg-[#f8fafc] transition-colors">
-                  <td class="px-4 py-3 font-mono font-bold text-orange-600">
+                  <td class="px-3.5 py-3 font-mono font-bold text-orange-600 whitespace-nowrap">
                     #${q.code}
                   </td>
-                  <td class="px-4 py-3 text-neutral-500">
+                  <td class="px-3.5 py-3 text-neutral-500 whitespace-nowrap">
                     ${q.date}
                   </td>
-                  <td class="px-4 py-3">
+                  <td class="px-3.5 py-3">
                     <span class="font-bold text-neutral-900 block">${q.company}</span>
-                    <span class="text-[10px] text-neutral-500">${q.client || q.contact || 'Contacto Registrado'}</span>
+                    <span class="text-[10px] text-neutral-500 block">${q.client || q.contact || 'Contacto Registrado'} · ${q.city || 'Guayaquil'}</span>
+                    <span class="text-[10px] font-semibold xl:hidden block ${owner === 'Por asignar' ? 'text-amber-700' : 'text-neutral-700'}">👤 ${store.escapeHtml(owner)}</span>
                   </td>
-                  <td class="px-4 py-3 text-neutral-700">
-                    ${q.city || 'Guayaquil'}
+                  <td class="px-3.5 py-3 hidden xl:table-cell whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${owner === 'Por asignar' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-neutral-100 text-neutral-700'}">${store.escapeHtml(owner)}</span>
                   </td>
-                  <td class="px-4 py-3 text-neutral-600 max-w-xs truncate">
-                    ${q.description || q.solution || q.requirement || 'Sistema contra incendios'}
+                  <td class="px-3.5 py-3 text-[11px] whitespace-nowrap">
+                    <span class="${hasRem ? (Date.parse(q.followUpAt) < Date.now() ? 'text-red-600 font-bold' : 'text-blue-600 font-semibold') : 'text-neutral-400'}">${hasRem ? '🔔 ' + store.escapeHtml(remText) : '—'}</span>
                   </td>
-                  <td class="px-4 py-3 font-mono font-bold text-neutral-900">
+                  <td class="px-3.5 py-3 font-mono font-bold text-neutral-900 whitespace-nowrap">
                     $${(q.estimatedValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </td>
-                  <td class="px-4 py-3">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                  <td class="px-3.5 py-3">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200 whitespace-nowrap">
                       ${q.status}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-right">
+                  <td class="px-3.5 py-3 text-right whitespace-nowrap">
                     <div class="flex items-center justify-end gap-1.5">
-                      <button data-quote-card="${q.code}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700" title="Ver detalles">
+                      <button data-quote-card="${q.code}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700" title="Asignar / Seguimiento / Detalles">
                         ${adminIcon('eye', 'w-3.5 h-3.5')}
                       </button>
                       <a href="https://wa.me/${(q.phone || '0987654321').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.client || q.contact || 'Cliente')},%20te%20saludamos%20de%20OnFire" target="_blank" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white" title="WhatsApp">
@@ -250,7 +285,8 @@ export const adminQuotesView = {
                     </div>
                   </td>
                 </tr>
-              `).join('')}
+              `;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -267,6 +303,14 @@ export const adminQuotesView = {
 
     if (btnKanban) btnKanban.addEventListener('click', () => { this.viewMode = 'kanban'; this.reload(); });
     if (btnTable) btnTable.addEventListener('click', () => { this.viewMode = 'table'; this.reload(); });
+
+    const assignSel = document.getElementById('quotes-assignee-filter');
+    if (assignSel) {
+      assignSel.addEventListener('change', (e) => {
+        this.assigneeFilter = e.target.value;
+        this.reload();
+      });
+    }
 
     // Search input
     const searchInput = document.getElementById('quotes-search-input');
@@ -347,6 +391,17 @@ export const adminQuotesView = {
             <label class="block font-semibold text-neutral-700 mb-1">Valor Estimado ($ USD)</label>
             <input type="number" step="0.01" id="nq-amount" value="2500" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
           </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Responsable Asignado</label>
+            <select id="nq-assigned" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">
+              <option value="Por asignar">Por asignar</option>
+              ${store.getTeamAssignees().map(name => `<option value="${store.escapeHtml(name)}">${store.escapeHtml(name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Recordatorio Seguimiento (Opcional)</label>
+            <input type="datetime-local" id="nq-followup-at" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
         </div>
         <div>
           <label class="block font-semibold text-neutral-700 mb-1">Requerimiento Técnico *</label>
@@ -363,7 +418,7 @@ export const adminQuotesView = {
     document.getElementById('nq-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('nq-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
 
-    document.getElementById('new-quote-admin-form')?.addEventListener('submit', (e) => {
+    document.getElementById('new-quote-admin-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const newCode = 'COT-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
       const company = document.getElementById('nq-company').value.trim();
@@ -372,9 +427,11 @@ export const adminQuotesView = {
       const phone = document.getElementById('nq-phone').value.trim();
       const city = document.getElementById('nq-city').value.trim() || 'Guayaquil';
       const amount = parseFloat(document.getElementById('nq-amount').value) || 0;
+      const assignedTo = document.getElementById('nq-assigned')?.value || 'Por asignar';
+      const followUpAt = document.getElementById('nq-followup-at')?.value || '';
       const description = document.getElementById('nq-desc').value.trim();
 
-      store.addQuote({
+      await store.addQuote({
         code: newCode,
         date: new Date().toLocaleDateString('es-EC') + ' 10:00',
         company,
@@ -387,6 +444,10 @@ export const adminQuotesView = {
         solution: description.slice(0, 80),
         description,
         estimatedValue: amount,
+        assignedTo,
+        followUpAt,
+        followUpNote: followUpAt ? 'Primer seguimiento programado' : '',
+        followUpDone: false,
         status: 'Nueva Solicitud',
         stage: 'nueva',
         notes: [{ author: 'Admin', text: 'Registrado manualmente en el panel', date: new Date().toLocaleDateString('es-EC') }]
@@ -460,14 +521,50 @@ export const adminQuotesView = {
         </div>
       </div>
 
-      <!-- Stage Selector -->
-      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
-        <span class="font-bold text-neutral-900">Etapa comercial:</span>
-        <select id="modal-stage-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-medium">
-          ${this.stages.map(st => `
-            <option value="${st.id}" ${q.stage === st.id ? 'selected' : ''}>${st.label}</option>
-          `).join('')}
-        </select>
+      <!-- Stage, Assigned Responsible & Value -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Etapa comercial</label>
+          <select id="modal-stage-select" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-medium">
+            ${this.stages.map(st => `
+              <option value="${st.id}" ${q.stage === st.id ? 'selected' : ''}>${st.label}</option>
+            `).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Responsable asignado</label>
+          <select id="modal-assigned-select" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-medium">
+            <option value="Por asignar" ${(!q.assignedTo || q.assignedTo === 'Por asignar') ? 'selected' : ''}>Por asignar</option>
+            ${[...new Set([...store.getTeamAssignees(), ...(q.assignedTo && q.assignedTo !== 'Por asignar' ? [q.assignedTo] : [])])].map(name => `
+              <option value="${store.escapeHtml(name)}" ${q.assignedTo === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>
+            `).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Valor Estimado ($)</label>
+          <input type="number" step="0.01" id="modal-estimated-input" value="${Number(q.estimatedValue || 0)}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-mono font-semibold" />
+        </div>
+      </div>
+
+      <!-- Follow-up Reminder -->
+      <div class="p-3.5 rounded-xl bg-blue-50/40 border border-blue-200/80 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-neutral-900">🔔 Programar Recordatorio de Seguimiento</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer">
+            <input type="checkbox" id="modal-followup-done" ${q.followUpDone ? 'checked' : ''} class="rounded border-neutral-300 text-emerald-600 focus:ring-0" />
+            <span>Seguimiento completado</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-neutral-600 mb-1">Fecha y hora de contacto</label>
+            <input type="datetime-local" id="modal-followup-at" value="${store.escapeHtml(q.followUpAt || '')}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-neutral-600 mb-1">Motivo / Acción</label>
+            <input type="text" id="modal-followup-note" value="${store.escapeHtml(q.followUpNote || '')}" placeholder="Ej. Llamar para confirmar planos / propuesta" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs" />
+          </div>
+        </div>
       </div>
 
       <!-- Notes Timeline -->
@@ -513,21 +610,44 @@ export const adminQuotesView = {
       closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
     }
 
-    // Save stage change
+    // Save stage, assignee & reminder
     const stageSelect = document.getElementById('modal-stage-select');
+    const assignedSelect = document.getElementById('modal-assigned-select');
+    const estInput = document.getElementById('modal-estimated-input');
+    const followAtInput = document.getElementById('modal-followup-at');
+    const followNoteInput = document.getElementById('modal-followup-note');
+    const followDoneChk = document.getElementById('modal-followup-done');
     const saveBtn = document.getElementById('modal-save-quote-btn');
     if (saveBtn && stageSelect) {
-      saveBtn.addEventListener('click', () => {
+      saveBtn.addEventListener('click', async () => {
         const newStageId = stageSelect.value;
         const stageObj = this.stages.find(s => s.id === newStageId);
-        store.updateQuoteStatus(q.code, stageObj ? stageObj.label : newStageId, newStageId);
-        backdrop.classList.add('hidden');
-        toast.show({
-          title: "Cotización actualizada",
-          message: `La cotización #${q.code} fue actualizada a '${stageObj ? stageObj.label : newStageId}'.`,
-          type: "success"
-        });
-        this.reload();
+        const assignedTo = assignedSelect ? assignedSelect.value : (q.assignedTo || 'Por asignar');
+        const estimatedValue = estInput ? Math.max(0, parseFloat(estInput.value) || 0) : (q.estimatedValue || 0);
+        const followUpAt = followAtInput ? followAtInput.value : '';
+        const followUpNote = followNoteInput ? followNoteInput.value.trim() : '';
+        const followUpDone = followDoneChk ? followDoneChk.checked : false;
+
+        try {
+          await store.updateQuote(q.code, {
+            status: stageObj ? stageObj.label : newStageId,
+            stage: newStageId,
+            assignedTo,
+            estimatedValue,
+            followUpAt,
+            followUpNote,
+            followUpDone
+          });
+          backdrop.classList.add('hidden');
+          toast.show({
+            title: "Cotización actualizada",
+            message: `#${q.code} guardada (${assignedTo}${followUpAt ? ' · seguimiento programado' : ''}).`,
+            type: "success"
+          });
+          this.reload();
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message || "No se pudieron guardar los cambios.", type: "error" });
+        }
       });
     }
 

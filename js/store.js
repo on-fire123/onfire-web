@@ -761,32 +761,86 @@ class OnFireStore {
     return { success: true, quote };
   }
 
-  updateQuoteStatus(code, newStatus, newStage = null) {
+  updateQuote(code, patch = {}) {
     if (this.isBackendMode) {
       const quotes = [...(this.memoryState.quotes || [])];
       const idx = quotes.findIndex(q => q.code === code);
       if (idx > -1) {
-        quotes[idx].status = newStatus;
-        if (newStage) quotes[idx].stage = newStage;
+        quotes[idx] = { ...quotes[idx], ...patch };
         this.memoryState.quotes = quotes;
         this.notify(KEYS.QUOTES, quotes);
       }
-      apiClient.patch('quotes.php', { code, status: newStatus, stage: newStage })
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error actualizando cotización:', err));
-      return true;
+      return apiClient.patch('quotes.php', { code, ...patch })
+        .then(res => {
+          this.hydrateFromBackend();
+          return res;
+        })
+        .catch(err => {
+          console.error('Error actualizando cotización:', err);
+          throw err;
+        });
     }
 
     const quotes = this.getQuotes();
     const idx = quotes.findIndex(q => q.code === code);
     if (idx > -1) {
-      quotes[idx].status = newStatus;
-      if (newStage) quotes[idx].stage = newStage;
+      quotes[idx] = { ...quotes[idx], ...patch };
       this.save(KEYS.QUOTES, quotes);
-      this.logActivity(`Actualizó cotización #${code} a '${newStatus}'`);
-      return true;
+      const statusLabel = patch.status || quotes[idx].status;
+      this.logActivity(`Actualizó cotización #${code} (${statusLabel}${patch.assignedTo ? ' · ' + patch.assignedTo : ''})`);
+      return Promise.resolve({ success: true });
     }
-    return false;
+    return Promise.resolve({ success: false });
+  }
+
+  updateQuoteStatus(code, newStatus, newStage = null) {
+    const patch = { status: newStatus };
+    if (newStage) patch.stage = newStage;
+    return this.updateQuote(code, patch);
+  }
+
+  getTeamAssignees() {
+    const adminUsers = (this.getUsers() || [])
+      .filter(u => u.role === 'ADMIN' && u.status !== 'Inactivo')
+      .map(u => String(u.name || '').trim())
+      .filter(Boolean);
+    const defaults = ['Carlos Méndez', 'Ing. Paúl Chávez', 'Asesor Comercial Guayaquil'];
+    return [...new Set([...adminUsers, ...defaults])];
+  }
+
+  getUpcomingFollowUps() {
+    const nowMs = Date.now();
+    const items = [];
+    const pushItem = (kind, refId, title, contact, assignedTo, followUpAt, followUpNote, followUpDone, href) => {
+      if (!followUpAt || followUpDone) return;
+      const ts = Date.parse(followUpAt);
+      if (Number.isNaN(ts)) return;
+      items.push({
+        kind,
+        refId,
+        title,
+        contact,
+        assignedTo: assignedTo || 'Por asignar',
+        followUpAt,
+        followUpNote: followUpNote || '',
+        ts,
+        isOverdue: ts < nowMs,
+        href
+      });
+    };
+
+    (this.getQuotes() || []).forEach(q => {
+      pushItem('Cotización', q.code, q.company || q.code, q.client || q.contact, q.assignedTo, q.followUpAt, q.followUpNote, q.followUpDone, '#/admin/cotizaciones');
+    });
+    (this.getLeads() || []).forEach(l => {
+      pushItem('Lead', l.id, l.name, l.company || l.email, l.assignedTo, l.followUpAt, l.followUpNote, l.followUpDone, '#/admin/leads');
+    });
+    (this.getMessages() || []).forEach(m => {
+      pushItem('Mensaje', m.id, m.from, m.company || m.email, m.assignedTo, m.followUpAt, m.followUpNote, m.followUpDone, '#/admin/mensajes');
+    });
+
+    items.sort((a, b) => a.ts - b.ts);
+    return items;
   }
 
   addQuoteNote(code, noteText, author = "Admin") {

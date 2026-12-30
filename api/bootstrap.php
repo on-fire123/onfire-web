@@ -486,6 +486,8 @@ if ($user) {
                 $response['myTrainings'][] = $formatted;
             }
         }
+        onfireEnsureCrmTrackingColumns($pdo);
+
         $ordRows = $pdo->query('SELECT * FROM orders ORDER BY id DESC')->fetchAll();
         $response['orders'] = array_map('formatOrderRow', $ordRows);
 
@@ -572,6 +574,11 @@ if ($user) {
 
         $lmStmt = $pdo->query('SELECT * FROM leads_messages ORDER BY created_at DESC');
         foreach ($lmStmt->fetchAll() as $row) {
+            $assignedTo = trim((string)($row['assigned_to'] ?? '')) ?: 'Por asignar';
+            $followUpAt = onfireFormatDatetimeLocal($row['follow_up_at'] ?? null);
+            $followUpNote = (string)($row['follow_up_note'] ?? '');
+            $followUpDone = (bool)($row['follow_up_done'] ?? 0);
+
             if ($row['kind'] === 'lead') {
                 $response['leads'][] = [
                     'id' => $row['id'],
@@ -582,7 +589,11 @@ if ($user) {
                     'phone' => $row['phone'],
                     'topic' => $row['topic'] ?: $row['message'],
                     'source' => $row['source'],
-                    'status' => $row['status']
+                    'status' => $row['status'],
+                    'assignedTo' => $assignedTo,
+                    'followUpAt' => $followUpAt,
+                    'followUpNote' => $followUpNote,
+                    'followUpDone' => $followUpDone
                 ];
             } else {
                 $response['messages'][] = [
@@ -597,7 +608,11 @@ if ($user) {
                     'source' => $row['source'],
                     'status' => $row['status'] ?: ((int)$row['unread'] ? 'Nuevo' : 'Leído'),
                     'date' => date('d/m/Y H:i', strtotime($row['created_at'])),
-                    'unread' => (bool)$row['unread']
+                    'unread' => (bool)$row['unread'],
+                    'assignedTo' => $assignedTo,
+                    'followUpAt' => $followUpAt,
+                    'followUpNote' => $followUpNote,
+                    'followUpDone' => $followUpDone
                 ];
             }
         }

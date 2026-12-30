@@ -82,8 +82,17 @@ export const adminLayout = {
     const newLeadsCount = store.getLeads().filter(l => (l.status || 'Nuevo') === 'Nuevo').length;
     const pendingQuotesCount = store.getQuotes().filter(q => (q.stage || 'nueva') === 'nueva').length;
     const lowStockCount = store.getProducts().filter(p => (p.stock !== undefined ? p.stock : 20) <= 5).length;
+    const followUpsList = store.getUpcomingFollowUps();
+    const overdueFollowUps = followUpsList.filter(f => f.isOverdue).length;
 
     const alertItems = [
+      followUpsList.length > 0 ? {
+        label: overdueFollowUps > 0
+          ? `${overdueFollowUps} seguimiento(s) vencido(s) · ${followUpsList.length} total`
+          : `${followUpsList.length} recordatorio(s) de seguimiento programado(s)`,
+        href: followUpsList[0].href,
+        tone: overdueFollowUps > 0 ? 'text-red-600' : 'text-blue-600'
+      } : null,
       unreadMsgsCount > 0 ? { label: `${unreadMsgsCount} mensaje(s) sin leer`, href: '#/admin/mensajes', tone: 'text-red-600' } : null,
       newLeadsCount > 0 ? { label: `${newLeadsCount} lead(s) nuevo(s) por contactar`, href: '#/admin/leads', tone: 'text-amber-600' } : null,
       pendingQuotesCount > 0 ? { label: `${pendingQuotesCount} cotización(es) nuevas en Kanban`, href: '#/admin/cotizaciones', tone: 'text-blue-600' } : null,

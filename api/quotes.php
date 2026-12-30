@@ -10,6 +10,7 @@ require_once __DIR__ . '/_hubspot.php';
 require_once __DIR__ . '/_whatsapp.php';
 
 $pdo = getPDO();
+onfireEnsureCrmTrackingColumns($pdo);
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET') {
@@ -53,10 +54,23 @@ if ($method === 'POST') {
         jsonResponse(['success' => false, 'error' => 'Describe brevemente tu requerimiento (mínimo 8 caracteres).', 'message' => 'Describe brevemente tu requerimiento (mínimo 8 caracteres).'], 400);
     }
 
+    $sessionUser = currentUser();
+    $isAdminActor = $sessionUser && (($sessionUser['role'] ?? '') === 'ADMIN');
+
     $status = 'Nueva Solicitud';
     $stage = 'nueva';
-    $assignedTo = 'Por asignar';
-    $estimatedValue = 0.00;
+    $assignedTo = ($isAdminActor && !empty($data['assignedTo']))
+        ? (trim((string)strip_tags((string)$data['assignedTo'])) ?: 'Por asignar')
+        : 'Por asignar';
+    $estimatedValue = ($isAdminActor && isset($data['estimatedValue']))
+        ? max(0.0, (float)$data['estimatedValue'])
+        : 0.00;
+    $followUpAt = ($isAdminActor && !empty($data['followUpAt']))
+        ? onfireNormalizeFollowUpAt($data['followUpAt'])
+        : null;
+    $followUpNote = ($isAdminActor && !empty($data['followUpNote']))
+        ? mb_substr(trim((string)strip_tags((string)$data['followUpNote'])), 0, 240)
+        : null;
     $quoteDate = date('d/m/Y H:i');
     $preferWa = isset($data['preferWhatsapp']) ? ((bool)$data['preferWhatsapp'] ? 1 : 0) : 1;
     $attachmentName = !empty($data['attachmentName']) ? mb_substr(basename((string)$data['attachmentName']), 0, 180) : null;
@@ -64,17 +78,17 @@ if ($method === 'POST') {
         ? trim((string)$data['attachmentUrl'])
         : null;
     $hasAttachment = $attachmentUrl !== null ? 1 : 0;
-    $notes = [['author' => 'Web Inbound', 'text' => 'Registrado a través del formulario de cotización.', 'date' => date('d/m/Y')]];
+    $notes = [['author' => $isAdminActor ? $sessionUser['name'] : 'Web Inbound', 'text' => $isAdminActor ? 'Cotización registrada manualmente desde Admin.' : 'Registrado a través del formulario de cotización.', 'date' => date('d/m/Y')]];
 
     onfireRecordRateLimitHit('quotes_ip:' . onfireClientIp(), 900);
 
     $stmt = $pdo->prepare(
-        'INSERT INTO quotes (code, client_name, company, email, phone, city, request_type, solution, description, status, stage, assigned_to, estimated_value, quote_date, prefer_whatsapp, has_attachment, attachment_name, attachment_url, notes_json)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO quotes (code, client_name, company, email, phone, city, request_type, solution, description, status, stage, assigned_to, estimated_value, follow_up_at, follow_up_note, quote_date, prefer_whatsapp, has_attachment, attachment_name, attachment_url, notes_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $stmt->execute([
         $code, $clientName, $company, $email, $phone, $city, $requestType, $solution,
-        $description, $status, $stage, $assignedTo, $estimatedValue, $quoteDate,
+        $description, $status, $stage, $assignedTo, $estimatedValue, $followUpAt, $followUpNote, $quoteDate,
         $preferWa, $hasAttachment, $attachmentName, $attachmentUrl,
         json_encode($notes, JSON_UNESCAPED_UNICODE)
     ]);
@@ -157,19 +171,67 @@ if ($method === 'PATCH' || $method === 'PUT') {
 
     $newStatus = trim((string)($data['status'] ?? $row['status']));
     $newStage = trim((string)($data['stage'] ?? $row['stage']));
-    $upd = $pdo->prepare('UPDATE quotes SET status = ?, stage = ? WHERE code = ?');
-    $upd->execute([$newStatus, $newStage, $code]);
+    $newAssigned = array_key_exists('assignedTo', $data)
+        ? (trim((string)strip_tags((string)$data['assignedTo'])) ?: 'Por asignar')
+        : (string)$row['assigned_to'];
+    $newEstimated = array_key_exists('estimatedValue', $data)
+        ? max(0.0, (float)$data['estimatedValue'])
+        : (float)$row['estimated_value'];
+    $newFollowAt = array_key_exists('followUpAt', $data)
+        ? onfireNormalizeFollowUpAt($data['followUpAt'])
+        : ($row['follow_up_at'] ?? null);
+    $newFollowNote = array_key_exists('followUpNote', $data)
+        ? mb_substr(trim((string)strip_tags((string)$data['followUpNote'])), 0, 240)
+        : (string)($row['follow_up_note'] ?? '');
+    $newFollowDone = array_key_exists('followUpDone', $data)
+        ? ((bool)$data['followUpDone'] ? 1 : 0)
+        : (int)($row['follow_up_done'] ?? 0);
 
-    hubspotSafeRun(static function () use ($pdo, $code): void {
+    $upd = $pdo->prepare(
+        'UPDATE quotes SET status = ?, stage = ?, assigned_to = ?, estimated_value = ?, follow_up_at = ?, follow_up_note = ?, follow_up_done = ? WHERE code = ?'
+    );
+    $upd->execute([
+        $newStatus,
+        $newStage,
+        $newAssigned,
+        $newEstimated,
+        $newFollowAt,
+        $newFollowNote !== '' ? $newFollowNote : null,
+        $newFollowDone,
+        $code
+    ]);
+
+    hubspotSafeRun(static function () use ($pdo, $code, $data, $newAssigned, $newFollowAt, $newFollowNote): void {
         $qStmt = $pdo->prepare('SELECT * FROM quotes WHERE code = ? LIMIT 1');
         $qStmt->execute([$code]);
         $updated = $qStmt->fetch();
         if ($updated) {
-            hubspotSyncQuote(formatQuoteRow($updated));
+            $formatted = formatQuoteRow($updated);
+            hubspotSyncQuote($formatted);
+            if (array_key_exists('assignedTo', $data) || array_key_exists('followUpAt', $data)) {
+                $cid = hubspotFindContactIdByEmail($formatted['email'] ?? '');
+                $extraLines = [];
+                if (array_key_exists('assignedTo', $data)) {
+                    $extraLines[] = "Responsable asignado: {$newAssigned}";
+                }
+                if (!empty($newFollowAt)) {
+                    $extraLines[] = "Recordatorio programado: " . date('d/m/Y H:i', strtotime($newFollowAt)) . ($newFollowNote ? " ({$newFollowNote})" : '');
+                }
+                if ($cid && $extraLines) {
+                    hubspotCreateNote("📅 Seguimiento en Cotización #{$code}\n" . implode("\n", $extraLines), $cid);
+                }
+            }
         }
     });
 
-    logActivity($pdo, "Actualizó cotización #$code a '$newStatus'", $admin['name']);
+    $logParts = ["Actualizó cotización #$code a '$newStatus'"];
+    if (array_key_exists('assignedTo', $data)) {
+        $logParts[] = "responsable: $newAssigned";
+    }
+    if (!empty($data['followUpAt'])) {
+        $logParts[] = "recordatorio: " . $data['followUpAt'];
+    }
+    logActivity($pdo, implode(' · ', $logParts), $admin['name']);
     jsonResponse(['success' => true]);
 }
 

@@ -2374,31 +2374,80 @@ class OnFireStore {
     this.logActivity(`Nueva solicitud de cotización recibida: #${quote.code} (${quote.company})`);
     return { success: true, quote };
   }
-  updateQuoteStatus(code, newStatus, newStage = null) {
+  updateQuote(code, patch = {}) {
     if (this.isBackendMode) {
       const quotes = [...(this.memoryState.quotes || [])];
       const idx = quotes.findIndex(q => q.code === code);
       if (idx > -1) {
-        quotes[idx].status = newStatus;
-        if (newStage) quotes[idx].stage = newStage;
+        quotes[idx] = { ...quotes[idx], ...patch };
         this.memoryState.quotes = quotes;
         this.notify(KEYS.QUOTES, quotes);
       }
-      apiClient.patch('quotes.php', { code, status: newStatus, stage: newStage })
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error actualizando cotización:', err));
-      return true;
+      return apiClient.patch('quotes.php', { code, ...patch })
+        .then(res => {
+          this.hydrateFromBackend();
+          return res;
+        })
+        .catch(err => {
+          console.error('Error actualizando cotización:', err);
+          throw err;
+        });
     }
     const quotes = this.getQuotes();
     const idx = quotes.findIndex(q => q.code === code);
     if (idx > -1) {
-      quotes[idx].status = newStatus;
-      if (newStage) quotes[idx].stage = newStage;
+      quotes[idx] = { ...quotes[idx], ...patch };
       this.save(KEYS.QUOTES, quotes);
-      this.logActivity(`Actualizó cotización #${code} a '${newStatus}'`);
-      return true;
+      const statusLabel = patch.status || quotes[idx].status;
+      this.logActivity(`Actualizó cotización #${code} (${statusLabel}${patch.assignedTo ? ' · ' + patch.assignedTo : ''})`);
+      return Promise.resolve({ success: true });
     }
-    return false;
+    return Promise.resolve({ success: false });
+  }
+  updateQuoteStatus(code, newStatus, newStage = null) {
+    const patch = { status: newStatus };
+    if (newStage) patch.stage = newStage;
+    return this.updateQuote(code, patch);
+  }
+  getTeamAssignees() {
+    const adminUsers = (this.getUsers() || [])
+      .filter(u => u.role === 'ADMIN' && u.status !== 'Inactivo')
+      .map(u => String(u.name || '').trim())
+      .filter(Boolean);
+    const defaults = ['Carlos Méndez', 'Ing. Paúl Chávez', 'Asesor Comercial Guayaquil'];
+    return [...new Set([...adminUsers, ...defaults])];
+  }
+  getUpcomingFollowUps() {
+    const nowMs = Date.now();
+    const items = [];
+    const pushItem = (kind, refId, title, contact, assignedTo, followUpAt, followUpNote, followUpDone, href) => {
+      if (!followUpAt || followUpDone) return;
+      const ts = Date.parse(followUpAt);
+      if (Number.isNaN(ts)) return;
+      items.push({
+        kind,
+        refId,
+        title,
+        contact,
+        assignedTo: assignedTo || 'Por asignar',
+        followUpAt,
+        followUpNote: followUpNote || '',
+        ts,
+        isOverdue: ts < nowMs,
+        href
+      });
+    };
+    (this.getQuotes() || []).forEach(q => {
+      pushItem('Cotización', q.code, q.company || q.code, q.client || q.contact, q.assignedTo, q.followUpAt, q.followUpNote, q.followUpDone, '#/admin/cotizaciones');
+    });
+    (this.getLeads() || []).forEach(l => {
+      pushItem('Lead', l.id, l.name, l.company || l.email, l.assignedTo, l.followUpAt, l.followUpNote, l.followUpDone, '#/admin/leads');
+    });
+    (this.getMessages() || []).forEach(m => {
+      pushItem('Mensaje', m.id, m.from, m.company || m.email, m.assignedTo, m.followUpAt, m.followUpNote, m.followUpDone, '#/admin/mensajes');
+    });
+    items.sort((a, b) => a.ts - b.ts);
+    return items;
   }
   addQuoteNote(code, noteText, author = "Admin") {
     if (this.isBackendMode) {
@@ -5438,11 +5487,6 @@ const modals = {
     });
   }
 };
-// ==================== js/components/header.js ====================
-/**
- * ONFIRE - HEADER CORPORATIVO STICKY
- * Navegación completa, buscador, contador reactivo de carrito, CTA cotización y menú responsive
- */
 class HeaderComponent {
   constructor() {
     this.container = null;
@@ -5578,7 +5622,6 @@ class HeaderComponent {
     `;
   }
   mount() {
-    // Scroll listener for sticky header reduction
     window.addEventListener('scroll', () => {
       const scrolled = window.scrollY > 20;
       if (scrolled !== this.isScrolled) {
@@ -5595,7 +5638,6 @@ class HeaderComponent {
         }
       }
     });
-    // Cart Store Subscription for dynamic counter update
     cartStore.subscribe((state) => {
       const badge = document.getElementById('header-cart-count');
       if (badge) {
@@ -5603,7 +5645,6 @@ class HeaderComponent {
         if (state.count > 0) {
           badge.classList.remove('scale-0');
           badge.classList.add('scale-100');
-          // Add quick bounce
           badge.classList.add('animate-bounce');
           setTimeout(() => badge.classList.remove('animate-bounce'), 800);
         } else {
@@ -5615,17 +5656,14 @@ class HeaderComponent {
     this.bindEvents();
   }
   bindEvents() {
-    // Search button
     const searchBtn = document.getElementById('header-search-btn');
     if (searchBtn) {
       searchBtn.addEventListener('click', () => modals.openSearchModal());
     }
-    // Cart button
     const cartBtn = document.getElementById('header-cart-btn');
     if (cartBtn) {
       cartBtn.addEventListener('click', () => modals.openCartDrawer());
     }
-    // Mobile Hamburger
     const toggle = document.getElementById('mobile-menu-toggle');
     const drawer = document.getElementById('mobile-drawer');
     if (toggle && drawer) {
@@ -5647,11 +5685,6 @@ class HeaderComponent {
   }
 }
 const headerComponent = new HeaderComponent();
-// ==================== js/components/footer.js ====================
-/**
- * ONFIRE - FOOTER CORPORATIVO
- * Estructura completa, canales oficiales en Guayaquil, enlaces a soluciones y políticas
- */
 const LEGAL_TOPICS = {
   privacidad: {
     title: 'Políticas de Privacidad',
@@ -5881,7 +5914,16 @@ const adminLayout = {
     const newLeadsCount = store.getLeads().filter(l => (l.status || 'Nuevo') === 'Nuevo').length;
     const pendingQuotesCount = store.getQuotes().filter(q => (q.stage || 'nueva') === 'nueva').length;
     const lowStockCount = store.getProducts().filter(p => (p.stock !== undefined ? p.stock : 20) <= 5).length;
+    const followUpsList = store.getUpcomingFollowUps();
+    const overdueFollowUps = followUpsList.filter(f => f.isOverdue).length;
     const alertItems = [
+      followUpsList.length > 0 ? {
+        label: overdueFollowUps > 0
+          ? `${overdueFollowUps} seguimiento(s) vencido(s) · ${followUpsList.length} total`
+          : `${followUpsList.length} recordatorio(s) de seguimiento programado(s)`,
+        href: followUpsList[0].href,
+        tone: overdueFollowUps > 0 ? 'text-red-600' : 'text-blue-600'
+      } : null,
       unreadMsgsCount > 0 ? { label: `${unreadMsgsCount} mensaje(s) sin leer`, href: '#/admin/mensajes', tone: 'text-red-600' } : null,
       newLeadsCount > 0 ? { label: `${newLeadsCount} lead(s) nuevo(s) por contactar`, href: '#/admin/leads', tone: 'text-amber-600' } : null,
       pendingQuotesCount > 0 ? { label: `${pendingQuotesCount} cotización(es) nuevas en Kanban`, href: '#/admin/cotizaciones', tone: 'text-blue-600' } : null,
@@ -6870,9 +6912,6 @@ const homeView = {
       </section>
     `;
   },
-  // ==========================================
-  // 10. ARTÍCULOS TÉCNICOS (Soft Slate Surface)
-  // ==========================================
   renderArticles(config, articles) {
     return `
       <section class="bg-[#eef1f6] text-neutral-900 py-14 sm:py-20 border-y border-neutral-200/60">
@@ -6907,9 +6946,6 @@ const homeView = {
       </section>
     `;
   },
-  // ==========================================
-  // 11. FAQ (Minimalist Hairline Accordion)
-  // ==========================================
   renderFaq(config) {
     return `
       <section class="bg-white text-neutral-900 py-14 sm:py-20 border-t border-neutral-100">
@@ -6935,9 +6971,6 @@ const homeView = {
       </section>
     `;
   },
-  // ==========================================
-  // 12. CTA FINAL (Clean Obsidian Transition)
-  // ==========================================
   renderFinalCta(config) {
     return `
       <section class="bg-[#07090e] text-white py-20 sm:py-28 relative overflow-hidden">
@@ -6982,7 +7015,6 @@ const homeView = {
   },
   mount() {
     this.bindProductAddEvents();
-    // Product Carousel Prev / Next controls
     const prevBtn = document.getElementById('home-prod-prev');
     const nextBtn = document.getElementById('home-prod-next');
     const grid = document.getElementById('home-products-grid');
@@ -6999,7 +7031,6 @@ const homeView = {
         this.bindProductAddEvents();
       });
     }
-    // Hero quick search form
     const heroSearchForm = document.getElementById('hero-quick-search-form');
     const heroSearchInput = document.getElementById('hero-quick-search-input');
     if (heroSearchForm && heroSearchInput) {
@@ -7008,30 +7039,25 @@ const homeView = {
         modals.openSearchModal(heroSearchInput.value.trim());
       });
     }
-    // Intent strip scroll to calculator
     const intentCalcBtn = document.getElementById('hero-intent-calc-btn');
     if (intentCalcBtn) {
       intentCalcBtn.addEventListener('click', () => {
         document.getElementById('home-protection-calculator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
-    // Interactive Protection Calculator state & wiring
     this.mountCalculator();
-    // Hero advisor button triggers WhatsApp widget
     const advisorBtn = document.getElementById('hero-advisor-btn');
     if (advisorBtn) {
       advisorBtn.addEventListener('click', () => {
         whatsappWidget.openWithTopic('Necesito asesoría técnica', 'Hola, me comunico desde la sección principal de OnFire.');
       });
     }
-    // CTA WhatsApp button
     const ctaWaBtn = document.getElementById('cta-whatsapp-btn');
     if (ctaWaBtn) {
       ctaWaBtn.addEventListener('click', () => {
         whatsappWidget.openWithTopic('Solicitar cotización', 'Hola, tengo un requerimiento para cotizar un proyecto.');
       });
     }
-    // Training modal triggers
     document.querySelectorAll('.open-training-modal-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -7039,7 +7065,6 @@ const homeView = {
         if (training) modals.openTrainingModal(training);
       });
     });
-    // Clean Technical Article Modal (reads live edited/created CMS articles first)
     document.querySelectorAll('.open-article-modal-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
@@ -7047,7 +7072,6 @@ const homeView = {
         if (art) this.openArticleReaderModal(art);
       });
     });
-    // FAQ Accordion logic
     const faqContainer = document.getElementById('home-faq-accordion');
     if (faqContainer) {
       const items = faqContainer.querySelectorAll('.faq-item');
@@ -7873,7 +7897,6 @@ const productsView = {
     if (clearSearchBtn) {
       clearSearchBtn.addEventListener('click', () => syncSearch(''));
     }
-    // Sidebar Category buttons
     document.querySelectorAll('.cat-sidebar-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         this.state.category = btn.getAttribute('data-cat');
@@ -7882,7 +7905,6 @@ const productsView = {
         this.renderGrid();
       });
     });
-    // Mobile Category select
     const mobCatSel = document.getElementById('mobile-cat-select');
     if (mobCatSel) {
       mobCatSel.addEventListener('change', () => {
@@ -7890,7 +7912,6 @@ const productsView = {
         this.renderGrid();
       });
     }
-    // Brand selects (Desktop & Mobile)
     const brandSel = document.getElementById('catalog-brand-select');
     const mobBrandSel = document.getElementById('mobile-brand-select');
     const syncBrand = (val) => {
@@ -7901,7 +7922,6 @@ const productsView = {
     };
     if (brandSel) brandSel.addEventListener('change', () => syncBrand(brandSel.value));
     if (mobBrandSel) mobBrandSel.addEventListener('change', () => syncBrand(mobBrandSel.value));
-    // Sort selects (Desktop & Mobile)
     const sortSel = document.getElementById('catalog-sort-select');
     const mobSortSel = document.getElementById('mobile-catalog-sort');
     const syncSort = (val) => {
@@ -7912,14 +7932,12 @@ const productsView = {
     };
     if (sortSel) sortSel.addEventListener('change', () => syncSort(sortSel.value));
     if (mobSortSel) mobSortSel.addEventListener('change', () => syncSort(mobSortSel.value));
-    // Modalidad buttons (Desktop & Mobile)
     document.querySelectorAll('.type-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         this.state.type = btn.getAttribute('data-type');
         this.renderGrid();
       });
     });
-    // Mobile drawer toggle
     const mobToggle = document.getElementById('mobile-filters-toggle');
     const mobDrawer = document.getElementById('mobile-filters-drawer');
     if (mobToggle && mobDrawer) {
@@ -7928,11 +7946,9 @@ const productsView = {
         mobDrawer.classList.toggle('hidden', !this.mobileFiltersOpen);
       });
     }
-    // Reset all buttons
     document.querySelectorAll('.catalog-clear-all').forEach(btn => {
       btn.addEventListener('click', () => this.resetAllFilters());
     });
-    // Reference Kits 1-click Add to Cart
     document.querySelectorAll('.add-kit-cart-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const kitId = btn.getAttribute('data-kit-id');
@@ -7958,15 +7974,9 @@ const productsView = {
     });
   }
 };
-// ==================== js/views/productDetailView.js ====================
-/**
- * ONFIRE - FICHA DE PRODUCTO PREMIUM (/producto/:id)
- * Lectura guiada sin traslapes, botones lado a lado en rounded-xl,
- * señales B2B reales (SRI, entrega, garantía) y pestañas técnicas ordenadas.
- */
 const productDetailView = {
   currentQty: 1,
-  activeDetailTab: 'specs', // 'specs', 'features', 'desc'
+  activeDetailTab: 'specs',
   render(params = {}) {
     const productId = params.id;
     const product = store.getProductById(productId) || ONFIRE_DATA.products.find(p => p.id === productId || p.slug === productId) || store.getProducts()[0];
@@ -7980,7 +7990,6 @@ const productDetailView = {
     const specifications = product.specifications || [];
     const isAvailable = product.stock > 0 || product.inStock === true || product.availability === 'Disponible';
     const stockLabel = product.availability || (isAvailable ? 'Disponible' : 'Bajo pedido');
-    // Default active tab cleanly to whichever section exists first
     if (specifications.length > 0) {
       this.activeDetailTab = 'specs';
     } else if (features.length > 0) {
@@ -8298,7 +8307,6 @@ const productDetailView = {
         if (mainImg) mainImg.src = newSrc;
       });
     });
-    // Progressive Technical Tabs
     const tabBtns = document.querySelectorAll('.pdp-tab-btn');
     const tabPanels = document.querySelectorAll('[data-pdp-panel]');
     tabBtns.forEach(btn => {
@@ -8400,11 +8408,6 @@ const productDetailView = {
     }
   }
 };
-// ==================== js/views/solutionsView.js ====================
-/**
- * ONFIRE - VISTA DE SOLUCIONES TÉCNICAS (/soluciones)
- * Enfoque de ingeniería y consultoría con contraste Obsidian / Blanco / Slate
- */
 const solutionsView = {
   render() {
     const solutions = ONFIRE_DATA.solutions;
@@ -8544,11 +8547,6 @@ const solutionsView = {
     });
   }
 };
-// ==================== js/views/quoteView.js ====================
-/**
- * ONFIRE - VISTA DE SOLICITUD DE COTIZACIÓN (/cotizacion)
- * Diseño pulcro Obsidian / Blanco / Slate conectado al Pipeline Kanban
- */
 const quoteView = {
   render(params = {}) {
     let preselectedType = 'Proyecto';
@@ -8972,11 +8970,6 @@ const quoteView = {
     }
   }
 };
-// ==================== js/views/servicesView.js ====================
-/**
- * ONFIRE - VISTA DE SERVICIOS (/servicios)
- * Pilares de servicio con arquitectura limpia Obsidian / Blanco / Slate
- */
 const servicesView = {
   render() {
     const services = ONFIRE_DATA.services;
@@ -12263,6 +12256,7 @@ const adminDashboardView = {
     const leads = store.getLeads();
     const messages = store.getMessages();
     const activity = store.getActivity().slice(0, 5);
+    const followUps = store.getUpcomingFollowUps();
     const totalSales = orders
       .filter(o => o.status !== 'Cancelado')
       .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
@@ -12541,6 +12535,44 @@ const adminDashboardView = {
             </div>
           </div>
         </div>
+        <!-- AGENDA DE SEGUIMIENTOS & RECORDATORIOS -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+            <div>
+              <h3 class="text-sm font-bold text-neutral-900">Agenda de Seguimientos y Recordatorios</h3>
+              <p class="text-[11px] text-neutral-500">Próximos contactos programados y responsables asignados en Cotizaciones, Leads y Mensajes.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${followUps.some(f => f.isOverdue) ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+              ${followUps.length} pendiente(s)
+            </span>
+          </div>
+          ${followUps.length > 0 ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              ${followUps.slice(0, 6).map(f => `
+                <div class="p-3.5 rounded-xl bg-[#f8fafc] border ${f.isOverdue ? 'border-red-200' : 'border-neutral-200/80'} flex flex-col justify-between gap-2.5 text-xs">
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-white border border-neutral-200 text-neutral-700">${store.escapeHtml(f.kind)} · ${store.escapeHtml(f.refId)}</span>
+                      <span class="text-[10px] font-bold ${f.isOverdue ? 'text-red-600' : 'text-blue-600'}">${f.isOverdue ? 'Vencido · ' : '🔔 '}${store.escapeHtml(new Date(f.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span>
+                    </div>
+                    <a href="${f.href}" class="font-bold text-neutral-900 hover:text-red-600 block truncate">${store.escapeHtml(f.title)}</a>
+                    <span class="text-[11px] text-neutral-500 block truncate">${store.escapeHtml(f.contact || '')}${f.followUpNote ? ' — ' + store.escapeHtml(f.followUpNote) : ''}</span>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-neutral-200/70">
+                    <span class="text-[10px] font-semibold text-neutral-700 truncate">👤 ${store.escapeHtml(f.assignedTo)}</span>
+                    <button type="button" data-complete-followup="${store.escapeHtml(f.kind)}|${store.escapeHtml(f.refId)}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[10px] font-bold transition-colors whitespace-nowrap">
+                      ✓ Hecho
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="p-4 rounded-xl bg-[#f8fafc] border border-dashed border-neutral-200 text-center text-xs text-neutral-400">
+              No hay recordatorios pendientes. Programa uno desde cualquier tarjeta de Cotizaciones, Leads o Mensajes.
+            </div>
+          `}
+        </div>
         <!-- QUICK ACTION SHORTCUTS (Figma Action Tiles) -->
         <div class="p-5 sm:p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3.5">
           <div class="flex items-center justify-between">
@@ -12616,6 +12648,26 @@ const adminDashboardView = {
       row.addEventListener('click', () => {
         const ord = row.getAttribute('data-dash-order');
         if (ord) window.location.hash = `#/admin/pedidos?order=${encodeURIComponent(ord)}`;
+      });
+    });
+    document.querySelectorAll('[data-complete-followup]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const [kind, refId] = String(btn.getAttribute('data-complete-followup') || '').split('|');
+        if (!refId) return;
+        try {
+          if (kind === 'Cotización') {
+            await store.updateQuote(refId, { followUpDone: true });
+          } else {
+            await store.updateLeadMessage(refId, { followUpDone: true, unread: false });
+          }
+          const main = document.getElementById('view-content') || document.getElementById('app');
+          if (main) {
+            main.innerHTML = this.render();
+            this.mount();
+          }
+        } catch (err) {
+          console.error(err);
+        }
       });
     });
   }
@@ -13868,6 +13920,7 @@ const adminProductsView = {
 const adminQuotesView = {
   viewMode: 'kanban',
   searchQuery: '',
+  assigneeFilter: 'all',
   activeQuote: null,
   stages: [
     { id: 'nueva', label: '1. Nueva Solicitud', color: 'border-amber-200 bg-amber-50 text-amber-700' },
@@ -13879,7 +13932,13 @@ const adminQuotesView = {
   ],
   render() {
     const quotes = store.getQuotes();
+    const teamList = store.getTeamAssignees();
     const filtered = quotes.filter(q => {
+      if (this.assigneeFilter === 'unassigned') {
+        if ((q.assignedTo || 'Por asignar') !== 'Por asignar') return false;
+      } else if (this.assigneeFilter !== 'all') {
+        if ((q.assignedTo || 'Por asignar') !== this.assigneeFilter) return false;
+      }
       if (!this.searchQuery) return true;
       const s = this.searchQuery.toLowerCase();
       const clientName = q.client || q.contact || '';
@@ -13887,6 +13946,7 @@ const adminQuotesView = {
       return q.code.toLowerCase().includes(s) ||
         (q.company && q.company.toLowerCase().includes(s)) ||
         clientName.toLowerCase().includes(s) ||
+        (q.assignedTo && q.assignedTo.toLowerCase().includes(s)) ||
         reqText.toLowerCase().includes(s);
     });
     const totalValue = quotes.reduce((acc, q) => acc + (q.estimatedValue || 0), 0);
@@ -13948,12 +14008,19 @@ const adminQuotesView = {
           </div>
         </div>
         <!-- Filter / Search input -->
-        <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex items-center justify-between gap-3 text-xs">
-          <div class="w-full sm:w-80 relative">
-            <input type="text" id="quotes-search-input" value="${this.searchQuery}" placeholder="Buscar por código, empresa o contacto..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
-            <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+            <div class="w-full sm:w-72 relative">
+              <input type="text" id="quotes-search-input" value="${this.searchQuery}" placeholder="Buscar por código, empresa, contacto..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
+              <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <select id="quotes-assignee-filter" class="px-3 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-800 font-semibold text-xs focus:outline-none focus:bg-white focus:border-red-500">
+              <option value="all" ${this.assigneeFilter === 'all' ? 'selected' : ''}>Todos los responsables</option>
+              <option value="unassigned" ${this.assigneeFilter === 'unassigned' ? 'selected' : ''}>Sin asignar</option>
+              ${teamList.map(name => `<option value="${store.escapeHtml(name)}" ${this.assigneeFilter === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
+            </select>
           </div>
-          <span class="text-neutral-500 text-[11px] hidden sm:block">Haz clic en la tarjeta o flecha para avanzar de etapa comercial</span>
+          <span class="text-neutral-500 text-[11px] hidden lg:block">Haz clic para asignar responsable o programar seguimiento</span>
         </div>
         <!-- VIEW MODE CONTENT -->
         ${this.viewMode === 'kanban' ? this.renderKanbanView(filtered) : this.renderTableView(filtered)}
@@ -13995,6 +14062,10 @@ const adminQuotesView = {
                   const clientName = q.client || q.contact || 'Contacto Registrado';
                   const reqText = q.description || q.solution || q.requirement || 'Sistema de detección y extinción';
                   const phoneClean = (q.phone || '0987654321').replace(/[^0-9]/g, '');
+                  const owner = q.assignedTo || 'Por asignar';
+                  const hasPendingRem = Boolean(q.followUpAt && !q.followUpDone);
+                  const isOverdueRem = hasPendingRem && Date.parse(q.followUpAt) < Date.now();
+                  const remLabel = hasPendingRem ? new Date(q.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
                   return `
                   <div data-quote-card="${q.code}" class="p-3 rounded-xl bg-white border border-neutral-200/80 hover:border-neutral-300 shadow-xs space-y-2.5 cursor-pointer hover:shadow-md transition-all group">
                     <div class="flex items-center justify-between text-[11px]">
@@ -14007,6 +14078,16 @@ const adminQuotesView = {
                     </div>
                     <div class="p-2 rounded-lg bg-[#f4f5f7] text-[10px] text-neutral-600 line-clamp-2">
                       ${reqText}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <span class="px-2 py-0.5 rounded-md font-semibold ${owner === 'Por asignar' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-neutral-100 text-neutral-700 border border-neutral-200'} truncate max-w-full">
+                        👤 ${store.escapeHtml(owner)}
+                      </span>
+                      ${hasPendingRem ? `
+                        <span class="px-2 py-0.5 rounded-md font-semibold ${isOverdueRem ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                          🔔 ${store.escapeHtml(remLabel)}
+                        </span>
+                      ` : ''}
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-neutral-100 text-[11px]">
                       <span class="font-bold text-neutral-900 font-mono">$${(q.estimatedValue || 0).toLocaleString('en-US')}</span>
@@ -14038,44 +14119,49 @@ const adminQuotesView = {
               <tr>
                 <th class="px-4 py-3.5">Código</th>
                 <th class="px-4 py-3.5">Fecha</th>
-                <th class="px-4 py-3.5">Empresa / Cliente</th>
-                <th class="px-4 py-3.5">Ciudad</th>
-                <th class="px-4 py-3.5">Requerimiento</th>
-                <th class="px-4 py-3.5">Valor Estimado</th>
-                <th class="px-4 py-3.5">Etapa Actual</th>
-                <th class="px-4 py-3.5 text-right">Acciones</th>
+                <th class="px-3.5 py-3">Empresa / Cliente</th>
+                <th class="px-3.5 py-3 hidden xl:table-cell">Responsable</th>
+                <th class="px-3.5 py-3">Seguimiento</th>
+                <th class="px-3.5 py-3">Valor Estimado</th>
+                <th class="px-3.5 py-3">Etapa Actual</th>
+                <th class="px-3.5 py-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-neutral-100">
-              ${quotes.map(q => `
+              ${quotes.map(q => {
+                const owner = q.assignedTo || 'Por asignar';
+                const hasRem = Boolean(q.followUpAt && !q.followUpDone);
+                const remText = hasRem ? new Date(q.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                return `
                 <tr class="hover:bg-[#f8fafc] transition-colors">
-                  <td class="px-4 py-3 font-mono font-bold text-orange-600">
+                  <td class="px-3.5 py-3 font-mono font-bold text-orange-600 whitespace-nowrap">
                     #${q.code}
                   </td>
-                  <td class="px-4 py-3 text-neutral-500">
+                  <td class="px-3.5 py-3 text-neutral-500 whitespace-nowrap">
                     ${q.date}
                   </td>
-                  <td class="px-4 py-3">
+                  <td class="px-3.5 py-3">
                     <span class="font-bold text-neutral-900 block">${q.company}</span>
-                    <span class="text-[10px] text-neutral-500">${q.client || q.contact || 'Contacto Registrado'}</span>
+                    <span class="text-[10px] text-neutral-500 block">${q.client || q.contact || 'Contacto Registrado'} · ${q.city || 'Guayaquil'}</span>
+                    <span class="text-[10px] font-semibold xl:hidden block ${owner === 'Por asignar' ? 'text-amber-700' : 'text-neutral-700'}">👤 ${store.escapeHtml(owner)}</span>
                   </td>
-                  <td class="px-4 py-3 text-neutral-700">
-                    ${q.city || 'Guayaquil'}
+                  <td class="px-3.5 py-3 hidden xl:table-cell whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${owner === 'Por asignar' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-neutral-100 text-neutral-700'}">${store.escapeHtml(owner)}</span>
                   </td>
-                  <td class="px-4 py-3 text-neutral-600 max-w-xs truncate">
-                    ${q.description || q.solution || q.requirement || 'Sistema contra incendios'}
+                  <td class="px-3.5 py-3 text-[11px] whitespace-nowrap">
+                    <span class="${hasRem ? (Date.parse(q.followUpAt) < Date.now() ? 'text-red-600 font-bold' : 'text-blue-600 font-semibold') : 'text-neutral-400'}">${hasRem ? '🔔 ' + store.escapeHtml(remText) : '—'}</span>
                   </td>
-                  <td class="px-4 py-3 font-mono font-bold text-neutral-900">
+                  <td class="px-3.5 py-3 font-mono font-bold text-neutral-900 whitespace-nowrap">
                     $${(q.estimatedValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </td>
-                  <td class="px-4 py-3">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200">
+                  <td class="px-3.5 py-3">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#f4f5f7] text-neutral-700 border border-neutral-200 whitespace-nowrap">
                       ${q.status}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-right">
+                  <td class="px-3.5 py-3 text-right whitespace-nowrap">
                     <div class="flex items-center justify-end gap-1.5">
-                      <button data-quote-card="${q.code}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700" title="Ver detalles">
+                      <button data-quote-card="${q.code}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700" title="Asignar / Seguimiento / Detalles">
                         ${adminIcon('eye', 'w-3.5 h-3.5')}
                       </button>
                       <a href="https://wa.me/${(q.phone || '0987654321').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.client || q.contact || 'Cliente')},%20te%20saludamos%20de%20OnFire" target="_blank" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white" title="WhatsApp">
@@ -14084,7 +14170,8 @@ const adminQuotesView = {
                     </div>
                   </td>
                 </tr>
-              `).join('')}
+              `;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -14093,12 +14180,17 @@ const adminQuotesView = {
   },
   mount() {
     adminLayout.mount();
-    // Mode switchers
     const btnKanban = document.getElementById('btn-view-kanban');
     const btnTable = document.getElementById('btn-view-table');
     if (btnKanban) btnKanban.addEventListener('click', () => { this.viewMode = 'kanban'; this.reload(); });
     if (btnTable) btnTable.addEventListener('click', () => { this.viewMode = 'table'; this.reload(); });
-    // Search input
+    const assignSel = document.getElementById('quotes-assignee-filter');
+    if (assignSel) {
+      assignSel.addEventListener('change', (e) => {
+        this.assigneeFilter = e.target.value;
+        this.reload();
+      });
+    }
     const searchInput = document.getElementById('quotes-search-input');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
@@ -14106,7 +14198,6 @@ const adminQuotesView = {
         this.reload();
       });
     }
-    // Advance Stage button in Kanban cards
     document.querySelectorAll('[data-advance-quote]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -14114,7 +14205,6 @@ const adminQuotesView = {
         this.advanceQuoteStage(code);
       });
     });
-    // Card click -> Open Detail Modal
     document.querySelectorAll('[data-quote-card]').forEach(card => {
       card.addEventListener('click', () => {
         const code = card.getAttribute('data-quote-card');
@@ -14123,7 +14213,6 @@ const adminQuotesView = {
         if (found) this.openQuoteModal(found);
       });
     });
-    // New quote modal (replaces native prompt)
     const newBtn = document.getElementById('btn-new-quote');
     if (newBtn) {
       newBtn.addEventListener('click', () => this.openNewQuoteModal());
@@ -14172,6 +14261,17 @@ const adminQuotesView = {
             <label class="block font-semibold text-neutral-700 mb-1">Valor Estimado ($ USD)</label>
             <input type="number" step="0.01" id="nq-amount" value="2500" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
           </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Responsable Asignado</label>
+            <select id="nq-assigned" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none">
+              <option value="Por asignar">Por asignar</option>
+              ${store.getTeamAssignees().map(name => `<option value="${store.escapeHtml(name)}">${store.escapeHtml(name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Recordatorio Seguimiento (Opcional)</label>
+            <input type="datetime-local" id="nq-followup-at" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+          </div>
         </div>
         <div>
           <label class="block font-semibold text-neutral-700 mb-1">Requerimiento Técnico *</label>
@@ -14186,7 +14286,7 @@ const adminQuotesView = {
     backdrop.classList.remove('hidden');
     document.getElementById('nq-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('nq-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
-    document.getElementById('new-quote-admin-form')?.addEventListener('submit', (e) => {
+    document.getElementById('new-quote-admin-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const newCode = 'COT-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
       const company = document.getElementById('nq-company').value.trim();
@@ -14195,8 +14295,10 @@ const adminQuotesView = {
       const phone = document.getElementById('nq-phone').value.trim();
       const city = document.getElementById('nq-city').value.trim() || 'Guayaquil';
       const amount = parseFloat(document.getElementById('nq-amount').value) || 0;
+      const assignedTo = document.getElementById('nq-assigned')?.value || 'Por asignar';
+      const followUpAt = document.getElementById('nq-followup-at')?.value || '';
       const description = document.getElementById('nq-desc').value.trim();
-      store.addQuote({
+      await store.addQuote({
         code: newCode,
         date: new Date().toLocaleDateString('es-EC') + ' 10:00',
         company,
@@ -14209,6 +14311,10 @@ const adminQuotesView = {
         solution: description.slice(0, 80),
         description,
         estimatedValue: amount,
+        assignedTo,
+        followUpAt,
+        followUpNote: followUpAt ? 'Primer seguimiento programado' : '',
+        followUpDone: false,
         status: 'Nueva Solicitud',
         stage: 'nueva',
         notes: [{ author: 'Admin', text: 'Registrado manualmente en el panel', date: new Date().toLocaleDateString('es-EC') }]
@@ -14275,14 +14381,49 @@ const adminQuotesView = {
           ` : ''}
         </div>
       </div>
-      <!-- Stage Selector -->
-      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
-        <span class="font-bold text-neutral-900">Etapa comercial:</span>
-        <select id="modal-stage-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-medium">
-          ${this.stages.map(st => `
-            <option value="${st.id}" ${q.stage === st.id ? 'selected' : ''}>${st.label}</option>
-          `).join('')}
-        </select>
+      <!-- Stage, Assigned Responsible & Value -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Etapa comercial</label>
+          <select id="modal-stage-select" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-medium">
+            ${this.stages.map(st => `
+              <option value="${st.id}" ${q.stage === st.id ? 'selected' : ''}>${st.label}</option>
+            `).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Responsable asignado</label>
+          <select id="modal-assigned-select" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-medium">
+            <option value="Por asignar" ${(!q.assignedTo || q.assignedTo === 'Por asignar') ? 'selected' : ''}>Por asignar</option>
+            ${[...new Set([...store.getTeamAssignees(), ...(q.assignedTo && q.assignedTo !== 'Por asignar' ? [q.assignedTo] : [])])].map(name => `
+              <option value="${store.escapeHtml(name)}" ${q.assignedTo === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>
+            `).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Valor Estimado ($)</label>
+          <input type="number" step="0.01" id="modal-estimated-input" value="${Number(q.estimatedValue || 0)}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-mono font-semibold" />
+        </div>
+      </div>
+      <!-- Follow-up Reminder -->
+      <div class="p-3.5 rounded-xl bg-blue-50/40 border border-blue-200/80 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-neutral-900">🔔 Programar Recordatorio de Seguimiento</span>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer">
+            <input type="checkbox" id="modal-followup-done" ${q.followUpDone ? 'checked' : ''} class="rounded border-neutral-300 text-emerald-600 focus:ring-0" />
+            <span>Seguimiento completado</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-neutral-600 mb-1">Fecha y hora de contacto</label>
+            <input type="datetime-local" id="modal-followup-at" value="${store.escapeHtml(q.followUpAt || '')}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-neutral-600 mb-1">Motivo / Acción</label>
+            <input type="text" id="modal-followup-note" value="${store.escapeHtml(q.followUpNote || '')}" placeholder="Ej. Llamar para confirmar planos / propuesta" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs" />
+          </div>
+        </div>
       </div>
       <!-- Notes Timeline -->
       <div class="space-y-2 text-xs">
@@ -14317,29 +14458,48 @@ const adminQuotesView = {
       </div>
     `;
     backdrop.classList.remove('hidden');
-    // Close listener
     const closeBtn = document.getElementById('modal-quote-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
     }
-    // Save stage change
     const stageSelect = document.getElementById('modal-stage-select');
+    const assignedSelect = document.getElementById('modal-assigned-select');
+    const estInput = document.getElementById('modal-estimated-input');
+    const followAtInput = document.getElementById('modal-followup-at');
+    const followNoteInput = document.getElementById('modal-followup-note');
+    const followDoneChk = document.getElementById('modal-followup-done');
     const saveBtn = document.getElementById('modal-save-quote-btn');
     if (saveBtn && stageSelect) {
-      saveBtn.addEventListener('click', () => {
+      saveBtn.addEventListener('click', async () => {
         const newStageId = stageSelect.value;
         const stageObj = this.stages.find(s => s.id === newStageId);
-        store.updateQuoteStatus(q.code, stageObj ? stageObj.label : newStageId, newStageId);
-        backdrop.classList.add('hidden');
-        toast.show({
-          title: "Cotización actualizada",
-          message: `La cotización #${q.code} fue actualizada a '${stageObj ? stageObj.label : newStageId}'.`,
-          type: "success"
-        });
-        this.reload();
+        const assignedTo = assignedSelect ? assignedSelect.value : (q.assignedTo || 'Por asignar');
+        const estimatedValue = estInput ? Math.max(0, parseFloat(estInput.value) || 0) : (q.estimatedValue || 0);
+        const followUpAt = followAtInput ? followAtInput.value : '';
+        const followUpNote = followNoteInput ? followNoteInput.value.trim() : '';
+        const followUpDone = followDoneChk ? followDoneChk.checked : false;
+        try {
+          await store.updateQuote(q.code, {
+            status: stageObj ? stageObj.label : newStageId,
+            stage: newStageId,
+            assignedTo,
+            estimatedValue,
+            followUpAt,
+            followUpNote,
+            followUpDone
+          });
+          backdrop.classList.add('hidden');
+          toast.show({
+            title: "Cotización actualizada",
+            message: `#${q.code} guardada (${assignedTo}${followUpAt ? ' · seguimiento programado' : ''}).`,
+            type: "success"
+          });
+          this.reload();
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message || "No se pudieron guardar los cambios.", type: "error" });
+        }
       });
     }
-    // Add note
     const noteBtn = document.getElementById('modal-add-note-btn');
     const noteInput = document.getElementById('modal-new-note');
     if (noteBtn && noteInput) {
@@ -14363,11 +14523,6 @@ const adminQuotesView = {
     }
   }
 };
-// ==================== js/views/adminOrdersView.js ====================
-/**
- * ONFIRE - GESTIÓN DE PEDIDOS Y FACTURACIÓN (ADMIN)
- * Seguimiento de órdenes online, estados de despacho, comprobantes SRI y detalle de clientes
- */
 const adminOrdersView = {
   currentStatusFilter: 'all',
   searchQuery: '',
@@ -14524,14 +14679,12 @@ const adminOrdersView = {
   },
   mount() {
     adminLayout.mount();
-    // Status filter buttons
     document.querySelectorAll('[data-order-status-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
         this.currentStatusFilter = btn.getAttribute('data-order-status-filter');
         this.reload();
       });
     });
-    // Search input
     const search = document.getElementById('orders-search-input');
     if (search) {
       search.addEventListener('input', (e) => {
@@ -14539,7 +14692,6 @@ const adminOrdersView = {
         this.reload();
       });
     }
-    // View Order Detail
     document.querySelectorAll('[data-view-order]').forEach(btn => {
       btn.addEventListener('click', () => {
         const num = btn.getAttribute('data-view-order');
@@ -14555,7 +14707,6 @@ const adminOrdersView = {
       const found = store.getOrders().find(o => o.orderNumber === targetOrder);
       if (found) setTimeout(() => this.openOrderDetailModal(found), 40);
     }
-    // Export button
     const exportBtn = document.getElementById('btn-export-orders');
     if (exportBtn) {
       exportBtn.addEventListener('click', () => {
@@ -17101,20 +17252,27 @@ const adminLeadsView = {
         ]);
     const s = this.searchQuery.trim().toLowerCase();
     const leads = rawLeads.filter(l => {
-      if (this.statusFilter !== 'all' && (l.status || 'Nuevo') !== this.statusFilter) return false;
+      if (this.statusFilter === 'reminder') {
+        if (!l.followUpAt || l.followUpDone) return false;
+      } else if (this.statusFilter !== 'all' && (l.status || 'Nuevo') !== this.statusFilter) {
+        return false;
+      }
       if (!s) return true;
       return (l.name || '').toLowerCase().includes(s) ||
         (l.company || '').toLowerCase().includes(s) ||
         (l.email || '').toLowerCase().includes(s) ||
+        (l.assignedTo || '').toLowerCase().includes(s) ||
         (l.topic || '').toLowerCase().includes(s);
     });
     const leadStatuses = ['Nuevo', 'Contactado', 'En Proceso', 'Convertido', 'Descartado'];
+    const reminderCount = rawLeads.filter(l => l.followUpAt && !l.followUpDone).length;
     const filterTabs = [
       { id: 'all', label: `Todos (${rawLeads.length})` },
       { id: 'Nuevo', label: `Nuevos (${rawLeads.filter(l => (l.status || 'Nuevo') === 'Nuevo').length})` },
       { id: 'Contactado', label: `Contactados (${rawLeads.filter(l => l.status === 'Contactado').length})` },
       { id: 'En Proceso', label: `En Proceso (${rawLeads.filter(l => l.status === 'En Proceso').length})` },
-      { id: 'Convertido', label: `Convertidos (${rawLeads.filter(l => l.status === 'Convertido').length})` }
+      { id: 'Convertido', label: `Convertidos (${rawLeads.filter(l => l.status === 'Convertido').length})` },
+      { id: 'reminder', label: `🔔 Seguimientos (${reminderCount})` }
     ];
     const contentHtml = `
       <div class="space-y-6">
@@ -17159,7 +17317,12 @@ const adminLeadsView = {
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
-                ${leads.length > 0 ? leads.map(l => `
+                ${leads.length > 0 ? leads.map(l => {
+                  const owner = l.assignedTo || 'Por asignar';
+                  const hasRem = Boolean(l.followUpAt && !l.followUpDone);
+                  const isOverdue = hasRem && Date.parse(l.followUpAt) < Date.now();
+                  const remLabel = hasRem ? new Date(l.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                  return `
                   <tr class="hover:bg-[#f8fafc] transition-colors">
                     <td class="px-3.5 py-3 text-neutral-500 font-mono whitespace-nowrap">${store.escapeHtml(l.date)}</td>
                     <td class="px-3.5 py-3">
@@ -17168,9 +17331,12 @@ const adminLeadsView = {
                       ${l.company ? `<span class="text-[10px] font-semibold text-neutral-600 xl:hidden block">${store.escapeHtml(l.company)}</span>` : ''}
                     </td>
                     <td class="px-3.5 py-3 text-neutral-800 font-semibold hidden xl:table-cell">${store.escapeHtml(l.company || 'Particular')}</td>
-                    <td class="px-3.5 py-3 text-neutral-600 max-w-[200px]" title="${store.escapeHtml(l.topic)}">
+                    <td class="px-3.5 py-3 text-neutral-600 max-w-[210px]" title="${store.escapeHtml(l.topic)}">
                       <span class="block truncate">${store.escapeHtml(l.topic)}</span>
-                      <span class="text-[10px] text-neutral-400 2xl:hidden block truncate">${store.escapeHtml(l.source || 'Web')}</span>
+                      <div class="flex flex-wrap items-center gap-1 mt-1">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${owner === 'Por asignar' ? 'bg-amber-50 text-amber-700' : 'bg-neutral-100 text-neutral-700'}">👤 ${store.escapeHtml(owner)}</span>
+                        ${hasRem ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${isOverdue ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}">🔔 ${store.escapeHtml(remLabel)}</span>` : ''}
+                      </div>
                     </td>
                     <td class="px-3.5 py-3 text-neutral-500 text-[11px] hidden 2xl:table-cell">${store.escapeHtml(l.source)}</td>
                     <td class="px-3.5 py-3">
@@ -17179,11 +17345,14 @@ const adminLeadsView = {
                       </select>
                     </td>
                     <td class="px-3.5 py-3 text-right whitespace-nowrap">
-                      <div class="inline-flex items-center gap-1.5">
+                      <div class="inline-flex items-center gap-1">
+                        <button data-lead-followup="${store.escapeHtml(l.id)}" class="px-2 py-1.5 rounded-lg ${hasRem ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-[#f4f5f7] text-neutral-600'} hover:bg-neutral-900 hover:text-white font-semibold text-[11px] inline-flex items-center gap-1 transition-colors" title="Asignar responsable y programar recordatorio">
+                          <span>🔔</span>
+                          <span class="hidden 2xl:inline">Seguimiento</span>
+                        </button>
                         ${l.phone ? `
                           <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name || '')},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 transition-colors" title="Escribir por WhatsApp">
                             ${adminIcon('chat', 'w-3.5 h-3.5')}
-                            <span class="hidden 2xl:inline">WhatsApp</span>
                           </a>
                         ` : ''}
                         <button data-lead-delete="${store.escapeHtml(l.id)}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-red-50 text-neutral-500 hover:text-red-600 transition-colors" title="Eliminar lead">
@@ -17192,7 +17361,8 @@ const adminLeadsView = {
                       </div>
                     </td>
                   </tr>
-                `).join('') : `
+                `;
+                }).join('') : `
                   <tr>
                     <td colspan="7" class="px-4 py-10 text-center text-neutral-400">No hay leads registrados todavía.</td>
                   </tr>
@@ -17245,6 +17415,17 @@ const adminLeadsView = {
         } catch (err) {
           toast.show({ title: "Error", message: err.message, type: "error" });
         }
+      });
+    });
+    document.querySelectorAll('[data-lead-followup]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-lead-followup');
+        const found = store.getLeads().find(item => item.id === id) || [
+          { id: "LED-101", date: "21/10/2026", name: "Ing. Xavier Morales", company: "Almacenes De Prati", email: "xmorales@deprati.com.ec", phone: "0994567890", topic: "Revisión de lazo analógico CAD-150", source: "Formulario de Contacto", status: "Nuevo" },
+          { id: "LED-102", date: "20/10/2026", name: "Arq. Mónica Cevallos", company: "Inmobiliaria Samborondón", email: "mcevallos@isamborondon.ec", phone: "0981234567", topic: "Asesoría para edificio de 14 pisos", source: "Botón WhatsApp Hero", status: "Contactado" },
+          { id: "LED-103", date: "19/10/2026", name: "Carlos Quintana", company: "Industrias Lácteas Toni", email: "cquintana@toni.ec", phone: "0993456781", topic: "Detección por aspiración para cámaras frías", source: "Página de Soluciones", status: "En Proceso" }
+        ].find(item => item.id === id);
+        if (found) this.openLeadFollowUpModal(found);
       });
     });
     document.querySelectorAll('[data-lead-delete]').forEach(btn => {
@@ -17304,14 +17485,31 @@ const adminLeadsView = {
           <label class="block font-semibold text-neutral-700 mb-1">Interés técnico / Proyecto *</label>
           <input type="text" id="lf-topic" required placeholder="Ej. Sistema detección direccionable 48 puntos" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
         </div>
-        <div>
-          <label class="block font-semibold text-neutral-700 mb-1">Origen del prospecto</label>
-          <select id="lf-source" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200">
-            <option value="Registro Manual Admin">Registro Manual Admin</option>
-            <option value="WhatsApp Corporativo">WhatsApp Corporativo</option>
-            <option value="Llamada Entrante">Llamada Entrante</option>
-            <option value="Feria / Visita Técnica">Feria / Visita Técnica</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Origen del prospecto</label>
+            <select id="lf-source" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200">
+              <option value="Registro Manual Admin">Registro Manual Admin</option>
+              <option value="WhatsApp Corporativo">WhatsApp Corporativo</option>
+              <option value="Llamada Entrante">Llamada Entrante</option>
+              <option value="Feria / Visita Técnica">Feria / Visita Técnica</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Responsable Asignado</label>
+            <select id="lf-assigned" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200">
+              <option value="Por asignar">Por asignar</option>
+              ${store.getTeamAssignees().map(name => `<option value="${store.escapeHtml(name)}">${store.escapeHtml(name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Recordatorio (Fecha y hora)</label>
+            <input type="datetime-local" id="lf-followup-at" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Nota del recordatorio</label>
+            <input type="text" id="lf-followup-note" placeholder="Ej. Llamar para agendar visita" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
         </div>
         <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
           <button type="button" id="lead-m-cancel" class="px-4 py-2 rounded-xl bg-[#f4f5f7] text-neutral-700 font-semibold">Cancelar</button>
@@ -17334,7 +17532,10 @@ const adminLeadsView = {
           phone: document.getElementById('lf-phone').value.trim(),
           topic: document.getElementById('lf-topic').value.trim(),
           reason: 'Cotizaciones',
-          source: document.getElementById('lf-source').value
+          source: document.getElementById('lf-source').value,
+          assignedTo: document.getElementById('lf-assigned')?.value || 'Por asignar',
+          followUpAt: document.getElementById('lf-followup-at')?.value || '',
+          followUpNote: document.getElementById('lf-followup-note')?.value.trim() || ''
         });
         backdrop.classList.add('hidden');
         toast.show({ title: "Lead guardado", message: "Prospecto registrado y sincronizado con HubSpot CRM.", type: "success" });
@@ -17344,6 +17545,69 @@ const adminLeadsView = {
         toast.show({ title: "Error de validación", message: err.message || 'No se pudo registrar el lead.', type: "error" });
       } finally {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Guardar Lead & HubSpot'; }
+      }
+    });
+  },
+  openLeadFollowUpModal(lead) {
+    const backdrop = document.getElementById('lead-modal-backdrop');
+    const content = document.getElementById('lead-modal-content');
+    if (!backdrop || !content) return;
+    const assignees = [...new Set([...store.getTeamAssignees(), ...(lead.assignedTo && lead.assignedTo !== 'Por asignar' ? [lead.assignedTo] : [])])];
+    content.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-[10px] font-mono font-bold text-red-600 uppercase">${store.escapeHtml(lead.id)} · Seguimiento Comercial</span>
+          <h3 class="text-sm font-black text-neutral-900">${store.escapeHtml(lead.name)}</h3>
+        </div>
+        <button id="lf-fu-close" class="text-neutral-400 hover:text-neutral-900 p-1">✕</button>
+      </div>
+      <form id="lead-followup-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Responsable Asignado</label>
+          <select id="lfu-assigned" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 font-semibold">
+            <option value="Por asignar" ${(!lead.assignedTo || lead.assignedTo === 'Por asignar') ? 'selected' : ''}>Por asignar</option>
+            ${assignees.map(name => `<option value="${store.escapeHtml(name)}" ${lead.assignedTo === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Fecha y hora del recordatorio</label>
+            <input type="datetime-local" id="lfu-at" value="${store.escapeHtml(lead.followUpAt || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Acción / Nota</label>
+            <input type="text" id="lfu-note" value="${store.escapeHtml(lead.followUpNote || '')}" placeholder="Ej. Enviar propuesta o llamar" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 cursor-pointer font-semibold text-neutral-700">
+          <input type="checkbox" id="lfu-done" ${lead.followUpDone ? 'checked' : ''} class="rounded border-neutral-300 text-emerald-600 focus:ring-0" />
+          <span>Marcar seguimiento como completado</span>
+        </label>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button type="button" id="lf-fu-cancel" class="px-4 py-2 rounded-xl bg-[#f4f5f7] text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold transition-colors">Guardar Asignación</button>
+        </div>
+      </form>
+    `;
+    backdrop.classList.remove('hidden');
+    document.getElementById('lf-fu-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('lf-fu-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('lead-followup-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await store.updateLeadMessage(lead.id, {
+          assignedTo: document.getElementById('lfu-assigned')?.value || 'Por asignar',
+          followUpAt: document.getElementById('lfu-at')?.value || '',
+          followUpNote: document.getElementById('lfu-note')?.value.trim() || '',
+          followUpDone: Boolean(document.getElementById('lfu-done')?.checked),
+          unread: false
+        });
+        backdrop.classList.add('hidden');
+        toast.show({ title: "Seguimiento guardado", message: "Responsable y recordatorio actualizados.", type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      } catch (err) {
+        toast.show({ title: "Error", message: err.message || "No se pudo guardar.", type: "error" });
       }
     });
   }
@@ -17407,6 +17671,8 @@ const adminMessagesView = {
                     <span class="text-[10px] text-neutral-500">(${store.escapeHtml(m.email)})</span>
                     ${m.company ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 font-medium">${store.escapeHtml(m.company)}</span>` : ''}
                     <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${m.unread ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${store.escapeHtml(m.status || (m.unread ? 'Nuevo' : 'Leído'))}</span>
+                    ${m.assignedTo && m.assignedTo !== 'Por asignar' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 font-semibold">👤 ${store.escapeHtml(m.assignedTo)}</span>` : ''}
+                    ${m.followUpAt && !m.followUpDone ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">🔔 ${store.escapeHtml(new Date(m.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span>` : ''}
                   </div>
                   <p class="text-xs text-neutral-800 font-semibold mt-1">${store.escapeHtml(m.subject || m.reason)}</p>
                   ${m.message ? `<p class="text-[11px] text-neutral-500 line-clamp-1 mt-0.5">${store.escapeHtml(m.message)}</p>` : ''}
@@ -17493,11 +17759,37 @@ const adminMessagesView = {
         <span class="font-bold text-neutral-900 block">Mensaje Completo:</span>
         <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-800 whitespace-pre-wrap leading-relaxed">${store.escapeHtml(m.message || m.subject || 'Sin contenido adicional.')}</div>
       </div>
-      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
-        <span class="font-bold text-neutral-900">Estado de Atención:</span>
-        <select id="msg-status-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 font-semibold text-neutral-900">
-          ${['Nuevo', 'Leído', 'Respondido', 'En Proceso', 'Convertido', 'Archivado'].map(st => `<option value="${st}" ${(m.status || 'Leído') === st ? 'selected' : ''}>${st}</option>`).join('')}
-        </select>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Estado de Atención</label>
+          <select id="msg-status-select" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 font-semibold text-neutral-900">
+            ${['Nuevo', 'Leído', 'Respondido', 'En Proceso', 'Convertido', 'Archivado'].map(st => `<option value="${st}" ${(m.status || 'Leído') === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Responsable Asignado</label>
+          <select id="msg-assigned-select" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 font-semibold text-neutral-900">
+            <option value="Por asignar" ${(!m.assignedTo || m.assignedTo === 'Por asignar') ? 'selected' : ''}>Por asignar</option>
+            ${[...new Set([...store.getTeamAssignees(), ...(m.assignedTo && m.assignedTo !== 'Por asignar' ? [m.assignedTo] : [])])].map(name => `<option value="${store.escapeHtml(name)}" ${m.assignedTo === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">🔔 Recordatorio (Fecha y hora)</label>
+          <input type="datetime-local" id="msg-followup-at" value="${store.escapeHtml(m.followUpAt || '')}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900" />
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Nota del recordatorio</label>
+          <input type="text" id="msg-followup-note" value="${store.escapeHtml(m.followUpNote || '')}" placeholder="Ej. Llamar al cliente" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900" />
+        </div>
+        <div class="sm:col-span-2 flex items-center justify-between pt-1">
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer">
+            <input type="checkbox" id="msg-followup-done" ${m.followUpDone ? 'checked' : ''} class="rounded border-neutral-300 text-emerald-600 focus:ring-0" />
+            <span>Seguimiento completado</span>
+          </label>
+          <button id="msg-save-tracking" type="button" class="px-3.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors">
+            Guardar Asignación y Recordatorio
+          </button>
+        </div>
       </div>
       <div class="pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
@@ -17529,6 +17821,23 @@ const adminMessagesView = {
         toast.show({ title: "Error", message: err.message, type: "error" });
       }
     });
+    document.getElementById('msg-save-tracking')?.addEventListener('click', async () => {
+      try {
+        await store.updateLeadMessage(m.id, {
+          status: document.getElementById('msg-status-select')?.value || m.status || 'Leído',
+          assignedTo: document.getElementById('msg-assigned-select')?.value || 'Por asignar',
+          followUpAt: document.getElementById('msg-followup-at')?.value || '',
+          followUpNote: document.getElementById('msg-followup-note')?.value.trim() || '',
+          followUpDone: Boolean(document.getElementById('msg-followup-done')?.checked),
+          unread: false
+        });
+        backdrop.classList.add('hidden');
+        toast.show({ title: "Seguimiento guardado", message: "Responsable y recordatorio actualizados.", type: "success" });
+        this.reload();
+      } catch (err) {
+        toast.show({ title: "Error", message: err.message || "No se pudo guardar.", type: "error" });
+      }
+    });
     document.getElementById('msg-convert-quote')?.addEventListener('click', async () => {
       const code = 'COT-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
       store.addQuote({
@@ -17544,6 +17853,7 @@ const adminMessagesView = {
         solution: (m.subject || 'Consulta web').slice(0, 80),
         description: m.message || m.subject || 'Convertido desde Buzón de Mensajes.',
         estimatedValue: 0,
+        assignedTo: document.getElementById('msg-assigned-select')?.value || m.assignedTo || 'Por asignar',
         status: 'Nueva Solicitud',
         stage: 'nueva',
         notes: [{ author: 'Admin', text: `Convertido desde mensaje ${m.id}`, date: new Date().toLocaleDateString('es-EC') }]
@@ -18012,9 +18322,6 @@ const adminReportsView = {
     });
   }
 };
-// ==========================================
-// 7. GESTIÓN DE USUARIOS (REAL MYSQL)
-// ==========================================
 const adminUsersView = {
   render() {
     const users = store.getUsers();
@@ -18168,9 +18475,6 @@ const adminUsersView = {
     });
   }
 };
-// ==========================================
-// 8. REGISTRO DE ACTIVIDAD (AUDIT TRAIL)
-// ==========================================
 const adminActivityView = {
   render() {
     const activity = store.getActivity();
@@ -18212,20 +18516,11 @@ const adminActivityView = {
     adminLayout.mount();
   }
 };
-// ==================== js/router.js ====================
-/**
- * ONFIRE - ENRUTADOR CLIENT-SIDE BASADO EN HASH (#/) CON CONTROL DE ROLES
- * Gestiona rutas públicas, portal de clientes y panel administrativo con guards de seguridad.
- */
-// Vistas públicas
-// Vistas de Autenticación & Cliente
-// Vistas Administrativas
 class Router {
   constructor() {
     this.appContainer = null;
     this.currentView = null;
     this.routes = [
-      // Públicas
       { pattern: /^\/?$/, view: homeView, title: 'OnFire | Protección y Sistemas Contra Incendios · Guayaquil, Ecuador' },
       { pattern: /^\/productos$/, view: productsView, title: 'Catálogo de Productos | OnFire' },
       { pattern: /^\/producto\/([a-zA-Z0-9\-_]+)$/, view: productDetailView, paramKeys: ['id'], title: 'Ficha de Producto | OnFire' },
@@ -18238,11 +18533,9 @@ class Router {
       { pattern: /^\/carrito$/, view: cartView, title: 'Carrito de Compra | OnFire' },
       { pattern: /^\/checkout$/, view: checkoutView, title: 'Finalizar Pedido | OnFire' },
       { pattern: /^\/confirmacion$/, view: confirmationView, title: '¡Pedido Recibido! | OnFire' },
-      // Autenticación & Portal Cliente
       { pattern: /^\/login$/, view: loginView, title: 'Acceso a Cuenta | OnFire', standalone: true },
       { pattern: /^\/registro$/, view: registerView, title: 'Registro de Cliente | OnFire', standalone: true },
       { pattern: /^\/cuenta$/, view: customerPortalView, title: 'Portal de Cliente | OnFire', standalone: true, authRequired: true },
-      // Administración (SaaS Shell)
       { pattern: /^\/admin$/, view: adminDashboardView, title: 'Panel de Control | OnFire Admin', adminOnly: true },
       { pattern: /^\/admin\/configuracion-web$/, view: adminWebConfigView, title: 'Configuración Web (CMS) | OnFire Admin', adminOnly: true },
       { pattern: /^\/admin\/productos$/, view: adminProductsView, title: 'Gestión de Productos | OnFire Admin', adminOnly: true },

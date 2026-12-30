@@ -8,6 +8,7 @@ require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_hubspot.php';
 
 $pdo = getPDO();
+onfireEnsureCrmTrackingColumns($pdo);
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET') {
@@ -52,13 +53,25 @@ if ($method === 'POST') {
         ? ('LED-' . random_int(100, 9999))
         : ('MSG-' . random_int(100, 9999));
 
+    $sessionUser = currentUser();
+    $isAdminActor = $sessionUser && (($sessionUser['role'] ?? '') === 'ADMIN');
+    $assignedTo = ($isAdminActor && !empty($data['assignedTo']))
+        ? (trim((string)strip_tags((string)$data['assignedTo'])) ?: 'Por asignar')
+        : 'Por asignar';
+    $followUpAt = ($isAdminActor && !empty($data['followUpAt']))
+        ? onfireNormalizeFollowUpAt($data['followUpAt'])
+        : null;
+    $followUpNote = ($isAdminActor && !empty($data['followUpNote']))
+        ? mb_substr(trim((string)strip_tags((string)$data['followUpNote'])), 0, 240)
+        : null;
+
     onfireRecordRateLimitHit('leads_ip:' . onfireClientIp(), 900);
 
     $ins = $pdo->prepare(
-        'INSERT INTO leads_messages (id, kind, reason, name, company, email, phone, topic, message, source, status, unread)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "Nuevo", 1)'
+        'INSERT INTO leads_messages (id, kind, reason, name, company, email, phone, topic, message, source, status, unread, assigned_to, follow_up_at, follow_up_note)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, "Nuevo", 1, ?, ?, ?)'
     );
-    $ins->execute([$id, $kind, $reason, $name, $company, $email, $phone, $topic, $message, $source]);
+    $ins->execute([$id, $kind, $reason, $name, $company, $email, $phone, $topic, $message, $source, $assignedTo, $followUpAt, $followUpNote]);
 
     $leadId = null;
     if ($kind === 'message' && in_array($reason, ['Compras', 'Cotizaciones', 'Capacitaciones', 'Consulta Comercial'], true)) {
@@ -120,12 +133,68 @@ if ($method === 'PATCH' || $method === 'PUT') {
 
     $newStatus = isset($data['status']) ? trim((string)strip_tags((string)$data['status'])) : (string)$row['status'];
     $newUnread = array_key_exists('unread', $data) ? ((bool)$data['unread'] ? 1 : 0) : (int)$row['unread'];
+    $newAssigned = array_key_exists('assignedTo', $data)
+        ? (trim((string)strip_tags((string)$data['assignedTo'])) ?: 'Por asignar')
+        : (string)($row['assigned_to'] ?? 'Por asignar');
+    $newFollowAt = array_key_exists('followUpAt', $data)
+        ? onfireNormalizeFollowUpAt($data['followUpAt'])
+        : ($row['follow_up_at'] ?? null);
+    $newFollowNote = array_key_exists('followUpNote', $data)
+        ? mb_substr(trim((string)strip_tags((string)$data['followUpNote'])), 0, 240)
+        : (string)($row['follow_up_note'] ?? '');
+    $newFollowDone = array_key_exists('followUpDone', $data)
+        ? ((bool)$data['followUpDone'] ? 1 : 0)
+        : (int)($row['follow_up_done'] ?? 0);
 
-    $upd = $pdo->prepare('UPDATE leads_messages SET status = ?, unread = ? WHERE id = ?');
-    $upd->execute([$newStatus, $newUnread, $id]);
+    $upd = $pdo->prepare(
+        'UPDATE leads_messages SET status = ?, unread = ?, assigned_to = ?, follow_up_at = ?, follow_up_note = ?, follow_up_done = ? WHERE id = ?'
+    );
+    $upd->execute([
+        $newStatus,
+        $newUnread,
+        $newAssigned,
+        $newFollowAt,
+        $newFollowNote !== '' ? $newFollowNote : null,
+        $newFollowDone,
+        $id
+    ]);
 
-    logActivity($pdo, "Actualizó mensaje/lead $id a '$newStatus'", $admin['name']);
-    jsonResponse(['success' => true, 'id' => $id, 'status' => $newStatus, 'unread' => (bool)$newUnread]);
+    if (array_key_exists('assignedTo', $data) || array_key_exists('followUpAt', $data)) {
+        hubspotSafeRun(static function () use ($row, $id, $data, $newAssigned, $newFollowAt, $newFollowNote): void {
+            $cid = hubspotFindContactIdByEmail((string)($row['email'] ?? ''));
+            if ($cid) {
+                $notes = [];
+                if (array_key_exists('assignedTo', $data)) {
+                    $notes[] = "Responsable asignado: {$newAssigned}";
+                }
+                if (!empty($newFollowAt)) {
+                    $notes[] = "Recordatorio programado: " . date('d/m/Y H:i', strtotime($newFollowAt)) . ($newFollowNote ? " ({$newFollowNote})" : '');
+                }
+                if ($notes) {
+                    hubspotCreateNote("📌 Gestión comercial [{$id}]\n" . implode("\n", $notes), $cid);
+                }
+            }
+        });
+    }
+
+    $actMsg = "Actualizó registro $id a '$newStatus'";
+    if (array_key_exists('assignedTo', $data)) {
+        $actMsg .= " · responsable: $newAssigned";
+    }
+    if (!empty($data['followUpAt'])) {
+        $actMsg .= " · recordatorio: " . $data['followUpAt'];
+    }
+    logActivity($pdo, $actMsg, $admin['name']);
+    jsonResponse([
+        'success' => true,
+        'id' => $id,
+        'status' => $newStatus,
+        'unread' => (bool)$newUnread,
+        'assignedTo' => $newAssigned,
+        'followUpAt' => onfireFormatDatetimeLocal($newFollowAt),
+        'followUpNote' => $newFollowNote,
+        'followUpDone' => (bool)$newFollowDone
+    ]);
 }
 
 if ($method === 'DELETE') {

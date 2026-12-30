@@ -26,21 +26,28 @@ export const adminLeadsView = {
 
     const s = this.searchQuery.trim().toLowerCase();
     const leads = rawLeads.filter(l => {
-      if (this.statusFilter !== 'all' && (l.status || 'Nuevo') !== this.statusFilter) return false;
+      if (this.statusFilter === 'reminder') {
+        if (!l.followUpAt || l.followUpDone) return false;
+      } else if (this.statusFilter !== 'all' && (l.status || 'Nuevo') !== this.statusFilter) {
+        return false;
+      }
       if (!s) return true;
       return (l.name || '').toLowerCase().includes(s) ||
         (l.company || '').toLowerCase().includes(s) ||
         (l.email || '').toLowerCase().includes(s) ||
+        (l.assignedTo || '').toLowerCase().includes(s) ||
         (l.topic || '').toLowerCase().includes(s);
     });
 
     const leadStatuses = ['Nuevo', 'Contactado', 'En Proceso', 'Convertido', 'Descartado'];
+    const reminderCount = rawLeads.filter(l => l.followUpAt && !l.followUpDone).length;
     const filterTabs = [
       { id: 'all', label: `Todos (${rawLeads.length})` },
       { id: 'Nuevo', label: `Nuevos (${rawLeads.filter(l => (l.status || 'Nuevo') === 'Nuevo').length})` },
       { id: 'Contactado', label: `Contactados (${rawLeads.filter(l => l.status === 'Contactado').length})` },
       { id: 'En Proceso', label: `En Proceso (${rawLeads.filter(l => l.status === 'En Proceso').length})` },
-      { id: 'Convertido', label: `Convertidos (${rawLeads.filter(l => l.status === 'Convertido').length})` }
+      { id: 'Convertido', label: `Convertidos (${rawLeads.filter(l => l.status === 'Convertido').length})` },
+      { id: 'reminder', label: `🔔 Seguimientos (${reminderCount})` }
     ];
 
     const contentHtml = `
@@ -88,7 +95,12 @@ export const adminLeadsView = {
                 </tr>
               </thead>
               <tbody class="divide-y divide-neutral-100">
-                ${leads.length > 0 ? leads.map(l => `
+                ${leads.length > 0 ? leads.map(l => {
+                  const owner = l.assignedTo || 'Por asignar';
+                  const hasRem = Boolean(l.followUpAt && !l.followUpDone);
+                  const isOverdue = hasRem && Date.parse(l.followUpAt) < Date.now();
+                  const remLabel = hasRem ? new Date(l.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                  return `
                   <tr class="hover:bg-[#f8fafc] transition-colors">
                     <td class="px-3.5 py-3 text-neutral-500 font-mono whitespace-nowrap">${store.escapeHtml(l.date)}</td>
                     <td class="px-3.5 py-3">
@@ -97,9 +109,12 @@ export const adminLeadsView = {
                       ${l.company ? `<span class="text-[10px] font-semibold text-neutral-600 xl:hidden block">${store.escapeHtml(l.company)}</span>` : ''}
                     </td>
                     <td class="px-3.5 py-3 text-neutral-800 font-semibold hidden xl:table-cell">${store.escapeHtml(l.company || 'Particular')}</td>
-                    <td class="px-3.5 py-3 text-neutral-600 max-w-[200px]" title="${store.escapeHtml(l.topic)}">
+                    <td class="px-3.5 py-3 text-neutral-600 max-w-[210px]" title="${store.escapeHtml(l.topic)}">
                       <span class="block truncate">${store.escapeHtml(l.topic)}</span>
-                      <span class="text-[10px] text-neutral-400 2xl:hidden block truncate">${store.escapeHtml(l.source || 'Web')}</span>
+                      <div class="flex flex-wrap items-center gap-1 mt-1">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${owner === 'Por asignar' ? 'bg-amber-50 text-amber-700' : 'bg-neutral-100 text-neutral-700'}">👤 ${store.escapeHtml(owner)}</span>
+                        ${hasRem ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${isOverdue ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}">🔔 ${store.escapeHtml(remLabel)}</span>` : ''}
+                      </div>
                     </td>
                     <td class="px-3.5 py-3 text-neutral-500 text-[11px] hidden 2xl:table-cell">${store.escapeHtml(l.source)}</td>
                     <td class="px-3.5 py-3">
@@ -108,11 +123,14 @@ export const adminLeadsView = {
                       </select>
                     </td>
                     <td class="px-3.5 py-3 text-right whitespace-nowrap">
-                      <div class="inline-flex items-center gap-1.5">
+                      <div class="inline-flex items-center gap-1">
+                        <button data-lead-followup="${store.escapeHtml(l.id)}" class="px-2 py-1.5 rounded-lg ${hasRem ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-[#f4f5f7] text-neutral-600'} hover:bg-neutral-900 hover:text-white font-semibold text-[11px] inline-flex items-center gap-1 transition-colors" title="Asignar responsable y programar recordatorio">
+                          <span>🔔</span>
+                          <span class="hidden 2xl:inline">Seguimiento</span>
+                        </button>
                         ${l.phone ? `
                           <a href="https://wa.me/${String(l.phone || '').replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(l.name || '')},%20te%20saludamos%20de%20OnFire%20Guayaquil" target="_blank" class="px-2 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white font-bold text-[11px] inline-flex items-center gap-1 transition-colors" title="Escribir por WhatsApp">
                             ${adminIcon('chat', 'w-3.5 h-3.5')}
-                            <span class="hidden 2xl:inline">WhatsApp</span>
                           </a>
                         ` : ''}
                         <button data-lead-delete="${store.escapeHtml(l.id)}" class="p-1.5 rounded-lg bg-[#f4f5f7] hover:bg-red-50 text-neutral-500 hover:text-red-600 transition-colors" title="Eliminar lead">
@@ -121,7 +139,8 @@ export const adminLeadsView = {
                       </div>
                     </td>
                   </tr>
-                `).join('') : `
+                `;
+                }).join('') : `
                   <tr>
                     <td colspan="7" class="px-4 py-10 text-center text-neutral-400">No hay leads registrados todavía.</td>
                   </tr>
@@ -180,6 +199,18 @@ export const adminLeadsView = {
         } catch (err) {
           toast.show({ title: "Error", message: err.message, type: "error" });
         }
+      });
+    });
+
+    document.querySelectorAll('[data-lead-followup]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-lead-followup');
+        const found = store.getLeads().find(item => item.id === id) || [
+          { id: "LED-101", date: "21/10/2026", name: "Ing. Xavier Morales", company: "Almacenes De Prati", email: "xmorales@deprati.com.ec", phone: "0994567890", topic: "Revisión de lazo analógico CAD-150", source: "Formulario de Contacto", status: "Nuevo" },
+          { id: "LED-102", date: "20/10/2026", name: "Arq. Mónica Cevallos", company: "Inmobiliaria Samborondón", email: "mcevallos@isamborondon.ec", phone: "0981234567", topic: "Asesoría para edificio de 14 pisos", source: "Botón WhatsApp Hero", status: "Contactado" },
+          { id: "LED-103", date: "19/10/2026", name: "Carlos Quintana", company: "Industrias Lácteas Toni", email: "cquintana@toni.ec", phone: "0993456781", topic: "Detección por aspiración para cámaras frías", source: "Página de Soluciones", status: "En Proceso" }
+        ].find(item => item.id === id);
+        if (found) this.openLeadFollowUpModal(found);
       });
     });
 
@@ -243,14 +274,31 @@ export const adminLeadsView = {
           <label class="block font-semibold text-neutral-700 mb-1">Interés técnico / Proyecto *</label>
           <input type="text" id="lf-topic" required placeholder="Ej. Sistema detección direccionable 48 puntos" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
         </div>
-        <div>
-          <label class="block font-semibold text-neutral-700 mb-1">Origen del prospecto</label>
-          <select id="lf-source" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200">
-            <option value="Registro Manual Admin">Registro Manual Admin</option>
-            <option value="WhatsApp Corporativo">WhatsApp Corporativo</option>
-            <option value="Llamada Entrante">Llamada Entrante</option>
-            <option value="Feria / Visita Técnica">Feria / Visita Técnica</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Origen del prospecto</label>
+            <select id="lf-source" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200">
+              <option value="Registro Manual Admin">Registro Manual Admin</option>
+              <option value="WhatsApp Corporativo">WhatsApp Corporativo</option>
+              <option value="Llamada Entrante">Llamada Entrante</option>
+              <option value="Feria / Visita Técnica">Feria / Visita Técnica</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Responsable Asignado</label>
+            <select id="lf-assigned" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200">
+              <option value="Por asignar">Por asignar</option>
+              ${store.getTeamAssignees().map(name => `<option value="${store.escapeHtml(name)}">${store.escapeHtml(name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Recordatorio (Fecha y hora)</label>
+            <input type="datetime-local" id="lf-followup-at" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Nota del recordatorio</label>
+            <input type="text" id="lf-followup-note" placeholder="Ej. Llamar para agendar visita" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
         </div>
         <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
           <button type="button" id="lead-m-cancel" class="px-4 py-2 rounded-xl bg-[#f4f5f7] text-neutral-700 font-semibold">Cancelar</button>
@@ -275,7 +323,10 @@ export const adminLeadsView = {
           phone: document.getElementById('lf-phone').value.trim(),
           topic: document.getElementById('lf-topic').value.trim(),
           reason: 'Cotizaciones',
-          source: document.getElementById('lf-source').value
+          source: document.getElementById('lf-source').value,
+          assignedTo: document.getElementById('lf-assigned')?.value || 'Por asignar',
+          followUpAt: document.getElementById('lf-followup-at')?.value || '',
+          followUpNote: document.getElementById('lf-followup-note')?.value.trim() || ''
         });
         backdrop.classList.add('hidden');
         toast.show({ title: "Lead guardado", message: "Prospecto registrado y sincronizado con HubSpot CRM.", type: "success" });
@@ -285,6 +336,74 @@ export const adminLeadsView = {
         toast.show({ title: "Error de validación", message: err.message || 'No se pudo registrar el lead.', type: "error" });
       } finally {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Guardar Lead & HubSpot'; }
+      }
+    });
+  },
+
+  openLeadFollowUpModal(lead) {
+    const backdrop = document.getElementById('lead-modal-backdrop');
+    const content = document.getElementById('lead-modal-content');
+    if (!backdrop || !content) return;
+
+    const assignees = [...new Set([...store.getTeamAssignees(), ...(lead.assignedTo && lead.assignedTo !== 'Por asignar' ? [lead.assignedTo] : [])])];
+
+    content.innerHTML = `
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+        <div>
+          <span class="text-[10px] font-mono font-bold text-red-600 uppercase">${store.escapeHtml(lead.id)} · Seguimiento Comercial</span>
+          <h3 class="text-sm font-black text-neutral-900">${store.escapeHtml(lead.name)}</h3>
+        </div>
+        <button id="lf-fu-close" class="text-neutral-400 hover:text-neutral-900 p-1">✕</button>
+      </div>
+      <form id="lead-followup-form" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">Responsable Asignado</label>
+          <select id="lfu-assigned" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 font-semibold">
+            <option value="Por asignar" ${(!lead.assignedTo || lead.assignedTo === 'Por asignar') ? 'selected' : ''}>Por asignar</option>
+            ${assignees.map(name => `<option value="${store.escapeHtml(name)}" ${lead.assignedTo === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Fecha y hora del recordatorio</label>
+            <input type="datetime-local" id="lfu-at" value="${store.escapeHtml(lead.followUpAt || '')}" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">Acción / Nota</label>
+            <input type="text" id="lfu-note" value="${store.escapeHtml(lead.followUpNote || '')}" placeholder="Ej. Enviar propuesta o llamar" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-[#f8fafc] border border-neutral-200 cursor-pointer font-semibold text-neutral-700">
+          <input type="checkbox" id="lfu-done" ${lead.followUpDone ? 'checked' : ''} class="rounded border-neutral-300 text-emerald-600 focus:ring-0" />
+          <span>Marcar seguimiento como completado</span>
+        </label>
+        <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
+          <button type="button" id="lf-fu-cancel" class="px-4 py-2 rounded-xl bg-[#f4f5f7] text-neutral-700 font-semibold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold transition-colors">Guardar Asignación</button>
+        </div>
+      </form>
+    `;
+
+    backdrop.classList.remove('hidden');
+    document.getElementById('lf-fu-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+    document.getElementById('lf-fu-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
+
+    document.getElementById('lead-followup-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await store.updateLeadMessage(lead.id, {
+          assignedTo: document.getElementById('lfu-assigned')?.value || 'Por asignar',
+          followUpAt: document.getElementById('lfu-at')?.value || '',
+          followUpNote: document.getElementById('lfu-note')?.value.trim() || '',
+          followUpDone: Boolean(document.getElementById('lfu-done')?.checked),
+          unread: false
+        });
+        backdrop.classList.add('hidden');
+        toast.show({ title: "Seguimiento guardado", message: "Responsable y recordatorio actualizados.", type: "success" });
+        const app = document.getElementById('app');
+        if (app) { app.innerHTML = this.render(); this.mount(); }
+      } catch (err) {
+        toast.show({ title: "Error", message: err.message || "No se pudo guardar.", type: "error" });
       }
     });
   }
@@ -357,6 +476,8 @@ export const adminMessagesView = {
                     <span class="text-[10px] text-neutral-500">(${store.escapeHtml(m.email)})</span>
                     ${m.company ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 font-medium">${store.escapeHtml(m.company)}</span>` : ''}
                     <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${m.unread ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${store.escapeHtml(m.status || (m.unread ? 'Nuevo' : 'Leído'))}</span>
+                    ${m.assignedTo && m.assignedTo !== 'Por asignar' ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 font-semibold">👤 ${store.escapeHtml(m.assignedTo)}</span>` : ''}
+                    ${m.followUpAt && !m.followUpDone ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">🔔 ${store.escapeHtml(new Date(m.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span>` : ''}
                   </div>
                   <p class="text-xs text-neutral-800 font-semibold mt-1">${store.escapeHtml(m.subject || m.reason)}</p>
                   ${m.message ? `<p class="text-[11px] text-neutral-500 line-clamp-1 mt-0.5">${store.escapeHtml(m.message)}</p>` : ''}
@@ -456,11 +577,37 @@ export const adminMessagesView = {
         <div class="p-4 rounded-xl bg-[#f8fafc] border border-neutral-200 text-neutral-800 whitespace-pre-wrap leading-relaxed">${store.escapeHtml(m.message || m.subject || 'Sin contenido adicional.')}</div>
       </div>
 
-      <div class="p-3 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
-        <span class="font-bold text-neutral-900">Estado de Atención:</span>
-        <select id="msg-status-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 font-semibold text-neutral-900">
-          ${['Nuevo', 'Leído', 'Respondido', 'En Proceso', 'Convertido', 'Archivado'].map(st => `<option value="${st}" ${(m.status || 'Leído') === st ? 'selected' : ''}>${st}</option>`).join('')}
-        </select>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 text-xs">
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Estado de Atención</label>
+          <select id="msg-status-select" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 font-semibold text-neutral-900">
+            ${['Nuevo', 'Leído', 'Respondido', 'En Proceso', 'Convertido', 'Archivado'].map(st => `<option value="${st}" ${(m.status || 'Leído') === st ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Responsable Asignado</label>
+          <select id="msg-assigned-select" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 font-semibold text-neutral-900">
+            <option value="Por asignar" ${(!m.assignedTo || m.assignedTo === 'Por asignar') ? 'selected' : ''}>Por asignar</option>
+            ${[...new Set([...store.getTeamAssignees(), ...(m.assignedTo && m.assignedTo !== 'Por asignar' ? [m.assignedTo] : [])])].map(name => `<option value="${store.escapeHtml(name)}" ${m.assignedTo === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">🔔 Recordatorio (Fecha y hora)</label>
+          <input type="datetime-local" id="msg-followup-at" value="${store.escapeHtml(m.followUpAt || '')}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900" />
+        </div>
+        <div>
+          <label class="block font-bold text-neutral-700 mb-1">Nota del recordatorio</label>
+          <input type="text" id="msg-followup-note" value="${store.escapeHtml(m.followUpNote || '')}" placeholder="Ej. Llamar al cliente" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900" />
+        </div>
+        <div class="sm:col-span-2 flex items-center justify-between pt-1">
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer">
+            <input type="checkbox" id="msg-followup-done" ${m.followUpDone ? 'checked' : ''} class="rounded border-neutral-300 text-emerald-600 focus:ring-0" />
+            <span>Seguimiento completado</span>
+          </label>
+          <button id="msg-save-tracking" type="button" class="px-3.5 py-1.5 rounded-lg bg-neutral-900 hover:bg-red-600 text-white font-bold text-xs transition-colors">
+            Guardar Asignación y Recordatorio
+          </button>
+        </div>
       </div>
 
       <div class="pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -496,6 +643,24 @@ export const adminMessagesView = {
       }
     });
 
+    document.getElementById('msg-save-tracking')?.addEventListener('click', async () => {
+      try {
+        await store.updateLeadMessage(m.id, {
+          status: document.getElementById('msg-status-select')?.value || m.status || 'Leído',
+          assignedTo: document.getElementById('msg-assigned-select')?.value || 'Por asignar',
+          followUpAt: document.getElementById('msg-followup-at')?.value || '',
+          followUpNote: document.getElementById('msg-followup-note')?.value.trim() || '',
+          followUpDone: Boolean(document.getElementById('msg-followup-done')?.checked),
+          unread: false
+        });
+        backdrop.classList.add('hidden');
+        toast.show({ title: "Seguimiento guardado", message: "Responsable y recordatorio actualizados.", type: "success" });
+        this.reload();
+      } catch (err) {
+        toast.show({ title: "Error", message: err.message || "No se pudo guardar.", type: "error" });
+      }
+    });
+
     document.getElementById('msg-convert-quote')?.addEventListener('click', async () => {
       const code = 'COT-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
       store.addQuote({
@@ -511,6 +676,7 @@ export const adminMessagesView = {
         solution: (m.subject || 'Consulta web').slice(0, 80),
         description: m.message || m.subject || 'Convertido desde Buzón de Mensajes.',
         estimatedValue: 0,
+        assignedTo: document.getElementById('msg-assigned-select')?.value || m.assignedTo || 'Por asignar',
         status: 'Nueva Solicitud',
         stage: 'nueva',
         notes: [{ author: 'Admin', text: `Convertido desde mensaje ${m.id}`, date: new Date().toLocaleDateString('es-EC') }]

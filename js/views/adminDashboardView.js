@@ -19,6 +19,7 @@ export const adminDashboardView = {
     const leads = store.getLeads();
     const messages = store.getMessages();
     const activity = store.getActivity().slice(0, 5);
+    const followUps = store.getUpcomingFollowUps();
 
     const totalSales = orders
       .filter(o => o.status !== 'Cancelado')
@@ -330,6 +331,46 @@ export const adminDashboardView = {
 
         </div>
 
+        <!-- AGENDA DE SEGUIMIENTOS & RECORDATORIOS -->
+        <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+            <div>
+              <h3 class="text-sm font-bold text-neutral-900">Agenda de Seguimientos y Recordatorios</h3>
+              <p class="text-[11px] text-neutral-500">Próximos contactos programados y responsables asignados en Cotizaciones, Leads y Mensajes.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${followUps.some(f => f.isOverdue) ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+              ${followUps.length} pendiente(s)
+            </span>
+          </div>
+
+          ${followUps.length > 0 ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              ${followUps.slice(0, 6).map(f => `
+                <div class="p-3.5 rounded-xl bg-[#f8fafc] border ${f.isOverdue ? 'border-red-200' : 'border-neutral-200/80'} flex flex-col justify-between gap-2.5 text-xs">
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-white border border-neutral-200 text-neutral-700">${store.escapeHtml(f.kind)} · ${store.escapeHtml(f.refId)}</span>
+                      <span class="text-[10px] font-bold ${f.isOverdue ? 'text-red-600' : 'text-blue-600'}">${f.isOverdue ? 'Vencido · ' : '🔔 '}${store.escapeHtml(new Date(f.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span>
+                    </div>
+                    <a href="${f.href}" class="font-bold text-neutral-900 hover:text-red-600 block truncate">${store.escapeHtml(f.title)}</a>
+                    <span class="text-[11px] text-neutral-500 block truncate">${store.escapeHtml(f.contact || '')}${f.followUpNote ? ' — ' + store.escapeHtml(f.followUpNote) : ''}</span>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-neutral-200/70">
+                    <span class="text-[10px] font-semibold text-neutral-700 truncate">👤 ${store.escapeHtml(f.assignedTo)}</span>
+                    <button type="button" data-complete-followup="${store.escapeHtml(f.kind)}|${store.escapeHtml(f.refId)}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[10px] font-bold transition-colors whitespace-nowrap">
+                      ✓ Hecho
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="p-4 rounded-xl bg-[#f8fafc] border border-dashed border-neutral-200 text-center text-xs text-neutral-400">
+              No hay recordatorios pendientes. Programa uno desde cualquier tarjeta de Cotizaciones, Leads o Mensajes.
+            </div>
+          `}
+        </div>
+
         <!-- QUICK ACTION SHORTCUTS (Figma Action Tiles) -->
         <div class="p-5 sm:p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3.5">
           <div class="flex items-center justify-between">
@@ -410,6 +451,27 @@ export const adminDashboardView = {
       row.addEventListener('click', () => {
         const ord = row.getAttribute('data-dash-order');
         if (ord) window.location.hash = `#/admin/pedidos?order=${encodeURIComponent(ord)}`;
+      });
+    });
+
+    document.querySelectorAll('[data-complete-followup]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const [kind, refId] = String(btn.getAttribute('data-complete-followup') || '').split('|');
+        if (!refId) return;
+        try {
+          if (kind === 'Cotización') {
+            await store.updateQuote(refId, { followUpDone: true });
+          } else {
+            await store.updateLeadMessage(refId, { followUpDone: true, unread: false });
+          }
+          const main = document.getElementById('view-content') || document.getElementById('app');
+          if (main) {
+            main.innerHTML = this.render();
+            this.mount();
+          }
+        } catch (err) {
+          console.error(err);
+        }
       });
     });
   }

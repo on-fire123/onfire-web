@@ -97,34 +97,58 @@ def compact_js(src):
             prev_sig = q
             continue
 
-        # Template literal `...` (keep verbatim so HTML inside templates never corrupts)
+        # Template literal `...` (recursive brace/string-aware parser so ${ {a:1} } or nested `...` never break)
         if c == '`':
-            out.append(c)
-            i += 1
-            depth = 0
-            while i < n:
-                ch = src[i]
-                if ch == '\\' and i + 1 < n:
+            def consume_template(pos):
+                out.append('`')
+                pos += 1
+                while pos < n:
+                    ch = src[pos]
+                    if ch == '\\' and pos + 1 < n:
+                        out.append(ch)
+                        out.append(src[pos + 1])
+                        pos += 2
+                        continue
+                    if ch == '$' and pos + 1 < n and src[pos + 1] == '{':
+                        out.append('${')
+                        pos += 2
+                        brace = 1
+                        while pos < n and brace > 0:
+                            ec = src[pos]
+                            if ec in ("'", '"'):
+                                eq = ec
+                                out.append(ec)
+                                pos += 1
+                                while pos < n:
+                                    ech = src[pos]
+                                    out.append(ech)
+                                    if ech == '\\' and pos + 1 < n:
+                                        out.append(src[pos + 1])
+                                        pos += 2
+                                        continue
+                                    pos += 1
+                                    if ech == eq:
+                                        break
+                                continue
+                            if ec == '`':
+                                pos = consume_template(pos)
+                                continue
+                            if ec == '{':
+                                brace += 1
+                            elif ec == '}':
+                                brace -= 1
+                            out.append(ec)
+                            pos += 1
+                        continue
+                    if ch == '`':
+                        out.append('`')
+                        pos += 1
+                        break
                     out.append(ch)
-                    out.append(src[i + 1])
-                    i += 2
-                    continue
-                if ch == '$' and i + 1 < n and src[i + 1] == '{':
-                    depth += 1
-                    out.append('${')
-                    i += 2
-                    continue
-                if ch == '}' and depth > 0:
-                    depth -= 1
-                    out.append('}')
-                    i += 1
-                    continue
-                if ch == '`' and depth == 0:
-                    out.append('`')
-                    i += 1
-                    break
-                out.append(ch)
-                i += 1
+                    pos += 1
+                return pos
+
+            i = consume_template(i)
             prev_sig = '`'
             continue
 
