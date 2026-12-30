@@ -8,6 +8,7 @@ import { adminLayout, adminIcon } from './adminLayout.js';
 
 export const adminDashboardView = {
   selectedPeriod: '30d',
+  agendaTab: 'followups',
 
   render() {
     const user = store.getCurrentUser();
@@ -20,6 +21,7 @@ export const adminDashboardView = {
     const messages = store.getMessages();
     const activity = store.getActivity().slice(0, 5);
     const followUps = store.getUpcomingFollowUps();
+    const myAssignments = store.getMyAssignments();
 
     const totalSales = orders
       .filter(o => o.status !== 'Cancelado')
@@ -332,18 +334,49 @@ export const adminDashboardView = {
         </div>
 
         <!-- AGENDA DE SEGUIMIENTOS & RECORDATORIOS -->
+        <!-- AGENDA DE SEGUIMIENTOS & MIS ASIGNADOS -->
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100">
             <div>
-              <h3 class="text-sm font-bold text-neutral-900">Agenda de Seguimientos y Recordatorios</h3>
-              <p class="text-[11px] text-neutral-500">Próximos contactos programados y responsables asignados en Cotizaciones, Leads y Mensajes.</p>
+              <h3 class="text-sm font-bold text-neutral-900">Agenda de Seguimientos y Mis Asignaciones</h3>
+              <p class="text-[11px] text-neutral-500">Recordatorios programados y solicitudes activas asignadas a ${store.escapeHtml(user?.name || 'tu usuario')}.</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${followUps.some(f => f.isOverdue) ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
-              ${followUps.length} pendiente(s)
-            </span>
+            <div class="flex flex-wrap items-center gap-1.5 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200/80 text-[11px]">
+              <button type="button" data-agenda-tab="followups" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'followups' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                🔔 Recordatorios (${followUps.length})
+              </button>
+              <button type="button" data-agenda-tab="mine" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'mine' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                👤 Mis asignados (${myAssignments.length})
+              </button>
+            </div>
           </div>
 
-          ${followUps.length > 0 ? `
+          ${this.agendaTab === 'mine' ? `
+            ${myAssignments.length > 0 ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                ${myAssignments.slice(0, 6).map(a => `
+                  <a href="${a.href}" class="p-3.5 rounded-xl bg-[#f8fafc] hover:bg-white border border-neutral-200/80 hover:border-red-300 flex flex-col justify-between gap-2 text-xs transition-all">
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-white border border-neutral-200 text-neutral-700">${store.escapeHtml(a.kind)} · ${store.escapeHtml(a.refId)}</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-neutral-100 text-neutral-700">${store.escapeHtml(a.status || 'Activo')}</span>
+                      </div>
+                      <span class="font-bold text-neutral-900 block truncate">${store.escapeHtml(a.title)}</span>
+                      <span class="text-[11px] text-neutral-500 block truncate">${store.escapeHtml(a.contact || '')}</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-neutral-200/70 text-[10px]">
+                      <span class="text-neutral-500">${a.followUpAt ? '🔔 ' + store.escapeHtml(new Date(a.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'Sin recordatorio programado'}</span>
+                      <span class="font-bold text-red-600">Abrir →</span>
+                    </div>
+                  </a>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="p-4 rounded-xl bg-[#f8fafc] border border-dashed border-neutral-200 text-center text-xs text-neutral-400">
+                No tienes cotizaciones, leads ni mensajes activos asignados a "${store.escapeHtml(user?.name || 'tu usuario')}" por ahora.
+              </div>
+            `}
+          ` : followUps.length > 0 ? `
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
               ${followUps.slice(0, 6).map(f => `
                 <div class="p-3.5 rounded-xl bg-[#f8fafc] border ${f.isOverdue ? 'border-red-200' : 'border-neutral-200/80'} flex flex-col justify-between gap-2.5 text-xs">
@@ -451,6 +484,17 @@ export const adminDashboardView = {
       row.addEventListener('click', () => {
         const ord = row.getAttribute('data-dash-order');
         if (ord) window.location.hash = `#/admin/pedidos?order=${encodeURIComponent(ord)}`;
+      });
+    });
+
+    document.querySelectorAll('[data-agenda-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.agendaTab = btn.getAttribute('data-agenda-tab') || 'followups';
+        const main = document.getElementById('view-content') || document.getElementById('app');
+        if (main) {
+          main.innerHTML = this.render();
+          this.mount();
+        }
       });
     });
 

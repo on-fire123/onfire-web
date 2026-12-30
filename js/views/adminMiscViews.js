@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout, adminIcon } from './adminLayout.js';
+import { adminLayout, adminIcon, renderNotifyEmailField, bindNotifyEmailField, buildAssignmentToast } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 // ==========================================
@@ -24,9 +24,13 @@ export const adminLeadsView = {
           { id: "LED-103", date: "19/10/2026", name: "Carlos Quintana", company: "Industrias Lácteas Toni", email: "cquintana@toni.ec", phone: "0993456781", topic: "Detección por aspiración para cámaras frías", source: "Página de Soluciones", status: "En Proceso" }
         ]);
 
+    const currentUser = store.getCurrentUser();
+    const myName = (currentUser?.name || '').trim().toLowerCase();
     const s = this.searchQuery.trim().toLowerCase();
     const leads = rawLeads.filter(l => {
-      if (this.statusFilter === 'reminder') {
+      if (this.statusFilter === 'mine') {
+        if (!myName || (l.assignedTo || '').trim().toLowerCase() !== myName) return false;
+      } else if (this.statusFilter === 'reminder') {
         if (!l.followUpAt || l.followUpDone) return false;
       } else if (this.statusFilter !== 'all' && (l.status || 'Nuevo') !== this.statusFilter) {
         return false;
@@ -41,8 +45,10 @@ export const adminLeadsView = {
 
     const leadStatuses = ['Nuevo', 'Contactado', 'En Proceso', 'Convertido', 'Descartado'];
     const reminderCount = rawLeads.filter(l => l.followUpAt && !l.followUpDone).length;
+    const myLeadsCount = myName ? rawLeads.filter(l => (l.assignedTo || '').trim().toLowerCase() === myName).length : 0;
     const filterTabs = [
       { id: 'all', label: `Todos (${rawLeads.length})` },
+      ...(myName ? [{ id: 'mine', label: `👤 Mis asignados (${myLeadsCount})` }] : []),
       { id: 'Nuevo', label: `Nuevos (${rawLeads.filter(l => (l.status || 'Nuevo') === 'Nuevo').length})` },
       { id: 'Contactado', label: `Contactados (${rawLeads.filter(l => l.status === 'Contactado').length})` },
       { id: 'En Proceso', label: `En Proceso (${rawLeads.filter(l => l.status === 'En Proceso').length})` },
@@ -160,6 +166,14 @@ export const adminLeadsView = {
   },
   mount() {
     adminLayout.mount();
+
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    if (urlParams.get('mine') === '1') {
+      window.history.replaceState(null, '', '#/admin/leads');
+      this.statusFilter = 'mine';
+      const app = document.getElementById('app');
+      if (app) { app.innerHTML = this.render(); this.mount(); return; }
+    }
 
     const searchInput = document.getElementById('leads-search-input');
     if (searchInput) {
@@ -300,6 +314,7 @@ export const adminLeadsView = {
             <input type="text" id="lf-followup-note" placeholder="Ej. Llamar para agendar visita" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
           </div>
         </div>
+        ${renderNotifyEmailField('lf', 'Por asignar')}
         <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
           <button type="button" id="lead-m-cancel" class="px-4 py-2 rounded-xl bg-[#f4f5f7] text-neutral-700 font-semibold">Cancelar</button>
           <button type="submit" id="lead-m-submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold transition-colors">Guardar Lead &amp; HubSpot</button>
@@ -308,6 +323,7 @@ export const adminLeadsView = {
     `;
 
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('lf', 'lf-assigned');
     document.getElementById('lead-m-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('lead-m-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
 
@@ -316,7 +332,7 @@ export const adminLeadsView = {
       const submitBtn = document.getElementById('lead-m-submit');
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Guardando...'; }
       try {
-        await store.createLead({
+        const res = await store.createLead({
           name: document.getElementById('lf-name').value.trim(),
           company: document.getElementById('lf-company').value.trim(),
           email: document.getElementById('lf-email').value.trim(),
@@ -325,11 +341,16 @@ export const adminLeadsView = {
           reason: 'Cotizaciones',
           source: document.getElementById('lf-source').value,
           assignedTo: document.getElementById('lf-assigned')?.value || 'Por asignar',
+          notifyEmail: document.getElementById('lf-notify-email')?.value.trim() || '',
           followUpAt: document.getElementById('lf-followup-at')?.value || '',
           followUpNote: document.getElementById('lf-followup-note')?.value.trim() || ''
         });
         backdrop.classList.add('hidden');
-        toast.show({ title: "Lead guardado", message: "Prospecto registrado y sincronizado con HubSpot CRM.", type: "success" });
+        toast.show({
+          title: "Lead guardado",
+          message: buildAssignmentToast("Prospecto registrado y sincronizado con HubSpot CRM.", res),
+          type: "success"
+        });
         const app = document.getElementById('app');
         if (app) { app.innerHTML = this.render(); this.mount(); }
       } catch (err) {
@@ -363,6 +384,7 @@ export const adminLeadsView = {
             ${assignees.map(name => `<option value="${store.escapeHtml(name)}" ${lead.assignedTo === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
           </select>
         </div>
+        ${renderNotifyEmailField('lfu', lead.assignedTo || 'Por asignar')}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-neutral-700 mb-1">Fecha y hora del recordatorio</label>
@@ -385,21 +407,29 @@ export const adminLeadsView = {
     `;
 
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('lfu', 'lfu-assigned');
     document.getElementById('lf-fu-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('lf-fu-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
 
     document.getElementById('lead-followup-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await store.updateLeadMessage(lead.id, {
+        const notifyEmail = document.getElementById('lfu-notify-email')?.value.trim() || '';
+        const res = await store.updateLeadMessage(lead.id, {
           assignedTo: document.getElementById('lfu-assigned')?.value || 'Por asignar',
+          notifyEmail,
+          sendNotifyEmail: Boolean(notifyEmail),
           followUpAt: document.getElementById('lfu-at')?.value || '',
           followUpNote: document.getElementById('lfu-note')?.value.trim() || '',
           followUpDone: Boolean(document.getElementById('lfu-done')?.checked),
           unread: false
         });
         backdrop.classList.add('hidden');
-        toast.show({ title: "Seguimiento guardado", message: "Responsable y recordatorio actualizados.", type: "success" });
+        toast.show({
+          title: "Seguimiento guardado",
+          message: buildAssignmentToast("Responsable y recordatorio actualizados.", res),
+          type: "success"
+        });
         const app = document.getElementById('app');
         if (app) { app.innerHTML = this.render(); this.mount(); }
       } catch (err) {
@@ -425,15 +455,22 @@ export const adminMessagesView = {
           { id: "MSG-02", from: "Lcda. Sonia Hurtado", company: "Hospital del Día Sur", email: "shurtado@hospital.gob.ec", phone: "0987654321", reason: "Soporte", subject: "Certificados de homologación para hospital en Guayaquil", message: "Necesitamos fichas técnicas y certificados EN 54 para auditoría bomberil.", status: "Respondido", date: "Ayer, 16:20 PM", unread: false }
         ]);
 
+    const currentUser = store.getCurrentUser();
+    const myName = (currentUser?.name || '').trim().toLowerCase();
     const unreadCount = rawMsgs.filter(m => m.unread).length;
+    const myMsgsCount = myName ? rawMsgs.filter(m => (m.assignedTo || '').trim().toLowerCase() === myName).length : 0;
+    const remMsgsCount = rawMsgs.filter(m => m.followUpAt && !m.followUpDone).length;
     const s = this.searchQuery.trim().toLowerCase();
     const msgs = rawMsgs.filter(m => {
       if (this.filterMode === 'unread' && !m.unread) return false;
       if (this.filterMode === 'attended' && m.unread) return false;
+      if (this.filterMode === 'mine' && (!myName || (m.assignedTo || '').trim().toLowerCase() !== myName)) return false;
+      if (this.filterMode === 'reminder' && (!m.followUpAt || m.followUpDone)) return false;
       if (!s) return true;
       return (m.from || '').toLowerCase().includes(s) ||
         (m.email || '').toLowerCase().includes(s) ||
         (m.company || '').toLowerCase().includes(s) ||
+        (m.assignedTo || '').toLowerCase().includes(s) ||
         (m.subject || '').toLowerCase().includes(s) ||
         (m.message || '').toLowerCase().includes(s);
     });
@@ -455,13 +492,15 @@ export const adminMessagesView = {
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-neutral-200/80 w-fit text-xs shadow-xs">
+        <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-neutral-200/80 w-fit max-w-full text-xs shadow-xs">
           ${[
             { id: 'all', label: `Todos (${rawMsgs.length})` },
+            ...(myName ? [{ id: 'mine', label: `👤 Mis asignados (${myMsgsCount})` }] : []),
             { id: 'unread', label: `Sin leer (${unreadCount})` },
-            { id: 'attended', label: `Atendidos (${rawMsgs.length - unreadCount})` }
+            { id: 'attended', label: `Atendidos (${rawMsgs.length - unreadCount})` },
+            { id: 'reminder', label: `🔔 Seguimientos (${remMsgsCount})` }
           ].map(t => `
-            <button data-msg-filter="${t.id}" class="px-3 py-1.5 rounded-xl font-bold transition-all ${this.filterMode === t.id ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:text-neutral-900'}">${t.label}</button>
+            <button data-msg-filter="${t.id}" class="px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap ${this.filterMode === t.id ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:text-neutral-900'}">${t.label}</button>
           `).join('')}
         </div>
 
@@ -507,6 +546,14 @@ export const adminMessagesView = {
 
   mount() {
     adminLayout.mount();
+
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    if (urlParams.get('mine') === '1') {
+      window.history.replaceState(null, '', '#/admin/mensajes');
+      this.filterMode = 'mine';
+      this.reload();
+      return;
+    }
 
     const searchInput = document.getElementById('msgs-search-input');
     if (searchInput) {
@@ -599,6 +646,9 @@ export const adminMessagesView = {
           <label class="block font-bold text-neutral-700 mb-1">Nota del recordatorio</label>
           <input type="text" id="msg-followup-note" value="${store.escapeHtml(m.followUpNote || '')}" placeholder="Ej. Llamar al cliente" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900" />
         </div>
+        <div class="sm:col-span-2">
+          ${renderNotifyEmailField('msg', m.assignedTo || 'Por asignar')}
+        </div>
         <div class="sm:col-span-2 flex items-center justify-between pt-1">
           <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer">
             <input type="checkbox" id="msg-followup-done" ${m.followUpDone ? 'checked' : ''} class="rounded border-neutral-300 text-emerald-600 focus:ring-0" />
@@ -629,6 +679,7 @@ export const adminMessagesView = {
     `;
 
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('msg', 'msg-assigned-select');
     document.getElementById('msg-modal-close')?.addEventListener('click', () => {
       backdrop.classList.add('hidden');
       this.reload();
@@ -645,16 +696,23 @@ export const adminMessagesView = {
 
     document.getElementById('msg-save-tracking')?.addEventListener('click', async () => {
       try {
-        await store.updateLeadMessage(m.id, {
+        const notifyEmail = document.getElementById('msg-notify-email')?.value.trim() || '';
+        const res = await store.updateLeadMessage(m.id, {
           status: document.getElementById('msg-status-select')?.value || m.status || 'Leído',
           assignedTo: document.getElementById('msg-assigned-select')?.value || 'Por asignar',
+          notifyEmail,
+          sendNotifyEmail: Boolean(notifyEmail),
           followUpAt: document.getElementById('msg-followup-at')?.value || '',
           followUpNote: document.getElementById('msg-followup-note')?.value.trim() || '',
           followUpDone: Boolean(document.getElementById('msg-followup-done')?.checked),
           unread: false
         });
         backdrop.classList.add('hidden');
-        toast.show({ title: "Seguimiento guardado", message: "Responsable y recordatorio actualizados.", type: "success" });
+        toast.show({
+          title: "Seguimiento guardado",
+          message: buildAssignmentToast("Responsable y recordatorio actualizados.", res),
+          type: "success"
+        });
         this.reload();
       } catch (err) {
         toast.show({ title: "Error", message: err.message || "No se pudo guardar.", type: "error" });

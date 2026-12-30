@@ -299,3 +299,83 @@ function onfireSendQuoteConfirmationEmail(array $quote): void
           . "<p>Si deseas acelerar el envío de planos adicionales, escríbenos por WhatsApp al +593 98 992 1290 indicando el código <strong>#{$code}</strong>.</p>";
     onfireSendHtmlMail($email, $name, "Cotización #{$code} recibida — OnFire Protect", onfireWrapEmailTemplate("Cotización #{$code} registrada", $body));
 }
+
+function onfireResolveAssigneeRecipient(PDO $pdo, string $assigneeName, string $overrideEmail = ''): ?array
+{
+    $cleanName = trim($assigneeName);
+    if ($cleanName === '' || strcasecmp($cleanName, 'Por asignar') === 0) {
+        return null;
+    }
+
+    $override = strtolower(trim($overrideEmail));
+    if ($override !== '' && filter_var($override, FILTER_VALIDATE_EMAIL)) {
+        return ['name' => $cleanName, 'email' => $override];
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT name, email FROM users WHERE LOWER(TRIM(name)) = LOWER(?) AND status = "Activo" LIMIT 1'
+        );
+        $stmt->execute([$cleanName]);
+        $row = $stmt->fetch();
+        if ($row && !empty($row['email']) && filter_var($row['email'], FILTER_VALIDATE_EMAIL)) {
+            return ['name' => (string)$row['name'], 'email' => (string)$row['email']];
+        }
+    } catch (Throwable $e) {
+        // Ignorar errores de búsqueda
+    }
+    return null;
+}
+
+function onfireSendAssignmentEmail(PDO $pdo, array $ctx): array
+{
+    $assigneeName = trim((string)($ctx['assignedTo'] ?? ''));
+    $overrideEmail = trim((string)($ctx['notifyEmail'] ?? ''));
+    $recipient = onfireResolveAssigneeRecipient($pdo, $assigneeName, $overrideEmail);
+    if (!$recipient) {
+        return ['sent' => false, 'reason' => 'no-email', 'email' => null];
+    }
+
+    $kind = htmlspecialchars((string)($ctx['kind'] ?? 'Solicitud Comercial'), ENT_QUOTES, 'UTF-8');
+    $ref = htmlspecialchars((string)($ctx['ref'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $client = htmlspecialchars((string)($ctx['client'] ?? 'Cliente'), ENT_QUOTES, 'UTF-8');
+    $company = htmlspecialchars((string)($ctx['company'] ?? 'Particular'), ENT_QUOTES, 'UTF-8');
+    $clientEmail = htmlspecialchars((string)($ctx['clientEmail'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $phone = htmlspecialchars((string)($ctx['phone'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $summary = nl2br(htmlspecialchars(mb_substr((string)($ctx['summary'] ?? ''), 0, 500), ENT_QUOTES, 'UTF-8'));
+    $assignedBy = htmlspecialchars((string)($ctx['assignedBy'] ?? 'Consola Admin'), ENT_QUOTES, 'UTF-8');
+    $followUpAt = trim((string)($ctx['followUpAt'] ?? ''));
+    $followUpNote = trim((string)($ctx['followUpNote'] ?? ''));
+    $adminRoute = (string)($ctx['route'] ?? '#/admin');
+    $adminUrl = 'https://onfireprotect.com/' . $adminRoute;
+
+    $followHtml = '';
+    if ($followUpAt !== '') {
+        $ts = strtotime(str_replace('T', ' ', $followUpAt));
+        $fmtDate = $ts ? date('d/m/Y H:i', $ts) : $followUpAt;
+        $safeNote = $followUpNote !== '' ? (' — ' . htmlspecialchars($followUpNote, ENT_QUOTES, 'UTF-8')) : '';
+        $followHtml = "<p style=\"margin:12px 0;padding:10px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;color:#1e3a8a;font-size:13px;\">"
+            . "<strong>Recordatorio programado:</strong> " . htmlspecialchars($fmtDate, ENT_QUOTES, 'UTF-8') . $safeNote
+            . "</p>";
+    }
+
+    $safeRecName = htmlspecialchars($recipient['name'], ENT_QUOTES, 'UTF-8');
+    $body = "<p>Hola <strong>{$safeRecName}</strong>,</p>"
+          . "<p><strong>{$assignedBy}</strong> te asignó el seguimiento de <strong>{$kind} ({$ref})</strong>:</p>"
+          . "<div style=\"background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin:14px 0;font-size:13px;\">"
+          . "<p style=\"margin:0 0 6px 0;\"><strong>Cliente:</strong> {$client} ({$company})</p>"
+          . ($clientEmail !== '' ? "<p style=\"margin:0 0 6px 0;\"><strong>Correo:</strong> {$clientEmail}</p>" : '')
+          . ($phone !== '' ? "<p style=\"margin:0 0 6px 0;\"><strong>Teléfono:</strong> {$phone}</p>" : '')
+          . ($summary !== '' ? "<p style=\"margin:8px 0 0 0;\"><strong>Detalle:</strong><br>{$summary}</p>" : '')
+          . "</div>"
+          . $followHtml
+          . "<p style=\"margin:18px 0;\"><a href=\"{$adminUrl}\" style=\"display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:10px;\">Ver solicitud en el Panel Admin →</a></p>";
+
+    $subject = "[OnFire CRM] Asignación de {$kind}: {$ref}";
+    $res = onfireSendHtmlMailWithResult($recipient['email'], $recipient['name'], $subject, onfireWrapEmailTemplate("Nueva asignación: {$ref}", $body));
+    return [
+        'sent' => !empty($res['ok']),
+        'reason' => !empty($res['ok']) ? 'ok' : ($res['error'] ?? 'smtp-error'),
+        'email' => $recipient['email']
+    ];
+}

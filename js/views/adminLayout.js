@@ -84,8 +84,14 @@ export const adminLayout = {
     const lowStockCount = store.getProducts().filter(p => (p.stock !== undefined ? p.stock : 20) <= 5).length;
     const followUpsList = store.getUpcomingFollowUps();
     const overdueFollowUps = followUpsList.filter(f => f.isOverdue).length;
+    const myAssignments = store.getMyAssignments();
 
     const alertItems = [
+      myAssignments.length > 0 ? {
+        label: `👤 ${myAssignments.length} solicitud(es) asignada(s) a ti`,
+        href: myAssignments[0].href,
+        tone: 'text-neutral-900'
+      } : null,
       followUpsList.length > 0 ? {
         label: overdueFollowUps > 0
           ? `${overdueFollowUps} seguimiento(s) vencido(s) · ${followUpsList.length} total`
@@ -531,3 +537,50 @@ export const adminLayout = {
     }
   }
 };
+
+function describeAssigneeNotification(name) {
+  const clean = String(name || '').trim();
+  if (!clean || clean === 'Por asignar') {
+    return { cls: 'text-neutral-500', text: 'Al asignar a un responsable se enviará un aviso automático a su correo de usuario.' };
+  }
+  const entry = (store.getTeamAssigneeDirectory() || []).find(e => e.name.toLowerCase() === clean.toLowerCase());
+  if (entry && entry.email) {
+    return { cls: 'text-emerald-700 font-medium', text: `Aviso automático por correo → ${entry.email}` };
+  }
+  return { cls: 'text-amber-700', text: 'Sin cuenta vinculada en Usuarios. Ingresa un correo abajo o crea su usuario Admin para avisos automáticos.' };
+}
+
+export function renderNotifyEmailField(prefix, selectedName = 'Por asignar') {
+  const info = describeAssigneeNotification(selectedName);
+  return `
+    <div class="p-2.5 rounded-xl bg-white border border-neutral-200/80 space-y-1.5 text-[11px]">
+      <div id="${prefix}-notify-hint" class="${info.cls}">✉️ ${store.escapeHtml(info.text)}</div>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+        <label for="${prefix}-notify-email" class="text-[11px] font-semibold text-neutral-600 shrink-0">Correo adicional / respaldo (opcional):</label>
+        <input type="email" id="${prefix}-notify-email" placeholder="asesor@onfireprotect.com" class="flex-1 px-2.5 py-1 rounded-lg bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:border-red-500 outline-none" />
+      </div>
+    </div>
+  `;
+}
+
+export function bindNotifyEmailField(prefix, selectId) {
+  const sel = document.getElementById(selectId);
+  const hint = document.getElementById(`${prefix}-notify-hint`);
+  if (!sel || !hint) return;
+  sel.addEventListener('change', () => {
+    const info = describeAssigneeNotification(sel.value);
+    hint.className = info.cls;
+    hint.textContent = `✉️ ${info.text}`;
+  });
+}
+
+export function buildAssignmentToast(baseMessage, apiRes) {
+  const mail = apiRes && apiRes.assignmentMail ? apiRes.assignmentMail : null;
+  if (mail && mail.sent && mail.email) {
+    return `${baseMessage} Aviso enviado por correo a ${mail.email}.`;
+  }
+  if (mail && mail.reason === 'no_recipient') {
+    return `${baseMessage} Sin correo enviado (configura su usuario en Sistema → Usuarios o usa correo adicional).`;
+  }
+  return baseMessage;
+}

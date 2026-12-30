@@ -6,6 +6,7 @@
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_hubspot.php';
+require_once __DIR__ . '/_mailer.php';
 
 $pdo = getPDO();
 onfireEnsureCrmTrackingColumns($pdo);
@@ -113,6 +114,23 @@ if ($method === 'POST') {
             hubspotCreateNote(implode("\n", array_filter($noteLines, static fn($l) => $l !== null)), $cid);
         }
     });
+    if ($isAdminActor && $assignedTo !== 'Por asignar') {
+        onfireSendAssignmentEmail($pdo, [
+            'assignedTo' => $assignedTo,
+            'notifyEmail' => (string)($data['notifyEmail'] ?? ''),
+            'kind' => $kind === 'lead' ? 'Lead Comercial' : 'Mensaje',
+            'ref' => $id,
+            'client' => $name,
+            'company' => $company ?: 'Particular',
+            'clientEmail' => $email,
+            'phone' => $phone,
+            'summary' => $topic ?: $message,
+            'assignedBy' => $sessionUser['name'] ?? 'Admin',
+            'followUpAt' => (string)($data['followUpAt'] ?? ''),
+            'followUpNote' => (string)($data['followUpNote'] ?? ''),
+            'route' => $kind === 'lead' ? '#/admin/leads' : '#/admin/mensajes'
+        ]);
+    }
     jsonResponse(['success' => true, 'id' => $id, 'leadId' => $leadId], 201);
 }
 
@@ -177,6 +195,29 @@ if ($method === 'PATCH' || $method === 'PUT') {
         });
     }
 
+    $assigneeChanged = array_key_exists('assignedTo', $data)
+        && $newAssigned !== 'Por asignar'
+        && ($newAssigned !== (string)($row['assigned_to'] ?? 'Por asignar') || !empty($data['notifyEmail']));
+    $assignmentMail = null;
+    if ($assigneeChanged || (!empty($data['sendNotifyEmail']) && $newAssigned !== 'Por asignar')) {
+        $isLeadKind = ($row['kind'] ?? 'message') === 'lead';
+        $assignmentMail = onfireSendAssignmentEmail($pdo, [
+            'assignedTo' => $newAssigned,
+            'notifyEmail' => (string)($data['notifyEmail'] ?? ''),
+            'kind' => $isLeadKind ? 'Lead Comercial' : 'Mensaje de Contacto',
+            'ref' => $id,
+            'client' => (string)($row['name'] ?? ''),
+            'company' => (string)($row['company'] ?: 'Particular'),
+            'clientEmail' => (string)($row['email'] ?? ''),
+            'phone' => (string)($row['phone'] ?? ''),
+            'summary' => (string)($row['topic'] ?: $row['message']),
+            'assignedBy' => $admin['name'] ?? 'Administrador',
+            'followUpAt' => (string)($newFollowAt ?? ''),
+            'followUpNote' => $newFollowNote,
+            'route' => $isLeadKind ? '#/admin/leads' : '#/admin/mensajes'
+        ]);
+    }
+
     $actMsg = "Actualizó registro $id a '$newStatus'";
     if (array_key_exists('assignedTo', $data)) {
         $actMsg .= " · responsable: $newAssigned";
@@ -193,7 +234,8 @@ if ($method === 'PATCH' || $method === 'PUT') {
         'assignedTo' => $newAssigned,
         'followUpAt' => onfireFormatDatetimeLocal($newFollowAt),
         'followUpNote' => $newFollowNote,
-        'followUpDone' => (bool)$newFollowDone
+        'followUpDone' => (bool)$newFollowDone,
+        'assignmentMail' => $assignmentMail
     ]);
 }
 

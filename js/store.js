@@ -808,6 +808,45 @@ class OnFireStore {
     return [...new Set([...adminUsers, ...defaults])];
   }
 
+  getTeamAssigneeDirectory() {
+    const map = new Map();
+    (this.getUsers() || [])
+      .filter(u => u.role === 'ADMIN' && u.status !== 'Inactivo')
+      .forEach(u => {
+        const name = String(u.name || '').trim();
+        if (name) map.set(name.toLowerCase(), { name, email: u.email || '', hasAccount: true });
+      });
+    ['Lourdes Chávez', 'Ing. Paúl Chávez', 'Asesor Comercial Guayaquil'].forEach(name => {
+      if (!map.has(name.toLowerCase())) {
+        map.set(name.toLowerCase(), { name, email: '', hasAccount: false });
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  getMyAssignments(targetName = null) {
+    const user = this.getCurrentUser();
+    const rawName = String(targetName || (user && user.name) || '').trim().toLowerCase();
+    if (!rawName) return [];
+    const items = [];
+    (this.getQuotes() || []).forEach(q => {
+      if (String(q.assignedTo || '').trim().toLowerCase() === rawName && !['ganada', 'declinada'].includes(q.stage || '')) {
+        items.push({ kind: 'Cotización', refId: q.code, title: q.company || q.code, contact: q.client || q.contact, status: q.status, followUpAt: q.followUpAt, href: '#/admin/cotizaciones?mine=1' });
+      }
+    });
+    (this.getLeads() || []).forEach(l => {
+      if (String(l.assignedTo || '').trim().toLowerCase() === rawName && !['Convertido', 'Descartado'].includes(l.status || '')) {
+        items.push({ kind: 'Lead', refId: l.id, title: l.name, contact: l.company || l.email, status: l.status, followUpAt: l.followUpAt, href: '#/admin/leads?mine=1' });
+      }
+    });
+    (this.getMessages() || []).forEach(m => {
+      if (String(m.assignedTo || '').trim().toLowerCase() === rawName && !['Convertido', 'Archivado'].includes(m.status || '')) {
+        items.push({ kind: 'Mensaje', refId: m.id, title: m.from, contact: m.subject || m.email, status: m.status, followUpAt: m.followUpAt, href: '#/admin/mensajes?mine=1' });
+      }
+    });
+    return items;
+  }
+
   getUpcomingFollowUps() {
     const nowMs = Date.now();
     const items = [];

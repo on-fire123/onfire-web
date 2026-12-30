@@ -135,6 +135,24 @@ if ($method === 'POST') {
             whatsappNotifyQuote($formattedQuote);
         });
         onfireSendQuoteConfirmationEmail($formattedQuote);
+        if ($isAdminActor && $assignedTo !== 'Por asignar') {
+            require_once __DIR__ . '/_mailer.php';
+            onfireSendAssignmentEmail($pdo, [
+                'assignedTo' => $assignedTo,
+                'notifyEmail' => (string)($data['notifyEmail'] ?? ''),
+                'kind' => 'Cotización',
+                'ref' => '#' . $code,
+                'client' => $clientName,
+                'company' => $company,
+                'clientEmail' => $email,
+                'phone' => $phone,
+                'summary' => $description,
+                'assignedBy' => $sessionUser['name'] ?? 'Admin',
+                'followUpAt' => (string)($data['followUpAt'] ?? ''),
+                'followUpNote' => (string)($data['followUpNote'] ?? ''),
+                'route' => '#/admin/cotizaciones'
+            ]);
+        }
     }
 
     jsonResponse(['success' => true, 'quote' => $saved ? formatQuoteRow($saved) : null], 201);
@@ -224,6 +242,28 @@ if ($method === 'PATCH' || $method === 'PUT') {
         }
     });
 
+    $assigneeChanged = array_key_exists('assignedTo', $data)
+        && $newAssigned !== 'Por asignar'
+        && ($newAssigned !== (string)$row['assigned_to'] || !empty($data['notifyEmail']));
+    $assignmentMail = null;
+    if ($assigneeChanged || (!empty($data['sendNotifyEmail']) && $newAssigned !== 'Por asignar')) {
+        $assignmentMail = onfireSendAssignmentEmail($pdo, [
+            'assignedTo' => $newAssigned,
+            'notifyEmail' => (string)($data['notifyEmail'] ?? ''),
+            'kind' => 'Cotización',
+            'ref' => '#' . $code,
+            'client' => (string)($row['client_name'] ?? ''),
+            'company' => (string)($row['company'] ?? ''),
+            'clientEmail' => (string)($row['email'] ?? ''),
+            'phone' => (string)($row['phone'] ?? ''),
+            'summary' => (string)($row['description'] ?: $row['solution']),
+            'assignedBy' => $admin['name'] ?? 'Administrador',
+            'followUpAt' => (string)($newFollowAt ?? ''),
+            'followUpNote' => $newFollowNote,
+            'route' => '#/admin/cotizaciones'
+        ]);
+    }
+
     $logParts = ["Actualizó cotización #$code a '$newStatus'"];
     if (array_key_exists('assignedTo', $data)) {
         $logParts[] = "responsable: $newAssigned";
@@ -232,7 +272,7 @@ if ($method === 'PATCH' || $method === 'PUT') {
         $logParts[] = "recordatorio: " . $data['followUpAt'];
     }
     logActivity($pdo, implode(' · ', $logParts), $admin['name']);
-    jsonResponse(['success' => true]);
+    jsonResponse(['success' => true, 'assignmentMail' => $assignmentMail]);
 }
 
 jsonResponse(['success' => false, 'error' => 'Método no permitido.'], 405);

@@ -2417,6 +2417,43 @@ class OnFireStore {
     const defaults = ['Lourdes Chávez', 'Ing. Paúl Chávez', 'Asesor Comercial Guayaquil'];
     return [...new Set([...adminUsers, ...defaults])];
   }
+  getTeamAssigneeDirectory() {
+    const map = new Map();
+    (this.getUsers() || [])
+      .filter(u => u.role === 'ADMIN' && u.status !== 'Inactivo')
+      .forEach(u => {
+        const name = String(u.name || '').trim();
+        if (name) map.set(name.toLowerCase(), { name, email: u.email || '', hasAccount: true });
+      });
+    ['Lourdes Chávez', 'Ing. Paúl Chávez', 'Asesor Comercial Guayaquil'].forEach(name => {
+      if (!map.has(name.toLowerCase())) {
+        map.set(name.toLowerCase(), { name, email: '', hasAccount: false });
+      }
+    });
+    return Array.from(map.values());
+  }
+  getMyAssignments(targetName = null) {
+    const user = this.getCurrentUser();
+    const rawName = String(targetName || (user && user.name) || '').trim().toLowerCase();
+    if (!rawName) return [];
+    const items = [];
+    (this.getQuotes() || []).forEach(q => {
+      if (String(q.assignedTo || '').trim().toLowerCase() === rawName && !['ganada', 'declinada'].includes(q.stage || '')) {
+        items.push({ kind: 'Cotización', refId: q.code, title: q.company || q.code, contact: q.client || q.contact, status: q.status, followUpAt: q.followUpAt, href: '#/admin/cotizaciones?mine=1' });
+      }
+    });
+    (this.getLeads() || []).forEach(l => {
+      if (String(l.assignedTo || '').trim().toLowerCase() === rawName && !['Convertido', 'Descartado'].includes(l.status || '')) {
+        items.push({ kind: 'Lead', refId: l.id, title: l.name, contact: l.company || l.email, status: l.status, followUpAt: l.followUpAt, href: '#/admin/leads?mine=1' });
+      }
+    });
+    (this.getMessages() || []).forEach(m => {
+      if (String(m.assignedTo || '').trim().toLowerCase() === rawName && !['Convertido', 'Archivado'].includes(m.status || '')) {
+        items.push({ kind: 'Mensaje', refId: m.id, title: m.from, contact: m.subject || m.email, status: m.status, followUpAt: m.followUpAt, href: '#/admin/mensajes?mine=1' });
+      }
+    });
+    return items;
+  }
   getUpcomingFollowUps() {
     const nowMs = Date.now();
     const items = [];
@@ -5916,7 +5953,13 @@ const adminLayout = {
     const lowStockCount = store.getProducts().filter(p => (p.stock !== undefined ? p.stock : 20) <= 5).length;
     const followUpsList = store.getUpcomingFollowUps();
     const overdueFollowUps = followUpsList.filter(f => f.isOverdue).length;
+    const myAssignments = store.getMyAssignments();
     const alertItems = [
+      myAssignments.length > 0 ? {
+        label: `👤 ${myAssignments.length} solicitud(es) asignada(s) a ti`,
+        href: myAssignments[0].href,
+        tone: 'text-neutral-900'
+      } : null,
       followUpsList.length > 0 ? {
         label: overdueFollowUps > 0
           ? `${overdueFollowUps} seguimiento(s) vencido(s) · ${followUpsList.length} total`
@@ -6317,6 +6360,49 @@ const adminLayout = {
     }
   }
 };
+function describeAssigneeNotification(name) {
+  const clean = String(name || '').trim();
+  if (!clean || clean === 'Por asignar') {
+    return { cls: 'text-neutral-500', text: 'Al asignar a un responsable se enviará un aviso automático a su correo de usuario.' };
+  }
+  const entry = (store.getTeamAssigneeDirectory() || []).find(e => e.name.toLowerCase() === clean.toLowerCase());
+  if (entry && entry.email) {
+    return { cls: 'text-emerald-700 font-medium', text: `Aviso automático por correo → ${entry.email}` };
+  }
+  return { cls: 'text-amber-700', text: 'Sin cuenta vinculada en Usuarios. Ingresa un correo abajo o crea su usuario Admin para avisos automáticos.' };
+}
+function renderNotifyEmailField(prefix, selectedName = 'Por asignar') {
+  const info = describeAssigneeNotification(selectedName);
+  return `
+    <div class="p-2.5 rounded-xl bg-white border border-neutral-200/80 space-y-1.5 text-[11px]">
+      <div id="${prefix}-notify-hint" class="${info.cls}">✉️ ${store.escapeHtml(info.text)}</div>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+        <label for="${prefix}-notify-email" class="text-[11px] font-semibold text-neutral-600 shrink-0">Correo adicional / respaldo (opcional):</label>
+        <input type="email" id="${prefix}-notify-email" placeholder="asesor@onfireprotect.com" class="flex-1 px-2.5 py-1 rounded-lg bg-[#f8fafc] border border-neutral-200 text-neutral-900 text-xs focus:bg-white focus:border-red-500 outline-none" />
+      </div>
+    </div>
+  `;
+}
+function bindNotifyEmailField(prefix, selectId) {
+  const sel = document.getElementById(selectId);
+  const hint = document.getElementById(`${prefix}-notify-hint`);
+  if (!sel || !hint) return;
+  sel.addEventListener('change', () => {
+    const info = describeAssigneeNotification(sel.value);
+    hint.className = info.cls;
+    hint.textContent = `✉️ ${info.text}`;
+  });
+}
+function buildAssignmentToast(baseMessage, apiRes) {
+  const mail = apiRes && apiRes.assignmentMail ? apiRes.assignmentMail : null;
+  if (mail && mail.sent && mail.email) {
+    return `${baseMessage} Aviso enviado por correo a ${mail.email}.`;
+  }
+  if (mail && mail.reason === 'no_recipient') {
+    return `${baseMessage} Sin correo enviado (configura su usuario en Sistema → Usuarios o usa correo adicional).`;
+  }
+  return baseMessage;
+}
 const homeView = {
   productSlideIndex: 0,
   render(overrideConfig = null) {
@@ -12246,6 +12332,7 @@ const customerPortalView = {
 };
 const adminDashboardView = {
   selectedPeriod: '30d',
+  agendaTab: 'followups',
   render() {
     const user = store.getCurrentUser();
     const firstName = user && user.name ? user.name.split(' ')[0] : 'Administrador';
@@ -12257,6 +12344,7 @@ const adminDashboardView = {
     const messages = store.getMessages();
     const activity = store.getActivity().slice(0, 5);
     const followUps = store.getUpcomingFollowUps();
+    const myAssignments = store.getMyAssignments();
     const totalSales = orders
       .filter(o => o.status !== 'Cancelado')
       .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
@@ -12536,17 +12624,48 @@ const adminDashboardView = {
           </div>
         </div>
         <!-- AGENDA DE SEGUIMIENTOS & RECORDATORIOS -->
+        <!-- AGENDA DE SEGUIMIENTOS & MIS ASIGNADOS -->
         <div class="p-6 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-neutral-100">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100">
             <div>
-              <h3 class="text-sm font-bold text-neutral-900">Agenda de Seguimientos y Recordatorios</h3>
-              <p class="text-[11px] text-neutral-500">Próximos contactos programados y responsables asignados en Cotizaciones, Leads y Mensajes.</p>
+              <h3 class="text-sm font-bold text-neutral-900">Agenda de Seguimientos y Mis Asignaciones</h3>
+              <p class="text-[11px] text-neutral-500">Recordatorios programados y solicitudes activas asignadas a ${store.escapeHtml(user?.name || 'tu usuario')}.</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${followUps.some(f => f.isOverdue) ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
-              ${followUps.length} pendiente(s)
-            </span>
+            <div class="flex flex-wrap items-center gap-1.5 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200/80 text-[11px]">
+              <button type="button" data-agenda-tab="followups" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'followups' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                🔔 Recordatorios (${followUps.length})
+              </button>
+              <button type="button" data-agenda-tab="mine" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'mine' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                👤 Mis asignados (${myAssignments.length})
+              </button>
+            </div>
           </div>
-          ${followUps.length > 0 ? `
+          ${this.agendaTab === 'mine' ? `
+            ${myAssignments.length > 0 ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                ${myAssignments.slice(0, 6).map(a => `
+                  <a href="${a.href}" class="p-3.5 rounded-xl bg-[#f8fafc] hover:bg-white border border-neutral-200/80 hover:border-red-300 flex flex-col justify-between gap-2 text-xs transition-all">
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-white border border-neutral-200 text-neutral-700">${store.escapeHtml(a.kind)} · ${store.escapeHtml(a.refId)}</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-neutral-100 text-neutral-700">${store.escapeHtml(a.status || 'Activo')}</span>
+                      </div>
+                      <span class="font-bold text-neutral-900 block truncate">${store.escapeHtml(a.title)}</span>
+                      <span class="text-[11px] text-neutral-500 block truncate">${store.escapeHtml(a.contact || '')}</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-neutral-200/70 text-[10px]">
+                      <span class="text-neutral-500">${a.followUpAt ? '🔔 ' + store.escapeHtml(new Date(a.followUpAt).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'Sin recordatorio programado'}</span>
+                      <span class="font-bold text-red-600">Abrir →</span>
+                    </div>
+                  </a>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="p-4 rounded-xl bg-[#f8fafc] border border-dashed border-neutral-200 text-center text-xs text-neutral-400">
+                No tienes cotizaciones, leads ni mensajes activos asignados a "${store.escapeHtml(user?.name || 'tu usuario')}" por ahora.
+              </div>
+            `}
+          ` : followUps.length > 0 ? `
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
               ${followUps.slice(0, 6).map(f => `
                 <div class="p-3.5 rounded-xl bg-[#f8fafc] border ${f.isOverdue ? 'border-red-200' : 'border-neutral-200/80'} flex flex-col justify-between gap-2.5 text-xs">
@@ -12648,6 +12767,16 @@ const adminDashboardView = {
       row.addEventListener('click', () => {
         const ord = row.getAttribute('data-dash-order');
         if (ord) window.location.hash = `#/admin/pedidos?order=${encodeURIComponent(ord)}`;
+      });
+    });
+    document.querySelectorAll('[data-agenda-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.agendaTab = btn.getAttribute('data-agenda-tab') || 'followups';
+        const main = document.getElementById('view-content') || document.getElementById('app');
+        if (main) {
+          main.innerHTML = this.render();
+          this.mount();
+        }
       });
     });
     document.querySelectorAll('[data-complete-followup]').forEach(btn => {
@@ -13933,11 +14062,17 @@ const adminQuotesView = {
   render() {
     const quotes = store.getQuotes();
     const teamList = store.getTeamAssignees();
+    const currentUser = store.getCurrentUser();
+    const myName = (currentUser?.name || '').trim();
+    const isMineActive = Boolean(myName && this.assigneeFilter.toLowerCase() === myName.toLowerCase());
+    const myCount = myName
+      ? quotes.filter(q => (q.assignedTo || '').trim().toLowerCase() === myName.toLowerCase() && !['ganada', 'declinada'].includes(q.stage || '')).length
+      : 0;
     const filtered = quotes.filter(q => {
       if (this.assigneeFilter === 'unassigned') {
         if ((q.assignedTo || 'Por asignar') !== 'Por asignar') return false;
       } else if (this.assigneeFilter !== 'all') {
-        if ((q.assignedTo || 'Por asignar') !== this.assigneeFilter) return false;
+        if ((q.assignedTo || 'Por asignar').trim().toLowerCase() !== this.assigneeFilter.trim().toLowerCase()) return false;
       }
       if (!this.searchQuery) return true;
       const s = this.searchQuery.toLowerCase();
@@ -14019,6 +14154,11 @@ const adminQuotesView = {
               <option value="unassigned" ${this.assigneeFilter === 'unassigned' ? 'selected' : ''}>Sin asignar</option>
               ${teamList.map(name => `<option value="${store.escapeHtml(name)}" ${this.assigneeFilter === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
             </select>
+            ${myName ? `
+              <button type="button" id="quotes-mine-btn" class="px-3 py-2 rounded-xl font-bold text-xs transition-all whitespace-nowrap ${isMineActive ? 'bg-neutral-900 text-white shadow-xs' : 'bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 border border-neutral-200'}">
+                👤 Mis asignados (${myCount})
+              </button>
+            ` : ''}
           </div>
           <span class="text-neutral-500 text-[11px] hidden lg:block">Haz clic para asignar responsable o programar seguimiento</span>
         </div>
@@ -14180,6 +14320,16 @@ const adminQuotesView = {
   },
   mount() {
     adminLayout.mount();
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    const currentUser = store.getCurrentUser();
+    if (urlParams.get('mine') === '1') {
+      window.history.replaceState(null, '', '#/admin/cotizaciones');
+      if (currentUser && currentUser.name) {
+        this.assigneeFilter = currentUser.name;
+        this.reload();
+        return;
+      }
+    }
     const btnKanban = document.getElementById('btn-view-kanban');
     const btnTable = document.getElementById('btn-view-table');
     if (btnKanban) btnKanban.addEventListener('click', () => { this.viewMode = 'kanban'; this.reload(); });
@@ -14188,6 +14338,14 @@ const adminQuotesView = {
     if (assignSel) {
       assignSel.addEventListener('change', (e) => {
         this.assigneeFilter = e.target.value;
+        this.reload();
+      });
+    }
+    const mineBtn = document.getElementById('quotes-mine-btn');
+    if (mineBtn && currentUser?.name) {
+      mineBtn.addEventListener('click', () => {
+        const active = this.assigneeFilter.toLowerCase() === currentUser.name.toLowerCase();
+        this.assigneeFilter = active ? 'all' : currentUser.name;
         this.reload();
       });
     }
@@ -14273,6 +14431,7 @@ const adminQuotesView = {
             <input type="datetime-local" id="nq-followup-at" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
           </div>
         </div>
+        ${renderNotifyEmailField('nq', 'Por asignar')}
         <div>
           <label class="block font-semibold text-neutral-700 mb-1">Requerimiento Técnico *</label>
           <textarea id="nq-desc" rows="3" required placeholder="Detalle de equipos, lazos o solución contra incendios..." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none"></textarea>
@@ -14284,6 +14443,7 @@ const adminQuotesView = {
       </form>
     `;
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('nq', 'nq-assigned');
     document.getElementById('nq-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('nq-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('new-quote-admin-form')?.addEventListener('submit', async (e) => {
@@ -14296,9 +14456,10 @@ const adminQuotesView = {
       const city = document.getElementById('nq-city').value.trim() || 'Guayaquil';
       const amount = parseFloat(document.getElementById('nq-amount').value) || 0;
       const assignedTo = document.getElementById('nq-assigned')?.value || 'Por asignar';
+      const notifyEmail = document.getElementById('nq-notify-email')?.value.trim() || '';
       const followUpAt = document.getElementById('nq-followup-at')?.value || '';
       const description = document.getElementById('nq-desc').value.trim();
-      await store.addQuote({
+      const res = await store.addQuote({
         code: newCode,
         date: new Date().toLocaleDateString('es-EC') + ' 10:00',
         company,
@@ -14312,6 +14473,7 @@ const adminQuotesView = {
         description,
         estimatedValue: amount,
         assignedTo,
+        notifyEmail,
         followUpAt,
         followUpNote: followUpAt ? 'Primer seguimiento programado' : '',
         followUpDone: false,
@@ -14320,7 +14482,11 @@ const adminQuotesView = {
         notes: [{ author: 'Admin', text: 'Registrado manualmente en el panel', date: new Date().toLocaleDateString('es-EC') }]
       });
       backdrop.classList.add('hidden');
-      toast.show({ title: 'Cotización creada', message: `Se registró #${newCode} y se sincronizó con HubSpot CRM.`, type: 'success' });
+      toast.show({
+        title: 'Cotización creada',
+        message: buildAssignmentToast(`Se registró #${newCode} y se sincronizó con HubSpot CRM.`, res),
+        type: 'success'
+      });
       this.reload();
     });
   },
@@ -14404,6 +14570,9 @@ const adminQuotesView = {
           <label class="block font-bold text-neutral-700 mb-1">Valor Estimado ($)</label>
           <input type="number" step="0.01" id="modal-estimated-input" value="${Number(q.estimatedValue || 0)}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-mono font-semibold" />
         </div>
+        <div class="sm:col-span-3">
+          ${renderNotifyEmailField('mq', q.assignedTo || 'Por asignar')}
+        </div>
       </div>
       <!-- Follow-up Reminder -->
       <div class="p-3.5 rounded-xl bg-blue-50/40 border border-blue-200/80 space-y-2.5 text-xs">
@@ -14458,6 +14627,7 @@ const adminQuotesView = {
       </div>
     `;
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('mq', 'modal-assigned-select');
     const closeBtn = document.getElementById('modal-quote-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
@@ -14474,15 +14644,18 @@ const adminQuotesView = {
         const newStageId = stageSelect.value;
         const stageObj = this.stages.find(s => s.id === newStageId);
         const assignedTo = assignedSelect ? assignedSelect.value : (q.assignedTo || 'Por asignar');
+        const notifyEmail = document.getElementById('mq-notify-email')?.value.trim() || '';
         const estimatedValue = estInput ? Math.max(0, parseFloat(estInput.value) || 0) : (q.estimatedValue || 0);
         const followUpAt = followAtInput ? followAtInput.value : '';
         const followUpNote = followNoteInput ? followNoteInput.value.trim() : '';
         const followUpDone = followDoneChk ? followDoneChk.checked : false;
         try {
-          await store.updateQuote(q.code, {
+          const res = await store.updateQuote(q.code, {
             status: stageObj ? stageObj.label : newStageId,
             stage: newStageId,
             assignedTo,
+            notifyEmail,
+            sendNotifyEmail: Boolean(notifyEmail),
             estimatedValue,
             followUpAt,
             followUpNote,
@@ -14491,7 +14664,7 @@ const adminQuotesView = {
           backdrop.classList.add('hidden');
           toast.show({
             title: "Cotización actualizada",
-            message: `#${q.code} guardada (${assignedTo}${followUpAt ? ' · seguimiento programado' : ''}).`,
+            message: buildAssignmentToast(`#${q.code} guardada (${assignedTo}${followUpAt ? ' · seguimiento programado' : ''}).`, res),
             type: "success"
           });
           this.reload();
@@ -17250,9 +17423,13 @@ const adminLeadsView = {
           { id: "LED-102", date: "20/10/2026", name: "Arq. Mónica Cevallos", company: "Inmobiliaria Samborondón", email: "mcevallos@isamborondon.ec", phone: "0981234567", topic: "Asesoría para edificio de 14 pisos", source: "Botón WhatsApp Hero", status: "Contactado" },
           { id: "LED-103", date: "19/10/2026", name: "Carlos Quintana", company: "Industrias Lácteas Toni", email: "cquintana@toni.ec", phone: "0993456781", topic: "Detección por aspiración para cámaras frías", source: "Página de Soluciones", status: "En Proceso" }
         ]);
+    const currentUser = store.getCurrentUser();
+    const myName = (currentUser?.name || '').trim().toLowerCase();
     const s = this.searchQuery.trim().toLowerCase();
     const leads = rawLeads.filter(l => {
-      if (this.statusFilter === 'reminder') {
+      if (this.statusFilter === 'mine') {
+        if (!myName || (l.assignedTo || '').trim().toLowerCase() !== myName) return false;
+      } else if (this.statusFilter === 'reminder') {
         if (!l.followUpAt || l.followUpDone) return false;
       } else if (this.statusFilter !== 'all' && (l.status || 'Nuevo') !== this.statusFilter) {
         return false;
@@ -17266,8 +17443,10 @@ const adminLeadsView = {
     });
     const leadStatuses = ['Nuevo', 'Contactado', 'En Proceso', 'Convertido', 'Descartado'];
     const reminderCount = rawLeads.filter(l => l.followUpAt && !l.followUpDone).length;
+    const myLeadsCount = myName ? rawLeads.filter(l => (l.assignedTo || '').trim().toLowerCase() === myName).length : 0;
     const filterTabs = [
       { id: 'all', label: `Todos (${rawLeads.length})` },
+      ...(myName ? [{ id: 'mine', label: `👤 Mis asignados (${myLeadsCount})` }] : []),
       { id: 'Nuevo', label: `Nuevos (${rawLeads.filter(l => (l.status || 'Nuevo') === 'Nuevo').length})` },
       { id: 'Contactado', label: `Contactados (${rawLeads.filter(l => l.status === 'Contactado').length})` },
       { id: 'En Proceso', label: `En Proceso (${rawLeads.filter(l => l.status === 'En Proceso').length})` },
@@ -17380,6 +17559,13 @@ const adminLeadsView = {
   },
   mount() {
     adminLayout.mount();
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    if (urlParams.get('mine') === '1') {
+      window.history.replaceState(null, '', '#/admin/leads');
+      this.statusFilter = 'mine';
+      const app = document.getElementById('app');
+      if (app) { app.innerHTML = this.render(); this.mount(); return; }
+    }
     const searchInput = document.getElementById('leads-search-input');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
@@ -17511,6 +17697,7 @@ const adminLeadsView = {
             <input type="text" id="lf-followup-note" placeholder="Ej. Llamar para agendar visita" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200" />
           </div>
         </div>
+        ${renderNotifyEmailField('lf', 'Por asignar')}
         <div class="pt-3 border-t border-neutral-100 flex justify-end gap-2">
           <button type="button" id="lead-m-cancel" class="px-4 py-2 rounded-xl bg-[#f4f5f7] text-neutral-700 font-semibold">Cancelar</button>
           <button type="submit" id="lead-m-submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-red-600 text-white font-bold transition-colors">Guardar Lead &amp; HubSpot</button>
@@ -17518,6 +17705,7 @@ const adminLeadsView = {
       </form>
     `;
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('lf', 'lf-assigned');
     document.getElementById('lead-m-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('lead-m-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('lead-new-form')?.addEventListener('submit', async (e) => {
@@ -17525,7 +17713,7 @@ const adminLeadsView = {
       const submitBtn = document.getElementById('lead-m-submit');
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Guardando...'; }
       try {
-        await store.createLead({
+        const res = await store.createLead({
           name: document.getElementById('lf-name').value.trim(),
           company: document.getElementById('lf-company').value.trim(),
           email: document.getElementById('lf-email').value.trim(),
@@ -17534,11 +17722,16 @@ const adminLeadsView = {
           reason: 'Cotizaciones',
           source: document.getElementById('lf-source').value,
           assignedTo: document.getElementById('lf-assigned')?.value || 'Por asignar',
+          notifyEmail: document.getElementById('lf-notify-email')?.value.trim() || '',
           followUpAt: document.getElementById('lf-followup-at')?.value || '',
           followUpNote: document.getElementById('lf-followup-note')?.value.trim() || ''
         });
         backdrop.classList.add('hidden');
-        toast.show({ title: "Lead guardado", message: "Prospecto registrado y sincronizado con HubSpot CRM.", type: "success" });
+        toast.show({
+          title: "Lead guardado",
+          message: buildAssignmentToast("Prospecto registrado y sincronizado con HubSpot CRM.", res),
+          type: "success"
+        });
         const app = document.getElementById('app');
         if (app) { app.innerHTML = this.render(); this.mount(); }
       } catch (err) {
@@ -17569,6 +17762,7 @@ const adminLeadsView = {
             ${assignees.map(name => `<option value="${store.escapeHtml(name)}" ${lead.assignedTo === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
           </select>
         </div>
+        ${renderNotifyEmailField('lfu', lead.assignedTo || 'Por asignar')}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-neutral-700 mb-1">Fecha y hora del recordatorio</label>
@@ -17590,20 +17784,28 @@ const adminLeadsView = {
       </form>
     `;
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('lfu', 'lfu-assigned');
     document.getElementById('lf-fu-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('lf-fu-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('lead-followup-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await store.updateLeadMessage(lead.id, {
+        const notifyEmail = document.getElementById('lfu-notify-email')?.value.trim() || '';
+        const res = await store.updateLeadMessage(lead.id, {
           assignedTo: document.getElementById('lfu-assigned')?.value || 'Por asignar',
+          notifyEmail,
+          sendNotifyEmail: Boolean(notifyEmail),
           followUpAt: document.getElementById('lfu-at')?.value || '',
           followUpNote: document.getElementById('lfu-note')?.value.trim() || '',
           followUpDone: Boolean(document.getElementById('lfu-done')?.checked),
           unread: false
         });
         backdrop.classList.add('hidden');
-        toast.show({ title: "Seguimiento guardado", message: "Responsable y recordatorio actualizados.", type: "success" });
+        toast.show({
+          title: "Seguimiento guardado",
+          message: buildAssignmentToast("Responsable y recordatorio actualizados.", res),
+          type: "success"
+        });
         const app = document.getElementById('app');
         if (app) { app.innerHTML = this.render(); this.mount(); }
       } catch (err) {
@@ -17623,15 +17825,22 @@ const adminMessagesView = {
           { id: "MSG-01", from: "Ing. Pablo Rivas", company: "Constructora Rivas", email: "pablo.rivas@constructora.ec", phone: "0994567890", reason: "Compras", subject: "Disponibilidad de centrales Detnov CAD-150-1-MINI", message: "Estimados, requerimos confirmar stock y precio por volumen para 4 centrales CAD-150-1-MINI en Guayaquil.", status: "Nuevo", date: "Hoy, 10:45 AM", unread: true },
           { id: "MSG-02", from: "Lcda. Sonia Hurtado", company: "Hospital del Día Sur", email: "shurtado@hospital.gob.ec", phone: "0987654321", reason: "Soporte", subject: "Certificados de homologación para hospital en Guayaquil", message: "Necesitamos fichas técnicas y certificados EN 54 para auditoría bomberil.", status: "Respondido", date: "Ayer, 16:20 PM", unread: false }
         ]);
+    const currentUser = store.getCurrentUser();
+    const myName = (currentUser?.name || '').trim().toLowerCase();
     const unreadCount = rawMsgs.filter(m => m.unread).length;
+    const myMsgsCount = myName ? rawMsgs.filter(m => (m.assignedTo || '').trim().toLowerCase() === myName).length : 0;
+    const remMsgsCount = rawMsgs.filter(m => m.followUpAt && !m.followUpDone).length;
     const s = this.searchQuery.trim().toLowerCase();
     const msgs = rawMsgs.filter(m => {
       if (this.filterMode === 'unread' && !m.unread) return false;
       if (this.filterMode === 'attended' && m.unread) return false;
+      if (this.filterMode === 'mine' && (!myName || (m.assignedTo || '').trim().toLowerCase() !== myName)) return false;
+      if (this.filterMode === 'reminder' && (!m.followUpAt || m.followUpDone)) return false;
       if (!s) return true;
       return (m.from || '').toLowerCase().includes(s) ||
         (m.email || '').toLowerCase().includes(s) ||
         (m.company || '').toLowerCase().includes(s) ||
+        (m.assignedTo || '').toLowerCase().includes(s) ||
         (m.subject || '').toLowerCase().includes(s) ||
         (m.message || '').toLowerCase().includes(s);
     });
@@ -17651,13 +17860,15 @@ const adminMessagesView = {
             <input type="text" id="msgs-search-input" value="${store.escapeHtml(this.searchQuery)}" placeholder="Buscar remitente, correo o tema..." class="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-xs text-neutral-900 focus:border-red-500 outline-none w-56" />
           </div>
         </div>
-        <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-neutral-200/80 w-fit text-xs shadow-xs">
+        <div class="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-neutral-200/80 w-fit max-w-full text-xs shadow-xs">
           ${[
             { id: 'all', label: `Todos (${rawMsgs.length})` },
+            ...(myName ? [{ id: 'mine', label: `👤 Mis asignados (${myMsgsCount})` }] : []),
             { id: 'unread', label: `Sin leer (${unreadCount})` },
-            { id: 'attended', label: `Atendidos (${rawMsgs.length - unreadCount})` }
+            { id: 'attended', label: `Atendidos (${rawMsgs.length - unreadCount})` },
+            { id: 'reminder', label: `🔔 Seguimientos (${remMsgsCount})` }
           ].map(t => `
-            <button data-msg-filter="${t.id}" class="px-3 py-1.5 rounded-xl font-bold transition-all ${this.filterMode === t.id ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:text-neutral-900'}">${t.label}</button>
+            <button data-msg-filter="${t.id}" class="px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap ${this.filterMode === t.id ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:text-neutral-900'}">${t.label}</button>
           `).join('')}
         </div>
         <div class="space-y-3">
@@ -17698,6 +17909,13 @@ const adminMessagesView = {
   },
   mount() {
     adminLayout.mount();
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    if (urlParams.get('mine') === '1') {
+      window.history.replaceState(null, '', '#/admin/mensajes');
+      this.filterMode = 'mine';
+      this.reload();
+      return;
+    }
     const searchInput = document.getElementById('msgs-search-input');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
@@ -17781,6 +17999,9 @@ const adminMessagesView = {
           <label class="block font-bold text-neutral-700 mb-1">Nota del recordatorio</label>
           <input type="text" id="msg-followup-note" value="${store.escapeHtml(m.followUpNote || '')}" placeholder="Ej. Llamar al cliente" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900" />
         </div>
+        <div class="sm:col-span-2">
+          ${renderNotifyEmailField('msg', m.assignedTo || 'Por asignar')}
+        </div>
         <div class="sm:col-span-2 flex items-center justify-between pt-1">
           <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-neutral-700 cursor-pointer">
             <input type="checkbox" id="msg-followup-done" ${m.followUpDone ? 'checked' : ''} class="rounded border-neutral-300 text-emerald-600 focus:ring-0" />
@@ -17809,6 +18030,7 @@ const adminMessagesView = {
       </div>
     `;
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('msg', 'msg-assigned-select');
     document.getElementById('msg-modal-close')?.addEventListener('click', () => {
       backdrop.classList.add('hidden');
       this.reload();
@@ -17823,16 +18045,23 @@ const adminMessagesView = {
     });
     document.getElementById('msg-save-tracking')?.addEventListener('click', async () => {
       try {
-        await store.updateLeadMessage(m.id, {
+        const notifyEmail = document.getElementById('msg-notify-email')?.value.trim() || '';
+        const res = await store.updateLeadMessage(m.id, {
           status: document.getElementById('msg-status-select')?.value || m.status || 'Leído',
           assignedTo: document.getElementById('msg-assigned-select')?.value || 'Por asignar',
+          notifyEmail,
+          sendNotifyEmail: Boolean(notifyEmail),
           followUpAt: document.getElementById('msg-followup-at')?.value || '',
           followUpNote: document.getElementById('msg-followup-note')?.value.trim() || '',
           followUpDone: Boolean(document.getElementById('msg-followup-done')?.checked),
           unread: false
         });
         backdrop.classList.add('hidden');
-        toast.show({ title: "Seguimiento guardado", message: "Responsable y recordatorio actualizados.", type: "success" });
+        toast.show({
+          title: "Seguimiento guardado",
+          message: buildAssignmentToast("Responsable y recordatorio actualizados.", res),
+          type: "success"
+        });
         this.reload();
       } catch (err) {
         toast.show({ title: "Error", message: err.message || "No se pudo guardar.", type: "error" });

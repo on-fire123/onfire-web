@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout, adminIcon } from './adminLayout.js';
+import { adminLayout, adminIcon, renderNotifyEmailField, bindNotifyEmailField, buildAssignmentToast } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminQuotesView = {
@@ -25,12 +25,18 @@ export const adminQuotesView = {
   render() {
     const quotes = store.getQuotes();
     const teamList = store.getTeamAssignees();
+    const currentUser = store.getCurrentUser();
+    const myName = (currentUser?.name || '').trim();
+    const isMineActive = Boolean(myName && this.assigneeFilter.toLowerCase() === myName.toLowerCase());
+    const myCount = myName
+      ? quotes.filter(q => (q.assignedTo || '').trim().toLowerCase() === myName.toLowerCase() && !['ganada', 'declinada'].includes(q.stage || '')).length
+      : 0;
 
     const filtered = quotes.filter(q => {
       if (this.assigneeFilter === 'unassigned') {
         if ((q.assignedTo || 'Por asignar') !== 'Por asignar') return false;
       } else if (this.assigneeFilter !== 'all') {
-        if ((q.assignedTo || 'Por asignar') !== this.assigneeFilter) return false;
+        if ((q.assignedTo || 'Por asignar').trim().toLowerCase() !== this.assigneeFilter.trim().toLowerCase()) return false;
       }
       if (!this.searchQuery) return true;
       const s = this.searchQuery.toLowerCase();
@@ -119,6 +125,11 @@ export const adminQuotesView = {
               <option value="unassigned" ${this.assigneeFilter === 'unassigned' ? 'selected' : ''}>Sin asignar</option>
               ${teamList.map(name => `<option value="${store.escapeHtml(name)}" ${this.assigneeFilter === name ? 'selected' : ''}>${store.escapeHtml(name)}</option>`).join('')}
             </select>
+            ${myName ? `
+              <button type="button" id="quotes-mine-btn" class="px-3 py-2 rounded-xl font-bold text-xs transition-all whitespace-nowrap ${isMineActive ? 'bg-neutral-900 text-white shadow-xs' : 'bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 border border-neutral-200'}">
+                👤 Mis asignados (${myCount})
+              </button>
+            ` : ''}
           </div>
           <span class="text-neutral-500 text-[11px] hidden lg:block">Haz clic para asignar responsable o programar seguimiento</span>
         </div>
@@ -297,6 +308,17 @@ export const adminQuotesView = {
   mount() {
     adminLayout.mount();
 
+    const urlParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+    const currentUser = store.getCurrentUser();
+    if (urlParams.get('mine') === '1') {
+      window.history.replaceState(null, '', '#/admin/cotizaciones');
+      if (currentUser && currentUser.name) {
+        this.assigneeFilter = currentUser.name;
+        this.reload();
+        return;
+      }
+    }
+
     // Mode switchers
     const btnKanban = document.getElementById('btn-view-kanban');
     const btnTable = document.getElementById('btn-view-table');
@@ -308,6 +330,15 @@ export const adminQuotesView = {
     if (assignSel) {
       assignSel.addEventListener('change', (e) => {
         this.assigneeFilter = e.target.value;
+        this.reload();
+      });
+    }
+
+    const mineBtn = document.getElementById('quotes-mine-btn');
+    if (mineBtn && currentUser?.name) {
+      mineBtn.addEventListener('click', () => {
+        const active = this.assigneeFilter.toLowerCase() === currentUser.name.toLowerCase();
+        this.assigneeFilter = active ? 'all' : currentUser.name;
         this.reload();
       });
     }
@@ -403,6 +434,7 @@ export const adminQuotesView = {
             <input type="datetime-local" id="nq-followup-at" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
           </div>
         </div>
+        ${renderNotifyEmailField('nq', 'Por asignar')}
         <div>
           <label class="block font-semibold text-neutral-700 mb-1">Requerimiento Técnico *</label>
           <textarea id="nq-desc" rows="3" required placeholder="Detalle de equipos, lazos o solución contra incendios..." class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none"></textarea>
@@ -415,6 +447,7 @@ export const adminQuotesView = {
     `;
 
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('nq', 'nq-assigned');
     document.getElementById('nq-close')?.addEventListener('click', () => backdrop.classList.add('hidden'));
     document.getElementById('nq-cancel')?.addEventListener('click', () => backdrop.classList.add('hidden'));
 
@@ -428,10 +461,11 @@ export const adminQuotesView = {
       const city = document.getElementById('nq-city').value.trim() || 'Guayaquil';
       const amount = parseFloat(document.getElementById('nq-amount').value) || 0;
       const assignedTo = document.getElementById('nq-assigned')?.value || 'Por asignar';
+      const notifyEmail = document.getElementById('nq-notify-email')?.value.trim() || '';
       const followUpAt = document.getElementById('nq-followup-at')?.value || '';
       const description = document.getElementById('nq-desc').value.trim();
 
-      await store.addQuote({
+      const res = await store.addQuote({
         code: newCode,
         date: new Date().toLocaleDateString('es-EC') + ' 10:00',
         company,
@@ -445,6 +479,7 @@ export const adminQuotesView = {
         description,
         estimatedValue: amount,
         assignedTo,
+        notifyEmail,
         followUpAt,
         followUpNote: followUpAt ? 'Primer seguimiento programado' : '',
         followUpDone: false,
@@ -453,7 +488,11 @@ export const adminQuotesView = {
         notes: [{ author: 'Admin', text: 'Registrado manualmente en el panel', date: new Date().toLocaleDateString('es-EC') }]
       });
       backdrop.classList.add('hidden');
-      toast.show({ title: 'Cotización creada', message: `Se registró #${newCode} y se sincronizó con HubSpot CRM.`, type: 'success' });
+      toast.show({
+        title: 'Cotización creada',
+        message: buildAssignmentToast(`Se registró #${newCode} y se sincronizó con HubSpot CRM.`, res),
+        type: 'success'
+      });
       this.reload();
     });
   },
@@ -544,6 +583,9 @@ export const adminQuotesView = {
           <label class="block font-bold text-neutral-700 mb-1">Valor Estimado ($)</label>
           <input type="number" step="0.01" id="modal-estimated-input" value="${Number(q.estimatedValue || 0)}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-mono font-semibold" />
         </div>
+        <div class="sm:col-span-3">
+          ${renderNotifyEmailField('mq', q.assignedTo || 'Por asignar')}
+        </div>
       </div>
 
       <!-- Follow-up Reminder -->
@@ -603,6 +645,7 @@ export const adminQuotesView = {
     `;
 
     backdrop.classList.remove('hidden');
+    bindNotifyEmailField('mq', 'modal-assigned-select');
 
     // Close listener
     const closeBtn = document.getElementById('modal-quote-close');
@@ -623,16 +666,19 @@ export const adminQuotesView = {
         const newStageId = stageSelect.value;
         const stageObj = this.stages.find(s => s.id === newStageId);
         const assignedTo = assignedSelect ? assignedSelect.value : (q.assignedTo || 'Por asignar');
+        const notifyEmail = document.getElementById('mq-notify-email')?.value.trim() || '';
         const estimatedValue = estInput ? Math.max(0, parseFloat(estInput.value) || 0) : (q.estimatedValue || 0);
         const followUpAt = followAtInput ? followAtInput.value : '';
         const followUpNote = followNoteInput ? followNoteInput.value.trim() : '';
         const followUpDone = followDoneChk ? followDoneChk.checked : false;
 
         try {
-          await store.updateQuote(q.code, {
+          const res = await store.updateQuote(q.code, {
             status: stageObj ? stageObj.label : newStageId,
             stage: newStageId,
             assignedTo,
+            notifyEmail,
+            sendNotifyEmail: Boolean(notifyEmail),
             estimatedValue,
             followUpAt,
             followUpNote,
@@ -641,7 +687,7 @@ export const adminQuotesView = {
           backdrop.classList.add('hidden');
           toast.show({
             title: "Cotización actualizada",
-            message: `#${q.code} guardada (${assignedTo}${followUpAt ? ' · seguimiento programado' : ''}).`,
+            message: buildAssignmentToast(`#${q.code} guardada (${assignedTo}${followUpAt ? ' · seguimiento programado' : ''}).`, res),
             type: "success"
           });
           this.reload();
