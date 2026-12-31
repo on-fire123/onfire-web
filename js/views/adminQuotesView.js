@@ -404,7 +404,7 @@ export const adminQuotesView = {
           </div>
           <div>
             <label class="block font-semibold text-neutral-700 mb-1">Nombre de Contacto *</label>
-            <input type="text" id="nq-client" required placeholder="Ej. Ing. Carlos Mendoza" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+            <input type="text" id="nq-client" required placeholder="Ej. Ing. Rodrigo Salazar" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
           </div>
           <div>
             <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>

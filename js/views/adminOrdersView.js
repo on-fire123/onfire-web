@@ -59,19 +59,19 @@ export const adminOrdersView = {
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Por Preparar</span>
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
-              ${orders.filter(o => o.status === 'Preparando').length} pedidos
+              ${(() => { const n = orders.filter(o => o.status === 'Preparando').length; return `${n} ${n === 1 ? 'pedido' : 'pedidos'}`; })()}
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">En Tránsito / Enviados</span>
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
-              ${orders.filter(o => o.status === 'Enviado').length} pedidos
+              ${(() => { const n = orders.filter(o => o.status === 'Enviado').length; return `${n} ${n === 1 ? 'pedido' : 'pedidos'}`; })()}
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Completados</span>
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
-              ${orders.filter(o => o.status === 'Entregado').length} entregados
+              ${(() => { const n = orders.filter(o => o.status === 'Entregado').length; return `${n} ${n === 1 ? 'entregado' : 'entregados'}`; })()}
             </span>
           </div>
         </div>

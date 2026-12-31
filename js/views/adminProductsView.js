@@ -44,12 +44,12 @@ export const adminProductsView = {
             <p class="text-xs text-neutral-500">Administra equipamiento certificado, precios en dólares (Ecuador) y niveles de inventario.</p>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button id="btn-export-products" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-export-products" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
               <span>Exportar CSV</span>
             </button>
-            <button id="btn-new-product" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
+            <button id="btn-new-product" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all whitespace-nowrap">
               <span>+ Nuevo Producto</span>
             </button>
           </div>

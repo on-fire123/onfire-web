@@ -13628,7 +13628,7 @@ const adminWebConfigView = {
       };
     }
   </script>
-  <style>html, body { margin: 0; padding: 0; overflow-x: hidden; background: #07090e; }</style>
+  <style>html, body { margin: 0; padding: 0; overflow-x: hidden; background: #ffffff; }</style>
 </head>
 <body>
   <div id="cms-iframe-root">${bodyHtml}</div>
@@ -13706,12 +13706,12 @@ const adminProductsView = {
             <h1 class="text-xl sm:text-2xl font-black text-neutral-900">Catálogo de Productos</h1>
             <p class="text-xs text-neutral-500">Administra equipamiento certificado, precios en dólares (Ecuador) y niveles de inventario.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button id="btn-export-products" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-export-products" class="px-3 py-2 rounded-xl bg-white hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap">
               ${adminIcon('download', 'w-3.5 h-3.5 text-neutral-500')}
               <span>Exportar CSV</span>
             </button>
-            <button id="btn-new-product" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
+            <button id="btn-new-product" class="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all whitespace-nowrap">
               <span>+ Nuevo Producto</span>
             </button>
           </div>
@@ -14468,7 +14468,7 @@ const adminQuotesView = {
           </div>
           <div>
             <label class="block font-semibold text-neutral-700 mb-1">Nombre de Contacto *</label>
-            <input type="text" id="nq-client" required placeholder="Ej. Ing. Carlos Mendoza" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
+            <input type="text" id="nq-client" required placeholder="Ej. Ing. Rodrigo Salazar" class="w-full px-3 py-2 rounded-xl bg-[#f8fafc] border border-neutral-200 focus:bg-white focus:border-red-500 outline-none" />
           </div>
           <div>
             <label class="block font-semibold text-neutral-700 mb-1">Correo Electrónico *</label>
@@ -14807,19 +14807,19 @@ const adminOrdersView = {
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Por Preparar</span>
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
-              ${orders.filter(o => o.status === 'Preparando').length} pedidos
+              ${(() => { const n = orders.filter(o => o.status === 'Preparando').length; return `${n} ${n === 1 ? 'pedido' : 'pedidos'}`; })()}
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">En Tránsito / Enviados</span>
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
-              ${orders.filter(o => o.status === 'Enviado').length} pedidos
+              ${(() => { const n = orders.filter(o => o.status === 'Enviado').length; return `${n} ${n === 1 ? 'pedido' : 'pedidos'}`; })()}
             </span>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-neutral-200/80 shadow-xs">
             <span class="text-neutral-500 font-semibold text-[11px] block">Completados</span>
             <span class="text-lg font-black text-neutral-900 tabular-nums mt-0.5 block">
-              ${orders.filter(o => o.status === 'Entregado').length} entregados
+              ${(() => { const n = orders.filter(o => o.status === 'Entregado').length; return `${n} ${n === 1 ? 'entregado' : 'entregados'}`; })()}
             </span>
           </div>
         </div>
@@ -15236,7 +15236,7 @@ const adminCustomersView = {
             <input type="text" id="customers-search-input" value="${this.searchQuery}" placeholder="Buscar por cliente, empresa, ciudad..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-red-500" />
             <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </div>
-          <span class="text-neutral-500 text-[11px] hidden sm:block">Total acumulado: $${customers.reduce((a,c) => a + (c.totalSpent||0), 0).toLocaleString('en-US')} USD</span>
+          <span class="text-neutral-500 text-[11px] hidden sm:block">Total acumulado: $${customers.reduce((a,c) => a + (c.totalSpent||0), 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
         </div>
         <!-- Table -->
         <div class="bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
@@ -16162,8 +16162,8 @@ const adminIntegrationsView = {
             </form>
             <!-- Prueba real de envío Meta API + acceso rápido wa.me -->
             <div class="space-y-2">
-              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                <input type="text" id="wa-test-phone-input" placeholder="Destino ej: +593991234567" class="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="wa-test-phone-input" placeholder="Destino ej: +593991234567" class="w-full sm:flex-1 min-w-[165px] px-3 py-1.5 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
                 <div class="flex items-center gap-2 shrink-0">
                   <button type="button" id="btn-send-wa-api" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors whitespace-nowrap">
                     ${adminIcon('send', 'w-3.5 h-3.5')}

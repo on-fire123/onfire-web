@@ -207,8 +207,8 @@ export const adminIntegrationsView = {
 
             <!-- Prueba real de envío Meta API + acceso rápido wa.me -->
             <div class="space-y-2">
-              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                <input type="text" id="wa-test-phone-input" placeholder="Destino ej: +593991234567" class="w-full sm:flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="wa-test-phone-input" placeholder="Destino ej: +593991234567" class="w-full sm:flex-1 min-w-[165px] px-3 py-1.5 rounded-xl bg-[#f4f5f7] border border-neutral-200 text-xs font-mono text-neutral-900 focus:outline-none focus:border-emerald-500" />
                 <div class="flex items-center gap-2 shrink-0">
                   <button type="button" id="btn-send-wa-api" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors whitespace-nowrap">
                     ${adminIcon('send', 'w-3.5 h-3.5')}

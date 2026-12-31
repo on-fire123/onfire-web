@@ -984,7 +984,7 @@ export const adminWebConfigView = {
       };
     }
   </script>
-  <style>html, body { margin: 0; padding: 0; overflow-x: hidden; background: #07090e; }</style>
+  <style>html, body { margin: 0; padding: 0; overflow-x: hidden; background: #ffffff; }</style>
 </head>
 <body>
   <div id="cms-iframe-root">${bodyHtml}</div>
