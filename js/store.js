@@ -706,32 +706,50 @@ class OnFireStore {
     return true;
   }
 
-  updateOrderStatus(orderNumber, newStatus, newPaymentStatus = null) {
+  async updateOrderStatus(orderNumber, newStatus, newPaymentStatus = null, trackingCode = null) {
     if (this.isBackendMode) {
       const orders = [...(this.memoryState.orders || [])];
       const idx = orders.findIndex(o => o.orderNumber === orderNumber);
       if (idx > -1) {
         orders[idx].status = newStatus;
         if (newPaymentStatus) orders[idx].paymentStatus = newPaymentStatus;
+        if (trackingCode !== null) orders[idx].trackingCode = trackingCode;
         this.memoryState.orders = orders;
         this.notify(KEYS.ORDERS, orders);
       }
-      apiClient.patch('orders.php', { orderNumber, status: newStatus, paymentStatus: newPaymentStatus })
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error actualizando pedido:', err));
-      return true;
+      const payload = { orderNumber, status: newStatus, paymentStatus: newPaymentStatus };
+      if (trackingCode !== null) payload.trackingCode = trackingCode;
+      const res = await apiClient.patch('orders.php', payload);
+      await this.hydrateFromBackend();
+      return res || { success: true };
     }
 
     const orders = this.getOrders();
     const idx = orders.findIndex(o => o.orderNumber === orderNumber);
     if (idx > -1) {
+      const prevStatus = orders[idx].status;
       orders[idx].status = newStatus;
       if (newPaymentStatus) orders[idx].paymentStatus = newPaymentStatus;
+      if (trackingCode !== null) orders[idx].trackingCode = trackingCode;
+      let restored = false;
+      if (newStatus === 'Cancelado' && prevStatus !== 'Cancelado' && !orders[idx].stockRestored) {
+        const prods = this.getProducts();
+        (orders[idx].items || []).forEach(it => {
+          const p = prods.find(item => item.id === it.id);
+          if (p) {
+            p.stock = (p.stock !== undefined ? Number(p.stock) : 20) + Math.max(1, Number(it.quantity) || 1);
+            p.inStock = true;
+          }
+        });
+        this.save(KEYS.PRODUCTS, prods);
+        orders[idx].stockRestored = true;
+        restored = true;
+      }
       this.save(KEYS.ORDERS, orders);
       this.logActivity(`Actualizó estado del pedido #${orderNumber} a '${newStatus}'`);
-      return true;
+      return { success: true, stockRestored: restored };
     }
-    return false;
+    return { success: false };
   }
 
   // ==========================================
@@ -1185,6 +1203,34 @@ class OnFireStore {
     return { success: true };
   }
 
+  async replyLeadMessage(id, replySubject, replyBody) {
+    if (this.isBackendMode) {
+      const res = await apiClient.patch('leads.php', {
+        id,
+        action: 'reply_email',
+        replySubject,
+        replyBody
+      });
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const stamp = new Date().toLocaleString('es-EC');
+    const appendLine = (txt) => `${txt ? txt + '\n\n' : ''}[Respuesta enviada ${stamp} — ${replySubject}]:\n${replyBody}`;
+    const msgs = this.getMessages().map(m => m.id === id ? { ...m, status: 'Respondido', unread: false, message: appendLine(m.message) } : m);
+    this.save(KEYS.MESSAGES, msgs);
+    const leads = this.getLeads().map(l => l.id === id ? { ...l, status: 'Respondido', unread: false } : l);
+    this.save(KEYS.LEADS, leads);
+    return { success: true, replyMail: { sent: true, email: (msgs.find(m => m.id === id) || {}).email || '' } };
+  }
+
+  async sendDueFollowUpReminders() {
+    if (this.isBackendMode) {
+      return await apiClient.post('mail.php?action=send_due_reminders', {});
+    }
+    const list = this.getUpcomingFollowUps();
+    return { success: true, checked: list.length, sent: 0, demo: true };
+  }
+
   async updateProfile(profileData) {
     if (this.isBackendMode) {
       const res = await apiClient.post('auth.php?action=update_profile', profileData);
@@ -1358,6 +1404,34 @@ class OnFireStore {
     return { success: true };
   }
 
+  async replyLeadMessage(id, replySubject, replyBody) {
+    if (this.isBackendMode) {
+      const res = await apiClient.patch('leads.php', {
+        id,
+        action: 'reply_email',
+        replySubject,
+        replyBody
+      });
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const stamp = new Date().toLocaleString('es-EC');
+    const appendLine = (txt) => `${txt ? txt + '\n\n' : ''}[Respuesta enviada ${stamp} — ${replySubject}]:\n${replyBody}`;
+    const msgs = this.getMessages().map(m => m.id === id ? { ...m, status: 'Respondido', unread: false, message: appendLine(m.message) } : m);
+    this.save(KEYS.MESSAGES, msgs);
+    const leads = this.getLeads().map(l => l.id === id ? { ...l, status: 'Respondido', unread: false } : l);
+    this.save(KEYS.LEADS, leads);
+    return { success: true, replyMail: { sent: true, email: (msgs.find(m => m.id === id) || {}).email || '' } };
+  }
+
+  async sendDueFollowUpReminders() {
+    if (this.isBackendMode) {
+      return await apiClient.post('mail.php?action=send_due_reminders', {});
+    }
+    const list = this.getUpcomingFollowUps();
+    return { success: true, checked: list.length, sent: 0, demo: true };
+  }
+
   async deleteLeadMessage(id) {
     if (this.isBackendMode) {
       this.memoryState.messages = (this.memoryState.messages || []).filter(m => m.id !== id);
@@ -1372,6 +1446,34 @@ class OnFireStore {
     this.save(KEYS.MESSAGES, this.getMessages().filter(m => m.id !== id));
     this.save(KEYS.LEADS, this.getLeads().filter(l => l.id !== id));
     return { success: true };
+  }
+
+  async replyLeadMessage(id, replySubject, replyBody) {
+    if (this.isBackendMode) {
+      const res = await apiClient.patch('leads.php', {
+        id,
+        action: 'reply_email',
+        replySubject,
+        replyBody
+      });
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const stamp = new Date().toLocaleString('es-EC');
+    const appendLine = (txt) => `${txt ? txt + '\n\n' : ''}[Respuesta enviada ${stamp} — ${replySubject}]:\n${replyBody}`;
+    const msgs = this.getMessages().map(m => m.id === id ? { ...m, status: 'Respondido', unread: false, message: appendLine(m.message) } : m);
+    this.save(KEYS.MESSAGES, msgs);
+    const leads = this.getLeads().map(l => l.id === id ? { ...l, status: 'Respondido', unread: false } : l);
+    this.save(KEYS.LEADS, leads);
+    return { success: true, replyMail: { sent: true, email: (msgs.find(m => m.id === id) || {}).email || '' } };
+  }
+
+  async sendDueFollowUpReminders() {
+    if (this.isBackendMode) {
+      return await apiClient.post('mail.php?action=send_due_reminders', {});
+    }
+    const list = this.getUpcomingFollowUps();
+    return { success: true, checked: list.length, sent: 0, demo: true };
   }
 
   getMedia() {

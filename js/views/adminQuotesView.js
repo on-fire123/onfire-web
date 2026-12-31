@@ -4,7 +4,7 @@
  */
 
 import { store } from '../store.js';
-import { adminLayout, adminIcon, renderNotifyEmailField, bindNotifyEmailField, buildAssignmentToast } from './adminLayout.js';
+import { adminLayout, adminIcon, renderNotifyEmailField, bindNotifyEmailField, buildAssignmentToast, openPrintableDocument } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminQuotesView = {
@@ -633,11 +633,16 @@ export const adminQuotesView = {
         </div>
       </div>
 
-      <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
-        <a href="https://wa.me/${q.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.contact || q.client || 'Cliente')},%20te%20escribimos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5">
-          ${adminIcon('chat', 'w-3.5 h-3.5')}
-          <span>Conversar por WhatsApp</span>
-        </a>
+      <div class="pt-4 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modal-quote-pdf-btn" type="button" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs inline-flex items-center gap-1.5">
+            <span>🖨️ Imprimir / PDF</span>
+          </button>
+          <a href="https://wa.me/${q.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.contact || q.client || 'Cliente')},%20te%20escribimos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5">
+            ${adminIcon('chat', 'w-3.5 h-3.5')}
+            <span>Conversar por WhatsApp</span>
+          </a>
+        </div>
         <button id="modal-save-quote-btn" class="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
           Guardar Cambios
         </button>
@@ -646,6 +651,34 @@ export const adminQuotesView = {
 
     backdrop.classList.remove('hidden');
     bindNotifyEmailField('mq', 'modal-assigned-select');
+
+    document.getElementById('modal-quote-pdf-btn')?.addEventListener('click', () => {
+      const est = parseFloat(document.getElementById('modal-estimated-input')?.value) || Number(q.estimatedValue || 0);
+      const assigned = document.getElementById('modal-assigned-select')?.value || q.assignedTo || 'Por asignar';
+      const stSelect = document.getElementById('modal-stage-select');
+      const stText = stSelect ? stSelect.options[stSelect.selectedIndex]?.text : (q.status || 'En evaluación');
+      const ok = openPrintableDocument({
+        title: `Cotización #${q.code}`,
+        subtitle: `Fecha: ${q.date || new Date().toLocaleDateString('es-EC')}`,
+        docBadge: stText,
+        clientTitle: 'Datos del Solicitante',
+        clientLines: [
+          q.company || 'Particular',
+          `Contacto: ${q.client || q.contact || 'Cliente'}`,
+          q.email || '',
+          q.phone ? `Tel: ${q.phone}` : '',
+          q.city ? `Ciudad: ${q.city}` : ''
+        ],
+        metaRows: [
+          { label: 'Tipo / Solución', value: q.requestType || q.solution || 'Proyecto' },
+          { label: 'Responsable', value: assigned },
+          { label: 'Estado', value: stText }
+        ],
+        notesHtml: `<strong>Requerimiento / Alcance Técnico:</strong><br><div style="margin-top:6px;">${store.escapeHtml(q.description || q.solution || q.requirement || 'Sistema contra incendios')}</div>`,
+        totals: est > 0 ? [{ label: 'Valor Estimado (Ref.)', value: `$${est.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD` }] : []
+      });
+      if (!ok) toast.show({ title: "Ventana bloqueada", message: "Permite ventanas emergentes para imprimir la proforma.", type: "info" });
+    });
 
     // Close listener
     const closeBtn = document.getElementById('modal-quote-close');

@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_validators.php';
+require_once __DIR__ . '/_mailer.php';
 
 $admin = requireAdmin();
 $pdo = getPDO();
@@ -63,10 +64,35 @@ if ($method === 'POST') {
     );
     $ins->execute([$userId, $name, $email, password_hash($password, PASSWORD_DEFAULT), $role, $roleTitle, $company, $phone, $avatar]);
 
+    $setupUrl = '';
+    try {
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS `password_resets` (
+                `id` INT AUTO_INCREMENT PRIMARY KEY,
+                `email` VARCHAR(160) NOT NULL,
+                `token_hash` CHAR(64) NOT NULL,
+                `expires_at` DATETIME NOT NULL,
+                `used_at` DATETIME NULL DEFAULT NULL,
+                `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX `idx_token_hash` (`token_hash`),
+                INDEX `idx_email` (`email`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+        $rawToken = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $rawToken);
+        $expiresAt = gmdate('Y-m-d H:i:s', time() + 86400);
+        $pdo->prepare('INSERT INTO password_resets (email, token_hash, expires_at) VALUES (?, ?, ?)')->execute([$email, $tokenHash, $expiresAt]);
+        $setupUrl = 'https://onfireprotect.com/#/login?reset=' . urlencode($rawToken);
+    } catch (Throwable $e) {
+        $setupUrl = 'https://onfireprotect.com/#/login';
+    }
+    $welcomeMail = onfireSendUserWelcomeEmail($name, $email, $role, $setupUrl);
+
     logActivity($pdo, "Creó usuario $email ($role)", $admin['name']);
 
     jsonResponse([
         'success' => true,
+        'welcomeMail' => $welcomeMail,
         'user' => [
             'id' => $userId,
             'name' => $name,

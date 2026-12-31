@@ -5,6 +5,7 @@
 
 import { store } from '../store.js';
 import { adminLayout, adminIcon } from './adminLayout.js';
+import { toast } from '../components/toast.js';
 
 export const adminDashboardView = {
   selectedPeriod: '30d',
@@ -341,13 +342,20 @@ export const adminDashboardView = {
               <h3 class="text-sm font-bold text-neutral-900">Agenda de Seguimientos y Mis Asignaciones</h3>
               <p class="text-[11px] text-neutral-500">Recordatorios programados y solicitudes activas asignadas a ${store.escapeHtml(user?.name || 'tu usuario')}.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200/80 text-[11px]">
-              <button type="button" data-agenda-tab="followups" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'followups' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-                🔔 Recordatorios (${followUps.length})
-              </button>
-              <button type="button" data-agenda-tab="mine" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'mine' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-                👤 Mis asignados (${myAssignments.length})
-              </button>
+            <div class="flex flex-wrap items-center gap-2">
+              ${followUps.length > 0 ? `
+                <button type="button" id="btn-send-due-reminders" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-[11px] font-bold transition-colors whitespace-nowrap">
+                  ✉️ Enviar recordatorios vencidos
+                </button>
+              ` : ''}
+              <div class="flex flex-wrap items-center gap-1.5 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200/80 text-[11px]">
+                <button type="button" data-agenda-tab="followups" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'followups' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                  🔔 Recordatorios (${followUps.length})
+                </button>
+                <button type="button" data-agenda-tab="mine" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'mine' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                  👤 Mis asignados (${myAssignments.length})
+                </button>
+              </div>
             </div>
           </div>
 
@@ -497,6 +505,29 @@ export const adminDashboardView = {
         }
       });
     });
+
+    const sendRemBtn = document.getElementById('btn-send-due-reminders');
+    if (sendRemBtn) {
+      sendRemBtn.addEventListener('click', async () => {
+        sendRemBtn.disabled = true;
+        sendRemBtn.textContent = 'Enviando...';
+        try {
+          const res = await store.sendDueFollowUpReminders();
+          toast.show({
+            title: "Recordatorios verificados",
+            message: res.demo
+              ? "Disponible en servidor PHP para envío SMTP automático (también automatizable con Hostinger Cron)."
+              : `Se revisaron ${res.checked || 0} recordatorios vencidos/próximos y se enviaron ${res.sent || 0} correo(s).`,
+            type: res.sent > 0 ? "success" : "info"
+          });
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message || "No se pudieron enviar recordatorios.", type: "error" });
+        } finally {
+          sendRemBtn.disabled = false;
+          sendRemBtn.textContent = '✉️ Enviar recordatorios vencidos';
+        }
+      });
+    }
 
     document.querySelectorAll('[data-complete-followup]').forEach(btn => {
       btn.addEventListener('click', async () => {

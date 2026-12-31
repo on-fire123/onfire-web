@@ -135,6 +135,16 @@ if ($method === 'POST') {
             whatsappNotifyQuote($formattedQuote);
         });
         onfireSendQuoteConfirmationEmail($formattedQuote);
+        if (!$isAdminActor) {
+            onfireSendAdminAlertEmail($pdo, "Nueva Cotización #{$code} ({$company})", "Nueva Cotización #{$code}", [
+                'Empresa' => $company,
+                'Contacto' => $clientName,
+                'Correo' => $email,
+                'Teléfono' => $phone,
+                'Ciudad' => $city,
+                'Requerimiento' => $description ?: $solution
+            ], '#/admin/cotizaciones');
+        }
         if ($isAdminActor && $assignedTo !== 'Por asignar') {
             require_once __DIR__ . '/_mailer.php';
             onfireSendAssignmentEmail($pdo, [
@@ -204,9 +214,12 @@ if ($method === 'PATCH' || $method === 'PUT') {
     $newFollowDone = array_key_exists('followUpDone', $data)
         ? ((bool)$data['followUpDone'] ? 1 : 0)
         : (int)($row['follow_up_done'] ?? 0);
+    $resetNotified = array_key_exists('followUpAt', $data) && $newFollowAt !== ($row['follow_up_at'] ?? null);
 
     $upd = $pdo->prepare(
-        'UPDATE quotes SET status = ?, stage = ?, assigned_to = ?, estimated_value = ?, follow_up_at = ?, follow_up_note = ?, follow_up_done = ? WHERE code = ?'
+        $resetNotified
+            ? 'UPDATE quotes SET status = ?, stage = ?, assigned_to = ?, estimated_value = ?, follow_up_at = ?, follow_up_note = ?, follow_up_done = ?, follow_up_notified_at = NULL WHERE code = ?'
+            : 'UPDATE quotes SET status = ?, stage = ?, assigned_to = ?, estimated_value = ?, follow_up_at = ?, follow_up_note = ?, follow_up_done = ? WHERE code = ?'
     );
     $upd->execute([
         $newStatus,

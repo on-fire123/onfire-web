@@ -5,7 +5,7 @@
 
 import { store } from '../store.js';
 import { apiClient } from '../api.js';
-import { adminLayout, adminIcon } from './adminLayout.js';
+import { adminLayout, adminIcon, openPrintableDocument } from './adminLayout.js';
 import { toast } from '../components/toast.js';
 
 export const adminOrdersView = {
@@ -259,18 +259,25 @@ export const adminOrdersView = {
         <button id="modal-order-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
       </div>
 
-      <!-- Order Status Changer -->
-      <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
-        <div>
-          <span class="font-bold text-neutral-900 block">Estado del Despacho:</span>
-          <span class="text-[10px] text-neutral-500">Actualiza el avance de entrega para el cliente</span>
+      <!-- Order Status Changer & Tracking -->
+      <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-neutral-900 block">Estado del Despacho:</span>
+            <span class="text-[10px] text-neutral-500">Notifica al cliente por correo; al pasar a Cancelado devuelve el stock a bodega.</span>
+          </div>
+          <select id="modal-order-status-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-bold">
+            <option value="Nuevo" ${o.status === 'Nuevo' ? 'selected' : ''}>Nuevo</option>
+            <option value="Preparando" ${o.status === 'Preparando' ? 'selected' : ''}>Preparando</option>
+            <option value="Enviado" ${o.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
+            <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
+            <option value="Cancelado" ${o.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+          </select>
         </div>
-        <select id="modal-order-status-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-bold">
-          <option value="Preparando" ${o.status === 'Preparando' ? 'selected' : ''}>Preparando</option>
-          <option value="Enviado" ${o.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
-          <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
-          <option value="Cancelado" ${o.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
-        </select>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-neutral-200/70">
+          <label for="modal-order-tracking" class="text-[11px] font-semibold text-neutral-700 shrink-0">Guía / Courier (opcional):</label>
+          <input type="text" id="modal-order-tracking" value="${store.escapeHtml(o.trackingCode || '')}" placeholder="Ej. Servientrega #884210 o Retiro Oficina" class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs" />
+        </div>
       </div>
 
       <!-- Products in Order -->
@@ -320,10 +327,13 @@ export const adminOrdersView = {
       </div>
 
       <div class="pt-4 border-t border-neutral-100 flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modal-print-order-pdf" type="button" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+            <span>🖨️ Imprimir / PDF</span>
+          </button>
           <button id="modal-print-invoice" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold inline-flex items-center gap-1.5">
             ${adminIcon('document', 'w-3.5 h-3.5 text-neutral-600')}
-            <span>Ver Factura SRI</span>
+            <span>Factura SRI</span>
           </button>
           ${o.receiptUrl ? `
             <a href="${store.protectedMediaUrl(o.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
@@ -343,18 +353,69 @@ export const adminOrdersView = {
     const closeBtn = document.getElementById('modal-order-close');
     if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
 
+    const printOrderBtn = document.getElementById('modal-print-order-pdf');
+    if (printOrderBtn) {
+      printOrderBtn.addEventListener('click', () => {
+        const custName = `${o.customer?.firstName || ''} ${o.customer?.lastName || ''}`.trim() || 'Cliente';
+        const trackVal = document.getElementById('modal-order-tracking')?.value.trim() || o.trackingCode || '';
+        const ok = openPrintableDocument({
+          title: `Pedido #${o.orderNumber}`,
+          subtitle: `Fecha: ${o.date || ''}`,
+          docBadge: `Estado: ${o.status}`,
+          clientTitle: 'Cliente y Facturación',
+          clientLines: [
+            custName,
+            o.customer?.company ? `Empresa: ${o.customer.company}` : '',
+            o.customer?.email || '',
+            o.customer?.phone ? `Tel: ${o.customer.phone}` : '',
+            o.tax?.id ? `${o.tax.type || 'ID'}: ${o.tax.id} (${o.tax.name || custName})` : ''
+          ],
+          metaRows: [
+            { label: 'Método de Pago', value: `${o.paymentMethod || 'Transferencia'} (${o.paymentStatus || ''})` },
+            { label: 'Entrega', value: `${o.shipping?.address || 'Retiro Oficina'}, ${o.shipping?.city || 'Guayaquil'}` },
+            trackVal ? { label: 'Guía / Courier', value: trackVal } : null
+          ],
+          items: (o.items || []).map(it => ({
+            name: it.name,
+            qty: Number(it.quantity || 1),
+            unit: Number(it.price || 0),
+            total: Number(it.price || 0) * Number(it.quantity || 1)
+          })),
+          totals: [
+            { label: 'Subtotal', value: `$${Number(o.subtotal || 0).toFixed(2)} USD` },
+            { label: 'Envío', value: `$${Number(o.shippingCost || 0).toFixed(2)} USD` },
+            { label: 'IVA 15%', value: `$${Number(o.taxes || 0).toFixed(2)} USD` },
+            { label: 'TOTAL', value: `$${Number(o.total || 0).toFixed(2)} USD` }
+          ]
+        });
+        if (!ok) toast.show({ title: "Ventana bloqueada", message: "Permite ventanas emergentes para imprimir el resumen.", type: "info" });
+      });
+    }
+
     const saveBtn = document.getElementById('modal-save-order-status');
     const select = document.getElementById('modal-order-status-select');
+    const trackInput = document.getElementById('modal-order-tracking');
     if (saveBtn && select) {
-      saveBtn.addEventListener('click', () => {
-        store.updateOrderStatus(o.orderNumber, select.value);
-        backdrop.classList.add('hidden');
-        toast.show({
-          title: "Estado actualizado",
-          message: `El pedido #${o.orderNumber} pasó a '${select.value}'.`,
-          type: "success"
-        });
-        this.reload();
+      saveBtn.addEventListener('click', async () => {
+        saveBtn.disabled = true;
+        try {
+          const trackingCode = trackInput ? trackInput.value.trim() : null;
+          const res = await store.updateOrderStatus(o.orderNumber, select.value, null, trackingCode);
+          backdrop.classList.add('hidden');
+          const extras = [];
+          if (res?.stockRestored) extras.push('Stock devuelto a Bodega Guayaquil');
+          if (res?.statusMail?.sent && res.statusMail.email) extras.push(`Aviso enviado a ${res.statusMail.email}`);
+          toast.show({
+            title: "Estado actualizado",
+            message: `Pedido #${o.orderNumber} pasó a '${select.value}'.${extras.length ? ' ' + extras.join(' · ') + '.' : ''}`,
+            type: "success"
+          });
+          this.reload();
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message || "No se pudo actualizar el pedido.", type: "error" });
+        } finally {
+          saveBtn.disabled = false;
+        }
       });
     }
 

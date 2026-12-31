@@ -379,3 +379,263 @@ function onfireSendAssignmentEmail(PDO $pdo, array $ctx): array
         'email' => $recipient['email']
     ];
 }
+
+function onfireResolveAdminAlertEmails(PDO $pdo): array
+{
+    $emails = [];
+    try {
+        $stmt = $pdo->query("SELECT name, email FROM users WHERE role = 'ADMIN' AND status = 'Activo'");
+        if ($stmt) {
+            foreach ($stmt->fetchAll() as $row) {
+                $em = strtolower(trim((string)($row['email'] ?? '')));
+                if ($em !== '' && filter_var($em, FILTER_VALIDATE_EMAIL)) {
+                    $emails[$em] = (string)($row['name'] ?? 'Administrador');
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        // Ignorar errores de lectura de usuarios
+    }
+
+    $cfg = getMailConfig();
+    $fallback = strtolower(trim((string)($cfg['fromEmail'] ?? $cfg['smtpUser'] ?? 'soporte@onfireprotect.com')));
+    if ($fallback !== '' && filter_var($fallback, FILTER_VALIDATE_EMAIL) && empty($emails)) {
+        $emails[$fallback] = 'Equipo OnFire';
+    }
+    return $emails;
+}
+
+function onfireSendAdminAlertEmail(PDO $pdo, string $subjectTag, string $title, array $fields, string $adminRoute = '#/admin'): array
+{
+    $recipients = onfireResolveAdminAlertEmails($pdo);
+    if (empty($recipients)) {
+        return ['sent' => 0, 'emails' => []];
+    }
+
+    $rowsHtml = '';
+    foreach ($fields as $label => $val) {
+        $cleanVal = trim((string)$val);
+        if ($cleanVal === '') {
+            continue;
+        }
+        $safeLabel = htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8');
+        $safeVal = nl2br(htmlspecialchars(mb_substr($cleanVal, 0, 500), ENT_QUOTES, 'UTF-8'));
+        $rowsHtml .= "<p style=\"margin:0 0 6px 0;\"><strong>{$safeLabel}:</strong> {$safeVal}</p>";
+    }
+
+    $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
+    $adminUrl = 'https://onfireprotect.com/' . $adminRoute;
+    $body = "<p>Se registró un nuevo evento en la plataforma:</p>"
+          . "<div style=\"background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin:14px 0;font-size:13px;\">"
+          . $rowsHtml
+          . "</div>"
+          . "<p style=\"margin:16px 0;\"><a href=\"{$adminUrl}\" style=\"display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:10px;\">Revisar en el Panel Admin →</a></p>";
+
+    $wrapped = onfireWrapEmailTemplate($safeTitle, $body);
+    $sentEmails = [];
+    foreach ($recipients as $em => $recName) {
+        $res = onfireSendHtmlMailWithResult($em, $recName, "[OnFire Alert] {$subjectTag}", $wrapped);
+        if (!empty($res['ok'])) {
+            $sentEmails[] = $em;
+        }
+    }
+    return ['sent' => count($sentEmails), 'emails' => $sentEmails];
+}
+
+function onfireSendContactConfirmationEmail(array $ctx): array
+{
+    $email = strtolower(trim((string)($ctx['email'] ?? '')));
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['sent' => false];
+    }
+    $name = (string)($ctx['name'] ?? 'Cliente');
+    $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    $ref = htmlspecialchars((string)($ctx['id'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $topic = htmlspecialchars((string)($ctx['topic'] ?? $ctx['reason'] ?? 'Consulta Técnica'), ENT_QUOTES, 'UTF-8');
+
+    $body = "<p>Hola <strong>{$safeName}</strong>,</p>"
+          . "<p>Recibimos tu mensaje (<strong>#{$ref}</strong>) sobre <strong>{$topic}</strong>. Un asesor técnico de OnFire Ecuador se comunicará contigo a la brevedad.</p>"
+          . "<p style=\"font-size:12px;color:#4b5563;\">Atención directa por WhatsApp: +593 98 992 1290 · Guayaquil, Ecuador.</p>";
+    $res = onfireSendHtmlMailWithResult($email, $name, "Recibimos tu consulta #{$ref} — OnFire Protect", onfireWrapEmailTemplate('Consulta recibida', $body));
+    return ['sent' => !empty($res['ok']), 'email' => $email];
+}
+
+function onfireSendTrainingConfirmationEmail(array $ctx): array
+{
+    $email = strtolower(trim((string)($ctx['email'] ?? '')));
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['sent' => false];
+    }
+    $name = (string)($ctx['name'] ?? 'Participante');
+    $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    $title = htmlspecialchars((string)($ctx['title'] ?? 'Capacitación Técnica OnFire'), ENT_QUOTES, 'UTF-8');
+    $modality = htmlspecialchars((string)($ctx['modality'] ?? 'Guayaquil'), ENT_QUOTES, 'UTF-8');
+    $date = htmlspecialchars((string)($ctx['date'] ?? 'Próxima convocatoria'), ENT_QUOTES, 'UTF-8');
+    $time = htmlspecialchars((string)($ctx['time'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $priceNum = (float)($ctx['price'] ?? 0);
+    $priceTxt = $priceNum > 0 ? ('$' . number_format($priceNum, 2) . ' USD') : 'Gratuito';
+
+    $body = "<p>Hola <strong>{$safeName}</strong>,</p>"
+          . "<p>Tu registro en la jornada técnica <strong>{$title}</strong> quedó confirmado:</p>"
+          . "<div style=\"background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin:14px 0;font-size:13px;\">"
+          . "<p style=\"margin:0 0 6px 0;\"><strong>Modalidad:</strong> {$modality}</p>"
+          . "<p style=\"margin:0 0 6px 0;\"><strong>Fecha / Horario:</strong> {$date}" . ($time !== '' ? " · {$time}" : '') . "</p>"
+          . "<p style=\"margin:0;\"><strong>Inversión:</strong> {$priceTxt}</p>"
+          . "</div>"
+          . "<p>Puedes consultar tus inscripciones desde <a href=\"https://onfireprotect.com/#/cuenta\">Mi Cuenta</a> o escribirnos al +593 98 992 1290.</p>";
+    $res = onfireSendHtmlMailWithResult($email, $name, "Cupo confirmado: {$title} — OnFire Protect", onfireWrapEmailTemplate('Inscripción confirmada', $body));
+    return ['sent' => !empty($res['ok']), 'email' => $email];
+}
+
+function onfireSendOrderStatusEmail(array $order, string $previousStatus = '', string $trackingCode = ''): array
+{
+    $email = strtolower(trim((string)($order['customer']['email'] ?? '')));
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['sent' => false, 'reason' => 'no-email'];
+    }
+    $orderNum = htmlspecialchars((string)($order['orderNumber'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $status = (string)($order['status'] ?? '');
+    $safeStatus = htmlspecialchars($status, ENT_QUOTES, 'UTF-8');
+    $payStatus = htmlspecialchars((string)($order['paymentStatus'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $name = trim((string)($order['customer']['firstName'] ?? '') . ' ' . (string)($order['customer']['lastName'] ?? ''));
+    $safeName = htmlspecialchars($name ?: 'Cliente', ENT_QUOTES, 'UTF-8');
+    $safeTrack = htmlspecialchars(trim($trackingCode), ENT_QUOTES, 'UTF-8');
+
+    $extraTrack = $safeTrack !== ''
+        ? "<p style=\"margin:12px 0;padding:10px 14px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;color:#065f46;font-size:13px;\"><strong>Guía / Referencia de envío:</strong> {$safeTrack}</p>"
+        : '';
+
+    $body = "<p>Hola <strong>{$safeName}</strong>,</p>"
+          . "<p>Tu pedido <strong>#{$orderNum}</strong> cambió de estado a: <strong style=\"color:#dc2626;\">{$safeStatus}</strong>"
+          . ($payStatus !== '' ? " (Pago: <strong>{$payStatus}</strong>)" : '') . ".</p>"
+          . $extraTrack
+          . "<p style=\"margin:16px 0;\"><a href=\"https://onfireprotect.com/#/cuenta\" style=\"display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:10px;\">Ver detalle en Mi Cuenta →</a></p>";
+
+    $res = onfireSendHtmlMailWithResult($email, $name ?: 'Cliente', "Actualización Pedido #{$orderNum}: {$safeStatus} — OnFire Protect", onfireWrapEmailTemplate("Pedido #{$orderNum} · {$safeStatus}", $body));
+    return ['sent' => !empty($res['ok']), 'reason' => !empty($res['ok']) ? 'ok' : ($res['error'] ?? 'smtp-error'), 'email' => $email];
+}
+
+function onfireSendUserWelcomeEmail(string $name, string $email, string $role, string $setupUrl = ''): array
+{
+    $cleanEmail = strtolower(trim($email));
+    if ($cleanEmail === '' || !filter_var($cleanEmail, FILTER_VALIDATE_EMAIL)) {
+        return ['sent' => false, 'reason' => 'no-email'];
+    }
+    $safeName = htmlspecialchars($name ?: 'Usuario', ENT_QUOTES, 'UTF-8');
+    $roleLabel = $role === 'ADMIN' ? 'Administrador (Consola CRM / Tienda)' : 'Cliente Registrado';
+    $loginUrl = $setupUrl !== '' ? $setupUrl : 'https://onfireprotect.com/#/login';
+    $ctaLabel = $setupUrl !== '' ? 'Activar acceso y definir mi contraseña →' : 'Ingresar a OnFire Protect →';
+
+    $body = "<p>Hola <strong>{$safeName}</strong>,</p>"
+          . "<p>Se habilitó tu cuenta en <strong>OnFire Protect Ecuador</strong> con el rol <strong>{$roleLabel}</strong>.</p>"
+          . "<div style=\"background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin:14px 0;font-size:13px;\">"
+          . "<p style=\"margin:0 0 6px 0;\"><strong>Correo de acceso:</strong> {$cleanEmail}</p>"
+          . "<p style=\"margin:0;\"><strong>Enlace del sistema:</strong> https://onfireprotect.com/#/login</p>"
+          . "</div>"
+          . "<p style=\"margin:16px 0;\"><a href=\"" . htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8') . "\" style=\"display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:10px;\">{$ctaLabel}</a></p>";
+
+    $res = onfireSendHtmlMailWithResult($cleanEmail, $name, 'Bienvenido a OnFire Protect — Cuenta habilitada', onfireWrapEmailTemplate('Acceso habilitado', $body));
+    return ['sent' => !empty($res['ok']), 'reason' => !empty($res['ok']) ? 'ok' : ($res['error'] ?? 'smtp-error'), 'email' => $cleanEmail];
+}
+
+function onfireSendDueFollowUpReminders(PDO $pdo, int $windowMinutes = 15): array
+{
+    onfireEnsureCrmTrackingColumns($pdo);
+    $windowMinutes = max(1, min(1440, $windowMinutes));
+    $fallbackAdmins = onfireResolveAdminAlertEmails($pdo);
+    $defaultEmail = array_key_first($fallbackAdmins) ?: '';
+    $defaultName = $defaultEmail !== '' ? ($fallbackAdmins[$defaultEmail] ?? 'Administrador') : 'Administrador';
+
+    $checked = 0;
+    $sent = 0;
+    $details = [];
+
+    $qStmt = $pdo->prepare(
+        "SELECT code, client_name, company, email, phone, assigned_to, follow_up_at, follow_up_note
+         FROM quotes
+         WHERE follow_up_at IS NOT NULL
+           AND follow_up_done = 0
+           AND follow_up_notified_at IS NULL
+           AND follow_up_at <= DATE_ADD(NOW(), INTERVAL ? MINUTE)
+         ORDER BY follow_up_at ASC
+         LIMIT 50"
+    );
+    $qStmt->execute([$windowMinutes]);
+    foreach ($qStmt->fetchAll() as $row) {
+        $checked++;
+        $rec = onfireResolveAssigneeRecipient($pdo, (string)($row['assigned_to'] ?? ''), '');
+        if (!$rec && $defaultEmail !== '') {
+            $rec = ['name' => $defaultName, 'email' => $defaultEmail];
+        }
+        if (!$rec) {
+            continue;
+        }
+        $code = (string)$row['code'];
+        $fmtDate = date('d/m/Y H:i', strtotime((string)$row['follow_up_at']));
+        $safeRec = htmlspecialchars($rec['name'], ENT_QUOTES, 'UTF-8');
+        $safeNote = htmlspecialchars((string)($row['follow_up_note'] ?: 'Retomar seguimiento comercial'), ENT_QUOTES, 'UTF-8');
+        $safeClient = htmlspecialchars((string)($row['client_name'] ?: $row['company']), ENT_QUOTES, 'UTF-8');
+
+        $body = "<p>Hola <strong>{$safeRec}</strong>,</p>"
+              . "<p>Tienes un recordatorio de seguimiento programado para la cotización <strong>#{$code}</strong>:</p>"
+              . "<div style=\"background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;margin:14px 0;font-size:13px;\">"
+              . "<p style=\"margin:0 0 6px 0;\"><strong>Cliente / Empresa:</strong> {$safeClient}</p>"
+              . "<p style=\"margin:0 0 6px 0;\"><strong>Fecha / Hora:</strong> {$fmtDate}</p>"
+              . "<p style=\"margin:0;\"><strong>Acción:</strong> {$safeNote}</p>"
+              . "</div>"
+              . "<p><a href=\"https://onfireprotect.com/#/admin/cotizaciones?mine=1\" style=\"display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:10px;\">Abrir Cotizaciones →</a></p>";
+        $res = onfireSendHtmlMailWithResult($rec['email'], $rec['name'], "[OnFire Recordatorio] Cotización #{$code} ({$fmtDate})", onfireWrapEmailTemplate("Recordatorio: #{$code}", $body));
+        if (!empty($res['ok'])) {
+            $sent++;
+            $pdo->prepare('UPDATE quotes SET follow_up_notified_at = UTC_TIMESTAMP() WHERE code = ?')->execute([$code]);
+            $details[] = "Cotización #{$code} -> {$rec['email']}";
+        }
+    }
+
+    $lStmt = $pdo->prepare(
+        "SELECT id, kind, name, company, email, assigned_to, follow_up_at, follow_up_note
+         FROM leads_messages
+         WHERE follow_up_at IS NOT NULL
+           AND follow_up_done = 0
+           AND follow_up_notified_at IS NULL
+           AND follow_up_at <= DATE_ADD(NOW(), INTERVAL ? MINUTE)
+         ORDER BY follow_up_at ASC
+         LIMIT 50"
+    );
+    $lStmt->execute([$windowMinutes]);
+    foreach ($lStmt->fetchAll() as $row) {
+        $checked++;
+        $rec = onfireResolveAssigneeRecipient($pdo, (string)($row['assigned_to'] ?? ''), '');
+        if (!$rec && $defaultEmail !== '') {
+            $rec = ['name' => $defaultName, 'email' => $defaultEmail];
+        }
+        if (!$rec) {
+            continue;
+        }
+        $id = (string)$row['id'];
+        $isLead = ($row['kind'] ?? 'message') === 'lead';
+        $kindLabel = $isLead ? 'Lead Comercial' : 'Mensaje';
+        $route = $isLead ? '#/admin/leads?mine=1' : '#/admin/mensajes?mine=1';
+        $fmtDate = date('d/m/Y H:i', strtotime((string)$row['follow_up_at']));
+        $safeRec = htmlspecialchars($rec['name'], ENT_QUOTES, 'UTF-8');
+        $safeNote = htmlspecialchars((string)($row['follow_up_note'] ?: 'Retomar contacto'), ENT_QUOTES, 'UTF-8');
+        $safeClient = htmlspecialchars((string)($row['name'] ?: $row['email']), ENT_QUOTES, 'UTF-8');
+
+        $body = "<p>Hola <strong>{$safeRec}</strong>,</p>"
+              . "<p>Recordatorio programado para <strong>{$kindLabel} ({$id})</strong>:</p>"
+              . "<div style=\"background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;margin:14px 0;font-size:13px;\">"
+              . "<p style=\"margin:0 0 6px 0;\"><strong>Contacto:</strong> {$safeClient}</p>"
+              . "<p style=\"margin:0 0 6px 0;\"><strong>Fecha / Hora:</strong> {$fmtDate}</p>"
+              . "<p style=\"margin:0;\"><strong>Acción:</strong> {$safeNote}</p>"
+              . "</div>"
+              . "<p><a href=\"https://onfireprotect.com/{$route}\" style=\"display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:10px;\">Abrir {$kindLabel} →</a></p>";
+        $res = onfireSendHtmlMailWithResult($rec['email'], $rec['name'], "[OnFire Recordatorio] {$kindLabel} {$id} ({$fmtDate})", onfireWrapEmailTemplate("Recordatorio: {$id}", $body));
+        if (!empty($res['ok'])) {
+            $sent++;
+            $pdo->prepare('UPDATE leads_messages SET follow_up_notified_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$id]);
+            $details[] = "{$kindLabel} {$id} -> {$rec['email']}";
+        }
+    }
+
+    return ['checked' => $checked, 'sent' => $sent, 'details' => $details];
+}

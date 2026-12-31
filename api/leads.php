@@ -114,6 +114,29 @@ if ($method === 'POST') {
             hubspotCreateNote(implode("\n", array_filter($noteLines, static fn($l) => $l !== null)), $cid);
         }
     });
+    if (!$isAdminActor) {
+        onfireSendContactConfirmationEmail([
+            'id' => $id,
+            'name' => $name,
+            'email' => $email,
+            'reason' => $reason,
+            'topic' => $topic
+        ]);
+        onfireSendAdminAlertEmail(
+            $pdo,
+            ($kind === 'lead' ? "Nuevo Lead: {$name}" : "Nuevo Mensaje Web ({$reason}): {$name}"),
+            $kind === 'lead' ? "Nuevo Lead Comercial [{$id}]" : "Nuevo Mensaje Web [{$id}]",
+            [
+                'Nombre' => $name,
+                'Empresa' => $company ?: 'Particular',
+                'Correo' => $email,
+                'Teléfono' => $phone,
+                'Motivo / Origen' => trim($reason . ($source !== '' ? " · {$source}" : '')),
+                'Detalle' => $topic ?: $message
+            ],
+            $kind === 'lead' ? '#/admin/leads' : '#/admin/mensajes'
+        );
+    }
     if ($isAdminActor && $assignedTo !== 'Por asignar') {
         onfireSendAssignmentEmail($pdo, [
             'assignedTo' => $assignedTo,
@@ -149,6 +172,52 @@ if ($method === 'PATCH' || $method === 'PUT') {
         jsonResponse(['success' => false, 'error' => 'Registro no encontrado.'], 404);
     }
 
+    if (($data['action'] ?? '') === 'reply_email') {
+        require_once __DIR__ . '/_mailer.php';
+        $replySubject = trim((string)strip_tags((string)($data['replySubject'] ?? '')));
+        $replyBody = trim((string)strip_tags((string)($data['replyBody'] ?? '')));
+        [$toOk, $toEmail, $toMsg] = onfireValidEmail((string)($row['email'] ?? ''), false);
+        if (!$toOk) {
+            jsonResponse(['success' => false, 'error' => 'El contacto no tiene un correo válido para responder.'], 400);
+        }
+        if ($replySubject === '' || mb_strlen($replyBody, 'UTF-8') < 3) {
+            jsonResponse(['success' => false, 'error' => 'Asunto y mensaje de respuesta requeridos.'], 400);
+        }
+
+        $safeRecName = htmlspecialchars((string)($row['name'] ?: 'Cliente'), ENT_QUOTES, 'UTF-8');
+        $safeMsgHtml = nl2br(htmlspecialchars($replyBody, ENT_QUOTES, 'UTF-8'));
+        $safeSender = htmlspecialchars((string)($admin['name'] ?? 'Equipo Técnico OnFire'), ENT_QUOTES, 'UTF-8');
+        $html = "<p>Hola <strong>{$safeRecName}</strong>,</p>"
+              . "<div style=\"margin:12px 0;line-height:1.6;\">{$safeMsgHtml}</div>"
+              . "<p style=\"font-size:12px;color:#4b5563;margin-top:16px;\">Atentamente,<br><strong>{$safeSender}</strong> · OnFire Protect Ecuador<br>WhatsApp: +593 98 992 1290</p>";
+        $sendRes = onfireSendHtmlMailWithResult($toEmail, (string)($row['name'] ?: ''), $replySubject, onfireWrapEmailTemplate($replySubject, $html));
+        if (empty($sendRes['ok'])) {
+            jsonResponse(['success' => false, 'error' => $sendRes['error'] ?: 'No se pudo enviar la respuesta SMTP.'], 502);
+        }
+
+        $stamp = date('d/m/Y H:i');
+        $existingMsg = trim((string)($row['message'] ?? ''));
+        $updatedMsg = ($existingMsg !== '' ? $existingMsg . "\n\n" : '') . "[Respuesta enviada {$stamp} por {$admin['name']} — {$replySubject}]:\n{$replyBody}";
+        $pdo->prepare('UPDATE leads_messages SET status = "Respondido", unread = 0, message = ? WHERE id = ?')->execute([$updatedMsg, $id]);
+
+        logActivity($pdo, "Respondió por correo a {$toEmail} (ref {$id})", $admin['name']);
+        hubspotSafeRun(static function () use ($toEmail, $replySubject, $replyBody): void {
+            $cid = hubspotFindContactIdByEmail($toEmail);
+            if ($cid) {
+                hubspotCreateNote("✉️ Respuesta enviada desde Panel OnFire\nAsunto: {$replySubject}\n\n{$replyBody}", $cid);
+            }
+        });
+
+        jsonResponse([
+            'success' => true,
+            'id' => $id,
+            'status' => 'Respondido',
+            'unread' => false,
+            'message' => $updatedMsg,
+            'replyMail' => ['sent' => true, 'email' => $toEmail]
+        ]);
+    }
+
     $newStatus = isset($data['status']) ? trim((string)strip_tags((string)$data['status'])) : (string)$row['status'];
     $newUnread = array_key_exists('unread', $data) ? ((bool)$data['unread'] ? 1 : 0) : (int)$row['unread'];
     $newAssigned = array_key_exists('assignedTo', $data)
@@ -163,9 +232,12 @@ if ($method === 'PATCH' || $method === 'PUT') {
     $newFollowDone = array_key_exists('followUpDone', $data)
         ? ((bool)$data['followUpDone'] ? 1 : 0)
         : (int)($row['follow_up_done'] ?? 0);
+    $resetNotified = array_key_exists('followUpAt', $data) && $newFollowAt !== ($row['follow_up_at'] ?? null);
 
     $upd = $pdo->prepare(
-        'UPDATE leads_messages SET status = ?, unread = ?, assigned_to = ?, follow_up_at = ?, follow_up_note = ?, follow_up_done = ? WHERE id = ?'
+        $resetNotified
+            ? 'UPDATE leads_messages SET status = ?, unread = ?, assigned_to = ?, follow_up_at = ?, follow_up_note = ?, follow_up_done = ?, follow_up_notified_at = NULL WHERE id = ?'
+            : 'UPDATE leads_messages SET status = ?, unread = ?, assigned_to = ?, follow_up_at = ?, follow_up_note = ?, follow_up_done = ? WHERE id = ?'
     );
     $upd->execute([
         $newStatus,

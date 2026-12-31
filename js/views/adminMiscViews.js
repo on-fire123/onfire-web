@@ -660,13 +660,32 @@ export const adminMessagesView = {
         </div>
       </div>
 
+      <!-- Inline Direct SMTP Reply Composer -->
+      <div id="msg-reply-box" class="hidden p-3.5 rounded-xl bg-red-50/40 border border-red-200/80 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-neutral-900">✉️ Responder desde OnFire (SMTP)</span>
+          <button type="button" id="msg-reply-cancel" class="text-[11px] font-semibold text-neutral-500 hover:text-neutral-900">Cancelar</button>
+        </div>
+        <input type="text" id="msg-reply-subject" value="${store.escapeHtml('Re: ' + (m.subject || m.reason || 'Consulta OnFire Protect'))}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 font-semibold" />
+        <textarea id="msg-reply-body" rows="4" placeholder="Escribe tu respuesta técnica o comercial para ${store.escapeHtml(m.from)}..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-neutral-900"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] text-neutral-500">Se enviará desde soporte@onfireprotect.com y quedará guardado en el mensaje.</span>
+          <button type="button" id="msg-send-reply-btn" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs shrink-0">
+            Enviar Respuesta →
+          </button>
+        </div>
+      </div>
+
       <div class="pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
           <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5">
             ${adminIcon('chat', 'w-3.5 h-3.5')}<span>WhatsApp</span>
           </a>
-          <a href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Consulta OnFire Protect'))}" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold">
-            Responder Correo
+          <button id="msg-toggle-reply-btn" type="button" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold">
+            ✉️ Responder por Correo
+          </button>
+          <a href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Consulta OnFire Protect'))}" class="px-2.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-medium text-[11px]" title="Abrir en aplicación local">
+            App externa ↗
           </a>
           <button id="msg-convert-quote" type="button" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white border border-orange-200 font-bold transition-colors">
             + Pasar a Cotización
@@ -680,6 +699,37 @@ export const adminMessagesView = {
 
     backdrop.classList.remove('hidden');
     bindNotifyEmailField('msg', 'msg-assigned-select');
+    document.getElementById('msg-toggle-reply-btn')?.addEventListener('click', () => {
+      document.getElementById('msg-reply-box')?.classList.toggle('hidden');
+      document.getElementById('msg-reply-body')?.focus();
+    });
+    document.getElementById('msg-reply-cancel')?.addEventListener('click', () => {
+      document.getElementById('msg-reply-box')?.classList.add('hidden');
+    });
+    document.getElementById('msg-send-reply-btn')?.addEventListener('click', async () => {
+      const sub = document.getElementById('msg-reply-subject')?.value.trim() || '';
+      const bod = document.getElementById('msg-reply-body')?.value.trim() || '';
+      if (!sub || bod.length < 3) {
+        toast.show({ title: "Campos requeridos", message: "Escribe el asunto y el mensaje de respuesta.", type: "error" });
+        return;
+      }
+      const sendBtn = document.getElementById('msg-send-reply-btn');
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Enviando...'; }
+      try {
+        const res = await store.replyLeadMessage(m.id, sub, bod);
+        backdrop.classList.add('hidden');
+        toast.show({
+          title: "Correo enviado",
+          message: `Respuesta enviada a ${res?.replyMail?.email || m.email} y mensaje marcado como Respondido.`,
+          type: "success"
+        });
+        this.reload();
+      } catch (err) {
+        toast.show({ title: "Error al enviar", message: err.message || "No se pudo enviar el correo.", type: "error" });
+      } finally {
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Enviar Respuesta →'; }
+      }
+    });
     document.getElementById('msg-modal-close')?.addEventListener('click', () => {
       backdrop.classList.add('hidden');
       this.reload();
@@ -1411,9 +1461,10 @@ export const adminUsersView = {
       const company = document.getElementById('nu-company').value.trim() || 'OnFire';
       const password = document.getElementById('nu-pwd').value;
       try {
-        await store.createUser({ name, email, role, company, password });
+        const res = await store.createUser({ name, email, role, company, password });
         backdrop.classList.add('hidden');
-        toast.show({ title: "Usuario creado", message: `Acceso habilitado para ${email}.`, type: "success" });
+        const mailInfo = res?.welcomeMail?.sent ? ` Correo de bienvenida enviado a ${email}.` : '';
+        toast.show({ title: "Usuario creado", message: `Acceso habilitado para ${email}.${mailInfo}`, type: "success" });
         const app = document.getElementById('app');
         if (app) { app.innerHTML = this.render(); this.mount(); }
       } catch (err) {

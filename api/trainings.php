@@ -6,6 +6,7 @@
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_hubspot.php';
+require_once __DIR__ . '/_mailer.php';
 
 $pdo = getPDO();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -70,7 +71,7 @@ if ($method === 'POST' && $action === 'register') {
         jsonResponse(['success' => false, 'error' => 'Actividad no especificada.'], 400);
     }
 
-    $trStmt = $pdo->prepare('SELECT id, title, status_type, capacity, enrolled FROM trainings WHERE id = ? LIMIT 1');
+    $trStmt = $pdo->prepare('SELECT id, title, modality, date_label, time_label, price, status_type, capacity, enrolled FROM trainings WHERE id = ? LIMIT 1');
     $trStmt->execute([$trainingId]);
     $trainingRow = $trStmt->fetch();
     if (!$trainingRow) {
@@ -109,6 +110,23 @@ if ($method === 'POST' && $action === 'register') {
     $leadIns->execute([$leadId, "$firstName $lastName", $company, $email, $phone, "Inscripción: $tTitle", "Cargo: $jobRole"]);
 
     logActivity($pdo, "Nueva inscripción a capacitación ($trainingId): $firstName $lastName", "$firstName $lastName");
+    onfireSendTrainingConfirmationEmail([
+        'name' => "$firstName $lastName",
+        'email' => $email,
+        'title' => $tTitle,
+        'modality' => (string)($trainingRow['modality'] ?? 'Guayaquil'),
+        'date' => (string)($trainingRow['date_label'] ?? 'Próxima convocatoria'),
+        'time' => (string)($trainingRow['time_label'] ?? ''),
+        'price' => (float)($trainingRow['price'] ?? 0)
+    ]);
+    onfireSendAdminAlertEmail($pdo, "Nueva Inscripción: {$tTitle}", "Nueva Inscripción a Capacitación", [
+        'Capacitación' => $tTitle,
+        'Participante' => "$firstName $lastName",
+        'Empresa' => $company,
+        'Cargo / Especialidad' => $jobRole,
+        'Correo' => $email,
+        'Teléfono' => $phone
+    ], '#/admin/capacitaciones');
     hubspotSafeRun(static function () use ($firstName, $lastName, $email, $phone, $company, $jobRole, $trainingRow): void {
         $cid = hubspotUpsertContact([
             'firstName' => $firstName,

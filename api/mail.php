@@ -8,10 +8,39 @@ require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/_validators.php';
 require_once __DIR__ . '/_mailer.php';
 
-$admin = requireAdmin();
-$pdo = getPDO();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $action = $_GET['action'] ?? 'status';
+
+// Cron público autenticado con clave HMAC derivada del servidor para Hostinger Cron Jobs
+if ($action === 'send_due_reminders') {
+    $pdo = getPDO();
+    global $ONFIRE_DB_CFG;
+    $expectedKey = hash_hmac('sha256', 'onfire-reminders-cron', (string)($ONFIRE_DB_CFG['db_pass'] ?? 'onfire'));
+    $providedKey = trim((string)($_GET['cron_key'] ?? ''));
+    $actorName = 'Cron Automático';
+    if ($providedKey === '' || !hash_equals($expectedKey, $providedKey)) {
+        $admin = requireAdmin();
+        $actorName = $admin['name'] ?? 'Administrador';
+    }
+    $windowMin = max(1, min(1440, (int)($_GET['window'] ?? 15)));
+    $result = onfireSendDueFollowUpReminders($pdo, $windowMin);
+    if (($result['sent'] ?? 0) > 0) {
+        logActivity($pdo, "Envió {$result['sent']} recordatorio(s) de seguimiento por correo", $actorName);
+    }
+    jsonResponse(['success' => true] + $result);
+}
+
+$admin = requireAdmin();
+$pdo = getPDO();
+
+if ($method === 'GET' && $action === 'cron_info') {
+    global $ONFIRE_DB_CFG;
+    $cronKey = hash_hmac('sha256', 'onfire-reminders-cron', (string)($ONFIRE_DB_CFG['db_pass'] ?? 'onfire'));
+    jsonResponse([
+        'success' => true,
+        'cronUrl' => 'https://onfireprotect.com/api/mail.php?action=send_due_reminders&cron_key=' . $cronKey
+    ]);
+}
 
 function buildMailStatusPayload(): array
 {

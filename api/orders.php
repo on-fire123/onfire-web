@@ -10,6 +10,7 @@ require_once __DIR__ . '/_hubspot.php';
 require_once __DIR__ . '/_whatsapp.php';
 
 $pdo = getPDO();
+onfireEnsureCrmTrackingColumns($pdo);
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET') {
@@ -200,6 +201,15 @@ if ($method === 'POST') {
             whatsappNotifyOrder($formattedOrder);
         });
         onfireSendOrderConfirmationEmail($formattedOrder);
+        onfireSendAdminAlertEmail($pdo, "Nuevo Pedido #{$orderNumber} (\${$total} USD)", "Nuevo Pedido #{$orderNumber}", [
+            'Cliente' => $fullName,
+            'Empresa' => $company,
+            'Correo' => $email,
+            'Teléfono' => $phone,
+            'Ciudad' => $city,
+            'Total' => '$' . number_format((float)$total, 2) . ' USD',
+            'Método' => $paymentMethod
+        ], '#/admin/pedidos');
     }
 
     jsonResponse(['success' => true, 'order' => $saved ? formatOrderRow($saved) : null], 201);
@@ -211,29 +221,88 @@ if ($method === 'PATCH' || $method === 'PUT') {
     $orderNumber = trim((string)($data['orderNumber'] ?? ''));
     $newStatus = trim((string)($data['status'] ?? ''));
     $newPayment = isset($data['paymentStatus']) ? trim((string)$data['paymentStatus']) : null;
+    $trackingCode = array_key_exists('trackingCode', $data) ? mb_substr(trim((string)strip_tags((string)$data['trackingCode'])), 0, 120) : null;
 
     if ($orderNumber === '' || $newStatus === '') {
         jsonResponse(['success' => false, 'error' => 'Número de pedido y estado requeridos.'], 400);
     }
 
-    if ($newPayment !== null && $newPayment !== '') {
-        $stmt = $pdo->prepare('UPDATE orders SET status = ?, payment_status = ? WHERE order_number = ?');
-        $stmt->execute([$newStatus, $newPayment, $orderNumber]);
-    } else {
-        $stmt = $pdo->prepare('UPDATE orders SET status = ? WHERE order_number = ?');
-        $stmt->execute([$newStatus, $orderNumber]);
+    $sel = $pdo->prepare('SELECT * FROM orders WHERE order_number = ? LIMIT 1');
+    $sel->execute([$orderNumber]);
+    $existing = $sel->fetch();
+    if (!$existing) {
+        jsonResponse(['success' => false, 'error' => 'Pedido no encontrado.'], 404);
     }
 
-    logActivity($pdo, "Actualizó estado del pedido #$orderNumber a '$newStatus'", $admin['name']);
-    hubspotSafeRun(static function () use ($pdo, $orderNumber): void {
-        $oStmt = $pdo->prepare('SELECT * FROM orders WHERE order_number = ? LIMIT 1');
-        $oStmt->execute([$orderNumber]);
-        $updated = $oStmt->fetch();
-        if ($updated) {
-            hubspotSyncOrder(formatOrderRow($updated));
+    $prevStatus = (string)($existing['status'] ?? '');
+    $prevPayment = (string)($existing['payment_status'] ?? '');
+    $prevTracking = (string)($existing['tracking_code'] ?? '');
+    $stockRestoredFlag = !empty($existing['stock_restored']) ? 1 : 0;
+
+    // Reposición automática de inventario si se cancela el pedido (idempotente)
+    $itemsList = decodeJsonColumn($existing['items_json'], []);
+    if ($newStatus === 'Cancelado' && $prevStatus !== 'Cancelado' && $stockRestoredFlag === 0) {
+        foreach ($itemsList as $it) {
+            $pid = trim((string)($it['id'] ?? ''));
+            $qty = max(1, (int)($it['quantity'] ?? 1));
+            if ($pid !== '') {
+                $pdo->prepare('UPDATE products SET stock = stock + ?, in_stock = 1 WHERE id = ?')->execute([$qty, $pid]);
+            }
+        }
+        $stockRestoredFlag = 1;
+    } elseif ($prevStatus === 'Cancelado' && $newStatus !== 'Cancelado' && $stockRestoredFlag === 1) {
+        foreach ($itemsList as $it) {
+            $pid = trim((string)($it['id'] ?? ''));
+            $qty = max(1, (int)($it['quantity'] ?? 1));
+            if ($pid !== '') {
+                $pdo->prepare('UPDATE products SET stock = GREATEST(0, stock - ?), in_stock = IF(stock > 0, 1, 0) WHERE id = ?')->execute([$qty, $pid]);
+            }
+        }
+        $stockRestoredFlag = 0;
+    }
+
+    $finalTracking = $trackingCode !== null ? $trackingCode : $prevTracking;
+    if ($newPayment !== null && $newPayment !== '') {
+        $stmt = $pdo->prepare('UPDATE orders SET status = ?, payment_status = ?, tracking_code = ?, stock_restored = ? WHERE order_number = ?');
+        $stmt->execute([$newStatus, $newPayment, $finalTracking !== '' ? $finalTracking : null, $stockRestoredFlag, $orderNumber]);
+    } else {
+        $stmt = $pdo->prepare('UPDATE orders SET status = ?, tracking_code = ?, stock_restored = ? WHERE order_number = ?');
+        $stmt->execute([$newStatus, $finalTracking !== '' ? $finalTracking : null, $stockRestoredFlag, $orderNumber]);
+    }
+
+    $actDetail = "Actualizó estado del pedido #$orderNumber a '$newStatus'";
+    if ($newStatus === 'Cancelado' && $prevStatus !== 'Cancelado') {
+        $actDetail .= ' (stock repuesto a Bodega Guayaquil)';
+    }
+    logActivity($pdo, $actDetail, $admin['name']);
+
+    $oStmt = $pdo->prepare('SELECT * FROM orders WHERE order_number = ? LIMIT 1');
+    $oStmt->execute([$orderNumber]);
+    $updated = $oStmt->fetch();
+    $formattedOrder = $updated ? formatOrderRow($updated) : null;
+
+    hubspotSafeRun(static function () use ($formattedOrder): void {
+        if ($formattedOrder) {
+            hubspotSyncOrder($formattedOrder);
         }
     });
-    jsonResponse(['success' => true]);
+
+    $statusMail = null;
+    $shouldNotify = $formattedOrder && (
+        $newStatus !== $prevStatus ||
+        ($newPayment !== null && $newPayment !== '' && $newPayment !== $prevPayment) ||
+        ($finalTracking !== '' && $finalTracking !== $prevTracking)
+    );
+    if ($shouldNotify) {
+        $statusMail = onfireSendOrderStatusEmail($formattedOrder, $prevStatus, $finalTracking);
+    }
+
+    jsonResponse([
+        'success' => true,
+        'stockRestored' => (bool)$stockRestoredFlag,
+        'statusMail' => $statusMail,
+        'order' => $formattedOrder
+    ]);
 }
 
 jsonResponse(['success' => false, 'error' => 'Método no permitido.'], 405);

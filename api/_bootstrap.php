@@ -253,6 +253,8 @@ function formatOrderRow(array $row): array
         'paymentStatus' => $row['payment_status'],
         'status' => $row['status'],
         'receiptUrl' => $row['receipt_url'] ?: null,
+        'trackingCode' => $row['tracking_code'] ?: '',
+        'stockRestored' => (bool)($row['stock_restored'] ?? 0),
         'items' => decodeJsonColumn($row['items_json'], []),
         'subtotal' => (float)$row['subtotal'],
         'shippingCost' => (float)$row['shipping_cost'],
@@ -369,10 +371,14 @@ function onfireEnsureCrmTrackingColumns(PDO $pdo): void
         ['quotes', 'follow_up_at', 'ALTER TABLE quotes ADD COLUMN follow_up_at DATETIME NULL DEFAULT NULL'],
         ['quotes', 'follow_up_note', 'ALTER TABLE quotes ADD COLUMN follow_up_note VARCHAR(255) NULL DEFAULT NULL'],
         ['quotes', 'follow_up_done', 'ALTER TABLE quotes ADD COLUMN follow_up_done TINYINT(1) NOT NULL DEFAULT 0'],
+        ['quotes', 'follow_up_notified_at', 'ALTER TABLE quotes ADD COLUMN follow_up_notified_at DATETIME NULL DEFAULT NULL'],
         ['leads_messages', 'assigned_to', "ALTER TABLE leads_messages ADD COLUMN assigned_to VARCHAR(120) NOT NULL DEFAULT 'Por asignar'"],
         ['leads_messages', 'follow_up_at', 'ALTER TABLE leads_messages ADD COLUMN follow_up_at DATETIME NULL DEFAULT NULL'],
         ['leads_messages', 'follow_up_note', 'ALTER TABLE leads_messages ADD COLUMN follow_up_note VARCHAR(255) NULL DEFAULT NULL'],
         ['leads_messages', 'follow_up_done', 'ALTER TABLE leads_messages ADD COLUMN follow_up_done TINYINT(1) NOT NULL DEFAULT 0'],
+        ['leads_messages', 'follow_up_notified_at', 'ALTER TABLE leads_messages ADD COLUMN follow_up_notified_at DATETIME NULL DEFAULT NULL'],
+        ['orders', 'tracking_code', 'ALTER TABLE orders ADD COLUMN tracking_code VARCHAR(120) NULL DEFAULT NULL'],
+        ['orders', 'stock_restored', 'ALTER TABLE orders ADD COLUMN stock_restored TINYINT(1) NOT NULL DEFAULT 0'],
     ];
 
     foreach ($migrations as [$table, $col, $sql]) {

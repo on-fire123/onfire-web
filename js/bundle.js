@@ -2327,31 +2327,49 @@ class OnFireStore {
     this.syncCustomerFromOrder(order);
     return true;
   }
-  updateOrderStatus(orderNumber, newStatus, newPaymentStatus = null) {
+  async updateOrderStatus(orderNumber, newStatus, newPaymentStatus = null, trackingCode = null) {
     if (this.isBackendMode) {
       const orders = [...(this.memoryState.orders || [])];
       const idx = orders.findIndex(o => o.orderNumber === orderNumber);
       if (idx > -1) {
         orders[idx].status = newStatus;
         if (newPaymentStatus) orders[idx].paymentStatus = newPaymentStatus;
+        if (trackingCode !== null) orders[idx].trackingCode = trackingCode;
         this.memoryState.orders = orders;
         this.notify(KEYS.ORDERS, orders);
       }
-      apiClient.patch('orders.php', { orderNumber, status: newStatus, paymentStatus: newPaymentStatus })
-        .then(() => this.hydrateFromBackend())
-        .catch(err => console.error('Error actualizando pedido:', err));
-      return true;
+      const payload = { orderNumber, status: newStatus, paymentStatus: newPaymentStatus };
+      if (trackingCode !== null) payload.trackingCode = trackingCode;
+      const res = await apiClient.patch('orders.php', payload);
+      await this.hydrateFromBackend();
+      return res || { success: true };
     }
     const orders = this.getOrders();
     const idx = orders.findIndex(o => o.orderNumber === orderNumber);
     if (idx > -1) {
+      const prevStatus = orders[idx].status;
       orders[idx].status = newStatus;
       if (newPaymentStatus) orders[idx].paymentStatus = newPaymentStatus;
+      if (trackingCode !== null) orders[idx].trackingCode = trackingCode;
+      let restored = false;
+      if (newStatus === 'Cancelado' && prevStatus !== 'Cancelado' && !orders[idx].stockRestored) {
+        const prods = this.getProducts();
+        (orders[idx].items || []).forEach(it => {
+          const p = prods.find(item => item.id === it.id);
+          if (p) {
+            p.stock = (p.stock !== undefined ? Number(p.stock) : 20) + Math.max(1, Number(it.quantity) || 1);
+            p.inStock = true;
+          }
+        });
+        this.save(KEYS.PRODUCTS, prods);
+        orders[idx].stockRestored = true;
+        restored = true;
+      }
       this.save(KEYS.ORDERS, orders);
       this.logActivity(`Actualizó estado del pedido #${orderNumber} a '${newStatus}'`);
-      return true;
+      return { success: true, stockRestored: restored };
     }
-    return false;
+    return { success: false };
   }
   getQuotes() {
     if (this.isBackendMode) {
@@ -2764,6 +2782,32 @@ class OnFireStore {
     }
     return { success: true };
   }
+  async replyLeadMessage(id, replySubject, replyBody) {
+    if (this.isBackendMode) {
+      const res = await apiClient.patch('leads.php', {
+        id,
+        action: 'reply_email',
+        replySubject,
+        replyBody
+      });
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const stamp = new Date().toLocaleString('es-EC');
+    const appendLine = (txt) => `${txt ? txt + '\n\n' : ''}[Respuesta enviada ${stamp} — ${replySubject}]:\n${replyBody}`;
+    const msgs = this.getMessages().map(m => m.id === id ? { ...m, status: 'Respondido', unread: false, message: appendLine(m.message) } : m);
+    this.save(KEYS.MESSAGES, msgs);
+    const leads = this.getLeads().map(l => l.id === id ? { ...l, status: 'Respondido', unread: false } : l);
+    this.save(KEYS.LEADS, leads);
+    return { success: true, replyMail: { sent: true, email: (msgs.find(m => m.id === id) || {}).email || '' } };
+  }
+  async sendDueFollowUpReminders() {
+    if (this.isBackendMode) {
+      return await apiClient.post('mail.php?action=send_due_reminders', {});
+    }
+    const list = this.getUpcomingFollowUps();
+    return { success: true, checked: list.length, sent: 0, demo: true };
+  }
   async updateProfile(profileData) {
     if (this.isBackendMode) {
       const res = await apiClient.post('auth.php?action=update_profile', profileData);
@@ -2926,6 +2970,32 @@ class OnFireStore {
     this.save(KEYS.LEADS, leads);
     return { success: true };
   }
+  async replyLeadMessage(id, replySubject, replyBody) {
+    if (this.isBackendMode) {
+      const res = await apiClient.patch('leads.php', {
+        id,
+        action: 'reply_email',
+        replySubject,
+        replyBody
+      });
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const stamp = new Date().toLocaleString('es-EC');
+    const appendLine = (txt) => `${txt ? txt + '\n\n' : ''}[Respuesta enviada ${stamp} — ${replySubject}]:\n${replyBody}`;
+    const msgs = this.getMessages().map(m => m.id === id ? { ...m, status: 'Respondido', unread: false, message: appendLine(m.message) } : m);
+    this.save(KEYS.MESSAGES, msgs);
+    const leads = this.getLeads().map(l => l.id === id ? { ...l, status: 'Respondido', unread: false } : l);
+    this.save(KEYS.LEADS, leads);
+    return { success: true, replyMail: { sent: true, email: (msgs.find(m => m.id === id) || {}).email || '' } };
+  }
+  async sendDueFollowUpReminders() {
+    if (this.isBackendMode) {
+      return await apiClient.post('mail.php?action=send_due_reminders', {});
+    }
+    const list = this.getUpcomingFollowUps();
+    return { success: true, checked: list.length, sent: 0, demo: true };
+  }
   async deleteLeadMessage(id) {
     if (this.isBackendMode) {
       this.memoryState.messages = (this.memoryState.messages || []).filter(m => m.id !== id);
@@ -2940,6 +3010,32 @@ class OnFireStore {
     this.save(KEYS.MESSAGES, this.getMessages().filter(m => m.id !== id));
     this.save(KEYS.LEADS, this.getLeads().filter(l => l.id !== id));
     return { success: true };
+  }
+  async replyLeadMessage(id, replySubject, replyBody) {
+    if (this.isBackendMode) {
+      const res = await apiClient.patch('leads.php', {
+        id,
+        action: 'reply_email',
+        replySubject,
+        replyBody
+      });
+      await this.hydrateFromBackend();
+      return res;
+    }
+    const stamp = new Date().toLocaleString('es-EC');
+    const appendLine = (txt) => `${txt ? txt + '\n\n' : ''}[Respuesta enviada ${stamp} — ${replySubject}]:\n${replyBody}`;
+    const msgs = this.getMessages().map(m => m.id === id ? { ...m, status: 'Respondido', unread: false, message: appendLine(m.message) } : m);
+    this.save(KEYS.MESSAGES, msgs);
+    const leads = this.getLeads().map(l => l.id === id ? { ...l, status: 'Respondido', unread: false } : l);
+    this.save(KEYS.LEADS, leads);
+    return { success: true, replyMail: { sent: true, email: (msgs.find(m => m.id === id) || {}).email || '' } };
+  }
+  async sendDueFollowUpReminders() {
+    if (this.isBackendMode) {
+      return await apiClient.post('mail.php?action=send_due_reminders', {});
+    }
+    const list = this.getUpcomingFollowUps();
+    return { success: true, checked: list.length, sent: 0, demo: true };
   }
   getMedia() {
     if (this.isBackendMode) {
@@ -6398,10 +6494,91 @@ function buildAssignmentToast(baseMessage, apiRes) {
   if (mail && mail.sent && mail.email) {
     return `${baseMessage} Aviso enviado por correo a ${mail.email}.`;
   }
-  if (mail && mail.reason === 'no_recipient') {
+  if (mail && mail.reason === 'no_recipient' || (mail && mail.reason === 'no-email')) {
     return `${baseMessage} Sin correo enviado (configura su usuario en Sistema → Usuarios o usa correo adicional).`;
   }
   return baseMessage;
+}
+function openPrintableDocument({ title, subtitle = '', docBadge = '', metaRows = [], clientTitle = 'Cliente / Destinatario', clientLines = [], items = [], totals = [], notesHtml = '' }) {
+  const esc = (s) => store.escapeHtml(String(s || ''));
+  const cfg = store.getSiteConfig() || {};
+  const comp = cfg.company || {};
+  const win = window.open('', '_blank', 'width=860,height=920');
+  if (!win) return false;
+  const itemsHtml = items.length > 0 ? `
+    <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:12px;">
+      <thead>
+        <tr style="background:#f8fafc;border-bottom:2px solid #e5e7eb;text-align:left;color:#4b5563;">
+          <th style="padding:8px;">Concepto / Producto</th>
+          <th style="padding:8px;text-align:center;">Cant.</th>
+          <th style="padding:8px;text-align:right;">P. Unit.</th>
+          <th style="padding:8px;text-align:right;">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map(it => `
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px;font-weight:600;color:#111827;">${esc(it.name)}</td>
+            <td style="padding:8px;text-align:center;">${Number(it.qty || 1)}</td>
+            <td style="padding:8px;text-align:right;font-family:monospace;">$${Number(it.unit || 0).toFixed(2)}</td>
+            <td style="padding:8px;text-align:right;font-family:monospace;font-weight:bold;">$${Number(it.total || 0).toFixed(2)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  ` : '';
+  const totalsHtml = totals.length > 0 ? `
+    <div style="margin-left:auto;max-width:290px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px;font-size:12px;">
+      ${totals.map((t, idx) => `
+        <div style="display:flex;justify-content:space-between;padding:4px 0;${idx === totals.length - 1 ? 'border-top:1px solid #d1d5db;margin-top:6px;padding-top:8px;font-weight:bold;font-size:14px;color:#dc2626;' : 'color:#374151;'}">
+          <span>${esc(t.label)}</span>
+          <span style="font-family:monospace;">${esc(t.value)}</span>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title>
+    <style>
+      body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:24px;color:#111827;font-size:12px;}
+      .sheet{max-width:780px;margin:0 auto;background:#fff;padding:30px;border:1px solid #d1d5db;border-radius:12px;}
+      .bar{max-width:780px;margin:0 auto 14px;display:flex;justify-content:flex-end;}
+      .btn{padding:10px 16px;border:none;border-radius:8px;background:#111827;color:#fff;font-weight:bold;cursor:pointer;font-size:12px;}
+      @media print{.bar{display:none;}body{background:#fff;padding:0;}.sheet{border:none;padding:12px;}}
+    </style></head><body>
+    <div class="bar"><button class="btn" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button></div>
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #dc2626;padding-bottom:16px;margin-bottom:18px;gap:16px;">
+        <div>
+          <div style="font-size:18px;font-weight:900;color:#111827;">ONFIRE PROTECT ECUADOR</div>
+          <div style="color:#4b5563;margin-top:4px;line-height:1.5;">
+            ${esc(comp.legalName || 'OnFire Protección Contra Incendios')}<br>
+            ${comp.ruc ? 'RUC: ' + esc(comp.ruc) + '<br>' : ''}
+            ${esc(comp.location || 'Av. Costanera C.C. San Antonio · Guayaquil, Ecuador')}<br>
+            Tel: ${esc(comp.phone || '+593 98 992 1290')} · ${esc(comp.email || 'soporte@onfireprotect.com')}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          ${docBadge ? `<div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;font-weight:bold;font-size:11px;margin-bottom:6px;">${esc(docBadge)}</div>` : ''}
+          <div style="font-size:16px;font-weight:800;">${esc(title)}</div>
+          ${subtitle ? `<div style="color:#6b7280;margin-top:2px;">${esc(subtitle)}</div>` : ''}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px;">
+          <div style="font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">${esc(clientTitle)}</div>
+          ${clientLines.filter(Boolean).map(l => `<div style="margin-bottom:3px;">${esc(l)}</div>`).join('')}
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px;">
+          <div style="font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">Detalles del Documento</div>
+          ${metaRows.filter(r => r && r.value).map(r => `<div style="margin-bottom:3px;"><strong>${esc(r.label)}:</strong> ${esc(r.value)}</div>`).join('')}
+        </div>
+      </div>
+      ${itemsHtml}
+      ${notesHtml ? `<div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:14px 0;line-height:1.55;">${notesHtml}</div>` : ''}
+      ${totalsHtml}
+    </div></body></html>`);
+  win.document.close();
+  return true;
 }
 const homeView = {
   productSlideIndex: 0,
@@ -12318,13 +12495,50 @@ const customerPortalView = {
             <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1.5">
               <div class="flex justify-between"><span class="text-neutral-500">Fecha:</span><span class="font-semibold">${store.escapeHtml(order.date)}</span></div>
               <div class="flex justify-between"><span class="text-neutral-500">Estado:</span><span class="font-semibold">${store.escapeHtml(order.status)}</span></div>
+              ${order.trackingCode ? `<div class="flex justify-between"><span class="text-neutral-500">Guía / Courier:</span><span class="font-semibold text-emerald-700">${store.escapeHtml(order.trackingCode)}</span></div>` : ''}
               <div class="flex justify-between"><span class="text-neutral-500">Entrega:</span><span class="font-semibold">${store.escapeHtml((order.shipping?.address || '') + ', ' + (order.shipping?.city || ''))}</span></div>
               <div class="flex justify-between border-t border-neutral-200 pt-1.5 font-extrabold text-sm"><span>Total:</span><span class="text-red-600">$${(Number(order.total) || 0).toFixed(2)} USD</span></div>
+            </div>
+            <div class="pt-1 flex justify-end">
+              <button type="button" id="client-order-print-btn" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs cursor-pointer">
+                🖨️ Imprimir / Guardar PDF
+              </button>
             </div>
           </div>
         `;
         document.body.appendChild(modal);
         document.getElementById('close-order-detail-modal')?.addEventListener('click', () => modal.remove());
+        document.getElementById('client-order-print-btn')?.addEventListener('click', () => {
+          const custName = `${order.customer?.firstName || ''} ${order.customer?.lastName || ''}`.trim() || 'Cliente';
+          const ok = openPrintableDocument({
+            title: `Pedido #${order.orderNumber}`,
+            subtitle: `Fecha: ${order.date || ''}`,
+            docBadge: `Estado: ${order.status}`,
+            clientTitle: 'Cliente',
+            clientLines: [
+              custName,
+              order.customer?.company ? `Empresa: ${order.customer.company}` : '',
+              order.customer?.email || ''
+            ],
+            metaRows: [
+              { label: 'Método', value: order.paymentMethod || 'Transferencia' },
+              { label: 'Entrega', value: `${order.shipping?.address || ''}, ${order.shipping?.city || ''}` },
+              order.trackingCode ? { label: 'Guía / Courier', value: order.trackingCode } : null
+            ],
+            items: (order.items || []).map(i => ({
+              name: i.name,
+              qty: Number(i.quantity || 1),
+              unit: Number(i.price || 0),
+              total: Number(i.price || 0) * Number(i.quantity || 1)
+            })),
+            totals: [
+              { label: 'Subtotal', value: `$${Number(order.subtotal || 0).toFixed(2)} USD` },
+              { label: 'IVA 15%', value: `$${Number(order.taxes || 0).toFixed(2)} USD` },
+              { label: 'Total', value: `$${Number(order.total || 0).toFixed(2)} USD` }
+            ]
+          });
+          if (!ok) toast.show({ title: "Ventana bloqueada", message: "Permite ventanas emergentes para imprimir el comprobante.", type: "info" });
+        });
         modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.remove(); });
       });
     });
@@ -12631,13 +12845,20 @@ const adminDashboardView = {
               <h3 class="text-sm font-bold text-neutral-900">Agenda de Seguimientos y Mis Asignaciones</h3>
               <p class="text-[11px] text-neutral-500">Recordatorios programados y solicitudes activas asignadas a ${store.escapeHtml(user?.name || 'tu usuario')}.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200/80 text-[11px]">
-              <button type="button" data-agenda-tab="followups" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'followups' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-                🔔 Recordatorios (${followUps.length})
-              </button>
-              <button type="button" data-agenda-tab="mine" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'mine' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
-                👤 Mis asignados (${myAssignments.length})
-              </button>
+            <div class="flex flex-wrap items-center gap-2">
+              ${followUps.length > 0 ? `
+                <button type="button" id="btn-send-due-reminders" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-[11px] font-bold transition-colors whitespace-nowrap">
+                  ✉️ Enviar recordatorios vencidos
+                </button>
+              ` : ''}
+              <div class="flex flex-wrap items-center gap-1.5 bg-[#f4f5f7] p-1 rounded-xl border border-neutral-200/80 text-[11px]">
+                <button type="button" data-agenda-tab="followups" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'followups' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                  🔔 Recordatorios (${followUps.length})
+                </button>
+                <button type="button" data-agenda-tab="mine" class="px-2.5 py-1 rounded-lg font-bold transition-all ${this.agendaTab === 'mine' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'}">
+                  👤 Mis asignados (${myAssignments.length})
+                </button>
+              </div>
             </div>
           </div>
           ${this.agendaTab === 'mine' ? `
@@ -12779,6 +13000,28 @@ const adminDashboardView = {
         }
       });
     });
+    const sendRemBtn = document.getElementById('btn-send-due-reminders');
+    if (sendRemBtn) {
+      sendRemBtn.addEventListener('click', async () => {
+        sendRemBtn.disabled = true;
+        sendRemBtn.textContent = 'Enviando...';
+        try {
+          const res = await store.sendDueFollowUpReminders();
+          toast.show({
+            title: "Recordatorios verificados",
+            message: res.demo
+              ? "Disponible en servidor PHP para envío SMTP automático (también automatizable con Hostinger Cron)."
+              : `Se revisaron ${res.checked || 0} recordatorios vencidos/próximos y se enviaron ${res.sent || 0} correo(s).`,
+            type: res.sent > 0 ? "success" : "info"
+          });
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message || "No se pudieron enviar recordatorios.", type: "error" });
+        } finally {
+          sendRemBtn.disabled = false;
+          sendRemBtn.textContent = '✉️ Enviar recordatorios vencidos';
+        }
+      });
+    }
     document.querySelectorAll('[data-complete-followup]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const [kind, refId] = String(btn.getAttribute('data-complete-followup') || '').split('|');
@@ -14689,11 +14932,16 @@ const adminQuotesView = {
           </button>
         </div>
       </div>
-      <div class="pt-4 border-t border-neutral-100 flex items-center justify-between">
-        <a href="https://wa.me/${q.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.contact || q.client || 'Cliente')},%20te%20escribimos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5">
-          ${adminIcon('chat', 'w-3.5 h-3.5')}
-          <span>Conversar por WhatsApp</span>
-        </a>
+      <div class="pt-4 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modal-quote-pdf-btn" type="button" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs inline-flex items-center gap-1.5">
+            <span>🖨️ Imprimir / PDF</span>
+          </button>
+          <a href="https://wa.me/${q.phone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(q.contact || q.client || 'Cliente')},%20te%20escribimos%20de%20OnFire%20Guayaquil" target="_blank" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5">
+            ${adminIcon('chat', 'w-3.5 h-3.5')}
+            <span>Conversar por WhatsApp</span>
+          </a>
+        </div>
         <button id="modal-save-quote-btn" class="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
           Guardar Cambios
         </button>
@@ -14701,6 +14949,33 @@ const adminQuotesView = {
     `;
     backdrop.classList.remove('hidden');
     bindNotifyEmailField('mq', 'modal-assigned-select');
+    document.getElementById('modal-quote-pdf-btn')?.addEventListener('click', () => {
+      const est = parseFloat(document.getElementById('modal-estimated-input')?.value) || Number(q.estimatedValue || 0);
+      const assigned = document.getElementById('modal-assigned-select')?.value || q.assignedTo || 'Por asignar';
+      const stSelect = document.getElementById('modal-stage-select');
+      const stText = stSelect ? stSelect.options[stSelect.selectedIndex]?.text : (q.status || 'En evaluación');
+      const ok = openPrintableDocument({
+        title: `Cotización #${q.code}`,
+        subtitle: `Fecha: ${q.date || new Date().toLocaleDateString('es-EC')}`,
+        docBadge: stText,
+        clientTitle: 'Datos del Solicitante',
+        clientLines: [
+          q.company || 'Particular',
+          `Contacto: ${q.client || q.contact || 'Cliente'}`,
+          q.email || '',
+          q.phone ? `Tel: ${q.phone}` : '',
+          q.city ? `Ciudad: ${q.city}` : ''
+        ],
+        metaRows: [
+          { label: 'Tipo / Solución', value: q.requestType || q.solution || 'Proyecto' },
+          { label: 'Responsable', value: assigned },
+          { label: 'Estado', value: stText }
+        ],
+        notesHtml: `<strong>Requerimiento / Alcance Técnico:</strong><br><div style="margin-top:6px;">${store.escapeHtml(q.description || q.solution || q.requirement || 'Sistema contra incendios')}</div>`,
+        totals: est > 0 ? [{ label: 'Valor Estimado (Ref.)', value: `$${est.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD` }] : []
+      });
+      if (!ok) toast.show({ title: "Ventana bloqueada", message: "Permite ventanas emergentes para imprimir la proforma.", type: "info" });
+    });
     const closeBtn = document.getElementById('modal-quote-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
@@ -14993,18 +15268,25 @@ const adminOrdersView = {
         </div>
         <button id="modal-order-close" class="text-neutral-400 hover:text-neutral-900">✕</button>
       </div>
-      <!-- Order Status Changer -->
-      <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 flex items-center justify-between text-xs">
-        <div>
-          <span class="font-bold text-neutral-900 block">Estado del Despacho:</span>
-          <span class="text-[10px] text-neutral-500">Actualiza el avance de entrega para el cliente</span>
+      <!-- Order Status Changer & Tracking -->
+      <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-neutral-900 block">Estado del Despacho:</span>
+            <span class="text-[10px] text-neutral-500">Notifica al cliente por correo; al pasar a Cancelado devuelve el stock a bodega.</span>
+          </div>
+          <select id="modal-order-status-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-bold">
+            <option value="Nuevo" ${o.status === 'Nuevo' ? 'selected' : ''}>Nuevo</option>
+            <option value="Preparando" ${o.status === 'Preparando' ? 'selected' : ''}>Preparando</option>
+            <option value="Enviado" ${o.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
+            <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
+            <option value="Cancelado" ${o.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+          </select>
         </div>
-        <select id="modal-order-status-select" class="px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs font-bold">
-          <option value="Preparando" ${o.status === 'Preparando' ? 'selected' : ''}>Preparando</option>
-          <option value="Enviado" ${o.status === 'Enviado' ? 'selected' : ''}>Enviado</option>
-          <option value="Entregado" ${o.status === 'Entregado' ? 'selected' : ''}>Entregado</option>
-          <option value="Cancelado" ${o.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
-        </select>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-neutral-200/70">
+          <label for="modal-order-tracking" class="text-[11px] font-semibold text-neutral-700 shrink-0">Guía / Courier (opcional):</label>
+          <input type="text" id="modal-order-tracking" value="${store.escapeHtml(o.trackingCode || '')}" placeholder="Ej. Servientrega #884210 o Retiro Oficina" class="flex-1 px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs" />
+        </div>
       </div>
       <!-- Products in Order -->
       <div class="space-y-2 text-xs">
@@ -15050,10 +15332,13 @@ const adminOrdersView = {
         </div>
       </div>
       <div class="pt-4 border-t border-neutral-100 flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modal-print-order-pdf" type="button" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+            <span>🖨️ Imprimir / PDF</span>
+          </button>
           <button id="modal-print-invoice" class="px-3 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold inline-flex items-center gap-1.5">
             ${adminIcon('document', 'w-3.5 h-3.5 text-neutral-600')}
-            <span>Ver Factura SRI</span>
+            <span>Factura SRI</span>
           </button>
           ${o.receiptUrl ? `
             <a href="${store.protectedMediaUrl(o.receiptUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
@@ -15070,18 +15355,68 @@ const adminOrdersView = {
     backdrop.classList.remove('hidden');
     const closeBtn = document.getElementById('modal-order-close');
     if (closeBtn) closeBtn.addEventListener('click', () => backdrop.classList.add('hidden'));
+    const printOrderBtn = document.getElementById('modal-print-order-pdf');
+    if (printOrderBtn) {
+      printOrderBtn.addEventListener('click', () => {
+        const custName = `${o.customer?.firstName || ''} ${o.customer?.lastName || ''}`.trim() || 'Cliente';
+        const trackVal = document.getElementById('modal-order-tracking')?.value.trim() || o.trackingCode || '';
+        const ok = openPrintableDocument({
+          title: `Pedido #${o.orderNumber}`,
+          subtitle: `Fecha: ${o.date || ''}`,
+          docBadge: `Estado: ${o.status}`,
+          clientTitle: 'Cliente y Facturación',
+          clientLines: [
+            custName,
+            o.customer?.company ? `Empresa: ${o.customer.company}` : '',
+            o.customer?.email || '',
+            o.customer?.phone ? `Tel: ${o.customer.phone}` : '',
+            o.tax?.id ? `${o.tax.type || 'ID'}: ${o.tax.id} (${o.tax.name || custName})` : ''
+          ],
+          metaRows: [
+            { label: 'Método de Pago', value: `${o.paymentMethod || 'Transferencia'} (${o.paymentStatus || ''})` },
+            { label: 'Entrega', value: `${o.shipping?.address || 'Retiro Oficina'}, ${o.shipping?.city || 'Guayaquil'}` },
+            trackVal ? { label: 'Guía / Courier', value: trackVal } : null
+          ],
+          items: (o.items || []).map(it => ({
+            name: it.name,
+            qty: Number(it.quantity || 1),
+            unit: Number(it.price || 0),
+            total: Number(it.price || 0) * Number(it.quantity || 1)
+          })),
+          totals: [
+            { label: 'Subtotal', value: `$${Number(o.subtotal || 0).toFixed(2)} USD` },
+            { label: 'Envío', value: `$${Number(o.shippingCost || 0).toFixed(2)} USD` },
+            { label: 'IVA 15%', value: `$${Number(o.taxes || 0).toFixed(2)} USD` },
+            { label: 'TOTAL', value: `$${Number(o.total || 0).toFixed(2)} USD` }
+          ]
+        });
+        if (!ok) toast.show({ title: "Ventana bloqueada", message: "Permite ventanas emergentes para imprimir el resumen.", type: "info" });
+      });
+    }
     const saveBtn = document.getElementById('modal-save-order-status');
     const select = document.getElementById('modal-order-status-select');
+    const trackInput = document.getElementById('modal-order-tracking');
     if (saveBtn && select) {
-      saveBtn.addEventListener('click', () => {
-        store.updateOrderStatus(o.orderNumber, select.value);
-        backdrop.classList.add('hidden');
-        toast.show({
-          title: "Estado actualizado",
-          message: `El pedido #${o.orderNumber} pasó a '${select.value}'.`,
-          type: "success"
-        });
-        this.reload();
+      saveBtn.addEventListener('click', async () => {
+        saveBtn.disabled = true;
+        try {
+          const trackingCode = trackInput ? trackInput.value.trim() : null;
+          const res = await store.updateOrderStatus(o.orderNumber, select.value, null, trackingCode);
+          backdrop.classList.add('hidden');
+          const extras = [];
+          if (res?.stockRestored) extras.push('Stock devuelto a Bodega Guayaquil');
+          if (res?.statusMail?.sent && res.statusMail.email) extras.push(`Aviso enviado a ${res.statusMail.email}`);
+          toast.show({
+            title: "Estado actualizado",
+            message: `Pedido #${o.orderNumber} pasó a '${select.value}'.${extras.length ? ' ' + extras.join(' · ') + '.' : ''}`,
+            type: "success"
+          });
+          this.reload();
+        } catch (err) {
+          toast.show({ title: "Error", message: err.message || "No se pudo actualizar el pedido.", type: "error" });
+        } finally {
+          saveBtn.disabled = false;
+        }
       });
     }
     const printBtn = document.getElementById('modal-print-invoice');
@@ -18085,13 +18420,31 @@ const adminMessagesView = {
           </button>
         </div>
       </div>
+      <!-- Inline Direct SMTP Reply Composer -->
+      <div id="msg-reply-box" class="hidden p-3.5 rounded-xl bg-red-50/40 border border-red-200/80 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-neutral-900">✉️ Responder desde OnFire (SMTP)</span>
+          <button type="button" id="msg-reply-cancel" class="text-[11px] font-semibold text-neutral-500 hover:text-neutral-900">Cancelar</button>
+        </div>
+        <input type="text" id="msg-reply-subject" value="${store.escapeHtml('Re: ' + (m.subject || m.reason || 'Consulta OnFire Protect'))}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-neutral-200 text-neutral-900 font-semibold" />
+        <textarea id="msg-reply-body" rows="4" placeholder="Escribe tu respuesta técnica o comercial para ${store.escapeHtml(m.from)}..." class="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-neutral-900"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] text-neutral-500">Se enviará desde soporte@onfireprotect.com y quedará guardado en el mensaje.</span>
+          <button type="button" id="msg-send-reply-btn" class="px-4 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs shrink-0">
+            Enviar Respuesta →
+          </button>
+        </div>
+      </div>
       <div class="pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
           <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold inline-flex items-center gap-1.5">
             ${adminIcon('chat', 'w-3.5 h-3.5')}<span>WhatsApp</span>
           </a>
-          <a href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Consulta OnFire Protect'))}" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold">
-            Responder Correo
+          <button id="msg-toggle-reply-btn" type="button" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-semibold">
+            ✉️ Responder por Correo
+          </button>
+          <a href="mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Re: ' + (m.subject || 'Consulta OnFire Protect'))}" class="px-2.5 py-1.5 rounded-xl bg-[#f4f5f7] hover:bg-neutral-200 text-neutral-700 font-medium text-[11px]" title="Abrir en aplicación local">
+            App externa ↗
           </a>
           <button id="msg-convert-quote" type="button" class="px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white border border-orange-200 font-bold transition-colors">
             + Pasar a Cotización
@@ -18104,6 +18457,37 @@ const adminMessagesView = {
     `;
     backdrop.classList.remove('hidden');
     bindNotifyEmailField('msg', 'msg-assigned-select');
+    document.getElementById('msg-toggle-reply-btn')?.addEventListener('click', () => {
+      document.getElementById('msg-reply-box')?.classList.toggle('hidden');
+      document.getElementById('msg-reply-body')?.focus();
+    });
+    document.getElementById('msg-reply-cancel')?.addEventListener('click', () => {
+      document.getElementById('msg-reply-box')?.classList.add('hidden');
+    });
+    document.getElementById('msg-send-reply-btn')?.addEventListener('click', async () => {
+      const sub = document.getElementById('msg-reply-subject')?.value.trim() || '';
+      const bod = document.getElementById('msg-reply-body')?.value.trim() || '';
+      if (!sub || bod.length < 3) {
+        toast.show({ title: "Campos requeridos", message: "Escribe el asunto y el mensaje de respuesta.", type: "error" });
+        return;
+      }
+      const sendBtn = document.getElementById('msg-send-reply-btn');
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'Enviando...'; }
+      try {
+        const res = await store.replyLeadMessage(m.id, sub, bod);
+        backdrop.classList.add('hidden');
+        toast.show({
+          title: "Correo enviado",
+          message: `Respuesta enviada a ${res?.replyMail?.email || m.email} y mensaje marcado como Respondido.`,
+          type: "success"
+        });
+        this.reload();
+      } catch (err) {
+        toast.show({ title: "Error al enviar", message: err.message || "No se pudo enviar el correo.", type: "error" });
+      } finally {
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'Enviar Respuesta →'; }
+      }
+    });
     document.getElementById('msg-modal-close')?.addEventListener('click', () => {
       backdrop.classList.add('hidden');
       this.reload();
@@ -18766,9 +19150,10 @@ const adminUsersView = {
       const company = document.getElementById('nu-company').value.trim() || 'OnFire';
       const password = document.getElementById('nu-pwd').value;
       try {
-        await store.createUser({ name, email, role, company, password });
+        const res = await store.createUser({ name, email, role, company, password });
         backdrop.classList.add('hidden');
-        toast.show({ title: "Usuario creado", message: `Acceso habilitado para ${email}.`, type: "success" });
+        const mailInfo = res?.welcomeMail?.sent ? ` Correo de bienvenida enviado a ${email}.` : '';
+        toast.show({ title: "Usuario creado", message: `Acceso habilitado para ${email}.${mailInfo}`, type: "success" });
         const app = document.getElementById('app');
         if (app) { app.innerHTML = this.render(); this.mount(); }
       } catch (err) {

@@ -6,6 +6,7 @@
 import { store } from '../store.js';
 import { authValidators } from '../authValidation.js';
 import { toast } from '../components/toast.js';
+import { openPrintableDocument } from './adminLayout.js';
 
 export const customerPortalView = {
   currentTab: 'resumen', // resumen, pedidos, cotizaciones, capacitaciones, perfil
@@ -606,13 +607,50 @@ export const customerPortalView = {
             <div class="p-3.5 rounded-xl bg-[#f8fafc] border border-neutral-200 space-y-1.5">
               <div class="flex justify-between"><span class="text-neutral-500">Fecha:</span><span class="font-semibold">${store.escapeHtml(order.date)}</span></div>
               <div class="flex justify-between"><span class="text-neutral-500">Estado:</span><span class="font-semibold">${store.escapeHtml(order.status)}</span></div>
+              ${order.trackingCode ? `<div class="flex justify-between"><span class="text-neutral-500">Guía / Courier:</span><span class="font-semibold text-emerald-700">${store.escapeHtml(order.trackingCode)}</span></div>` : ''}
               <div class="flex justify-between"><span class="text-neutral-500">Entrega:</span><span class="font-semibold">${store.escapeHtml((order.shipping?.address || '') + ', ' + (order.shipping?.city || ''))}</span></div>
               <div class="flex justify-between border-t border-neutral-200 pt-1.5 font-extrabold text-sm"><span>Total:</span><span class="text-red-600">$${(Number(order.total) || 0).toFixed(2)} USD</span></div>
+            </div>
+            <div class="pt-1 flex justify-end">
+              <button type="button" id="client-order-print-btn" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs cursor-pointer">
+                🖨️ Imprimir / Guardar PDF
+              </button>
             </div>
           </div>
         `;
         document.body.appendChild(modal);
         document.getElementById('close-order-detail-modal')?.addEventListener('click', () => modal.remove());
+        document.getElementById('client-order-print-btn')?.addEventListener('click', () => {
+          const custName = `${order.customer?.firstName || ''} ${order.customer?.lastName || ''}`.trim() || 'Cliente';
+          const ok = openPrintableDocument({
+            title: `Pedido #${order.orderNumber}`,
+            subtitle: `Fecha: ${order.date || ''}`,
+            docBadge: `Estado: ${order.status}`,
+            clientTitle: 'Cliente',
+            clientLines: [
+              custName,
+              order.customer?.company ? `Empresa: ${order.customer.company}` : '',
+              order.customer?.email || ''
+            ],
+            metaRows: [
+              { label: 'Método', value: order.paymentMethod || 'Transferencia' },
+              { label: 'Entrega', value: `${order.shipping?.address || ''}, ${order.shipping?.city || ''}` },
+              order.trackingCode ? { label: 'Guía / Courier', value: order.trackingCode } : null
+            ],
+            items: (order.items || []).map(i => ({
+              name: i.name,
+              qty: Number(i.quantity || 1),
+              unit: Number(i.price || 0),
+              total: Number(i.price || 0) * Number(i.quantity || 1)
+            })),
+            totals: [
+              { label: 'Subtotal', value: `$${Number(order.subtotal || 0).toFixed(2)} USD` },
+              { label: 'IVA 15%', value: `$${Number(order.taxes || 0).toFixed(2)} USD` },
+              { label: 'Total', value: `$${Number(order.total || 0).toFixed(2)} USD` }
+            ]
+          });
+          if (!ok) toast.show({ title: "Ventana bloqueada", message: "Permite ventanas emergentes para imprimir el comprobante.", type: "info" });
+        });
         modal.addEventListener('click', (ev) => { if (ev.target === modal) modal.remove(); });
       });
     });

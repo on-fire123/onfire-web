@@ -579,8 +579,93 @@ export function buildAssignmentToast(baseMessage, apiRes) {
   if (mail && mail.sent && mail.email) {
     return `${baseMessage} Aviso enviado por correo a ${mail.email}.`;
   }
-  if (mail && mail.reason === 'no_recipient') {
+  if (mail && mail.reason === 'no_recipient' || (mail && mail.reason === 'no-email')) {
     return `${baseMessage} Sin correo enviado (configura su usuario en Sistema → Usuarios o usa correo adicional).`;
   }
   return baseMessage;
+}
+
+export function openPrintableDocument({ title, subtitle = '', docBadge = '', metaRows = [], clientTitle = 'Cliente / Destinatario', clientLines = [], items = [], totals = [], notesHtml = '' }) {
+  const esc = (s) => store.escapeHtml(String(s || ''));
+  const cfg = store.getSiteConfig() || {};
+  const comp = cfg.company || {};
+  const win = window.open('', '_blank', 'width=860,height=920');
+  if (!win) return false;
+
+  const itemsHtml = items.length > 0 ? `
+    <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:12px;">
+      <thead>
+        <tr style="background:#f8fafc;border-bottom:2px solid #e5e7eb;text-align:left;color:#4b5563;">
+          <th style="padding:8px;">Concepto / Producto</th>
+          <th style="padding:8px;text-align:center;">Cant.</th>
+          <th style="padding:8px;text-align:right;">P. Unit.</th>
+          <th style="padding:8px;text-align:right;">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${items.map(it => `
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px;font-weight:600;color:#111827;">${esc(it.name)}</td>
+            <td style="padding:8px;text-align:center;">${Number(it.qty || 1)}</td>
+            <td style="padding:8px;text-align:right;font-family:monospace;">$${Number(it.unit || 0).toFixed(2)}</td>
+            <td style="padding:8px;text-align:right;font-family:monospace;font-weight:bold;">$${Number(it.total || 0).toFixed(2)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  ` : '';
+
+  const totalsHtml = totals.length > 0 ? `
+    <div style="margin-left:auto;max-width:290px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px;font-size:12px;">
+      ${totals.map((t, idx) => `
+        <div style="display:flex;justify-content:space-between;padding:4px 0;${idx === totals.length - 1 ? 'border-top:1px solid #d1d5db;margin-top:6px;padding-top:8px;font-weight:bold;font-size:14px;color:#dc2626;' : 'color:#374151;'}">
+          <span>${esc(t.label)}</span>
+          <span style="font-family:monospace;">${esc(t.value)}</span>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title>
+    <style>
+      body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;padding:24px;color:#111827;font-size:12px;}
+      .sheet{max-width:780px;margin:0 auto;background:#fff;padding:30px;border:1px solid #d1d5db;border-radius:12px;}
+      .bar{max-width:780px;margin:0 auto 14px;display:flex;justify-content:flex-end;}
+      .btn{padding:10px 16px;border:none;border-radius:8px;background:#111827;color:#fff;font-weight:bold;cursor:pointer;font-size:12px;}
+      @media print{.bar{display:none;}body{background:#fff;padding:0;}.sheet{border:none;padding:12px;}}
+    </style></head><body>
+    <div class="bar"><button class="btn" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button></div>
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #dc2626;padding-bottom:16px;margin-bottom:18px;gap:16px;">
+        <div>
+          <div style="font-size:18px;font-weight:900;color:#111827;">ONFIRE PROTECT ECUADOR</div>
+          <div style="color:#4b5563;margin-top:4px;line-height:1.5;">
+            ${esc(comp.legalName || 'OnFire Protección Contra Incendios')}<br>
+            ${comp.ruc ? 'RUC: ' + esc(comp.ruc) + '<br>' : ''}
+            ${esc(comp.location || 'Av. Costanera C.C. San Antonio · Guayaquil, Ecuador')}<br>
+            Tel: ${esc(comp.phone || '+593 98 992 1290')} · ${esc(comp.email || 'soporte@onfireprotect.com')}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          ${docBadge ? `<div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;font-weight:bold;font-size:11px;margin-bottom:6px;">${esc(docBadge)}</div>` : ''}
+          <div style="font-size:16px;font-weight:800;">${esc(title)}</div>
+          ${subtitle ? `<div style="color:#6b7280;margin-top:2px;">${esc(subtitle)}</div>` : ''}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px;">
+          <div style="font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">${esc(clientTitle)}</div>
+          ${clientLines.filter(Boolean).map(l => `<div style="margin-bottom:3px;">${esc(l)}</div>`).join('')}
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:12px;">
+          <div style="font-size:10px;font-weight:bold;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">Detalles del Documento</div>
+          ${metaRows.filter(r => r && r.value).map(r => `<div style="margin-bottom:3px;"><strong>${esc(r.label)}:</strong> ${esc(r.value)}</div>`).join('')}
+        </div>
+      </div>
+      ${itemsHtml}
+      ${notesHtml ? `<div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:14px 0;line-height:1.55;">${notesHtml}</div>` : ''}
+      ${totalsHtml}
+    </div></body></html>`);
+  win.document.close();
+  return true;
 }
