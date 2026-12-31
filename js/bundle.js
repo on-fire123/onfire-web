@@ -12994,8 +12994,8 @@ const adminWebConfigView = {
                     : this.previewDevice === 'tablet'
                     ? 'border-2 border-neutral-300 rounded-xl'
                     : 'rounded-lg border border-neutral-300'
-                }" style="width:${devSpec.w}px; zoom:${devSpec.zoom};">
-                  ${this.renderLivePreviewContent(config)}
+                }" style="width:${devSpec.w}px; box-sizing:content-box; zoom:${devSpec.zoom};">
+                  <iframe id="cms-preview-iframe" title="Vista previa responsive OnFire" class="border-0 block bg-white" style="width:${devSpec.w}px; height:520px;" scrolling="no"></iframe>
                 </div>
               </div>
               <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-[11px] text-neutral-500">
@@ -13379,6 +13379,7 @@ const adminWebConfigView = {
   },
   mount() {
     adminLayout.mount();
+    this.writePreviewIframe(this.draftConfig);
     document.querySelectorAll('.cms-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         this.syncInputsToDraft();
@@ -13593,10 +13594,76 @@ const adminWebConfigView = {
       });
     });
   },
+  writePreviewIframe(config) {
+    const iframe = document.getElementById('cms-preview-iframe');
+    if (!iframe || !iframe.contentDocument) return;
+    const baseHref = window.location.href.split('#')[0].split('?')[0];
+    const stylesAbsUrl = new URL('css/styles.css', baseHref).href;
+    const bodyHtml = this.renderLivePreviewContent(config);
+    let parentStyles = '';
+    document.querySelectorAll('head style').forEach(st => {
+      parentStyles += `<style>${st.textContent || ''}</style>\n`;
+    });
+    const doc = iframe.contentDocument;
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="${this.escapeHtml(baseHref)}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="${this.escapeHtml(stylesAbsUrl)}">
+  ${parentStyles}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'] }
+          }
+        }
+      };
+    }
+  </script>
+  <style>html, body { margin: 0; padding: 0; overflow-x: hidden; background: #07090e; }</style>
+</head>
+<body>
+  <div id="cms-iframe-root">${bodyHtml}</div>
+</body>
+</html>`);
+    doc.close();
+    const syncHeight = () => {
+      try {
+        const rootEl = doc.getElementById('cms-iframe-root');
+        if (rootEl && iframe) {
+          const h = Math.max(520, rootEl.scrollHeight || doc.body.scrollHeight || 520);
+          iframe.style.height = `${h}px`;
+        }
+      } catch (_) {}
+    };
+    setTimeout(syncHeight, 80);
+    setTimeout(syncHeight, 350);
+    setTimeout(syncHeight, 900);
+    iframe.onload = syncHeight;
+  },
   updatePreviewOnly() {
-    const frame = document.getElementById('cms-preview-frame');
-    if (frame) {
-      frame.innerHTML = this.renderLivePreviewContent(this.draftConfig);
+    const iframe = document.getElementById('cms-preview-iframe');
+    if (iframe && iframe.contentDocument) {
+      const rootEl = iframe.contentDocument.getElementById('cms-iframe-root');
+      if (rootEl) {
+        rootEl.innerHTML = this.renderLivePreviewContent(this.draftConfig);
+        setTimeout(() => {
+          try {
+            const h = Math.max(520, rootEl.scrollHeight || 520);
+            iframe.style.height = `${h}px`;
+          } catch (_) {}
+        }, 60);
+      } else {
+        this.writePreviewIframe(this.draftConfig);
+      }
     }
     this.updateDirtyBadge();
   },
